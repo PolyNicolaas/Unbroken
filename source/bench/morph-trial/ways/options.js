@@ -3,7 +3,7 @@
 const UNB = require("../../../engine/core.js");
 const FONTS = require("../../../engine/fonts.js"), MF = require("../../../engine/morph-fonts.js");
 const fs = require("fs");
-const fonts = { Chocolate: FONTS.chocolate, Swirl: MF.swirl, Grand: MF.grand };
+const fonts = { Chocolate: FONTS.chocolate, Desert: MF.desert, Grand: MF.grand };
 // each: a direction (degrees: 0 right, 90 up, 180 left, 270 down) for each counter, top to bottom
 const OPT = {
   A: { "crossbar split (down)": [270], "apex split (up)": [90], "left leg": [180] },

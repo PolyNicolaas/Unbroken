@@ -3,7 +3,7 @@
 const UNB = require("../../../engine/core.js");
 const FONTS = require("../../../engine/fonts.js"), MF = require("../../../engine/morph-fonts.js");
 const fs = require("fs");
-const fonts = { Chocolate: FONTS.chocolate, Swirl: MF.swirl, Grand: MF.grand };
+const fonts = { Chocolate: FONTS.chocolate, Desert: MF.desert, Grand: MF.grand };
 const CH = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 const solid = process.argv[2] === "solid";
 let html = `<html><body style="font:12px sans-serif;margin:10px;background:#fff">`;
