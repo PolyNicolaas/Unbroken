@@ -65,9 +65,10 @@ for (const el of document.querySelectorAll("[data-feature]")) if (!featureOn(el.
 // (an example, a step of the map, something it's made for), or a function for a moment the core announces
 // (on("save", fn): asked with ask("save")). A feature whose script isn't loaded simply isn't in the lists: test A61
 // leaves each one out and checks the app still opens, traces and exports.
-const EXAMPLES = []; // { order, key, name, what, use, blank }: the Examples tray (map.js), in order
-function addExample(order, key, name, what, use, blank = false) {
-  EXAMPLES.push({ order, key, name, what, use, blank });
+const EXAMPLES = []; // { order, key, name, what, use, blank, dim }: the Examples tray (map.js), in order
+// dim: "3d" for a full shape (the tray groups them apart when the dims module is on); a line otherwise
+function addExample(order, key, name, what, use, blank = false, dim = "") {
+  EXAMPLES.push({ order, key, name, what, use, blank, dim });
   EXAMPLES.sort((a, b) => a.order - b.order);
 }
 // The map of the steps (map.js). A step or chip: id → { cap, step, cards, rows, holds, quiet, val } (map.js says what

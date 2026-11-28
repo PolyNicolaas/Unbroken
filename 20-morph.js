@@ -293,7 +293,7 @@
   // bead. G is redrawn without the bar into its bowl, which tangled every morph; "." and "-" are drawn here (the
   // Chocolate font's "." is empty and its "-" a full-height block). Only these characters morph cleanly as one
   // character on a 20 mm morph out of every built-in shape and a heart (27 November 2026); words don't yet.
-  UNB.MORPH_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ!?";
+  UNB.MORPH_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?";
   // the most characters a morph's word may have (27 November 2026: 4-letter words print 125 mm tall out of a heart, a
   // star, a pebble or the Moore pattern; 5 and more don't, at any height: docs/DIMENSIONS-PLAN.md §7)
   UNB.MORPH_MAX = 4;
