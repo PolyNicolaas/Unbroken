@@ -6,15 +6,15 @@
 <title>Unbroken · one continuous line</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,750&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/theme.css?v=v191">
-<link rel="stylesheet" href="css/app.css?v=v191">
+<link rel="stylesheet" href="css/theme.css?v=v192">
+<link rel="stylesheet" href="css/app.css?v=v192">
 <style>[hidden]{display:none!important} body{margin:0}</style>
 </head>
 <body data-state="loading" data-view="art" data-stage="line" data-art="picture" data-copies="one">
 
 <header class="top">
   <h1>Unbroken</h1>
-  <p>One continuous line. <span class="version" id="appVersion" title="Version (CHANGELOG.md)">v191</span></p>
+  <p>One continuous line. <span class="version" id="appVersion" title="Version (CHANGELOG.md)">v192</span></p>
   <label class="design-name" title="The print's name: every file you save or export is named after it (G-code, the saved design, SVG, DXF). Empty: named after the text, pattern or picture, shown here in grey."><span>Name</span><input type="text" id="designName" maxlength="60" spellcheck="false" autocomplete="off" placeholder="Name this print"></label>
 </header>
 
@@ -106,9 +106,9 @@
           <button class="btn primary" type="button" id="traceNeededOn">Turn Trace on</button>
         </div>
         <div class="empty-state" id="emptyState" hidden>
-          <p class="es-title">Start with a picture, text, a pattern or a 3D model</p>
+          <p class="es-title">Start with a picture</p>
           <p data-feature="camera" class="es-sub"><button class="btn primary" type="button" id="esCamera">Take a picture</button></p>
-          <p class="es-sub">Drop a file anywhere, paste an image, or <button class="linkish" type="button" id="esChoose">choose a file</button>. Not sure where to start? Tap Examples on the rail on the left.</p>
+          <p class="es-sub">Drop or paste one, <button class="linkish" type="button" id="esChoose">choose a file</button>, or try an Example.</p>
         </div>
         <button class="btn mini pv-size" type="button" id="pvSize" aria-pressed="false" title="Phones: make the preview bigger (with its tools), or small again so it stays in view while you scroll the settings">Bigger</button>
         <div class="pathbar" role="group" aria-label="What the view shows">
@@ -190,12 +190,12 @@
       </div>
       <div class="toolbar tools" role="toolbar" aria-label="Edit tools">
         <span class="tools-label">Tools</span>
-        <button class="btn" type="button" id="selectBtn" data-tool="select" aria-pressed="false">Select area</button>
-        <button class="btn" type="button" id="eraseBtn" data-tool="erase" aria-pressed="false">Erase</button>
-        <button class="btn" type="button" id="startBtn" data-tool="start" aria-pressed="false">Set start</button>
-        <button class="btn" type="button" id="drawBtn" data-tool="draw" aria-pressed="false">Draw</button>
-        <button class="btn" type="button" id="crossBtn" data-tool="cross" aria-pressed="false" title="Paint where the line may cross itself">Crossing areas</button>
-        <button class="btn" type="button" id="laneBtn" data-tool="lane" aria-pressed="false" title="Paint where connectors should run">Connector paths</button>
+        <button class="btn" type="button" id="selectBtn" data-tool="select" aria-pressed="false" title="Select an area of the line to change"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4M4 4v4M20 4h-4M20 4v4M4 20h4M4 20v-4M20 20h-4M20 20v-4"/></svg><span>Select</span></button>
+        <button class="btn" type="button" id="eraseBtn" data-tool="erase" aria-pressed="false" title="Erase parts of the picture"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3l5 5-11 11H5l-2-2z M9 9l6 6 M10 21h11"/></svg><span>Erase</span></button>
+        <button class="btn" type="button" id="startBtn" data-tool="start" aria-pressed="false" title="Set where the line starts"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4 M6 4h11l-3 4 3 4H6"/></svg><span>Start</span></button>
+        <button class="btn" type="button" id="drawBtn" data-tool="draw" aria-pressed="false" title="Draw on the picture"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 3.5l5 5L9 20H4v-5z M13 6l5 5"/></svg><span>Draw</span></button>
+        <button class="btn" type="button" id="crossBtn" data-tool="cross" aria-pressed="false" title="Crossing areas: paint where the line may cross itself"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg><span>Crossings</span></button>
+        <button class="btn" type="button" id="laneBtn" data-tool="lane" aria-pressed="false" title="Connector paths: paint where connectors should run"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18c4 0 4-12 8-12s4 12 8 12"/></svg><span>Paths</span></button>
       </div>
       <div class="selbar" id="erasebar" hidden>
         <div class="seg small" role="radiogroup" aria-label="Erase mode">
@@ -355,7 +355,6 @@
     <section class="card choc-only" aria-labelledby="h-gexport">
       <h2 id="h-gexport">Export <span class="hval" id="readyVal"></span></h2>
       <ul class="ready" id="readyList" aria-label="Ready to print"></ul>
-      <p class="construction" data-notice="gcode-chocos-v95"><b>New.</b> The G-code now follows choc OS's own files (purge line, retraction and wipe, E per mm from the needle). Watch the first prints closely, and fine-tune the flow on the printer.</p>
       <div class="inline"><span class="spacer" style="flex:1"></span><button class="btn" type="button" id="dxfBtn" title="The printed line as one closed curve, flat, for choc OS's 2D curve upload (a fallback)">DXF for choc OS</button><button class="btn primary" type="button" id="gcodeBtn">Export G-code</button></div>
       <p class="status" id="gcodeMsg" role="status"></p>
     </section>
@@ -481,11 +480,11 @@
     <section class="card art-only" aria-labelledby="h-input">
       <h2 id="h-input">Input <span id="inputVal"></span></h2>
       <div class="seg five" role="radiogroup" aria-label="What to start from">
-        <input type="radio" name="srcType" id="srcImage" value="picture" checked><label for="srcImage">Picture<small>trace an image</small></label>
-        <input type="radio" name="srcType" id="srcText" value="text"><label for="srcText">Text<small>type words</small></label>
-        <input data-feature="patterns" type="radio" name="srcType" id="srcPattern" value="pattern"><label data-feature="patterns" for="srcPattern">Pattern<small>geometric art</small></label>
-        <input data-feature="molecule" type="radio" name="srcType" id="srcMolecule" value="molecule"><label data-feature="molecule" for="srcMolecule">Molecule<small>a structure</small></label>
-        <input data-feature="model" type="radio" name="srcType" id="srcModel" value="model"><label data-feature="model" for="srcModel">3D model<small>an STL</small></label>
+        <input type="radio" name="srcType" id="srcImage" value="picture" checked><label for="srcImage" title="Trace an image"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v13H3z M12 10.5a3 3 0 1 0 0 6a3 3 0 1 0 0-6 M8 7l2-3h4l2 3"/></svg>Picture</label>
+        <input type="radio" name="srcType" id="srcText" value="text"><label for="srcText" title="Type words"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M12 5v14"/></svg>Text</label>
+        <input data-feature="patterns" type="radio" name="srcType" id="srcPattern" value="pattern"><label data-feature="patterns" for="srcPattern" title="Geometric art"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z"/></svg>Pattern</label>
+        <input data-feature="molecule" type="radio" name="srcType" id="srcMolecule" value="molecule"><label data-feature="molecule" for="srcMolecule" title="A molecule's structure"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 4v8l-7 4-7-4V7z M12 9v4"/></svg>Molecule</label>
+        <input data-feature="model" type="radio" name="srcType" id="srcModel" value="model"><label data-feature="model" for="srcModel" title="An STL file"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z M12 12l8-4.5M12 12L4 7.5M12 12v9"/></svg>3D model</label>
       </div>
       <div class="dropzone" id="dropZone" role="button" tabindex="0" aria-label="Choose or drop a file: an image, an STL model or a saved design">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0-4 4m4-4 4 4M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -502,7 +501,7 @@
 
     <section class="card art-only art-picture" aria-labelledby="h-pic">
       <h2 id="h-pic">Picture <span id="picVal"></span></h2>
-      <div class="inline"><button data-feature="camera" class="btn primary" type="button" id="picCamera" title="A drawing, a print or anything else, with the camera: the page is found and straightened">Take a picture</button><button class="btn" type="button" id="picChoose">Choose an image…</button><button class="btn" type="button" id="picDraw" title="Sketch with a mouse, finger or stylus on the preview">Draw your own</button></div>
+      <div class="inline"><button data-feature="camera" class="btn primary" type="button" id="picCamera" title="Take a picture of a drawing, a print or anything else: the page is found and straightened"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v13H3z M12 10.5a3 3 0 1 0 0 6a3 3 0 1 0 0-6 M8 7l2-3h4l2 3"/></svg>Camera</button><button class="btn" type="button" id="picChoose" title="Choose an image file (or drop one on the page)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z M15 3v4h4 M9 14l3-3 3 3 M12 11v7"/></svg>Image…</button><button class="btn" type="button" id="picDraw" title="Sketch your own with a mouse, finger or stylus on the preview"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 3.5l5 5L9 20H4v-5z M13 6l5 5"/></svg>Draw</button></div>
       <div class="inline link-row"><input type="url" id="picUrl" placeholder="or paste a link: https://…/picture.png" aria-label="Link to a picture"><button class="btn" type="button" id="picUrlGo">Open link</button></div>
       <input type="file" id="picFile" accept="image/*" hidden>
       <input data-feature="camera" type="file" id="camFile" accept="image/*" capture="environment" hidden>
@@ -617,9 +616,9 @@
       <h2 id="h-model">3D model</h2>
       <div class="row" id="modelBox">
         <div data-part="whole" class="seg small" role="radiogroup" aria-label="Where the model comes from">
-          <input type="radio" name="modelFrom" id="mfStl" value="stl" checked><label for="mfStl">An STL file</label>
-          <input type="radio" name="modelFrom" id="mfVase" value="vase"><label for="mfVase">Make a vase</label>
-          <input data-feature="morph" type="radio" name="modelFrom" id="mfMorph" value="morph"><label data-feature="morph" for="mfMorph" title="A shape at the bottom that changes into a letter (or another shape) at the top as the wall rises">Make a morph</label>
+          <input type="radio" name="modelFrom" id="mfStl" value="stl" checked><label for="mfStl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z M12 12l8-4.5M12 12L4 7.5M12 12v9"/></svg><span>An STL file</span></label>
+          <input type="radio" name="modelFrom" id="mfVase" value="vase"><label for="mfVase"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3c0 4-5 6-5 11a7 7 0 0 0 14 0c0-5-5-7-5-11"/></svg><span>Make a vase</span></label>
+          <input data-feature="morph" type="radio" name="modelFrom" id="mfMorph" value="morph"><label data-feature="morph" for="mfMorph" title="A shape at the bottom that changes into a letter (or another shape) at the top as the wall rises"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14M7 20c0-4 2-6 2-9M17 20c0-4-2-6-2-9M8 3h8l-2 8h-4z"/></svg><span>Make a morph</span></label>
         </div>
         <div data-part="whole" class="inline">
           <span class="val" id="modelInfo"></span>
@@ -657,16 +656,16 @@
           <div data-part="vshape" class="row vr-sides"><div class="lab"><label for="vrSides" id="vrSidesLab">Corners</label><span class="val" id="vrSidesVal"></span></div><input type="range" id="vrSides" min="2" max="24" step="1" value="6"></div>
           <div data-part="vshape" class="row vr-depth"><div class="lab"><label for="vrDepth" id="vrDepthLab">Depth</label><span class="val" id="vrDepthVal"></span></div><input type="range" id="vrDepth" min="0" max="90" step="1" value="30"></div>
           <div data-part="vshape" class="row vr-round"><div class="lab"><label for="vrRound" id="vrRoundLab">Rounded</label><span class="val" id="vrRoundVal"></span></div><input type="range" id="vrRound" min="0" max="100" step="1" value="20"></div>
-          <div data-feature="morph" data-part="mchange" class="row mo-on" hidden title="Where up the wall the shape starts changing: below this it keeps the bottom's shape"><div class="lab"><label for="moFrom">Change starts</label><span class="val" id="moFromVal"></span></div><input type="range" id="moFrom" min="0" max="80" step="5" value="0"></div>
-          <div data-feature="morph" data-part="mchange" class="row mo-on" hidden title="Where up the wall the change is done: above this it keeps the rim's shape"><div class="lab"><label for="moTo">Change ends</label><span class="val" id="moToVal"></span></div><input type="range" id="moTo" min="20" max="100" step="5" value="100"></div>
-          <div data-feature="morph" data-part="mchange" class="lab mo-on" hidden><span class="name">Pair the shapes</span><span class="val" id="moMatchVal"></span></div>
+          <div data-feature="morph" data-part="mchange" class="row mo-on" hidden title="Where up the wall the shape starts changing: below this it keeps the bottom's shape"><div class="lab"><label for="moFrom">Starts</label><span class="val" id="moFromVal"></span></div><input type="range" id="moFrom" min="0" max="80" step="5" value="0"></div>
+          <div data-feature="morph" data-part="mchange" class="row mo-on" hidden title="Where up the wall the change is done: above this it keeps the rim's shape"><div class="lab"><label for="moTo">Ends</label><span class="val" id="moToVal"></span></div><input type="range" id="moTo" min="20" max="100" step="5" value="100"></div>
+          <div data-feature="morph" data-part="mchange" class="lab mo-on" hidden><span class="name" title="How the bottom's points pair with the top's: corner to corner, or evenly round">Pair</span><span class="val" id="moMatchVal"></span></div>
           <div data-feature="morph" data-part="mchange" class="seg small mo-on" hidden role="radiogroup" aria-label="How the two shapes' points pair up" title="Corners: corners go to corners and dips to dips, so the wall doesn't twist on the way (best for letters and drawings). Evenly: by the share of the way round, as before">
             <input type="radio" name="moMatch" id="moCorners" value="corners" checked><label for="moCorners">Corners</label>
             <input type="radio" name="moMatch" id="moEven" value="even"><label for="moEven">Evenly</label>
           </div>
-          <div data-feature="morph" data-part="mchange" class="row mo-on" hidden title="The top shape turned against the bottom's (seen from above). Auto tries no turn first, then 20°, 45°, 90° and 180°, and keeps the smallest that prints"><div class="lab"><label for="moTurn">Turn the top shape</label><span class="val" id="moTurnVal"></span></div><input type="range" id="moTurn" min="-180" max="180" step="5" value="0"></div>
-          <div data-feature="morph" data-part="mchange" class="row mo-on" hidden><label class="check" title="Find the smallest turn that prints, whenever the shapes change"><input type="checkbox" id="moAuto" checked> Auto: the smallest turn that prints</label></div>
-          <div data-part="vshape" class="mo-shift row " title="The whole shape turns as it rises (ribs and movement with it)"><div class="lab"><label for="vaseTwist" id="vaseTwistLab">Turn the shape, bottom to rim</label><span class="val" id="vaseTwistVal"></span></div><input type="range" id="vaseTwist" min="-360" max="360" step="5" value="0"></div>
+          <div data-feature="morph" data-part="mchange" class="row mo-on" hidden title="The top shape turned against the bottom's (seen from above). Auto tries no turn first, then 20°, 45°, 90° and 180°, and keeps the smallest that prints"><div class="lab"><label for="moTurn">Turn top</label><span class="val" id="moTurnVal"></span></div><input type="range" id="moTurn" min="-180" max="180" step="5" value="0"></div>
+          <div data-feature="morph" data-part="mchange" class="row mo-on" hidden><label class="check" title="Find the smallest turn that prints, whenever the shapes change"><input type="checkbox" id="moAuto" checked> Auto turn</label></div>
+          <div data-part="vshape" class="mo-shift row " title="The whole shape turns as it rises (ribs and movement with it)"><div class="lab"><label for="vaseTwist" id="vaseTwistLab">Twist, bottom to rim</label><span class="val" id="vaseTwistVal"></span></div><input type="range" id="vaseTwist" min="-360" max="360" step="5" value="0"></div>
           <div data-part="vshape" class="mo-shift lab"><span class="name">Lean</span><span class="val" id="vaseLeanVal"></span></div>
           <div data-part="vshape" class="mo-shift row " title="How far the rim sits off the middle of the base"><div class="lab"><label for="vlSize" id="vlSizeLab">How far sideways</label><span class="val" id="vlSizeVal"></span></div><input type="range" id="vlSize" min="0" max="20" step="0.5" value="0"></div>
           <div data-part="vshape" class="mo-shift row vl-on"><div class="lab"><label for="vlDir" id="vlDirLab">Which way</label><span class="val" id="vlDirVal"></span></div><input type="range" id="vlDir" min="0" max="355" step="5" value="0"></div>
@@ -780,27 +779,26 @@
       <h2 id="h-morph">Morph <span class="hval" id="mdVal"></span></h2>
       <!-- the bottom and the top: each drawn on the canvas, or letters (the canvas's size is the piece's) -->
       <div data-part="mbottom" class="seg small md-mode" role="radiogroup" aria-label="The bottom: a drawing or letters">
-        <input type="radio" name="mdBotMode" id="mdBotDraw" value="draw" checked><label for="mdBotDraw">Draw</label>
-        <input type="radio" name="mdBotMode" id="mdBotLetters" value="letters"><label for="mdBotLetters">Letters</label>
+        <input type="radio" name="mdBotMode" id="mdBotDraw" value="draw" checked><label for="mdBotDraw" title="Draw it on the canvas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 3.5l5 5L9 20H4v-5z M13 6l5 5"/></svg>Draw</label>
+        <input type="radio" name="mdBotMode" id="mdBotLetters" value="letters"><label for="mdBotLetters" title="Letters or numbers"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19l5-14 5 14 M5 14h6 M15 13.5c1-1.5 5-2 5 1.5V19 M20 16.5c-2-1-5-.5-5 1.2s3 2 5-.2"/></svg>Letters</label>
       </div>
-      <div data-part="mbottom" class="row md-letters-bot" hidden title="Capitals and digits, ! or ?: up to 4 on a line, a / starts a second line (5 in all). They fill the canvas"><div class="lab"><label for="mdBotText">Letters</label><span class="val">fill the canvas</span></div><input type="text" id="mdBotText" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" class="mo-char mo-word"></div>
-      <div data-part="mbottom" class="md-pad-box"><canvas class="md-pad" id="mdBotPad" aria-label="The bottom: draw it here, as seen from above. The top shows faintly."></canvas></div>
-      <div data-part="mbottom" class="inline md-draw-bot"><button class="btn mini" type="button" id="mdBotUndo">Undo stroke</button><button class="btn mini" type="button" id="mdBotClear">Clear</button><span class="spacer"></span><span class="hint">the top: dashed</span></div>
+      <div data-part="mbottom" class="row md-letters-bot" hidden title="Capitals and digits, ! or ?: up to 4 on a line, a / starts a second line (5 in all). They fill the canvas"><div class="lab"><label for="mdBotText">Letters</label></div><input type="text" id="mdBotText" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" class="mo-char mo-word"></div>
+      <div data-part="mbottom" class="md-pad-box"><canvas class="md-pad" id="mdBotPad" aria-label="The bottom, seen from above: draw it here. The top shows dashed." title="The bottom, seen from above. The top shows dashed."></canvas></div>
+      <div data-part="mbottom" class="inline md-draw-bot"><button class="btn mini icon-btn" type="button" id="mdBotUndo" title="Undo the last stroke" aria-label="Undo the last stroke"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5 M4 12h11a5 5 0 0 1 0 10h-3"/></svg></button><button class="btn mini icon-btn" type="button" id="mdBotClear" title="Clear the canvas" aria-label="Clear the canvas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6M14 11v6"/></svg></button></div>
       <p data-part="mbottom" class="hint" id="mdBotMsg" role="status"></p>
       <div data-part="mtop" class="seg small md-mode" role="radiogroup" aria-label="The top: a drawing or letters">
-        <input type="radio" name="mdTopMode" id="mdTopDraw" value="draw"><label for="mdTopDraw">Draw</label>
-        <input type="radio" name="mdTopMode" id="mdTopLetters" value="letters" checked><label for="mdTopLetters">Letters</label>
+        <input type="radio" name="mdTopMode" id="mdTopDraw" value="draw"><label for="mdTopDraw" title="Draw it on the canvas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 3.5l5 5L9 20H4v-5z M13 6l5 5"/></svg>Draw</label>
+        <input type="radio" name="mdTopMode" id="mdTopLetters" value="letters" checked><label for="mdTopLetters" title="Letters or numbers"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19l5-14 5 14 M5 14h6 M15 13.5c1-1.5 5-2 5 1.5V19 M20 16.5c-2-1-5-.5-5 1.2s3 2 5-.2"/></svg>Letters</label>
       </div>
-      <div data-part="mtop" class="row md-letters-top" title="Capitals and digits, ! or ?: up to 4 on a line, a / starts a second line (5 in all). They fill the canvas"><div class="lab"><label for="mdTopText">Letters</label><span class="val">fill the canvas</span></div><input type="text" id="mdTopText" maxlength="6" value="A" autocomplete="off" autocapitalize="characters" spellcheck="false" class="mo-char mo-word"></div>
-      <div data-part="mtop" class="md-pad-box"><canvas class="md-pad" id="mdTopPad" aria-label="The top: draw it here, as seen from above. The bottom shows faintly."></canvas></div>
-      <div data-part="mtop" class="inline md-draw-top" hidden><button class="btn mini" type="button" id="mdTopUndo">Undo stroke</button><button class="btn mini" type="button" id="mdTopClear">Clear</button><span class="spacer"></span><span class="hint">the bottom: dashed</span></div>
+      <div data-part="mtop" class="row md-letters-top" title="Capitals and digits, ! or ?: up to 4 on a line, a / starts a second line (5 in all). They fill the canvas"><div class="lab"><label for="mdTopText">Letters</label></div><input type="text" id="mdTopText" maxlength="6" value="A" autocomplete="off" autocapitalize="characters" spellcheck="false" class="mo-char mo-word"></div>
+      <div data-part="mtop" class="md-pad-box"><canvas class="md-pad" id="mdTopPad" aria-label="The top, seen from above: draw it here. The bottom shows dashed." title="The top, seen from above. The bottom shows dashed."></canvas></div>
+      <div data-part="mtop" class="inline md-draw-top" hidden><button class="btn mini icon-btn" type="button" id="mdTopUndo" title="Undo the last stroke" aria-label="Undo the last stroke"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5 M4 12h11a5 5 0 0 1 0 10h-3"/></svg></button><button class="btn mini icon-btn" type="button" id="mdTopClear" title="Clear the canvas" aria-label="Clear the canvas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6M14 11v6"/></svg></button></div>
       <p data-part="mtop" class="hint" id="mdTopMsg" role="status"></p>
       <div data-part="mbottom mtop" class="row md-lettering"><div class="lab"><span class="name">Lettering</span><span class="val" id="moFontVal"></span></div></div>
       <div data-part="mbottom mtop" class="seg small md-lettering" role="radiogroup" aria-label="The letters' lettering" id="moFonts"></div>
       <label data-part="mbottom mtop" class="check md-lettering" title="Every counter filled: an O is a solid shape. Letters into letters and numbers print far better with it"><input type="checkbox" id="moSolid"> Solid letters</label>
       <div data-part="msize" class="row" title="The canvas, seen from above: what's drawn on it, and letters, are made this size (the piece is as wide as what's drawn)"><div class="lab"><label for="mdSize">Canvas</label><span class="val" id="mdSizeVal"></span></div><input type="range" id="mdSize" min="20" max="150" step="5" value="40"></div>
-      <div data-part="msize" class="row" title="How tall the morph is: the change happens over this height"><div class="lab"><label for="mdHeight">Height</label><span class="val" id="mdHeightVal"></span></div><input type="range" id="mdHeight" min="10" max="200" step="1" value="20"></div>
-      <p data-part="msize" class="hint">The walls go straight from each point of the bottom to its partner on the top.</p>
+      <div data-part="msize" class="row" title="How tall the morph is: the walls go straight from the bottom up to the top over this height"><div class="lab"><label for="mdHeight">Height</label><span class="val" id="mdHeightVal"></span></div><input type="range" id="mdHeight" min="10" max="200" step="1" value="20"></div>
     </section>
     <section class="card art-only art-picture" aria-labelledby="h-prep">
       <h2 id="h-prep">Image prep <span id="prepVal">off</span></h2>
@@ -1091,74 +1089,74 @@
 </div>
 
 <!-- the engine, part by part (source/engine/core.js lists them and what each holds; test E25 checks this list) -->
-<script src="00-util.js?v=v191"></script>
-<script src="01-image.js?v=v191"></script>
-<script src="02-lines.js?v=v191"></script>
-<script src="03-text.js?v=v191"></script>
-<script src="04-walk.js?v=v191"></script>
-<script src="05-fill.js?v=v191"></script>
-<script src="06-fourier.js?v=v191"></script>
-<script src="07-measure.js?v=v191"></script>
-<script src="08-shape.js?v=v191"></script>
-<script src="09-plate.js?v=v191"></script>
-<script src="10-export.js?v=v191"></script>
-<script src="11-stages.js?v=v191"></script>
-<script src="12-models.js?v=v191"></script>
-<script src="13-patterns.js?v=v191"></script>
-<script src="14-photo.js?v=v191"></script>
-<script src="15-cutout.js?v=v191"></script>
-<script src="16-molecule.js?v=v191"></script>
-<script src="17-vase.js?v=v191"></script>
-<script src="18-ties.js?v=v191"></script>
-<script src="19-relief.js?v=v191"></script>
-<script src="20-morph.js?v=v191"></script>
-<script src="core.js?v=v191"></script>
-<script src="fonts.js?v=v191"></script>
-<script src="morph-fonts.js?v=v191"></script>
-<script src="settings.js?v=v191"></script>
-<script src="js/state.js?v=v191"></script>
-<script src="js/ui.js?v=v191"></script>
-<script src="js/config.js?v=v191"></script>
-<script src="js/engine-bridge.js?v=v191"></script>
-<script src="js/source.js?v=v191"></script>
-<script src="js/pipeline.js?v=v191"></script>
-<script src="js/preview.js?v=v191"></script>
-<script src="js/tools.js?v=v191"></script>
-<script src="js/art.js?v=v191"></script>
-<script>feature("patterns", "features/patterns/patterns.js?v=v191");</script>
-<script src="js/readouts.js?v=v191"></script>
-<script src="js/controls.js?v=v191"></script>
-<script>feature("levels", "features/levels/levels.js?v=v191");</script>
-<script>feature("cutout", "features/cutout/cutout.js?v=v191");</script>
-<script src="js/export.js?v=v191"></script>
-<script>feature("optimize", "features/optimize/optimize.js?v=v191");</script>
-<script>feature("pieces", "features/pieces/pieces.js?v=v191");</script>
-<script>feature("ties", "features/ties/ties.js?v=v191");</script>
-<script src="js/views.js?v=v191"></script>
-<script src="js/zoom.js?v=v191"></script>
-<script src="js/layers.js?v=v191"></script>
-<script>feature("testprint", "features/testprint/testprint.js?v=v191");</script>
-<script>feature("matrix", "features/matrix/matrix.js?v=v191");</script>
-<script>feature("plotter", "features/plotter/plot.js?v=v191");</script>
-<script src="js/workflow.js?v=v191"></script>
-<script>feature("molecule", "features/molecule/molecule.js?v=v191");</script>
-<script>feature("molecule", "features/molecule/moleditor.js?v=v191");</script>
-<script>feature("patterns", "features/patterns/pathpad.js?v=v191");</script>
-<script>feature("camera", "features/camera/camera.js?v=v191");</script>
-<script src="js/steppers.js?v=v191"></script>
-<script src="js/scroll.js?v=v191"></script>
-<script>feature("model", "features/model/sample-skull.js?v=v191");</script>
-<script>feature("model", "features/model/model.js?v=v191");</script>
-<script>feature("vase", "features/vase/vase.js?v=v191");</script>
-<script>feature("relief", "features/relief/relief.js?v=v191");</script>
-<script>feature("morph", "features/morph/morph.js?v=v191");</script>
-<script src="js/history.js?v=v191"></script>
-<script src="js/map.js?v=v191"></script>
-<script>feature("dims", "features/dims/dims.js?v=v191");</script>
-<script src="js/showall.js?v=v191"></script>
-<script src="js/main.js?v=v191"></script>
-<script src="js/parts.js?v=v191"></script>
-<script src="js/agent.js?v=v191"></script>
+<script src="00-util.js?v=v192"></script>
+<script src="01-image.js?v=v192"></script>
+<script src="02-lines.js?v=v192"></script>
+<script src="03-text.js?v=v192"></script>
+<script src="04-walk.js?v=v192"></script>
+<script src="05-fill.js?v=v192"></script>
+<script src="06-fourier.js?v=v192"></script>
+<script src="07-measure.js?v=v192"></script>
+<script src="08-shape.js?v=v192"></script>
+<script src="09-plate.js?v=v192"></script>
+<script src="10-export.js?v=v192"></script>
+<script src="11-stages.js?v=v192"></script>
+<script src="12-models.js?v=v192"></script>
+<script src="13-patterns.js?v=v192"></script>
+<script src="14-photo.js?v=v192"></script>
+<script src="15-cutout.js?v=v192"></script>
+<script src="16-molecule.js?v=v192"></script>
+<script src="17-vase.js?v=v192"></script>
+<script src="18-ties.js?v=v192"></script>
+<script src="19-relief.js?v=v192"></script>
+<script src="20-morph.js?v=v192"></script>
+<script src="core.js?v=v192"></script>
+<script src="fonts.js?v=v192"></script>
+<script src="morph-fonts.js?v=v192"></script>
+<script src="settings.js?v=v192"></script>
+<script src="js/state.js?v=v192"></script>
+<script src="js/ui.js?v=v192"></script>
+<script src="js/config.js?v=v192"></script>
+<script src="js/engine-bridge.js?v=v192"></script>
+<script src="js/source.js?v=v192"></script>
+<script src="js/pipeline.js?v=v192"></script>
+<script src="js/preview.js?v=v192"></script>
+<script src="js/tools.js?v=v192"></script>
+<script src="js/art.js?v=v192"></script>
+<script>feature("patterns", "features/patterns/patterns.js?v=v192");</script>
+<script src="js/readouts.js?v=v192"></script>
+<script src="js/controls.js?v=v192"></script>
+<script>feature("levels", "features/levels/levels.js?v=v192");</script>
+<script>feature("cutout", "features/cutout/cutout.js?v=v192");</script>
+<script src="js/export.js?v=v192"></script>
+<script>feature("optimize", "features/optimize/optimize.js?v=v192");</script>
+<script>feature("pieces", "features/pieces/pieces.js?v=v192");</script>
+<script>feature("ties", "features/ties/ties.js?v=v192");</script>
+<script src="js/views.js?v=v192"></script>
+<script src="js/zoom.js?v=v192"></script>
+<script src="js/layers.js?v=v192"></script>
+<script>feature("testprint", "features/testprint/testprint.js?v=v192");</script>
+<script>feature("matrix", "features/matrix/matrix.js?v=v192");</script>
+<script>feature("plotter", "features/plotter/plot.js?v=v192");</script>
+<script src="js/workflow.js?v=v192"></script>
+<script>feature("molecule", "features/molecule/molecule.js?v=v192");</script>
+<script>feature("molecule", "features/molecule/moleditor.js?v=v192");</script>
+<script>feature("patterns", "features/patterns/pathpad.js?v=v192");</script>
+<script>feature("camera", "features/camera/camera.js?v=v192");</script>
+<script src="js/steppers.js?v=v192"></script>
+<script src="js/scroll.js?v=v192"></script>
+<script>feature("model", "features/model/sample-skull.js?v=v192");</script>
+<script>feature("model", "features/model/model.js?v=v192");</script>
+<script>feature("vase", "features/vase/vase.js?v=v192");</script>
+<script>feature("relief", "features/relief/relief.js?v=v192");</script>
+<script>feature("morph", "features/morph/morph.js?v=v192");</script>
+<script src="js/history.js?v=v192"></script>
+<script src="js/map.js?v=v192"></script>
+<script>feature("dims", "features/dims/dims.js?v=v192");</script>
+<script src="js/showall.js?v=v192"></script>
+<script src="js/main.js?v=v192"></script>
+<script src="js/parts.js?v=v192"></script>
+<script src="js/agent.js?v=v192"></script>
 
 </body>
 </html>

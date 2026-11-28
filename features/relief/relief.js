@@ -356,7 +356,7 @@ on("vaseLabelled", (V) => {
     what = { picture: "picture", text: "text", pattern: "pattern" }[src.kind] || "picture";
   box.dataset.rlstyle = Hs.style;
   box.dataset.rlstrokes = src.strokes ? "1" : "0";
-  $("mfVase").nextElementSibling.textContent = "A relief";
+  ($("mfVase").nextElementSibling.querySelector("span") || $("mfVase").nextElementSibling).textContent = "A relief";
   if ($("mfVase").checked && st.model && st.model.vase) $("inputVal").textContent = st.model.name || "";
   $("vaseTexVal").textContent =
     `the ${what}, ${T.dir === "both" ? `${fmt(T.depth / 2, 1)} mm in and out` : `${fmt(T.depth, 1)} mm ${T.dir === "in" ? "in" : "out"}`}, ${

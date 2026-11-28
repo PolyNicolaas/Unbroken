@@ -255,6 +255,8 @@ const MAP_ICONS = {
   printer: "M8 3h8v5l-2.5 3h-3L8 8z M12 11v3 M4 20h16 M7 17h10",
   plotter: "M15.5 3.5l5 5L9 20H4v-5z M13 6l5 5",
   back: "M15 5l-7 7 7 7",
+  relief: "M4 20h16V7l-8-4-8 4z M7 16c1.5-3 3-4 5-1s3.5 2 5-1", // (a wall with a raised picture on it)
+  morph: "M5 20h14M7 20c0-4 2-6 2-9M17 20c0-4-2-6-2-9M8 3h8l-2 8h-4z",
   dot: "M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8",
 };
 const mapSvg = (name) =>
@@ -643,7 +645,7 @@ function mapTray(on) {
     const head = document.createElement("div");
     head.className = "map-tray-head";
     head.innerHTML =
-      '<h2>Start from</h2><span class="hint">an example: one tap starts from it; everything stays editable</span><button type="button" class="map-tray-x" aria-label="Close">×</button>';
+      '<h2>Examples</h2><button type="button" class="map-tray-x" aria-label="Close">×</button>';
     head.querySelector("button").addEventListener("click", () => {
       mapTray(false);
       mapShut = mapTrayWasShut;
@@ -653,7 +655,7 @@ function mapTray(on) {
     const own = document.createElement("div");
     own.className = "map-tray-own";
     own.innerHTML =
-      '<button type="button" class="btn" id="trayFile">Open a file…</button><span class="hint">a picture, a photo, an STL model or a saved design</span><span class="spacer"></span><button type="button" class="btn" id="startOver" title="A clean start: the design, its picture and every change are cleared (save it first from File)">Start over</button>';
+      '<button type="button" class="btn" id="trayFile" title="A picture, a photo, an STL model or a saved design">Open a file…</button><span class="spacer"></span><button type="button" class="btn" id="startOver" title="A clean start: the design, its picture and every change are cleared (save it first from File)">Start over</button>';
     own.querySelector("#trayFile").addEventListener("click", () => {
       mapTray(false);
       $("anyFile").click();
@@ -671,7 +673,8 @@ function mapTray(on) {
         group = g;
         const hd = document.createElement("h3");
         hd.className = "map-tray-group";
-        hd.innerHTML = g === "3d" ? "<b>3D</b> a full shape" : "<b>2D · 2.5D</b> a line: plot it, or print it in layers";
+        hd.innerHTML = g === "3d" ? "<b>3D</b>" : "<b>2D · 2.5D</b>";
+        hd.title = g === "3d" ? "A full shape" : "A line: plot it, or print it in layers";
         grid.appendChild(hd);
       }
       const b = document.createElement("button");
@@ -681,6 +684,7 @@ function mapTray(on) {
       b.innerHTML = "<b></b><span></span>";
       b.querySelector("b").textContent = name;
       b.querySelector("span").textContent = what;
+      b.title = `${name}: ${what}`; // (what it is: the tooltip; the tile says its name)
       b.addEventListener("click", () => {
         useExample(key);
         recordSoon();

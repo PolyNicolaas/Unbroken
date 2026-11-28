@@ -901,7 +901,7 @@ function morphParts() {
   document.querySelectorAll("#vaseBox .mo-shift").forEach((el) => set(el, m ? "mchange" : "vshape"));
   // (reached through their controls: the rows are the model's and the vase's)
   set($("hlPreview").closest("[data-part]"), m ? "whole" : "vprofile");
-  $("vaseTwist").closest(".row").querySelector(".lab label").textContent = m ? "Twist as it rises" : "Turn the shape, bottom to rim";
+  $("vaseTwist").closest(".row").querySelector(".lab label").textContent = m ? "Twist" : "Twist, bottom to rim";
   // (a tool open now: shown or put away as its part says, as map.js does on opening it)
   const N = typeof mapOpenId !== "undefined" && mapOpenId && MAP_NODES[mapOpenId];
   if (N) for (const el of moves) el.classList.toggle("part-off", !!N.part && !el.dataset.part.split(" ").includes(N.part));
@@ -948,7 +948,11 @@ on("vaseLabelled", () => morphLabels());
 on("ready", (L, add) => {
   if (!L.vase || !(st.model && st.model.vase && st.model.vase.planTop)) return;
   const v = morphVerdict();
-  if (v) add(v.cls, `Morph: ${v.text}`, "h-model");
+  // (short: the whole verdict is in Change)
+  if (v) {
+    const t = +(st.model.vase.planTop.turn || 0);
+    add(v.cls, v.cls === "ok" ? `Morph: Prints${t ? `, turned ${t}°` : ""}` : `Morph: ${v.text}`, "h-model");
+  }
   const M = L.morph,
     d = morphD();
   if (M && M.closest < 0.9 * d)
