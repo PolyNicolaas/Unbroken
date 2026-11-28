@@ -78,6 +78,11 @@ module.exports = {
       await page.click(".dims-menu button:has-text('A new vase')");
       await A.idle(page, 3000);
       await page.click('.dims-chip[data-dim="2d"]');
+      await A.idle(page, 300);
+      // (from 3D, 2D asks: Draw this view, or back to the line)
+      o.menu2 = await page.$$eval(".dims-menu button b", (bs) => bs.map((b) => b.textContent));
+      checks.push(check("2D from 3D asks: Draw this view, or back to the picture", +(o.menu2.join() === "Draw this view,Back to your picture"), "==", 1));
+      await page.click(".dims-menu button:has-text('Back to your')");
       await A.idle(page, 3000);
       o.d2b = { dim: await dim(), kind: await page.evaluate(() => st.art.kind) };
       checks.push(check("2D from 3D: the picture, plotted", +(o.d2b.dim === "2d" && o.d2b.kind === "picture"), "==", 1));

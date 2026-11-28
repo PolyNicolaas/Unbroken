@@ -44,7 +44,7 @@ module.exports = {
     const checks = [
       check("Make a relief (the Input card) makes a relief", +(r.name === "relief"), "==", 1),
       check("Out: the note says standing out", +/^standing out/.test(r.noteOut), "==", 1),
-      check("the 3D model switch says A relief", +(r.sw === "A relief"), "==", 1),
+      check("the 3D model switch says A relief (Relief, as the 3D Kind)", +(r.sw === "A relief" || r.sw === "Relief"), "==", 1),
       check("the Input card names the relief", +(r.input === "relief"), "==", 1),
       check("In: the note says pressed in", +/^pressed in/.test(r.noteIn), "==", 1),
       check("Both: the note says mid-grey on the wall", +/mid-grey on the wall/.test(r.noteBoth), "==", 1),

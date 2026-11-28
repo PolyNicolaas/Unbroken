@@ -157,8 +157,14 @@ The rail filter is the `off()` each tool already has (v183), plus the tool's dim
 - v186: the 3D chip opens the menu in 3D too; the print's width comes back the same after 3D or the plotter.
 - v187 (Nicolaas: "instead of putting the D in the header, put them in the tool bar"): the D's are their own group at
   the top of the tool rail, above the tools; the 3D menu opens beside it. The header keeps the name and the print's name.
-- Not yet: Draw this view (3D → 2D), Examples grouped by D, Infill and Base only in 2.5D, a Kind control in place of
-  the 3D model tile.
+- v188 (Nicolaas: letter to letter, numbers, and the rest of the list; not M2):
+  - 2D from 3D asks: Draw this view, or back to your line (when there was one).
+  - The model card is Kind: Vase (Relief), Morph, STL file. Examples grouped: the lines (2D · 2.5D), then 3D.
+  - The chosen D's tooltip says what the design is. A morph's verdict counts cartridges past one.
+  - Infill and Base stay with each kind (a vase's Base is its floor; an STL uses Infill and Walls): the plan's "only in
+    2.5D" would have taken away things that work. 2.5D already starts at one layer. The dimension is worked out from
+    the saved design (its output and art), so a saved design opens in its D with nothing new in the file.
+  - Letters and numbers at both ends of a morph: see §7, Letters and numbers.
 - Tests: A83; A12, A60 and A63 click the chips (lib/app.js maps the old output radios to them).
 
 ---
@@ -283,3 +289,21 @@ So two touching lines with solid letters take **5 letters** (one line: 4). 6 fai
   (`UNB.MORPH_PATTERNS`). The end a pattern is at is made at least its width (40–72 mm) so its channels print.
 - The check's time budget grows with the morph (20 s at 20 mm, up to 3 minutes).
 - Labyrinth left out: it didn't morph into anything but itself at 125 mm.
+
+### Letters and numbers (v188, 28 November 2026)
+
+Trials: `source/bench/morph-trial/fonts/l2l.js` and `l2l-wide.js` (20 mm letters, 20 mm tall unless said).
+
+| | Chocolate | Grand | Swirl |
+|---|---|---|---|
+| Each character into the next (A→B … Z→0 … 9→A, 36) | 36 | 36 | 35 (Z→0 needs 30 mm) |
+| The same, solid | 36 | 36 | 36 |
+| Every digit into every other (90), solid | 90 | 90 | 90 |
+| The same, not solid | 77 (most to or from 6: 140–310 mm) | 90 | 86 (2→6, 3→6, 9→6: 25–35 mm; 3→0: 238) |
+| 60 random letter pairs, solid | 60 | 59 (G→W) | 59 (G→W) |
+| The same, not solid | 59 (Q→P) | 57 (Q→P, O→S, S→G) | 59 (Q→P) |
+| Two-digit numbers (18→19, 29→30, 99→00 …, 10), solid, 60 mm tall | 10 | 10 | 10 |
+| Every digit from a pebble, a heart, a square, a star | all | all | all |
+
+Two-digit numbers need Solid letters (not solid, Chocolate: 6 of 10; 29→30 needs 523 mm). So: **Solid letters for
+numbers**, and the failing verdict says so.

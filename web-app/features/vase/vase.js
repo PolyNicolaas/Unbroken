@@ -825,7 +825,7 @@ $("mfStl").addEventListener("change", () => {
 new ResizeObserver(() => vaseDraw()).observe($("vaseProfile"));
 onPrintSettings(() => vaseHint()); // state.js: the needle changes what a bead holds
 
-addExample(120, "wavyvase", "Wavy vase", "a vase made here: profile, texture, movement", () => vaseExample(), true);
+addExample(120, "wavyvase", "Wavy vase", "a vase made here: profile, texture, movement", () => vaseExample(), true, "3d");
 
 // on the map: a vase's parts are chips under Art; each opens the 3D model card at its part
 addMapNode("vprofile", {

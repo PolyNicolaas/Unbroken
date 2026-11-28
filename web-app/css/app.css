@@ -774,8 +774,14 @@ body[data-dims="1"] header .map-top { display: none; }
 .dims-chip[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
 .dims-chip[aria-pressed="true"] small { color: var(--accent); }
 .dims-chip:disabled { opacity: 0.4; cursor: default; }
+.map-tray-group { grid-column: 1 / -1; margin: 6px 2px 0; font: 500 calc(12px * var(--text))/1.3 var(--font-body); color: var(--muted); }
+.map-tray-group b { font-weight: 700; color: var(--ink); margin-right: 6px; }
 /* (on a landscape iPad the busiest rail, a morph's, needs the room: the names only, what each is on the tooltip) */
-@media (max-height: 880px) { .dims-chip { min-height: 32px; } .dims-chip small { display: none; } }
+@media (max-height: 880px) {
+  .dims-chip { min-height: 32px; } .dims-chip small { display: none; }
+  /* (and the tools a little shorter: a picture's rail, Layers included, still reaches Print… at the foot) */
+  body[data-dims="1"] :is(.map-node, .map-go, .map-back) { min-height: 46px; padding-top: 4px; padding-bottom: 4px; }
+}
 .dims-menu { position: fixed; z-index: 60; min-width: 300px; background: var(--surface); border: 1px solid var(--rule); border-radius: calc(10px * var(--corner)); box-shadow: 0 10px 30px rgba(0,0,0,0.14); padding: 6px; display: flex; flex-direction: column; }
 .dims-menu button { text-align: left; border: 0; background: none; padding: 8px 10px; border-radius: calc(6px * var(--corner)); cursor: pointer; color: var(--ink); display: flex; flex-direction: column; gap: 2px; }
 .dims-menu button:hover, .dims-menu button:focus-visible { background: color-mix(in srgb, var(--accent) 12%, transparent); outline: none; }

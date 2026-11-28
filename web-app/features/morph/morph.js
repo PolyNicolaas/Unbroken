@@ -31,9 +31,9 @@ let morphLastTop = null; // the traced line last at the top ({ loop, exact, from
 // in use: the 3D model input, a vase with a shape at the top
 const morphOn = () => !!(st.art.kind === "model" && st.model && st.model.vase && st.model.vase.planTop);
 on("artKind", () => (morphOn() ? { kind: "morph", cap: "Morph" } : null));
-// its name (the print's name until one is typed, the file's, the preview's label): "morph A", or "morph"
+// its name (the print's name until one is typed, the file's, the preview's label): "morph A", "morph A to B", or "morph"
 on("vaseName", (V) =>
-  V.planTop ? (V.planTop.letter ? `morph ${V.planTop.letter}` : V.planTop.shape ? `morph ${morphShapeName(V.planTop.shape).toLowerCase()}` : "morph") : null
+  V.planTop ? (V.planTop.letter ? (V.plan && V.plan.letter ? `morph ${V.plan.letter} to ${V.planTop.letter}` : `morph ${V.planTop.letter}`) : V.planTop.shape ? `morph ${morphShapeName(V.planTop.shape).toLowerCase()}` : "morph") : null
 );
 // the vase's top-shape rows are the morph's Top (a vase's Shape tool then has only the shape from above)
 {
@@ -156,7 +156,7 @@ function morphLetterPlan(ch, cap, font = morphFont, solid = morphSolid) {
   const O = UNB.vaseLineLoop(L.x, L.y);
   return O ? { loop: O.loop, reach: O.reach } : null;
 }
-// letters typed: capitals, ! and ?, up to UNB.MORPH_MAX on one line; a "/" starts a second line (touching the first),
+// letters typed: capitals, digits, ! and ?, up to UNB.MORPH_MAX on one line; a "/" starts a second line (touching the first),
 // then up to UNB.MORPH_MAX2 in all (what else is typed is left out)
 function morphChars(v) {
   let out = "",
@@ -179,7 +179,7 @@ function morphUseLetter(ch0) {
   const ch = morphText(ch0),
     msg = $("moMsg");
   if (!ch) {
-    msg.textContent = `Up to ${UNB.MORPH_MAX} capitals, ! or ? on a line, or ${UNB.MORPH_MAX2} over two (type some).`;
+    msg.textContent = `Up to ${UNB.MORPH_MAX} capitals, digits, ! or ? on a line, or ${UNB.MORPH_MAX2} over two (type some).`;
     msg.className = "hint warn";
     return false;
   }
@@ -751,7 +751,10 @@ function morphVerdict() {
 function morphWordTip(V) {
   const Q = V.planTop,
     P = V.plan;
-  if (!(Q && Q.letter && Q.letter.replace("/", "").length > 1)) return "";
+  if (!(Q && Q.letter)) return "";
+  // letters at both ends (letter to letter, word to word, 29 → 30): open counters are what stop them
+  if (P.letter && !Q.solid) return " Letters and numbers into each other print far better with Solid letters (Top).";
+  if (Q.letter.replace("/", "").length < 2) return "";
   if (P.kind === "drawing" && (P.letter || ["heart", "star", "pebble"].includes(P.shape) || (P.shape || "").startsWith("p:"))) return "";
   return " Words print far better out of a heart, a star or a pebble (Bottom), or with Solid letters.";
 }
@@ -801,6 +804,37 @@ function morphChip(cls, text) {
   c.className = `mo-chip ${cls}`;
 }
 $("moChip").addEventListener("click", () => mapOpen("mchange"));
+// (the verdict and From above are the morph's: gone when the art is something else, a drawing of its view say)
+new MutationObserver(() => {
+  if (morphOn()) return;
+  $("moChip").hidden = true;
+  $("moAbove").hidden = true;
+}).observe(document.body, { attributes: true, attributeFilter: ["data-src", "data-dim"] });
+// a big morph (125 mm tall) takes more chocolate than a cartridge holds: the verdict says how many, as it's designed
+// (the Print screen's ready list says it too)
+function morphCarts() {
+  const c = typeof cartridgeUse === "function" ? cartridgeUse() : null;
+  if (c && c.per > 0) return c.per + c.purge <= c.V ? "" : ` · needs ${Math.ceil((c.per + c.purge) / c.V)} cartridges`;
+  // (on the design screen the layers aren't made yet: the preview's laps, their average length × the height × the
+  // bead's width, is the chocolate within a few per cent)
+  const M = st.model,
+    R = M && M.rows,
+    V = ((CFG.printer && CFG.printer.cartridgeVolume) || 50) * 1000;
+  if (!R || !R.length || !(M.heightMM > 0)) return "";
+  let len = 0;
+  for (const q of R) for (let i = 0; i < q.x.length; i++) {
+    const j = (i + 1) % q.x.length;
+    len += Math.hypot(q.x[j] - q.x[i], q.y[j] - q.y[i]);
+  }
+  const ml = (len / R.length) * M.heightMM * lineWidthMM();
+  return ml <= V ? "" : ` · needs ${Math.ceil(ml / V)} cartridges`;
+}
+// (the layers come after the check: when the chocolate's worked out again, the verdict follows)
+if ($("cartHint"))
+  new MutationObserver(() => {
+    const c = $("moChip");
+    if (c && !c.hidden && /^✓ Prints/.test(c.textContent)) c.textContent = "✓ Prints" + morphCarts();
+  }).observe($("cartHint"), { childList: true, characterData: true, subtree: true, attributes: true });
 
 // ---------- the panel ----------
 function morphLabels() {
@@ -876,7 +910,7 @@ function morphLabels() {
   if (v) {
     msg.textContent = v.text;
     msg.className = v.cls === "ok" ? "hint verdict ok" : "hint verdict warn";
-    morphChip(v.cls, v.cls === "ok" ? "✓ Prints" : `Too short: about ${morphRes.r.needH} mm would print`);
+    morphChip(v.cls, v.cls === "ok" ? "✓ Prints" + morphCarts() : `Too short: about ${morphRes.r.needH} mm would print`);
   } else if (!on) msg.textContent = "";
   if (!morphOn()) morphChip(null);
   $("moFlip").hidden = !(v && v.flip);

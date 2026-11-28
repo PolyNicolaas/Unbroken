@@ -182,7 +182,9 @@ Everything comes in through the **Art** tab, the first of four (Art, Trace, 2D, 
 - **2D · 2.5D · 3D** (`web-app/features/dims/dims.js`, plan in `docs/DIMENSIONS-PLAN.md`): the three buttons at the
   top of the tool rail say what the work is: 2D a line for a pen plotter, 2.5D the line in layers for a printer (one layer included), 3D a
   full shape. 3D opens one menu (a vase, morph or relief from the line, a new vase or morph, an STL, the skull cup);
-  going back brings the line back at its own size. `?off=dims` gives back the For chips. Test A83.
+  going back brings the line back at its own size; 2D from 3D is Draw this view (or back to the line). The
+  morph takes letters and numbers at both ends (A into B, 29 into 30 with Solid letters). `?off=dims` gives back the For
+  chips. Tests A83, A84, E71.
 - **A morph** (`web-app/features/morph/morph.js`, engine `20-morph.js`; trials and reasons in `docs/MORPH-PLAN.md`): a
   shape at the bottom that changes into a letter (or another shape) at the top as the wall rises. It's its own design:
   **Make a morph** on the 3D model card (a letter on top of the vase in use, 20 mm tall, no texture or movement), or

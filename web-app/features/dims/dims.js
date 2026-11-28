@@ -20,6 +20,7 @@ const DIMS = [
 ];
 let dimsLast2D = "picture"; // the line's source to come back to from 3D
 const dimsNow = () => (OUTPUTS.plot && outputNow() === "plot" ? "2d" : st.art.kind === "model" ? "3d" : "2.5d");
+let dimsSayTimer = 0; // (the tooltip saying what the design is: dimsSaySoon)
 const dimsSay = (k) => (DIMS.find((D) => D.key === k) || DIMS[1]).cap;
 
 // ---------- the header ----------
@@ -59,6 +60,7 @@ function dimsUI() {
   document.body.dataset.dim = now;
   if (st.art.kind !== "model") dimsLast2D = st.art.kind;
   dimsBar.querySelectorAll(".dims-chip").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.dim === now)));
+  dimsSaySoon();
 }
 on("artUI", dimsUI);
 document.querySelectorAll('input[name="artFor"]').forEach((r) => r.addEventListener("change", dimsUI));
@@ -92,20 +94,47 @@ async function dimsSizeBack() {
   for (let i = 0; i < 60; i++) {
     await new Promise((r) => setTimeout(r, 250));
     if (dimsPrintW !== want || st.art.kind === "model" || (OUTPUTS.plot && outputNow() === "plot")) return; // (moved on)
-    if (st.final !== was && !$("chip").classList.contains("busy")) return set();
+    if (st.final !== was && !$("chip").classList.contains("busy")) {
+      // (part of going back to 2.5D, not a change of its own: one Undo takes both back)
+      const pending = recTimer;
+      set();
+      if (!pending && typeof amendHistory === "function") {
+        clearTimeout(recTimer);
+        recTimer = null;
+        setTimeout(amendHistory, 0);
+      }
+      return;
+    }
   }
+}
+let dimsChoosing = false;
+// Draw this view (the model tool's button): the drawing becomes the picture; done once the art is no longer the model
+async function dimsDrawView() {
+  $("drawView").click();
+  for (let i = 0; i < 300 && st.art.kind === "model"; i++) await new Promise((r) => setTimeout(r, 100));
 }
 function dimsGo(key, chip) {
   const now = dimsNow();
-  const wasOpen = !!dimsMenuEl;
+  const wasFor = dimsMenuEl ? dimsMenuEl.dataset.for : "";
   dimsMenu(false);
   // 3D opens the menu, in 3D too (it's how to start another full shape); a second tap closes it
   if (key === "3d") {
-    if (wasOpen) return;
+    if (wasFor === "3d") return;
     if (now !== "3d") dimsPrintW = (OUTPUTS.plot && outputNow() === "plot") ? dimsPrintW : +$("outW").value || dimsPrintW;
     return dimsMenu(true, chip);
   }
   if (key === now) return;
+  // 3D → 2D: a line drawing of the view (Draw this view), or back to the line you had
+  if (now === "3d" && key === "2d" && wasFor === "2d") return; // (a second tap closes it)
+  if (now === "3d" && key === "2d" && !dimsChoosing && st.model && st.model.om && $("drawView")) {
+    const back = { picture: "picture", text: "lettering", pattern: "pattern", molecule: "molecule" }[dimsLast2D] || "picture";
+    // (back only when there was a line before 3D: an example or STL opened straight into 3D has none)
+    const had = dimsLast2D !== "picture" || !!st.art.picture;
+    return dimsMenu(true, chip, [
+      ["Draw this view", "Its outlines and folds as the 3D preview shows them, as one line (turn the preview first)", () => dimsDrawView(), "plot"],
+      had && [`Back to your ${back}`, "The line you had before 3D", () => ((dimsChoosing = true), dimsGo("2d", chip), (dimsChoosing = false)), "plot"],
+    ].filter(Boolean));
+  }
   if (now === "3d") {
     artUse(dimsLast2D || "picture"); // (back to the line's source, as it was)
     if (key === "2.5d") setTimeout(dimsSizeBack, 0);
@@ -135,7 +164,7 @@ async function dimsWithLine(go) {
   }
   go(); // (the button says why when there's still no line)
 }
-function dimsMenu(open, chip) {
+function dimsMenu(open, chip, own) {
   if (dimsMenuEl) {
     dimsMenuEl.remove();
     dimsMenuEl = null;
@@ -144,6 +173,7 @@ function dimsMenu(open, chip) {
   const m = document.createElement("div");
   m.className = "dims-menu";
   m.setAttribute("role", "menu");
+  m.dataset.for = own ? "2d" : "3d";
   const src = dimsSource() ? { picture: "picture", text: "text", pattern: "pattern", molecule: "molecule" }[st.art.kind] || "drawing" : "";
   const items = [];
   // from what's here: the line (vase, morph) and the source (relief)
@@ -157,14 +187,17 @@ function dimsMenu(open, chip) {
   // new
   if ($("mfVase")) items.push(["A new vase", "A profile, a shape, a texture", () => dimsModel("mfVase")]);
   if ($("mfMorph")) items.push(["A new morph", "A shape that changes into letters as it rises", () => dimsModel("mfMorph")]);
+  if ($("mfMorph") && $("moBotLetters"))
+    items.push(["One letter into another", "A at the bottom, B at the top (type your own: letters or numbers)", () => dimsLetters("A", "B")]);
   items.push(["An STL file…", "A 3D model, sliced and traced layer by layer", () => (dimsModel("mfStl"), $("anyFile").click())]);
   items.push(["The sample skull cup", "An STL to try", () => useExample("skull")]);
+  if (own) items.splice(0, items.length, ...own);
   for (const it of items) {
     if (!it) {
       m.append(Object.assign(document.createElement("hr"), { className: "dims-sep" }));
       continue;
     }
-    const [cap, what, go] = it,
+    const [cap, what, go, out] = it,
       b = document.createElement("button");
     b.type = "button";
     b.setAttribute("role", "menuitem");
@@ -174,7 +207,7 @@ function dimsMenu(open, chip) {
     b.addEventListener("click", async () => {
       dimsMenu(false);
       await go();
-      dimsOutput("print");
+      dimsOutput(out || "print", true);
       dimsUI();
       recordSoon();
       setTimeout(() => {
@@ -193,6 +226,19 @@ function dimsMenu(open, chip) {
   m.querySelector("button").focus();
 }
 // a new model of a kind: the 3D model input, its kind picked
+// a morph from one letter (or number) into another: the top's Letters, then the bottom's (at the top's size)
+async function dimsLetters(a, b) {
+  dimsModel("mfMorph");
+  const type = (id, v) => {
+    $(id).value = v;
+    $(id).dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  // (the morph is made a moment after it's picked: wait for it)
+  for (let i = 0; i < 80 && !(typeof morphOn === "function" && morphOn()); i++) await new Promise((r) => setTimeout(r, 100));
+  type("moLetter", b);
+  await new Promise((r) => setTimeout(r, 50));
+  type("moBotLetters", a);
+}
 function dimsModel(id) {
   artUse("model");
   const r = $(id);
@@ -210,3 +256,57 @@ document.addEventListener("keydown", (e) => {
 
 // what it is, for other parts (the examples tray)
 on("dimNow", () => dimsNow());
+
+// ---------- 3D: the Kind ----------
+// The 3D model card is the Kind of full shape: Vase (or Relief, when the vase carries one), Morph, STL file, in that
+// order, with short names (the card said "3D model: An STL file · Make a vase · Make a morph").
+(function dimsKindCard() {
+  const h = document.querySelector("#h-model"), // (the model card's heading: the card is the model feature's, not this one's)
+    vase = $("mfVase") && $("mfVase").nextElementSibling,
+    morph = $("mfMorph") && $("mfMorph").nextElementSibling,
+    stl = $("mfStl") && $("mfStl").nextElementSibling;
+  if (!h || !vase || !stl) return;
+  h.textContent = "Kind";
+  const names = { "Make a vase": "Vase", "A relief": "Relief", "Make a morph": "Morph", "An STL file": "STL file" };
+  const rename = (L) => {
+    const t = names[L.textContent];
+    if (t && L.textContent !== t) L.textContent = t;
+  };
+  for (const L of [vase, morph, stl].filter(Boolean)) {
+    rename(L);
+    new MutationObserver(() => rename(L)).observe(L, { childList: true, characterData: true, subtree: true });
+  }
+  // (the STL file last: making one comes first)
+  stl.parentNode.append($("mfStl"), stl);
+})();
+
+
+// the 3D examples: one letter into another (next to the skull cup and the wavy vase)
+addExample(130, "letters", "A into B", "a morph: one letter into another", () => dimsLetters("A", "B"), true, "3d");
+
+// What the design is, in words, on the chosen D (its tooltip, and what a screen reader says):
+// "2.5D: a line in layers · printer. Now: a picture, 1 layer: no base · 0.30 mm each"
+function dimsSaySoon() {
+  clearTimeout(dimsSayTimer);
+  dimsSayTimer = setTimeout(dimsTell, 300);
+}
+function dimsTell() {
+  const now = dimsNow(),
+    D = DIMS.find((x) => x.key === now),
+    b = dimsBar.querySelector(`[data-dim="${now}"]`);
+  if (!D || !b) return;
+  const name = st.art.kind === "model" ? (st.model && st.model.name) || "a 3D model" : { picture: "a picture", text: "lettering", pattern: "a pattern", molecule: "a molecule" }[st.art.kind] || "a drawing",
+    layers = now === "2.5d" && $("layerCount") ? $("layerCount").textContent.trim() : "",
+    page = now === "2d" && $("pageHint") ? $("pageHint").textContent.trim().split(/[.:]/)[0] : "";
+  b.title = `${D.cap}: ${D.sub}. Now: ${name}${layers ? ", " + layers : ""}${page ? ", " + page : ""}`;
+  dimsBar.querySelectorAll(".dims-chip").forEach((x) => {
+    if (x !== b) {
+      const O = DIMS.find((y) => y.key === x.dataset.dim);
+      x.title = `${O.cap}: ${O.sub}`;
+    }
+  });
+}
+for (const id of ["layerCount", "pageHint"]) if ($(id)) new MutationObserver(dimsSaySoon).observe($(id), { childList: true, characterData: true, subtree: true });
+// (and fresh whenever it's about to be read)
+dimsBar.addEventListener("pointerenter", dimsTell);
+dimsBar.addEventListener("focusin", dimsTell);

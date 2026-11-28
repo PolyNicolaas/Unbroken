@@ -3,6 +3,39 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v188 · 2026-11-28
+
+Nicolaas: "we do need to be able to morph from one letter to another letter, and we should add numbers. Then also do
+the rest of the list" (not M2).
+
+- **Numbers in the morph**: 0–9 in all three letterings (Swirl's and Grand's made from Lobster and Playfair as their
+  capitals were: `source/bench/morph-trial/fonts/digits.js`), in the Top and Bottom Letters fields.
+- **One letter into another**: the 3D menu's *One letter into another* and the new **A into B** example start a morph
+  with A at the bottom and B on top (type your own; the morph is named "morph A to B"). The Bottom's Letters field now
+  says it's for a letter or a word.
+  Trials (`l2l.js`, `l2l-wide.js`, 20 mm letters, 20 mm tall):
+  - every letter into the next prints in every lettering (Swirl's Z→0 needs 30 mm); every digit into every other
+    prints with Solid letters in all three (with open counters: Chocolate 77 of 90, the misses mostly to or from 6);
+  - 60 random letter pairs: Chocolate 60, Grand 57–59, Swirl 59;
+  - two-digit numbers (18→19, 29→30, 99→00…) print with **Solid letters**, 60 mm tall; a failing letter-to-letter
+    verdict now says to use Solid letters.
+- **2D from 3D** asks: **Draw this view** (the model tool's hidden-line drawing of the preview's angle, as the picture
+  to plot) or back to your line (only when there was one: an example opened straight into 3D has none).
+- **3D Kind**: the 3D model card is called Kind, and reads Vase (or Relief), Morph, STL file.
+- **Examples** grouped: the lines (2D · 2.5D), then the full shapes (3D: the skull cup, the wavy vase, A into B).
+- The chosen D's tooltip says what the design is ("2.5D … Now: a picture, 1 layer: no base · 0.30 mm each").
+- **Cartridges**: a morph's verdict says "✓ Prints · needs N cartridges" when it takes more than one (from the
+  preview's laps; the Print screen's ready list says it too).
+- Going back to 2.5D from the plotter is one Undo step with its size put back.
+- The morph's verdict and From above hide when the art is no longer a morph (after Draw this view).
+- Already so, checked: 2.5D starts at one layer; each kind's Layers tool shows only what it uses (a vase: Base, its
+  floor, no Infill; an STL: Walls, Infill, Support), so Infill and Base stay where they are.
+- The rail's tools are a little shorter on a landscape iPad (under 880 px tall), so a picture's rail, Layers included,
+  reaches Print… with the D's above it.
+- Tests: E71 (digits, letter and number morphs), A84 (A into B, Kind, digits, Draw this view, the skull's 2D menu,
+  the grouped tray); A83 and A60 answer the 2D menu; A35 counts 13 examples; A74 reads Relief; A79 uses # (digits
+  morph now); E58 lets dims read the morph. 151 of 151 pass.
+
 ## v187 · 2026-11-28
 
 - **The D's are in the tool rail** (Nicolaas: "instead of putting the D in the header … put them in the tool bar"): 2D

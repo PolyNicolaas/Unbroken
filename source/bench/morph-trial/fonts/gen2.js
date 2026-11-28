@@ -8,7 +8,7 @@ function fromFile(o) {
   const K = 1.2, probe = createCanvas(10, 10).getContext("2d");
   probe.font = `100px "${o.family}"`;
   const capPx = probe.measureText("H").actualBoundingBoxAscent, size = (700 * K * 100) / capPx, out = {};
-  for (const ch of CH) {
+  for (const ch of o.chars || CH) {
     probe.font = `${size}px "${o.family}"`;
     const m = probe.measureText(ch), pad = 300, inkW = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
     const W = Math.ceil(inkW + 2 * pad * K), H = Math.ceil((700 + 2 * pad) * K), cv = createCanvas(W, H), g = cv.getContext("2d");

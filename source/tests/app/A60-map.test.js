@@ -93,7 +93,10 @@ module.exports = {
     checks.push(check("vase: the ready list's warning on Layers", await page.$eval('[data-node="layers"] .map-dot', (e) => e.className), "==", "map-dot warn"));
     await page.click('[data-node="vmove"]'); await A.idle(page, 600);
     checks.push(check("Movement: the 3D model card", +/h-model/.test(await cards()), "==", 1));
-    await page.click('.dims-chip[data-dim="2d"], .map-for[data-for="plot"]:visible'); await A.idle(page, 1500); await page.waitForTimeout(700);
+    await page.click('.dims-chip[data-dim="2d"], .map-for[data-for="plot"]:visible'); await A.idle(page, 300);
+    // (with 2D · 2.5D · 3D, 2D from a vase asks: back to the line it came from, or Draw this view)
+    if (await page.$(".dims-menu")) await page.click(".dims-menu button:has-text('Back to your'), .dims-menu button:has-text('Draw this view')");
+    await A.idle(page, 1500); await page.waitForTimeout(700);
     checks.push(check("pen plotter: no step on another", await overlaps(), "==", 0));
     checks.push(check("pen plotter: the line ends in Plot, no Material", +/plot$/.test(await spine()) + +!/material|machine/.test(await nodes()), "==", 2));
     await page.click('.dims-chip[data-dim="2.5d"], .map-for[data-for="print"]:visible'); await A.idle(page, 800);

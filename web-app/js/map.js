@@ -655,7 +655,19 @@ function mapTray(on) {
     startOverButton(own.querySelector("#startOver"));
     const grid = document.createElement("div");
     grid.className = "map-tray-grid";
-    for (const { key, name, what } of EXAMPLES) {
+    // (with 2D · 2.5D · 3D: the lines first, then the full shapes, each under its heading)
+    const grouped = document.body.dataset.dims === "1" && EXAMPLES.some((E) => E.dim === "3d"),
+      list = grouped ? [...EXAMPLES.filter((E) => E.dim !== "3d"), ...EXAMPLES.filter((E) => E.dim === "3d")] : EXAMPLES;
+    let group = null;
+    for (const { key, name, what, dim } of list) {
+      const g = dim === "3d" ? "3d" : "line";
+      if (grouped && g !== group) {
+        group = g;
+        const hd = document.createElement("h3");
+        hd.className = "map-tray-group";
+        hd.innerHTML = g === "3d" ? "<b>3D</b> a full shape" : "<b>2D · 2.5D</b> a line: plot it, or print it in layers";
+        grid.appendChild(hd);
+      }
       const b = document.createElement("button");
       b.type = "button";
       b.className = "map-ex";

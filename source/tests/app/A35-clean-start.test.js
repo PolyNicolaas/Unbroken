@@ -8,21 +8,21 @@ module.exports = {
   async run(ctx) {
     const { page, errors, close } = await A.open(ctx, { clean: true, art: true }), checks = [];
     const empty = await page.evaluate(() => ({ e: document.body.dataset.empty, shown: !$("emptyState").hidden && $("emptyState").offsetParent !== null, chips: EXAMPLES.length, tray: !!document.querySelector("#mapTray:not([hidden])"), chip: $("chip").textContent, pic: st.art.picture }));
-    checks.push(check("opens empty, the empty preview showing, the examples tray closed (examples to offer)", +(empty.e === "1" && empty.shown && !empty.pic && !empty.tray) * empty.chips, "==", 12), check("… the readout says nothing yet", +/Nothing yet/.test(empty.chip), "==", 1));
+    checks.push(check("opens empty, the empty preview showing, the examples tray closed (examples to offer)", +(empty.e === "1" && empty.shown && !empty.pic && !empty.tray) * empty.chips, "==", 13), check("… the readout says nothing yet", +/Nothing yet/.test(empty.chip), "==", 1));
     await page.click("label[for=viewDesign]"); await A.idle(page, 800);
     const line = await page.evaluate(() => ({ final: !!st.final, walk: !!st.walk, chip: $("chip").textContent }));
     await A.print(page); await A.idle(page, 800);
     checks.push(check("Line and Print while empty: nothing traced, the readout says so", +(!line.final && !line.walk && /Nothing yet/.test(line.chip)), "==", 1));
     await page.click("label[for=viewArt]"); await A.idle(page, 300);
-    const want = { leaf: "picture", still: "picture", face: "picture", shapes: "picture", smiley: "picture", labyrinth: "pattern", spirograph: "pattern", portrait: "pattern", lettering: "text", theobromine: "molecule", skull: "model", wavyvase: "model" };
+    const want = { leaf: "picture", still: "picture", face: "picture", shapes: "picture", smiley: "picture", labyrinth: "pattern", spirograph: "pattern", portrait: "pattern", lettering: "text", theobromine: "molecule", skull: "model", wavyvase: "model", letters: "model" };
     let right = 0; const wrong = [];
     for (const [k, kind] of Object.entries(want)) {
       await A.example(page, k); await A.idle(page, 1500);
       const got = await page.evaluate(() => ({ vase: !!(st.model && st.model.vase), kind: st.art.kind, empty: document.body.dataset.empty, sample: st.art.picture && st.art.picture.sample, style: st.art.pattern.style }));
-      const ok = got.kind === kind && got.empty === "" && (kind !== "picture" || got.sample === k) && (k !== "portrait" || got.style === "wavesTone") && (kind !== "model" || got.vase === (k === "wavyvase"));
+      const ok = got.kind === kind && got.empty === "" && (kind !== "picture" || got.sample === k) && (k !== "portrait" || got.style === "wavesTone") && (kind !== "model" || got.vase === (k === "wavyvase" || k === "letters"));
       if (ok) right++; else wrong.push(`${k}: ${JSON.stringify(got)}`);
     }
-    checks.push(check("examples that become their input", right, "==", 12));
+    checks.push(check("examples that become their input", right, "==", 13));
     await A.example(page, "portrait"); await A.idle(page, 1500);
     await A.example(page, "leaf"); await A.idle(page, 1500);
     checks.push(check("the Leaf after the Wave portrait: the Picture in use", await page.evaluate(() => st.art.kind), "==", "picture"));

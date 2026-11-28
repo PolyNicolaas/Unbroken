@@ -97,12 +97,12 @@ module.exports = {
       check("typing G: the rim is a G", +(o.vG.planTop.letter === "G"), "==", 1),
       check("… and it prints (the panel)", +/^Prints/.test(o.msgG), "==", 1)
     );
-    await page.fill("#moLetter", "7");
+    await page.fill("#moLetter", "#"); // (digits morph since v188: a # doesn't)
     await A.idle(page, 800);
     o.msg7 = await page.evaluate(() => $("moLetter").value); // (what can't morph is left out as it's typed)
     o.v7 = await V();
     checks.push(
-      check("7: left out of the field, the G kept", +(o.msg7 === "" && o.v7.planTop.letter === "G"), "==", 1)
+      check("#: left out of the field, the G kept", +(o.msg7 === "" && o.v7.planTop.letter === "G"), "==", 1)
     );
     await page.fill("#moLetter", "G");
     await waitCheck();
