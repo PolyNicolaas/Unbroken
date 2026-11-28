@@ -844,8 +844,9 @@ function morphLabels() {
       if (document.activeElement !== $(`md${k}Text`)) $(`md${k}Text`).value = E.text || "";
       $(`md${k}Undo`).disabled = $(`md${k}Clear`).disabled = !(E.strokes && E.strokes.length);
     }
-    const letters = P.bottom.mode === "letters" || P.top.mode === "letters";
-    document.querySelectorAll(".md-lettering").forEach((el) => (el.hidden = !letters));
+    // (the lettering shows in the tool whose end is letters: app.css, from these and the open tool)
+    document.body.dataset.mdBot = P.bottom.mode;
+    document.body.dataset.mdTop = P.top.mode;
     $("moSolid").checked = !!P.solid;
     morphFont = MORPH_FONTS[P.font] ? P.font : "chocolate";
     const fb = $(`moFont-${morphFont}`);

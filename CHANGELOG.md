@@ -3,6 +3,23 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v190 · 2026-11-28
+
+From Nicolaas ("we don't need two morph things … we don't need the stl skull example in that menu … click around to
+see what UI improvements can be made"):
+
+- The 3D menu has one **A new morph** (its Bottom and Top are each drawn or lettered, so letter to letter is the same
+  morph); the skull cup is no longer in it (it's in Examples).
+- A vase's or a morph's first tool shows its **Kind** only (Vase · Morph · STL file): a morph showed the vase's
+  Profile, Shape from above and At the rim there, which it doesn't use. (A node's part can depend on the design.)
+- The morph's **Lettering** and **Solid letters** show only in the Bottom or Top whose end is letters.
+- Lean: its slider says **How far sideways** (it said Rim moves sideways, under Lean).
+- The empty screen says Examples is on the rail (it's no longer at the top of it).
+- Engine: a letter's counters can be opened in a direction of its own (`UNB.MORPH_WAYS`, `opt.ways`): each counter cut
+  straight out that way, as a stencil does (an A's crossbar split). Not switched on yet: the options are with Nicolaas.
+- Tests: A62 (a vase keeps one shape bottom to rim; a shape at the rim is a morph's), lib/app.js opens the tool that
+  shows a row's part.
+
 ## v189 · 2026-11-28
 
 **The morph, drawn** (Nicolaas: "get rid of the predrawn outlines and make it so you can draw your own. The

@@ -186,11 +186,10 @@ function dimsMenu(open, chip, own) {
   if (items.length) items.push(null);
   // new
   if ($("mfVase")) items.push(["A new vase", "A profile, a shape, a texture", () => dimsModel("mfVase")]);
-  if ($("mfMorph")) items.push(["A new morph", "Draw the bottom and the top, or letter them: it changes from one to the other as it rises", () => dimsModel("mfMorph")]);
-  if ($("mfMorph") && typeof morphLetters === "function")
-    items.push(["One letter into another", "A at the bottom, B at the top (type your own: letters or numbers)", () => dimsLetters("A", "B")]);
+  // (one morph: its Bottom and Top are each drawn or lettered, so letter to letter and drawing to drawing are the same)
+  if ($("mfMorph")) items.push(["A new morph", "Draw or letter the bottom and the top: it changes from one into the other as it rises", () => dimsModel("mfMorph")]);
   items.push(["An STL file…", "A 3D model, sliced and traced layer by layer", () => (dimsModel("mfStl"), $("anyFile").click())]);
-  items.push(["The sample skull cup", "An STL to try", () => useExample("skull")]);
+  // (the skull cup is in Examples)
   if (own) items.splice(0, items.length, ...own);
   for (const it of items) {
     if (!it) {

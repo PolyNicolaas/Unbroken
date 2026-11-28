@@ -799,3 +799,6 @@ body[data-dims="1"][data-dim="3d"][data-vase="1"] .panel section[aria-labelledby
 .md-pad-box { margin: calc(6px * var(--space)) 0; }
 .md-pad { display: block; width: 100%; aspect-ratio: 1; box-sizing: border-box; border: 1px solid var(--rule); border-radius: calc(10px * var(--corner)); background: var(--paper); touch-action: none; cursor: crosshair; }
 .md-mode { margin-bottom: calc(4px * var(--space)); }
+/* the morph's lettering: only in the Bottom or Top whose end is letters */
+body[data-tool="mbottom"][data-md-bot="draw"] .md-lettering,
+body[data-tool="mtop"][data-md-top="draw"] .md-lettering { display: none; }

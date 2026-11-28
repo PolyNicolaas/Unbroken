@@ -69,6 +69,8 @@ const MAP_CORE = {
     step: "art",
     // (a picture's brightness, contrast and background are with the picture: Image prep)
     cards: ["h-input", "h-pic", "h-prep", "h-text", "h-art", "h-mol", "h-model"],
+    // (a vase or a morph: its Kind and size only; its profile, shape and the rest are its own tools)
+    part: () => (st.art.kind === "model" && st.model && st.model.vase ? "whole" : null),
     val: () => {
       const own = mapArtOwn(),
         kind =
@@ -575,6 +577,7 @@ function mapOpen(id) {
   const N = MAP_NODES[id];
   if (!N || N.tray) return;
   mapOpenId = id;
+  document.body.dataset.tool = id; // (which tool is open, for a feature's own styling)
   mapShut = false;
   mapScreen = mapScreenOf(id);
   if (mapScreen === "design") mapLastDesign = id;
@@ -592,11 +595,14 @@ function mapOpen(id) {
   // a node that's one part of a card (a vase's Shape, say) shows only that part of it: [data-part] marks the parts (a
   // row can belong to several, space between); data-part="whole" is only for the card as a whole (the design's own
   // node: where the model comes from, its size), not for any one of its parts
+  // (a node's part can depend on the design: part() — the design's own node for a vase or a morph is its Kind only,
+  // its shape being in its own tools)
+  const nodePart = typeof N.part === "function" ? N.part() : N.part;
   document
     .querySelectorAll(".panel [data-part]")
-    .forEach((el) => el.classList.toggle("part-off", !!N.part && !el.dataset.part.split(" ").includes(N.part)));
+    .forEach((el) => el.classList.toggle("part-off", !!nodePart && !el.dataset.part.split(" ").includes(nodePart)));
   // (one part of a card: the panel's own title names it, so the card's heading isn't repeated under it)
-  document.body.dataset.toolPart = N.part ? "1" : "";
+  document.body.dataset.toolPart = nodePart && nodePart !== "whole" ? "1" : "";
   // a node's extra parts (the math, for the Line step) move into the panel after its cards
   for (const ref of N.extra || []) {
     const el = mapFieldOf(ref);

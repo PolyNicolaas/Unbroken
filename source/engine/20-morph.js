@@ -351,6 +351,19 @@
       align: "center",
     });
     if (!lay.strokes.length) return null;
+    // the ways in (UNB.MORPH_WAYS, by the font's label; or opt.ways: { A: [[u0, v0, u1, v1], …], … }): each letter's
+    // cuts, with its strokes (a glyph's contours, in order: textLayout keeps them so without joins)
+    const W = o.ways !== undefined ? o.ways : (UNB.MORPH_WAYS || {})[F.label];
+    if (W) {
+      let k = 0;
+      lay.ways = [];
+      for (const c of lines.join("")) {
+        const n = String(F.glyphs[c][1]).split("|").length;
+        if (W[c]) lay.ways.push({ ks: Array.from({ length: n }, (_, i) => k + i), cuts: W[c] });
+        k += n;
+      }
+      if (k !== lay.strokes.length) lay.ways = null; // (not as expected: the shortest ways, as before)
+    }
     return morphOutline(lay, Object.assign({}, o, { d, cap }));
   };
 
@@ -647,6 +660,75 @@
     {
       const cr = 0.48 * d;
       ink = thin(fat(ink, cr), cr);
+    }
+    // 3a. the ways in, designed (UNB.MORPH_WAYS; lay.ways: [{ ks: the letter's strokes, cuts }]): cuts is a direction
+    // (degrees: 0 right, 90 up, 270 down) for each of the letter's counters, top to bottom: each counter is cut
+    // straight out that way, a slit wide, from its middle through the stroke to the outside, so the letter keeps the
+    // look a stencil gives it (an A's crossbar split, an O open at the top). What's left over is slit open the
+    // shortest way, as before. Not for solid letters.
+    if (lay.ways && lay.ways.length && !o.solid) {
+      const boxes = lay.ways.map(({ ks, cuts }) => {
+        let x0 = Infinity,
+          x1 = -Infinity,
+          y0 = Infinity,
+          y1 = -Infinity;
+        for (const k of ks)
+          for (let i = 0, st = lay.strokes[k] || []; i < st.length; i += 2) {
+            x0 = Math.min(x0, st[i]);
+            x1 = Math.max(x1, st[i]);
+            y0 = Math.min(y0, st[i + 1]);
+            y1 = Math.max(y1, st[i + 1]);
+          }
+        return { x0: P(x0), x1: P(x1), y0: P(y0), y1: P(y1), cuts, holes: [] };
+      });
+      const B = label4(w, h, (q) => ink[q] === 0),
+        outside = B.lab[0],
+        acc = new Map();
+      for (let i = 0; i < N; i++) {
+        const L = B.lab[i];
+        if (ink[i] || L === outside) continue;
+        let a = acc.get(L);
+        if (!a) acc.set(L, (a = { n: 0, sx: 0, sy: 0 }));
+        a.n++;
+        a.sx += i % w;
+        a.sy += (i / w) | 0;
+      }
+      for (const [L, a] of acc) {
+        if (a.n * g * g < 0.5) continue; // (specks)
+        const cx = a.sx / a.n,
+          cy = a.sy / a.n,
+          bx = boxes.find((b) => cx >= b.x0 && cx <= b.x1 && cy >= b.y0 && cy <= b.y1);
+        if (bx) bx.holes.push({ L, cx, cy });
+      }
+      for (const bx of boxes) {
+        bx.holes.sort((p, q) => p.cy - q.cy);
+        bx.holes.forEach((H, n) => {
+          const deg = bx.cuts[Math.min(n, bx.cuts.length - 1)];
+          if (deg == null) return;
+          const ux = Math.cos((deg * Math.PI) / 180),
+            uy = -Math.sin((deg * Math.PI) / 180);
+          // (out that way from the counter's middle, to the first of the outside)
+          let t = 0,
+            ex = H.cx,
+            ey = H.cy,
+            hit = false;
+          for (; t < w + h; t += 0.5) {
+            ex = H.cx + ux * t;
+            ey = H.cy + uy * t;
+            const xi = Math.round(ex),
+              yi = Math.round(ey);
+            if (xi < 0 || yi < 0 || xi >= w || yi >= h) break;
+            if (B.lab[yi * w + xi] === outside && !ink[yi * w + xi]) {
+              hit = true;
+              break;
+            }
+          }
+          if (!hit) return;
+          const M = cutLine(H.cx, H.cy, ex + ux * 2, ey + uy * 2);
+          for (let i = 0; i < N; i++) if (M[i]) ink[i] = 0;
+          stats.slits++;
+        });
+      }
     }
     holes();
     roundIt();

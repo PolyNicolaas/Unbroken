@@ -154,9 +154,14 @@ async function reveal(page, sel, method) {
       if (!h) return null;
       // (a setting shown as a row belongs to the node that lists it, whichever card it came from)
       const inRows = (k) => (MAP_NODES[k].rows || []).some(([, ids]) => ids.some((r) => { const f = mapFieldOf(r); return f && (f === el || f.contains(el)); }));
+      // (a row that's one part of a card goes with the node showing that part: a vase's Movement, say)
+      const partOf = el.closest("[data-part]"),
+        parts = partOf ? partOf.dataset.part.split(" ") : [],
+        nodePart = (k) => (typeof MAP_NODES[k].part === "function" ? MAP_NODES[k].part() : MAP_NODES[k].part),
+        fits = (k) => !nodePart(k) || !parts.length || parts.includes(nodePart(k));
       const id =
         shown.find((k) => MAP_NODES[k].step === v && inRows(k)) ||
-        shown.find((k) => MAP_NODES[k].step === v && (MAP_NODES[k].holds || MAP_NODES[k].cards || []).includes(h.id));
+        shown.find((k) => MAP_NODES[k].step === v && (MAP_NODES[k].holds || MAP_NODES[k].cards || []).includes(h.id) && fits(k));
       if (id && id !== mapOpenId) mapOpen(id);
       return id ? { opened: id } : null;
     },

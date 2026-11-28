@@ -1,7 +1,7 @@
 const A = require("../lib/app.js"), { check } = require("../lib/check.js");
 module.exports = {
   id: "A62",
-  title: "Vase shapes in the app: the shape from above (a traced drawing's too), the rim's shape, twist, strength, lattice and rim, undo, and a vase from before them",
+  title: "Vase shapes in the app: the shape from above (a traced drawing's too), twist, strength, lattice and rim, undo, and a vase from before them",
   guards: "features/vase/vase.js: the Shape, Texture, Movement and Rim controls and their map chips, the strength curve editors, Make a vase from this line; model.js passing the lattice to the ready list",
   why: "Added 10 November 2026 with the vase shapes (E59 checks the engine): the controls have to reach the vase in use, show only what applies, undo, and open a vase saved before they existed.",
   how: "Opens the leaf (traced) and taps the Line tool's Make a vase from this line, then Star with 5 points, a circle at the rim and a 45° turn. Picks Diamond, the Middle strength, a lattice of 2 layers and a rolled rim; reads the Print step's ready list; undoes the rim; picks a scalloped rim. Last, puts in a vase with only the old settings (no shape, lean, strength or rim) and reads the controls.",
@@ -22,8 +22,7 @@ module.exports = {
     await page.click('label[for="vpStar"]');
     await A.idle(page, 3000);
     await slide("vpSides", 5);
-    await page.click('label[for="vrCircle"]');
-    await A.idle(page, 3000);
+    // (a shape at the rim is a morph's since v189: a vase keeps one shape bottom to rim)
     await slide("vaseTwist", 45);
     const rows = await page.evaluate(() => ({ sides: !!$("vpSides").getClientRects().length, use: !!$("vpDrawMsg").getClientRects().length }));
     checks.push(check("a star: its Points row shows, the drawing's message doesn't", +rows.sides + +!rows.use, "==", 2));
@@ -41,7 +40,7 @@ module.exports = {
     await page.click('label[for="vrimRolled"]');
     await A.idle(page, 4000);
     const V = await page.evaluate(() => st.model.vase);
-    checks.push(check("the vase in use: a 5-point star, a circle at the rim, turning 45°", +(V.plan.kind === "star" && V.plan.sides === 5) + +(V.planTop && V.planTop.kind === "circle") + +(V.twist === 45), "==", 3),
+    checks.push(check("the vase in use: a 5-point star, the same at the rim, turning 45°", +(V.plan.kind === "star" && V.plan.sides === 5) + +!V.planTop + +(V.twist === 45), "==", 3),
       check("… diamonds (with a twist of their own), strongest in the middle", +(V.texture.kind === "diamond" && V.texture.twist === 45) + +(JSON.stringify(V.strength.texture) === "[[0,0],[0.5,1],[1,0]]"), "==", 2),
       check("… a lattice every 2 layers, a rolled rim", +(V.move.flip === 2) + +(V.rim.kind === "rolled"), "==", 2));
     await page.evaluate(() => mapOpen("print"));
