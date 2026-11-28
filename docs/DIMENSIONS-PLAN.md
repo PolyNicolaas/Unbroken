@@ -1,6 +1,6 @@
 # Unbroken by dimension: 2D · 2.5D · 3D · plan (27 November 2026)
 
-Status: built in v185 (28 November 2026; see §6 As built). The big morph (M1, §7) shipped in v184.
+Status: built in v185–v188 (28 November 2026; see §6 As built). The big morph (M1, §7) shipped in v184; letters and numbers (§7) in v188.
 
 Nicolaas: *"we have 2D (plotter), 2.5D for any line that is extended in layers, 3D having full shape. What if we
 organize based on these."* Keep the D names: they make sense to the people who use the app.
