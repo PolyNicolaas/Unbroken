@@ -23,6 +23,12 @@ let morphRes = null, // the last check: { key, r (UNB.morphCheck's answer) }
   morphRun = 0,
   morphTimer = 0;
 const morphD = () => Math.max(lineWidthMM(), spacingMM() || 0);
+// a hint's class set, keeping the rail's part-off (a tool showing one part of a card hides the rest with it)
+const hintClass = (el, cls) => {
+  const off = el.classList.contains("part-off");
+  el.className = cls;
+  if (off) el.classList.add("part-off");
+};
 
 // ---------- a morph is its own design ----------
 // in use: the 3D model input, a vase with a shape at the top
@@ -188,8 +194,9 @@ function padBuild(record) {
     B = padOutline(P, P.top);
   $("mdBotMsg").textContent = A.why || (grew && P.bottom.mode === "letters" ? grew : "");
   $("mdTopMsg").textContent = B.why || (grew && P.top.mode === "letters" ? grew : "");
-  $("mdBotMsg").className = A.why ? "hint warn" : "hint";
-  $("mdTopMsg").className = B.why ? "hint warn" : "hint";
+  // (classList, not className: the rail's part-off is on them too)
+  $("mdBotMsg").classList.toggle("warn", !!A.why);
+  $("mdTopMsg").classList.toggle("warn", !!B.why);
   padDrawAll();
   if (A.why || B.why) {
     morphLabels();
@@ -523,7 +530,7 @@ function morphBottomFromLine() {
     msg = $("vaseFromMsg");
   if (!L) {
     msg.textContent = "Nothing traced yet: trace a picture, text or pattern first.";
-    msg.className = "hint warn";
+    hintClass(msg, "hint warn");
     return;
   }
   msg.textContent = "";
@@ -538,7 +545,7 @@ function morphTopFromLine() {
     msg = $("vaseFromMsg");
   if (!L) {
     msg.textContent = "Nothing traced yet: trace a picture, text or pattern first.";
-    msg.className = "hint warn";
+    hintClass(msg, "hint warn");
     return;
   }
   msg.textContent = "";
@@ -641,7 +648,7 @@ function morphCheckSoon() {
   // (the last verdict was for the design before this change: not shown as if it were for this one)
   if (st.model && st.model.vase && st.model.vase.planTop) {
     $("moMsg").textContent = "Checking the morph…";
-    $("moMsg").className = "hint";
+    hintClass($("moMsg"), "hint");
     morphChip("busy", "Checking…");
   }
   morphTimer = setTimeout(morphCheckNow, 600);
@@ -676,7 +683,7 @@ async function morphCheckNow() {
       budget: Math.round(Math.min(180000, 20000 * Math.max(1, (V.height / 20) * Math.min(3, UNB.vaseLapPoints(V) / 2500)))),
     };
   $("moMsg").textContent = "Checking the morph…";
-  $("moMsg").className = "hint";
+  hintClass($("moMsg"), "hint");
   morphChip("busy", "Checking…");
   let r;
   try {
@@ -690,7 +697,7 @@ async function morphCheckNow() {
       return;
     }
     $("moMsg").textContent = `The check failed: ${String(e).slice(0, 120)}`;
-    $("moMsg").className = "hint warn";
+    hintClass($("moMsg"), "hint warn");
     morphChip("warn", "Check failed");
     return;
   }
@@ -873,7 +880,7 @@ function morphLabels() {
     msg = $("moMsg");
   if (v) {
     msg.textContent = v.text;
-    msg.className = v.cls === "ok" ? "hint verdict ok" : "hint verdict warn";
+    hintClass(msg, v.cls === "ok" ? "hint verdict ok" : "hint verdict warn");
     morphChip(v.cls, v.cls === "ok" ? "✓ Prints" + morphCarts() : `Too short: about ${morphRes.r.needH} mm would print`);
   } else if (!on) msg.textContent = "";
   if (!morphOn()) morphChip(null);
