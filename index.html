@@ -6,15 +6,15 @@
 <title>Unbroken · one continuous line</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,750&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/theme.css?v=v189">
-<link rel="stylesheet" href="css/app.css?v=v189">
+<link rel="stylesheet" href="css/theme.css?v=v190">
+<link rel="stylesheet" href="css/app.css?v=v190">
 <style>[hidden]{display:none!important} body{margin:0}</style>
 </head>
 <body data-state="loading" data-view="art" data-stage="line" data-art="picture" data-copies="one">
 
 <header class="top">
   <h1>Unbroken</h1>
-  <p>One continuous line. <span class="version" id="appVersion" title="Version (CHANGELOG.md)">v189</span></p>
+  <p>One continuous line. <span class="version" id="appVersion" title="Version (CHANGELOG.md)">v190</span></p>
   <label class="design-name" title="The print's name: every file you save or export is named after it (G-code, the saved design, SVG, DXF). Empty: named after the text, pattern or picture, shown here in grey."><span>Name</span><input type="text" id="designName" maxlength="60" spellcheck="false" autocomplete="off" placeholder="Name this print"></label>
 </header>
 
@@ -108,7 +108,7 @@
         <div class="empty-state" id="emptyState" hidden>
           <p class="es-title">Start with a picture, text, a pattern or a 3D model</p>
           <p data-feature="camera" class="es-sub"><button class="btn primary" type="button" id="esCamera">Take a picture</button></p>
-          <p class="es-sub">Drop a file anywhere, paste an image, or <button class="linkish" type="button" id="esChoose">choose a file</button>. Not sure where to start? Tap Examples at the top of the rail on the left.</p>
+          <p class="es-sub">Drop a file anywhere, paste an image, or <button class="linkish" type="button" id="esChoose">choose a file</button>. Not sure where to start? Tap Examples on the rail on the left.</p>
         </div>
         <button class="btn mini pv-size" type="button" id="pvSize" aria-pressed="false" title="Phones: make the preview bigger (with its tools), or small again so it stays in view while you scroll the settings">Bigger</button>
         <div class="pathbar" role="group" aria-label="What the view shows">
@@ -668,7 +668,7 @@
           <div data-feature="morph" data-part="mchange" class="row mo-on" hidden><label class="check" title="Find the smallest turn that prints, whenever the shapes change"><input type="checkbox" id="moAuto" checked> Auto: the smallest turn that prints</label></div>
           <div data-part="vshape" class="mo-shift row " title="The whole shape turns as it rises (ribs and movement with it)"><div class="lab"><label for="vaseTwist" id="vaseTwistLab">Turn the shape, bottom to rim</label><span class="val" id="vaseTwistVal"></span></div><input type="range" id="vaseTwist" min="-360" max="360" step="5" value="0"></div>
           <div data-part="vshape" class="mo-shift lab"><span class="name">Lean</span><span class="val" id="vaseLeanVal"></span></div>
-          <div data-part="vshape" class="mo-shift row " title="How far the rim sits off the middle of the base"><div class="lab"><label for="vlSize" id="vlSizeLab">Rim moves sideways</label><span class="val" id="vlSizeVal"></span></div><input type="range" id="vlSize" min="0" max="20" step="0.5" value="0"></div>
+          <div data-part="vshape" class="mo-shift row " title="How far the rim sits off the middle of the base"><div class="lab"><label for="vlSize" id="vlSizeLab">How far sideways</label><span class="val" id="vlSizeVal"></span></div><input type="range" id="vlSize" min="0" max="20" step="0.5" value="0"></div>
           <div data-part="vshape" class="mo-shift row vl-on"><div class="lab"><label for="vlDir" id="vlDirLab">Which way</label><span class="val" id="vlDirVal"></span></div><input type="range" id="vlDir" min="0" max="355" step="5" value="0"></div>
           <div data-part="vshape" class="mo-shift vl-on">
           <div data-part="vshape" class="mo-shift seg small" role="radiogroup" aria-label="How it leans">
@@ -1091,74 +1091,74 @@
 </div>
 
 <!-- the engine, part by part (source/engine/core.js lists them and what each holds; test E25 checks this list) -->
-<script src="00-util.js?v=v189"></script>
-<script src="01-image.js?v=v189"></script>
-<script src="02-lines.js?v=v189"></script>
-<script src="03-text.js?v=v189"></script>
-<script src="04-walk.js?v=v189"></script>
-<script src="05-fill.js?v=v189"></script>
-<script src="06-fourier.js?v=v189"></script>
-<script src="07-measure.js?v=v189"></script>
-<script src="08-shape.js?v=v189"></script>
-<script src="09-plate.js?v=v189"></script>
-<script src="10-export.js?v=v189"></script>
-<script src="11-stages.js?v=v189"></script>
-<script src="12-models.js?v=v189"></script>
-<script src="13-patterns.js?v=v189"></script>
-<script src="14-photo.js?v=v189"></script>
-<script src="15-cutout.js?v=v189"></script>
-<script src="16-molecule.js?v=v189"></script>
-<script src="17-vase.js?v=v189"></script>
-<script src="18-ties.js?v=v189"></script>
-<script src="19-relief.js?v=v189"></script>
-<script src="20-morph.js?v=v189"></script>
-<script src="core.js?v=v189"></script>
-<script src="fonts.js?v=v189"></script>
-<script src="morph-fonts.js?v=v189"></script>
-<script src="settings.js?v=v189"></script>
-<script src="js/state.js?v=v189"></script>
-<script src="js/ui.js?v=v189"></script>
-<script src="js/config.js?v=v189"></script>
-<script src="js/engine-bridge.js?v=v189"></script>
-<script src="js/source.js?v=v189"></script>
-<script src="js/pipeline.js?v=v189"></script>
-<script src="js/preview.js?v=v189"></script>
-<script src="js/tools.js?v=v189"></script>
-<script src="js/art.js?v=v189"></script>
-<script>feature("patterns", "features/patterns/patterns.js?v=v189");</script>
-<script src="js/readouts.js?v=v189"></script>
-<script src="js/controls.js?v=v189"></script>
-<script>feature("levels", "features/levels/levels.js?v=v189");</script>
-<script>feature("cutout", "features/cutout/cutout.js?v=v189");</script>
-<script src="js/export.js?v=v189"></script>
-<script>feature("optimize", "features/optimize/optimize.js?v=v189");</script>
-<script>feature("pieces", "features/pieces/pieces.js?v=v189");</script>
-<script>feature("ties", "features/ties/ties.js?v=v189");</script>
-<script src="js/views.js?v=v189"></script>
-<script src="js/zoom.js?v=v189"></script>
-<script src="js/layers.js?v=v189"></script>
-<script>feature("testprint", "features/testprint/testprint.js?v=v189");</script>
-<script>feature("matrix", "features/matrix/matrix.js?v=v189");</script>
-<script>feature("plotter", "features/plotter/plot.js?v=v189");</script>
-<script src="js/workflow.js?v=v189"></script>
-<script>feature("molecule", "features/molecule/molecule.js?v=v189");</script>
-<script>feature("molecule", "features/molecule/moleditor.js?v=v189");</script>
-<script>feature("patterns", "features/patterns/pathpad.js?v=v189");</script>
-<script>feature("camera", "features/camera/camera.js?v=v189");</script>
-<script src="js/steppers.js?v=v189"></script>
-<script src="js/scroll.js?v=v189"></script>
-<script>feature("model", "features/model/sample-skull.js?v=v189");</script>
-<script>feature("model", "features/model/model.js?v=v189");</script>
-<script>feature("vase", "features/vase/vase.js?v=v189");</script>
-<script>feature("relief", "features/relief/relief.js?v=v189");</script>
-<script>feature("morph", "features/morph/morph.js?v=v189");</script>
-<script src="js/history.js?v=v189"></script>
-<script src="js/map.js?v=v189"></script>
-<script>feature("dims", "features/dims/dims.js?v=v189");</script>
-<script src="js/showall.js?v=v189"></script>
-<script src="js/main.js?v=v189"></script>
-<script src="js/parts.js?v=v189"></script>
-<script src="js/agent.js?v=v189"></script>
+<script src="00-util.js?v=v190"></script>
+<script src="01-image.js?v=v190"></script>
+<script src="02-lines.js?v=v190"></script>
+<script src="03-text.js?v=v190"></script>
+<script src="04-walk.js?v=v190"></script>
+<script src="05-fill.js?v=v190"></script>
+<script src="06-fourier.js?v=v190"></script>
+<script src="07-measure.js?v=v190"></script>
+<script src="08-shape.js?v=v190"></script>
+<script src="09-plate.js?v=v190"></script>
+<script src="10-export.js?v=v190"></script>
+<script src="11-stages.js?v=v190"></script>
+<script src="12-models.js?v=v190"></script>
+<script src="13-patterns.js?v=v190"></script>
+<script src="14-photo.js?v=v190"></script>
+<script src="15-cutout.js?v=v190"></script>
+<script src="16-molecule.js?v=v190"></script>
+<script src="17-vase.js?v=v190"></script>
+<script src="18-ties.js?v=v190"></script>
+<script src="19-relief.js?v=v190"></script>
+<script src="20-morph.js?v=v190"></script>
+<script src="core.js?v=v190"></script>
+<script src="fonts.js?v=v190"></script>
+<script src="morph-fonts.js?v=v190"></script>
+<script src="settings.js?v=v190"></script>
+<script src="js/state.js?v=v190"></script>
+<script src="js/ui.js?v=v190"></script>
+<script src="js/config.js?v=v190"></script>
+<script src="js/engine-bridge.js?v=v190"></script>
+<script src="js/source.js?v=v190"></script>
+<script src="js/pipeline.js?v=v190"></script>
+<script src="js/preview.js?v=v190"></script>
+<script src="js/tools.js?v=v190"></script>
+<script src="js/art.js?v=v190"></script>
+<script>feature("patterns", "features/patterns/patterns.js?v=v190");</script>
+<script src="js/readouts.js?v=v190"></script>
+<script src="js/controls.js?v=v190"></script>
+<script>feature("levels", "features/levels/levels.js?v=v190");</script>
+<script>feature("cutout", "features/cutout/cutout.js?v=v190");</script>
+<script src="js/export.js?v=v190"></script>
+<script>feature("optimize", "features/optimize/optimize.js?v=v190");</script>
+<script>feature("pieces", "features/pieces/pieces.js?v=v190");</script>
+<script>feature("ties", "features/ties/ties.js?v=v190");</script>
+<script src="js/views.js?v=v190"></script>
+<script src="js/zoom.js?v=v190"></script>
+<script src="js/layers.js?v=v190"></script>
+<script>feature("testprint", "features/testprint/testprint.js?v=v190");</script>
+<script>feature("matrix", "features/matrix/matrix.js?v=v190");</script>
+<script>feature("plotter", "features/plotter/plot.js?v=v190");</script>
+<script src="js/workflow.js?v=v190"></script>
+<script>feature("molecule", "features/molecule/molecule.js?v=v190");</script>
+<script>feature("molecule", "features/molecule/moleditor.js?v=v190");</script>
+<script>feature("patterns", "features/patterns/pathpad.js?v=v190");</script>
+<script>feature("camera", "features/camera/camera.js?v=v190");</script>
+<script src="js/steppers.js?v=v190"></script>
+<script src="js/scroll.js?v=v190"></script>
+<script>feature("model", "features/model/sample-skull.js?v=v190");</script>
+<script>feature("model", "features/model/model.js?v=v190");</script>
+<script>feature("vase", "features/vase/vase.js?v=v190");</script>
+<script>feature("relief", "features/relief/relief.js?v=v190");</script>
+<script>feature("morph", "features/morph/morph.js?v=v190");</script>
+<script src="js/history.js?v=v190"></script>
+<script src="js/map.js?v=v190"></script>
+<script>feature("dims", "features/dims/dims.js?v=v190");</script>
+<script src="js/showall.js?v=v190"></script>
+<script src="js/main.js?v=v190"></script>
+<script src="js/parts.js?v=v190"></script>
+<script src="js/agent.js?v=v190"></script>
 
 </body>
 </html>

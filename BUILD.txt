@@ -1,6 +1,6 @@
-Unbroken · web app build v189
-Built:  2026-11-28T15:47:35.356Z
-Tests:  149 of 149 (full run 28 November 2026; A61 rerun after its fix)
+Unbroken · web app build v190
+Built:  2026-11-28T19:45:39.786Z
+Tests:  149 of 149 on v189; v190's changes: A12, A35, A62, A63, A66, A76, A81, A83, A84, A85, E25, E58, E68, E70, E71 pass
 Check:  opened and traced the sample: 332 terms · error 0.03 mm
 
 Files (sha1, first 12):
@@ -24,20 +24,20 @@ Files (sha1, first 12):
   72c979f5aed6  17-vase.js
   0e52c6f85462  18-ties.js
   6005b41c00a4  19-relief.js
-  f10cf20189e8  20-morph.js
-  ae62ebb99d93  core.js
-  44e65e795f66  css/app.css
+  d168d3c2b20b  20-morph.js
+  111dd804ccfd  core.js
+  5f4bc966842d  css/app.css
   2e7b02cdb930  css/theme.css
   8ddfb3bb0b15  features/camera/camera.js
   91b174b409e5  features/cutout/cutout.js
-  fa9f7a0c25b0  features/dims/dims.js
+  227bc02b4201  features/dims/dims.js
   c78689907075  features/levels/levels.js
   86a7dd76f6ff  features/matrix/matrix.js
   43bd26afaf2b  features/model/model.js
   ce0678154019  features/model/sample-skull.js
   da8e563b27ca  features/molecule/molecule.js
   add9b908520a  features/molecule/moleditor.js
-  e379ae21b2b8  features/morph/morph.js
+  77dbe4457da7  features/morph/morph.js
   993de1d0b4b7  features/optimize/optimize.js
   035f0cc17156  features/patterns/pathpad.js
   c064bb2fa3f9  features/patterns/patterns.js
@@ -48,17 +48,17 @@ Files (sha1, first 12):
   265c82ae5c9b  features/ties/ties.js
   9c85173158c5  features/vase/vase.js
   84cc740df42b  fonts.js
-  4d71c607c03a  index.html
+  4f570eb5d87e  index.html
   97fe045db38e  js/agent.js
   ce4fd6897391  js/art.js
   5a825c30dfdd  js/config.js
   f89d67073855  js/controls.js
-  a90edfa3078e  js/engine-bridge.js
+  b626a27f452c  js/engine-bridge.js
   f703454f1231  js/export.js
   e877225ef298  js/history.js
   0d15cd5d2d6c  js/layers.js
   f0e0c037d497  js/main.js
-  627360c013f5  js/map.js
+  923b3f4f057e  js/map.js
   620f87a5cad0  js/parts.js
   84317f5a25cf  js/pipeline.js
   2e48d2a66bf6  js/preview.js
@@ -75,4 +75,4 @@ Files (sha1, first 12):
   cb0c999d9f14  js/zoom.js
   48cebc12787b  morph-fonts.js
   54e046aca002  settings.js
-  39af1c86ca3b  worker.js
+  7cc8359d69c4  worker.js
