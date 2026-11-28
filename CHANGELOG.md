@@ -3,6 +3,17 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v194 · 2026-11-28
+
+- **Layers**, a count in the Layers tool's Height and time (Nicolaas: "we need to be able to change the height by
+  adding layers"): the print's layers, base included, with − and + a layer at a time; the Height follows (layers ×
+  layer height), and typing a Height still sets the layers. Not for a 3D model, whose height leads.
+- **Morph lettering per end** (Nicolaas: changing the font "resets the other side. I would prefer if it fails and I
+  adjust it"): each end keeps its own lettering (`pad.bottom.font`, `pad.top.font`); the picker sets the end of the
+  open tool (Top or Bottom) and shows its lettering. If the new letters don't fit, that end says so and the other
+  stays as it was. A morph from before keeps its one lettering for both ends.
+- Tests: A86 (Layers), A87 (lettering per end).
+
 ## v193 · 2026-11-28
 
 - **Mirror**, on the morph's Bottom and Top (Nicolaas: "one of the letters/sides have to be mirrored for it to make
