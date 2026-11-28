@@ -458,7 +458,8 @@
     }
     const B0 = label4(w, h, (q) => line[q] === 0);
     let ink = new Uint8Array(N);
-    for (let i = 0; i < N; i++) ink[i] = B0.lab[i] === B0.lab[0] ? 0 : 1;
+    // (o.ribbon: single-stroke lettering, nothing flooded: each stroke is a ribbon round it, below)
+    if (!o.ribbon) for (let i = 0; i < N; i++) ink[i] = B0.lab[i] === B0.lab[0] ? 0 : 1;
     // (a drawing's open strokes: lines, made a wall's width so they print, not rounded away)
     if (lay.open && lay.open.some(Boolean)) {
       const m = new Uint8Array(N);
@@ -481,11 +482,18 @@
       for (let k = 0; k < N; k++) ink[k] |= add[k];
     };
     // 2. pieces joined: a dot straight down to the piece under it; otherwise left to right, as low as it goes
+    // (lettering over several lines: each piece belongs to the line whose baseline is next under its middle; the pieces
+    // of a line are joined along its own baseline, then the lines to each other, the shortest way)
+    const bases = (lay.baselines || [{ y: lay.height }]).slice(0, o.ribbon ? undefined : 1).map((b) => P(b.y)),
+      lineOfY = (cy) => {
+        for (let k = 0; k < bases.length; k++) if (cy <= bases[k] + (0.15 * cap) / g) return k;
+        return bases.length - 1;
+      };
     const joinAll = () => {
-      for (let guard = 0; guard < 40; guard++) {
+      for (let guard = 0; guard < 60; guard++) {
         const L = label4(w, h, (q) => ink[q] === 1);
         if (L.count <= 1) return;
-        const info = Array.from({ length: L.count }, () => ({ n: 0, x0: w, x1: 0, y0: h, y1: 0 }));
+        const info = Array.from({ length: L.count }, () => ({ n: 0, x0: w, x1: 0, y0: h, y1: 0, sy: 0 }));
         for (let i = 0; i < N; i++) {
           const l = L.lab[i];
           if (l < 0) continue;
@@ -493,15 +501,21 @@
             x = i % w,
             y = Math.floor(i / w);
           I.n++;
+          I.sy += y;
           I.x0 = Math.min(I.x0, x);
           I.x1 = Math.max(I.x1, x);
           I.y0 = Math.min(I.y0, y);
           I.y1 = Math.max(I.y1, y);
         }
+        for (const I of info) I.line = lineOfY(I.sy / Math.max(1, I.n));
+        const top = (k) => bases[k] - (0.35 * cap) / g;
         const med = info.map((I) => I.n).sort((a, b) => a - b)[Math.floor(L.count / 2)];
-        let a = info.findIndex((I) => I.n < 0.25 * med && I.y1 < bandTop),
+        let a = info.findIndex((I) => I.n < 0.25 * med && I.y1 < top(I.line)),
           b,
-          band = false;
+          band = false,
+          lo = 0,
+          base = 0,
+          cross = false;
         if (a >= 0) {
           const cx = (info[a].x0 + info[a].x1) / 2;
           b = info
@@ -511,19 +525,32 @@
             ])
             .sort((p, q) => p[1] - q[1])[0][0];
         } else {
-          const order = info.map((I, k) => [k, (I.x0 + I.x1) / 2]).sort((p, q) => p[1] - q[1]);
-          a = order[0][0];
-          b = order[1][0];
-          band = true;
+          // (the first line still in pieces, its two leftmost; once every line is whole, the first two lines)
+          const order = info.map((I, k) => [k, I.line, (I.x0 + I.x1) / 2]).sort((p, q) => p[1] - q[1] || p[2] - q[2]);
+          const per = new Map();
+          for (const r of order) per.set(r[1], (per.get(r[1]) || 0) + 1);
+          const ln = [...per.keys()].sort((p, q) => p - q).find((k) => per.get(k) > 1);
+          const pick = ln == null ? order : order.filter((r) => r[1] === ln);
+          a = pick[0][0];
+          b = pick[1][0];
+          if (info[a].line !== info[b].line) cross = true;
+          else {
+            band = true;
+            base = bases[info[a].line];
+            lo = top(info[a].line);
+          }
         }
+        // (lettering: pieces join where they come closest, a little favouring low: an r's arm to the t beside it)
+        const inBand = (i) => !band || o.ribbon || Math.floor(i / w) >= lo;
         const mA = new Uint8Array(N);
-        for (let i = 0; i < N; i++) mA[i] = L.lab[i] === a && (!band || Math.floor(i / w) >= bandTop) ? 1 : 0;
+        for (let i = 0; i < N; i++) mA[i] = L.lab[i] === a && inBand(i) ? 1 : 0;
         const E = UNB.edt(mA, w, h);
         let best = Infinity,
           bi = -1;
         for (let i = 0; i < N; i++)
-          if (L.lab[i] === b && (!band || Math.floor(i / w) >= bandTop)) {
-            const sc = E.dist[i] + (band ? 1.5 * Math.max(0, base - Math.floor(i / w)) : 0);
+          if (L.lab[i] === b && inBand(i)) {
+            // (lines joined towards their left end, where the reading starts: not through the middle of a word)
+            const sc = E.dist[i] + (band ? (o.ribbon ? o.low != null ? o.low : 0.5 : 1.5) * Math.max(0, base - Math.floor(i / w)) : 0) + (cross ? 0.35 * (i % w) : 0);
             if (sc < best) {
               best = sc;
               bi = i;
@@ -760,6 +787,7 @@
     roundIt();
     joinAll();
     holes();
+    if (o.debug) Object.assign(o.debug, { ink, w, h, g, pad });
     // 5. the outline: marching squares on a lightly blurred copy, smoothed along its length
     const sm = new Float32Array(N),
       K = 2;
@@ -814,6 +842,15 @@
     if (A < 0) L.reverse();
     return { x: L.map((p) => p[0]), y: L.map((p) => p[1]), loops: loops.length, ...stats };
   }
+
+  // Text in a single-stroke font (fonts.js) as one line, made from its strokes (no picture traced): each stroke a ribbon
+  // the line runs round, its two sides d apart (o.line × d); the pieces joined low, left to right (bars o.neck × d wide);
+  // each counter slit open. lay: UNB.textLayout's; opt as morphOutline's. Returns { x, y (mm, y up), loops, slits,
+  // joins, filled } or null. (Bench: source/bench/text-line/.)
+  UNB.textOutline = function (lay, opt) {
+    const o = Object.assign({ line: 1, round: 0.25, neck: 1.2, slit: 1.4, ribbon: true }, opt || {});
+    return morphOutline(Object.assign({}, lay, { open: lay.strokes.map(() => true) }), o);
+  };
 
   // ---------- basic shapes, for the bottom or the top ----------
   // Outlines that morph, each one drawn and approved by eye (27 November 2026; the drawings: source/bench/morph-trial/
