@@ -124,6 +124,10 @@ function showHeight() {
     ? ""
     : `${n} layer${n === 1 ? "" : "s"}: ${S.N ? `${S.N} base + ${S.M} above` : "no base"} · ${fmt(S.h, 2)} mm each`;
   if (!model) lastHeight = n * S.h;
+  // Layers: the count itself (a drawing's; a model's layers follow its height)
+  $("layerTotalF").style.display = model ? "none" : "";
+  $("layerTotal").min = String(Math.max(1, S.N));
+  if (!model && document.activeElement !== $("layerTotal")) $("layerTotal").value = n;
   // the − and + buttons move a whole layer (the height snaps to whole layers, so a 0.05 mm step came straight back);
   // a model scales freely
   const box = $("printHeightMM"),
@@ -158,6 +162,20 @@ $("printHeightMM").addEventListener("change", () => {
   }
   heightGoal = H;
   layersFromHeight(H);
+  showHeight();
+  recordSoon();
+  layersSoon(0);
+});
+// Layers: a whole number of layers, base included; the height follows (and is the goal from now on)
+$("layerTotal").addEventListener("change", () => {
+  const S = layerSettings(),
+    n = Math.round(+$("layerTotal").value);
+  if (isModel() || !(n >= 1)) {
+    showHeight();
+    return;
+  }
+  heightGoal = Math.max(n, S.N, 1) * S.h;
+  layersFromHeight(heightGoal);
   showHeight();
   recordSoon();
   layersSoon(0);

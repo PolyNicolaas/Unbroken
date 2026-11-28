@@ -128,7 +128,7 @@ const MAP_CORE = {
     cap: "Layers",
     step: "choc",
     rows: [
-      ["Height and time", ["printHeightMM", "layerTime", "#layerCount", "#layerHint", "#layerFix", "#layerHow", "#cartHint"]],
+      ["Height and time", ["layerTotal", "printHeightMM", "layerTime", "#layerCount", "#layerHint", "#layerFix", "#layerHow", "#cartHint"]],
       ["Walls and support", ["cutRow", "wallCount", "support"]],
       ["Base", ["baseLayers", "basePattern", "baseCover", "baseDensity", "baseDirRow", "infillMin"]],
       ["Infill", ["fillDensity", "fillPattern", "fillAngle", "fillTurnF", "fillMin"]],

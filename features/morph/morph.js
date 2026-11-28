@@ -104,7 +104,14 @@ const padCircle = (r = 0.3) => {
   for (let i = 0; i <= 48; i++) s.push(+(r * Math.cos((2 * Math.PI * i) / 48)).toFixed(4), +(r * Math.sin((2 * Math.PI * i) / 48)).toFixed(4));
   return s;
 };
-const padNew = () => ({ size: 40, font: morphFont, solid: false, bottom: { mode: "draw", strokes: [padCircle()], text: "" }, top: { mode: "letters", strokes: [], text: "A" } });
+const padNew = () => ({ size: 40, font: morphFont, solid: false, bottom: { mode: "draw", strokes: [padCircle()], text: "", font: morphFont }, top: { mode: "letters", strokes: [], text: "A", font: morphFont } });
+// each end has its own lettering (E.font; a morph made before that has one for both, P.font)
+const fontOf = (P, E) => (E && MORPH_FONTS[E.font] ? E.font : MORPH_FONTS[P.font] ? P.font : "chocolate");
+// the end the lettering picker is for: the open tool's (Top or Bottom), else the end that has letters
+function fontEnd(P) {
+  const k = document.body.dataset.tool === "mtop" ? "top" : document.body.dataset.tool === "mbottom" ? "bottom" : P.top.mode === "letters" ? "top" : "bottom";
+  return P[k];
+}
 const padOf = () => vaseCur && vaseCur.pad;
 // letters typed: capitals, digits, ! and ?, up to UNB.MORPH_MAX on one line; a "/" starts a second line (touching the first),
 // then up to UNB.MORPH_MAX2 in all (what else is typed is left out)
@@ -140,7 +147,7 @@ function padOutline(P, E) {
 function padOutlineAsMade(P, E) {
   const S = P.size,
     d = morphD(),
-    font = MORPH_FONTS[P.font] ? P.font : "chocolate",
+    font = fontOf(P, E),
     key = JSON.stringify([E.mode, E.mode === "letters" ? morphText(E.text) : E.strokes, S, font, !!P.solid, +d.toFixed(3)]);
   if (padCache.has(key)) return padCache.get(key);
   let out;
@@ -184,7 +191,7 @@ const MORPH_MIN_CAP = 14;
 function padRoom(P, E) {
   const t = E.mode === "letters" && morphText(E.text).replace("/", "\n");
   if (!t) return 0;
-  const F = MORPH_FONTS[P.font] || UNB_FONTS.chocolate,
+  const F = MORPH_FONTS[fontOf(P, E)] || UNB_FONTS.chocolate,
     lay = UNB.textLayout(t, F, { cap: MORPH_MIN_CAP, join: false, dots: "keep", spacing: "even", gap: 1.6 * morphD(), word: 0.6 * MORPH_MIN_CAP, lineGap: 0.98, align: "center" });
   return Math.ceil((Math.max(lay.width, lay.height) + 2 * morphD()) / 0.8 / 5) * 5;
 }
@@ -217,8 +224,8 @@ function padBuild(record) {
     lb = UNB.vaseLineLoop(B.x, B.y, about);
   if (!la || !lb) return false;
   const was = vaseCur.planTop,
-    end = (E, O) => (E.mode === "letters" ? { letter: morphText(E.text), cap: +O.cap.toFixed(1), font: P.font, solid: !!P.solid } : {}),
-    topKey = JSON.stringify([P.top, P.size, P.font, P.solid]), // (P.top holds its mirror too)
+    end = (E, O) => (E.mode === "letters" ? { letter: morphText(E.text), cap: +O.cap.toFixed(1), font: fontOf(P, E), solid: !!P.solid } : {}),
+    topKey = JSON.stringify([P.top, P.size, fontOf(P, P.top), P.solid]), // (P.top holds its mirror too)
     first = !was;
   vaseCur.plan = Object.assign({ kind: "drawing", loop: la.loop, exact: true, keep: true, round: 0, sides: 6, depth: 0.3 }, end(P.bottom, A));
   vaseCur.planTop = Object.assign(
@@ -493,13 +500,28 @@ function morphStart(P) {
     inp.addEventListener("change", () => {
       if (!inp.checked) return;
       morphFont = k;
-      if (padOf()) {
-        padOf().font = k;
+      const P = padOf();
+      if (P) {
+        // only this end's letters change: if they no longer fit with the other end, it says so here, and nothing else moves
+        fontEnd(P).font = k;
         padBuild(true);
       }
     });
   }
 }
+
+// the picker shows the lettering of the end being worked on (Top or Bottom tool)
+function morphFontSync(P) {
+  P = P || padOf();
+  if (!P) return;
+  morphFont = fontOf(P, fontEnd(P));
+  const fb = $(`moFont-${morphFont}`);
+  if (fb) fb.checked = true;
+  $("moFontVal").textContent = morphFontLabel(morphFont);
+  const E = fontEnd(P);
+  if (E.mode === "letters" && E.text) morphFontPics(E.text[0]);
+}
+new MutationObserver(() => morphFontSync()).observe(document.body, { attributes: true, attributeFilter: ["data-tool"] });
 
 // each lettering's button shows the letter in it (the font's own outlines, as drawn: not yet made one line)
 function morphFontPics(ch) {
@@ -879,11 +901,8 @@ function morphLabels() {
     document.body.dataset.mdBot = P.bottom.mode;
     document.body.dataset.mdTop = P.top.mode;
     $("moSolid").checked = !!P.solid;
-    morphFont = MORPH_FONTS[P.font] ? P.font : "chocolate";
-    const fb = $(`moFont-${morphFont}`);
-    if (fb) fb.checked = true;
-    $("moFontVal").textContent = morphFontLabel(morphFont);
-    const T = P.top.mode === "letters" ? P.top.text : P.bottom.mode === "letters" ? P.bottom.text : "A";
+    morphFontSync(P);
+    const T = fontEnd(P).mode === "letters" ? fontEnd(P).text : P.top.mode === "letters" ? P.top.text : P.bottom.mode === "letters" ? P.bottom.text : "A";
     morphFontPics((T || "A")[0]);
     if (document.activeElement !== $("mdSize")) $("mdSize").value = P.size;
     if (document.activeElement !== $("mdHeight")) $("mdHeight").value = Math.round(V.height);

@@ -1,6 +1,6 @@
-Unbroken · web app build v193
-Built:  2026-11-28T21:49:22.191Z
-Tests:  149 of 149 on v192; v193: A63, A81, A84, A85 pass
+Unbroken · web app build v194
+Built:  2026-11-28T22:16:55.923Z
+Tests:  149 of 149 on v192; v194: A12, A14, A17, A25–A28, A55, A59–A61, A71, A81, A83–A87 pass
 Check:  opened and traced the sample: 332 terms · error 0.03 mm
 
 Files (sha1, first 12):
@@ -25,7 +25,7 @@ Files (sha1, first 12):
   0e52c6f85462  18-ties.js
   6005b41c00a4  19-relief.js
   0c6b3a4abee0  20-morph.js
-  d4598a99d9a4  core.js
+  0fc5f266cdf8  core.js
   cd7bc1f15f95  css/app.css
   2e7b02cdb930  css/theme.css
   8ddfb3bb0b15  features/camera/camera.js
@@ -37,7 +37,7 @@ Files (sha1, first 12):
   ce0678154019  features/model/sample-skull.js
   da8e563b27ca  features/molecule/molecule.js
   add9b908520a  features/molecule/moleditor.js
-  b2ca5c35793f  features/morph/morph.js
+  a6e54ddb5e49  features/morph/morph.js
   993de1d0b4b7  features/optimize/optimize.js
   035f0cc17156  features/patterns/pathpad.js
   c064bb2fa3f9  features/patterns/patterns.js
@@ -48,17 +48,17 @@ Files (sha1, first 12):
   265c82ae5c9b  features/ties/ties.js
   d9417b76ce38  features/vase/vase.js
   84cc740df42b  fonts.js
-  116e3bba31f0  index.html
+  7031c37e1fc1  index.html
   97fe045db38e  js/agent.js
   ce4fd6897391  js/art.js
   5a825c30dfdd  js/config.js
   e566f165155b  js/controls.js
-  02ad3a71a848  js/engine-bridge.js
+  b9e3f4504b8b  js/engine-bridge.js
   f703454f1231  js/export.js
   e877225ef298  js/history.js
-  0d15cd5d2d6c  js/layers.js
+  3005893437c7  js/layers.js
   f0e0c037d497  js/main.js
-  a00a16259d7a  js/map.js
+  c1d92b9d0a79  js/map.js
   620f87a5cad0  js/parts.js
   84317f5a25cf  js/pipeline.js
   2e48d2a66bf6  js/preview.js
@@ -75,4 +75,4 @@ Files (sha1, first 12):
   cb0c999d9f14  js/zoom.js
   73fb04664dcf  morph-fonts.js
   54e046aca002  settings.js
-  a4a6c8ac823c  worker.js
+  d7d527aba065  worker.js
