@@ -1,23 +1,21 @@
 // Unbroken · web app · morph.js
-// A morph: a shape at the bottom that changes into a letter (or another shape) at the top as the wall rises: a heart
-// into an A, a traced drawing into a G. It's its own design (the rail says Morph): a vase with a top shape, whose tools
-// are only the ones a morph uses: Bottom (the shape on the plate: a vase's shape from above, or a traced line: Make a
-// morph from this line, on the Line tool), Top (a letter: one capital, ! or ?, from the Chocolate lettering made into
-// one closed outline, UNB.morphLetter, from the Chocolate font or one of the morph fonts; a ready-made shape,
-// UNB.MORPH_SHAPES; or a traced line: Use as the top shape; the Bottom has the shapes too), Change (where the change
-// starts and ends, how the shapes pair, the top's turn, and the check), the vase's Profile and Rim. A vase stays a
-// vase: with this feature on, its tools have no shape at the top (that's a morph's). Every morph pairs corner to
-// corner and each lap is kept apart (planTop.match "corners", keepApart: the engine's 20-morph.js); Auto finds the
-// smallest turn that prints (UNB.morphCheck, in its own background engine), and the panel and the ready list say when
-// it's too short to print, or prints only the other way up (Turn it over). Off, a vase is as before.
-// Found on 26–27 November 2026 (docs/MORPH-PLAN.md): one character prints out of every shape tried on a 20 mm morph
-// with 20 mm letters, the letter at the rim. Words: up to 4 letters on a line, or 5 over two touching lines with Solid
-// letters, about as tall as they are wide (docs/DIMENSIONS-PLAN.md §7).
+// A morph: a shape at the bottom that changes into another at the top as the wall rises. Both ends are drawn on one
+// canvas, seen from above (Nicolaas, 28 November 2026: "get rid of the predrawn outlines and make it so you can draw
+// your own … a draw or letter for the bottom and draw and letter for the top. You just set the size of the canvas";
+// "drop all shapes, let's keep it simple and just follow the walls"; "rotation is still good").
+// Each end is a drawing (strokes, made one printable outline: UNB.morphDrawing — a closed stroke is a shape, an open
+// one a line made a wall's width, pieces joined, holes slit open) or letters (UNB.morphLetter, filling the canvas).
+// Both are kept where and how big they were drawn: the canvas's middle is the morph's axis, and its size (mm) is the
+// piece's. The walls go straight from each point of the bottom to its partner at the top (no profile, no rim).
+// Its tools: Bottom, Top (each Draw or Letters), Size (the canvas and the height), Change (where the change happens,
+// how the ends pair, the turn: Auto finds the smallest that prints; twist and lean). The check (UNB.morphCheck, in its
+// own background engine) says whether it prints, and how tall it would need to be.
+// The design keeps the canvas as vaseCur.pad: { size (mm), font, solid, bottom, top }, each end { mode: "draw" |
+// "letters", strokes ([x0, y0, x1, y1, …] in canvas units: −0.5…0.5 across, y up), text }.
 // Plain script (not a module) so the app also works opened straight from disk; files share top-level names and load in
 // the order listed in index.html.
 "use strict";
 
-VASE_RADIO.top.drawing = "vrDrawing"; // (vase.js: the rim's radio buttons; a letter is a drawing too, shown below)
 const MORPH_TURNS_HINT = "no turn, then 20°, 45°, 90° and 180°";
 // its own background engine: the shared ones' jobs are cancelled when the trace or the step changes
 const MORPH_ENG = makeEngine("morph");
@@ -25,56 +23,41 @@ let morphRes = null, // the last check: { key, r (UNB.morphCheck's answer) }
   morphRun = 0,
   morphTimer = 0;
 const morphD = () => Math.max(lineWidthMM(), spacingMM() || 0);
-let morphLastTop = null; // the traced line last at the top ({ loop, exact, from }): Drawing brings it back
 
 // ---------- a morph is its own design ----------
 // in use: the 3D model input, a vase with a shape at the top
 const morphOn = () => !!(st.art.kind === "model" && st.model && st.model.vase && st.model.vase.planTop);
 on("artKind", () => (morphOn() ? { kind: "morph", cap: "Morph" } : null));
-// its name (the print's name until one is typed, the file's, the preview's label): "morph A", "morph A to B", or "morph"
-on("vaseName", (V) =>
-  V.planTop ? (V.planTop.letter ? (V.plan && V.plan.letter ? `morph ${V.plan.letter} to ${V.planTop.letter}` : `morph ${V.planTop.letter}`) : V.planTop.shape ? `morph ${morphShapeName(V.planTop.shape).toLowerCase()}` : "morph") : null
-);
-// the vase's top-shape rows are the morph's Top (a vase's Shape tool then has only the shape from above)
+// its name (the print's name until one is typed, the file's, the preview's label): "morph A to B", "morph A", "morph"
+on("vaseName", (V) => {
+  if (!V.planTop) return null;
+  const P = V.pad,
+    t = (E) => (E && E.mode === "letters" && E.text ? E.text.replace("/", "") : "");
+  if (!P) return V.planTop.letter ? `morph ${V.planTop.letter}` : "morph";
+  const a = t(P.bottom),
+    b = t(P.top);
+  return a && b ? `morph ${a} to ${b}` : b ? `morph ${b}` : a ? `morph ${a}` : "morph";
+});
+// the vase's own shape at the rim (Same, Circle, …) is a morph's job now: never on a vase's tools
 {
   const lab = $("vaseTopVal").closest(".lab"),
     end = document.querySelector("#vaseBox .vr-round");
   for (let el = lab; el; el = el.nextElementSibling) {
-    el.dataset.part = "mtop";
+    el.dataset.part = "vtop-off";
     if (el === end) break;
   }
-  lab.querySelector(".name").textContent = "Top shape";
-  // a letter first: it's what a morph is for
-  const first = $(VASE_RADIO.top.same).parentElement.querySelector("input:not([hidden])") || $(VASE_RADIO.top.circle);
-  first.before($("vrLetter"), $("vrLetter").nextElementSibling);
-  for (const el of [$(VASE_RADIO.top.same), $(VASE_RADIO.top.same).nextElementSibling]) el.hidden = true; // (no top shape: a vase)
 }
-addMapNode("mbottom", {
-  icon: "shape",
-  cap: "Bottom",
+const padWords = (E) =>
+  !E ? "" : E.mode === "letters" ? (E.text ? `${E.text.replace("/", "").length > 1 ? "the letters" : "the letter"} ${E.text}` : "letters: type some") : E.strokes && E.strokes.length ? "a drawing" : "draw it";
+addMapNode("mbottom", { icon: "shape", cap: "Bottom", step: "art", cards: ["h-morph"], part: "mbottom", val: () => padWords(padOf() && padOf().bottom) });
+addMapNode("mtop", { icon: "text", cap: "Top", step: "art", cards: ["h-morph"], part: "mtop", val: () => padWords(padOf() && padOf().top) });
+addMapNode("msize", {
+  icon: "size",
+  cap: "Size",
   step: "art",
-  cards: ["h-model"],
-  part: "vshape",
-  val: () => vasePlanWords(vaseFill(vaseCur).plan),
-});
-addMapNode("mtop", {
-  icon: "text",
-  cap: "Top",
-  step: "art",
-  cards: ["h-model"],
-  part: "mtop",
-  val: () => {
-    const Q = vaseCur.planTop;
-    return !Q
-      ? ""
-      : Q.letter
-        ? `${Q.letter.replace("/", "").length > 1 ? "the letters" : "the letter"} ${Q.letter}, ${Q.cap} mm${Q.solid ? ", solid" : ""}${Q.font && Q.font !== "chocolate" ? `, ${morphFontLabel(Q.font)}` : ""}`
-        : Q.shape
-          ? morphShapeName(Q.shape).toLowerCase()
-          : Q.kind === "drawing"
-            ? "a traced line"
-            : Q.kind;
-  },
+  cards: ["h-morph"],
+  part: "msize",
+  val: () => (padOf() ? `${padOf().size} mm, ${fmt(vaseCur.height, 0)} mm tall` : ""),
 });
 addMapNode("mchange", {
   icon: "change",
@@ -91,71 +74,32 @@ MAP_SHAPERS.push((S) => {
   // (map.js loads after the features: the icon is added when the map is first drawn; a wall rising into a shape)
   MAP_ICONS.morph ||= "M5 20h14M7 20c0-4 2-6 2-9M17 20c0-4-2-6-2-9M8 3h8l-2 8h-4z";
   MAP_ICONS.change ||= "M4 20h16M12 17V5M8 9l4-4 4 4"; // (Change: up the wall)
-  if (morphOn()) S.down.art = ["mbottom", "mtop", "mchange", "vprofile", "vrim"];
+  if (morphOn()) S.down.art = ["mbottom", "mtop", "msize", "mchange"];
 });
 
-// ---------- every rim shape pairs corner to corner, each lap kept apart ----------
+// ---------- every morph pairs corner to corner, each lap kept apart ----------
 on("vaseSending", (V) => {
   const Q = V.planTop;
   if (!Q) return;
-  // a shape at the top isn't a letter or a drawing any more: what made it one goes (or a letter picked after a
-  // shape would come back as the shape, and a shape after a letter as the letter)
-  if (Q.kind !== "drawing") for (const k of ["letter", "cap", "font", "shape", "loop", "exact", "from"]) delete Q[k];
-  else if (!Q.letter && !Q.shape) morphLastTop = { loop: Q.loop, exact: Q.exact, from: Q.from };
   if (Q.match !== "even") Q.match = "corners";
   Q.keepApart = true;
   morphCheckSoon();
 });
 
-// ---------- the rim's size: the profile scaled up the wall so the rim's reach is R, the bottom kept ----------
-function morphRimReach(R) {
-  const P = vaseCur.profile;
-  morphEnds(P[0][1], R);
-}
-// the ends of the profile moved to r0 (bottom) and r1 (rim): every point keeps its share of the straight wall between
-// the ends (a straight wall stays straight, a bulge stays a bulge of the same share)
-function morphEnds(r0, r1) {
-  const P = vaseCur.profile,
-    a = P[0][1],
-    b = P[P.length - 1][1];
-  if (!(a > 0 && b > 0 && r0 > 0 && r1 > 0)) return;
-  vaseCur.profile = P.map(([t, r]) => [t, +((r * (r0 + t * (r1 - r0))) / (a + t * (b - a))).toFixed(2)]);
-}
-
-// the bottom's size changed to R: the profile's points follow, most at the bottom, none at the rim (as morphRimReach)
-function morphFootReach(R) {
-  const P = vaseCur.profile;
-  morphEnds(R, P[P.length - 1][1]);
-}
-// a word takes about as much height as it is wide: raised to that (never lowered), 60–150 mm
-function morphWordHeight(ch, reach) {
-  if (ch.replace("/", "").length < 2) return;
-  const want = Math.max(60, Math.min(150, Math.round(2 * reach)));
-  if (vaseCur.height < want) vaseCur.height = want;
-}
-
-// a wall with no texture and no movement (the first letter or drawing at the rim)
-function morphPlainWall() {
-  vaseCur.move = Object.assign(vaseCur.move, { kind: "none" });
-  vaseCur.texture = Object.assign(vaseCur.texture, { kind: "none" });
-}
-
-// ---------- a letter at the rim ----------
-// ch: one of UNB.MORPH_CHARS; cap: its height (mm). Making a morph (no top shape yet) makes it 20 mm tall (what was
-// tried), with no texture or movement, the bottom at its own size if it's a traced line or else a little narrower
-// than the letter; within a morph a new letter, size or kind of top keeps the rest and moves the top.
+// ---------- the canvas: both ends, drawn or lettered ----------
 // the lettering a letter is made from: the Chocolate font, or one of the morph fonts (morph-fonts.js: display fonts
 // made bold enough to print, each letter one closed outline)
 const MORPH_FONTS = Object.assign({ chocolate: UNB_FONTS.chocolate }, window.UNB_MORPH_FONTS || {});
 const morphFontLabel = (k) => (k === "chocolate" ? "Chocolate" : (MORPH_FONTS[k] && MORPH_FONTS[k].label) || k);
-let morphFont = "chocolate"; // (the one picked: a new letter is made from it)
-let morphSolid = false; // (Solid letters: every counter filled; what makes word to word print)
-function morphLetterPlan(ch, cap, font = morphFont, solid = morphSolid) {
-  const L = UNB.morphLetter(ch.replace("/", "\n"), MORPH_FONTS[font] || UNB_FONTS.chocolate, { cap, d: morphD(), solid });
-  if (!L || L.loops !== 1) return null;
-  const O = UNB.vaseLineLoop(L.x, L.y);
-  return O ? { loop: O.loop, reach: O.reach } : null;
-}
+let morphFont = "chocolate"; // (the one picked)
+// a new morph: a round shape drawn at the bottom (clear it and draw your own), the letter A on top, 40 mm, 20 mm tall
+const padCircle = (r = 0.3) => {
+  const s = [];
+  for (let i = 0; i <= 48; i++) s.push(+(r * Math.cos((2 * Math.PI * i) / 48)).toFixed(4), +(r * Math.sin((2 * Math.PI * i) / 48)).toFixed(4));
+  return s;
+};
+const padNew = () => ({ size: 40, font: morphFont, solid: false, bottom: { mode: "draw", strokes: [padCircle()], text: "" }, top: { mode: "letters", strokes: [], text: "A" } });
+const padOf = () => vaseCur && vaseCur.pad;
 // letters typed: capitals, digits, ! and ?, up to UNB.MORPH_MAX on one line; a "/" starts a second line (touching the first),
 // then up to UNB.MORPH_MAX2 in all (what else is typed is left out)
 function morphChars(v) {
@@ -175,124 +119,334 @@ function morphChars(v) {
 }
 // (as made: no "/" at the end, a "/" between lines is the engine's line break)
 const morphText = (v) => morphChars(v).replace(/\/$/, "");
-function morphUseLetter(ch0) {
-  const ch = morphText(ch0),
-    msg = $("moMsg");
-  if (!ch) {
-    msg.textContent = `Up to ${UNB.MORPH_MAX} capitals, digits, ! or ? on a line, or ${UNB.MORPH_MAX2} over two (type some).`;
-    msg.className = "hint warn";
-    return false;
-  }
-  const cap = +$("moCap").value || 20,
-    L = morphLetterPlan(ch, cap);
-  if (!L) {
-    msg.textContent = `“${ch}” didn't come out as one outline at ${cap} mm: try it bigger.`;
-    msg.className = "hint warn";
-    return false;
-  }
-  // (entering a morph: no top shape yet. Changing the top within one keeps the height, profile and bottom)
-  const was = vaseCur.planTop,
-    first = !was;
-  vaseCur.planTop = {
-    kind: "drawing",
-    loop: L.loop,
-    exact: true,
-    round: 0,
-    letter: ch,
-    cap,
-    font: MORPH_FONTS[morphFont] ? morphFont : "chocolate",
-    solid: morphSolid,
-    match: was && was.match === "even" ? "even" : "corners",
-    keepApart: true,
-    turn: was && was.letter === ch && (was.font || "chocolate") === morphFont && !!was.solid === morphSolid ? +was.turn || 0 : 0,
-    auto: !(was && was.auto === false),
-    sides: 6,
-    depth: 0.3,
-  };
-  if (first) {
-    // a letter's corners and slits leave no room for a texture or a movement on the wall (a wave on a G turned
-    // tighter than a bead): both off, as Make a vase from this line does
-    morphPlainWall();
-    // (20 mm for one letter, as tried; a word needs about as much height as it is wide)
-    vaseCur.height = ch.replace("/", "").length > 1 ? Math.max(60, Math.min(150, Math.round(2 * L.reach))) : 20;
-    // the bottom at its own size if it's a traced line, else a little narrower than the letter
-    const r0 = +(vaseCur.plan && vaseCur.plan.kind === "drawing" ? vaseCur.profile[0][1] : 0.9 * L.reach).toFixed(2);
-    vaseCur.profile = [
-      [0, r0],
-      [0.5, +((r0 + L.reach) / 2).toFixed(2)],
-      [1, +L.reach.toFixed(2)],
-    ];
-  } else {
-    morphRimReach(L.reach);
-    morphWordHeight(ch, L.reach);
-    // (a word out of a small shape has too far to grow: the bottom made about as wide, as the trials had it)
-    if (ch.replace("/", "").length > 1 && vaseCur.profile[0][1] < 0.7 * L.reach && !(vaseCur.plan && vaseCur.plan.letter)) morphFootReach(+(0.9 * L.reach).toFixed(2));
-  }
-  vaseSend(true);
-  vaseUI();
-  return true;
-}
-$("vrLetter").addEventListener("change", () => morphUseLetter($("moLetter").value || "A"));
-// (typed: made after a short pause, since a word takes a second or two to make)
-let morphTypeTimer = 0;
-$("moLetter").addEventListener("input", () => {
-  const v = morphChars($("moLetter").value);
-  $("moLetter").value = v;
-  clearTimeout(morphTypeTimer);
-  if (v) morphTypeTimer = setTimeout(() => morphUseLetter(v), v.length > 1 ? 500 : 0);
-});
-$("moLetter").maxLength = UNB.MORPH_MAX2 + 1;
-// Solid letters: the counters filled (an O a solid shape). The top's letters, and the bottom's, made again with it
-$("moSolid").addEventListener("change", () => {
-  morphSolid = $("moSolid").checked;
-  if (vaseCur.plan && vaseCur.plan.letter) morphUseBottomLetters(vaseCur.plan.letter, true);
-  if (vaseCur.planTop && vaseCur.planTop.letter) morphUseLetter(vaseCur.planTop.letter);
-  else morphLabels();
-});
-// letters at the bottom (word to word: the same number of letters each end prints best, with Solid letters): made at
-// the top's letter size, lettering and solidity
-function morphUseBottomLetters(ch0, quiet) {
-  const ch = morphText(ch0),
-    Q = vaseCur.planTop,
-    cap = +$("moCap").value || 20;
-  if (!ch) return false;
-  const L = morphLetterPlan(ch, cap);
-  if (!L) {
-    $("vpDrawMsg").textContent = `“${ch}” didn't come out as one outline at ${cap} mm: try it bigger.`;
-    return false;
-  }
-  vaseCur.plan = {
-    kind: "drawing",
-    loop: L.loop,
-    exact: true,
-    round: 0,
-    letter: ch,
-    cap,
-    font: MORPH_FONTS[morphFont] ? morphFont : "chocolate",
-    solid: morphSolid,
-    sides: 6,
-    depth: 0.3,
-  };
-  $("vpDrawMsg").textContent = "";
-  morphFootReach(L.reach);
-  if (!quiet) morphWordHeight(ch, L.reach);
-  vaseSend(true);
-  vaseUI();
-  return true;
-}
-let morphBotTimer = 0;
-$("moBotLetters").addEventListener("input", () => {
-  const v = morphChars($("moBotLetters").value);
-  $("moBotLetters").value = v;
-  clearTimeout(morphBotTimer);
-  if (v) morphBotTimer = setTimeout(() => morphUseBottomLetters(v), 500);
-});
-$("moBotLetters").maxLength = UNB.MORPH_MAX2 + 1;
-$("moCap").addEventListener("change", () => {
-  if (vaseCur.planTop && vaseCur.planTop.letter) morphUseLetter(vaseCur.planTop.letter);
-});
-$("moCap").addEventListener("input", () => ($("moCapVal").textContent = `${$("moCap").value} mm tall`));
 
+// One end as an outline in mm on the canvas (its middle at 0, 0; y up), kept by what makes it: { x, y } or a reason
+// ({ why }). Letters fill the canvas (80% of it, either way); a drawing is as drawn.
+const padCache = new Map();
+function padOutline(P, E) {
+  const S = P.size,
+    d = morphD(),
+    font = MORPH_FONTS[P.font] ? P.font : "chocolate",
+    key = JSON.stringify([E.mode, E.mode === "letters" ? morphText(E.text) : E.strokes, S, font, !!P.solid, +d.toFixed(3)]);
+  if (padCache.has(key)) return padCache.get(key);
+  let out;
+  if (E.mode === "letters") {
+    const t = morphText(E.text).replace("/", "\n"),
+      F = MORPH_FONTS[font] || UNB_FONTS.chocolate;
+    if (!t) out = { why: "Type a letter, a number or a word (up to 4 on a line; a / starts a second line)." };
+    else {
+      const L0 = UNB.morphLetter(t, F, { cap: 20, d, solid: !!P.solid });
+      if (!L0) out = { why: `“${E.text}” isn't something the morph can letter.` };
+      else {
+        const w0 = Math.max(...L0.x) - Math.min(...L0.x),
+          h0 = Math.max(...L0.y) - Math.min(...L0.y),
+          cap = Math.max(MORPH_MIN_CAP, Math.min(150, 20 * Math.min((0.8 * S) / w0, (0.8 * S) / h0)));
+        const L = UNB.morphLetter(t, F, { cap, d, solid: !!P.solid });
+        if (!L || L.loops !== 1) out = { why: `“${E.text}” didn't come out as one outline at this size: make the canvas bigger.` };
+        else {
+          const cx = (Math.max(...L.x) + Math.min(...L.x)) / 2,
+            cy = (Math.max(...L.y) + Math.min(...L.y)) / 2;
+          out = { x: L.x.map((v) => v - cx), y: L.y.map((v) => v - cy), cap };
+        }
+      }
+    }
+  } else {
+    const strokes = (E.strokes || []).map((s) => s.map((v) => v * S));
+    if (!strokes.length) out = { why: "Draw it on the canvas: a shape, a line, a doodle (seen from above)." };
+    else {
+      const L = UNB.morphDrawing(strokes, { d });
+      out = L && L.loops === 1 ? { x: L.x, y: L.y } : { why: "That didn't come out as one outline: draw it a little bigger." };
+    }
+  }
+  if (padCache.size > 40) padCache.clear();
+  padCache.set(key, out);
+  return out;
+}
+// Both ends made and put on the morph: about the canvas's middle at one scale (the furthest either reaches), so the
+// walls run straight from each point of the bottom to its partner on top. record: an undo step.
+// letters are at least this tall (mm): smaller, a word's letters run into one blob
+const MORPH_MIN_CAP = 14;
+// the canvas a lettered end needs, at the least (mm, in 5s): its letters MORPH_MIN_CAP tall in 80% of it
+function padRoom(P, E) {
+  const t = E.mode === "letters" && morphText(E.text).replace("/", "\n");
+  if (!t) return 0;
+  const F = MORPH_FONTS[P.font] || UNB_FONTS.chocolate,
+    lay = UNB.textLayout(t, F, { cap: MORPH_MIN_CAP, join: false, dots: "keep", spacing: "even", gap: 1.6 * morphD(), word: 0.6 * MORPH_MIN_CAP, lineGap: 0.98, align: "center" });
+  return Math.ceil((Math.max(lay.width, lay.height) + 2 * morphD()) / 0.8 / 5) * 5;
+}
+function padBuild(record) {
+  const P = padOf();
+  if (!P) return false;
+  // (a word needs room: the canvas grows to it, and says so)
+  const need = Math.min(150, Math.max(padRoom(P, P.bottom), padRoom(P, P.top)));
+  let grew = "";
+  if (need > P.size) {
+    P.size = need;
+    grew = `The canvas grew to ${need} mm so the letters are at least ${MORPH_MIN_CAP} mm tall.`;
+  }
+  const A = padOutline(P, P.bottom),
+    B = padOutline(P, P.top);
+  $("mdBotMsg").textContent = A.why || (grew && P.bottom.mode === "letters" ? grew : "");
+  $("mdTopMsg").textContent = B.why || (grew && P.top.mode === "letters" ? grew : "");
+  $("mdBotMsg").className = A.why ? "hint warn" : "hint";
+  $("mdTopMsg").className = B.why ? "hint warn" : "hint";
+  padDrawAll();
+  if (A.why || B.why) {
+    morphLabels();
+    return false;
+  }
+  let R = 0;
+  for (const O of [A, B]) for (let i = 0; i < O.x.length; i++) R = Math.max(R, Math.hypot(O.x[i], O.y[i]));
+  const about = { x: 0, y: 0, reach: R },
+    la = UNB.vaseLineLoop(A.x, A.y, about),
+    lb = UNB.vaseLineLoop(B.x, B.y, about);
+  if (!la || !lb) return false;
+  const was = vaseCur.planTop,
+    end = (E, O) => (E.mode === "letters" ? { letter: morphText(E.text), cap: +O.cap.toFixed(1), font: P.font, solid: !!P.solid } : {}),
+    topKey = JSON.stringify([P.top, P.size, P.font, P.solid]),
+    first = !was;
+  vaseCur.plan = Object.assign({ kind: "drawing", loop: la.loop, exact: true, keep: true, round: 0, sides: 6, depth: 0.3 }, end(P.bottom, A));
+  vaseCur.planTop = Object.assign(
+    {
+      kind: "drawing",
+      loop: lb.loop,
+      exact: true,
+      keep: true,
+      round: 0,
+      match: was && was.match === "even" ? "even" : "corners",
+      keepApart: true,
+      // (the turn found for this top is kept while only the bottom changes)
+      turn: was && was.padKey === topKey ? +was.turn || 0 : 0,
+      auto: !(was && was.auto === false),
+      padKey: topKey,
+      sides: 6,
+      depth: 0.3,
+    },
+    end(P.top, B)
+  );
+  vaseCur.profile = [
+    [0, +R.toFixed(2)],
+    [1, +R.toFixed(2)],
+  ];
+  if (first) {
+    // a morph's corners and slits leave no room for a texture or a movement on the wall: both off
+    vaseCur.move = Object.assign(vaseCur.move, { kind: "none" });
+    vaseCur.texture = Object.assign(vaseCur.texture, { kind: "none" });
+    vaseCur.rim = Object.assign(vaseCur.rim || {}, { kind: "none" });
+  }
+  // a word takes about as much height as it is wide (raised to that, never lowered): 60–150 mm
+  const word = [P.bottom, P.top].some((E) => E.mode === "letters" && morphText(E.text).replace("/", "").length > 1);
+  if (word) vaseCur.height = Math.max(vaseCur.height, Math.max(60, Math.min(150, Math.round(2 * R))));
+  vaseSend(record);
+  vaseUI();
+  return true;
+}
+
+// ---------- drawing on it ----------
+// canvas units: −0.5…0.5 across, y up; on screen the canvas fills its box (square)
+const PADS = { bottom: { cv: "mdBotPad", other: "top" }, top: { cv: "mdTopPad", other: "bottom" } };
+function padDraw(which) {
+  const cv = $(PADS[which].cv),
+    P = padOf();
+  if (!cv || !cv.getClientRects().length) return;
+  const css = getComputedStyle(document.body),
+    col = (n, f) => (css.getPropertyValue(n) || f).trim(),
+    dpr = window.devicePixelRatio || 1,
+    W = cv.clientWidth;
+  if (cv.width !== Math.round(W * dpr)) cv.width = cv.height = Math.round(W * dpr);
+  const g = cv.getContext("2d");
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, W, W);
+  if (!P) return;
+  const S = P.size,
+    X = (u) => W / 2 + u * W,
+    Y = (v) => W / 2 - v * W;
+  // grid: every 5 mm, darker every 10; the middle (the axis) marked
+  for (let mm = 5; mm < S / 2 + 1e-9; mm += 5)
+    for (const sgn of [-1, 1]) {
+      const u = (sgn * mm) / S;
+      g.strokeStyle = col("--rule", "#ddd");
+      g.globalAlpha = mm % 10 ? 0.35 : 0.8;
+      g.lineWidth = 1;
+      g.beginPath();
+      g.moveTo(X(u), 0);
+      g.lineTo(X(u), W);
+      g.moveTo(0, Y(u));
+      g.lineTo(W, Y(u));
+      g.stroke();
+    }
+  g.globalAlpha = 1;
+  g.strokeStyle = col("--muted", "#888");
+  g.beginPath();
+  g.moveTo(X(0) - 5, Y(0));
+  g.lineTo(X(0) + 5, Y(0));
+  g.moveTo(X(0), Y(0) - 5);
+  g.lineTo(X(0), Y(0) + 5);
+  g.stroke();
+  const outline = (E, style, width, dash) => {
+    const O = padOutline(P, E);
+    if (!O || O.why) return;
+    g.setLineDash(dash || []);
+    g.strokeStyle = style;
+    g.lineWidth = width;
+    g.beginPath();
+    for (let i = 0; i < O.x.length; i++) g[i ? "lineTo" : "moveTo"](X(O.x[i] / S), Y(O.y[i] / S));
+    g.closePath();
+    g.stroke();
+    g.setLineDash([]);
+  };
+  // the other end, faint and dashed (to draw this one to it)
+  g.globalAlpha = 0.55;
+  outline(P[PADS[which].other], col("--muted", "#888"), 1.2, [4, 4]);
+  g.globalAlpha = 1;
+  const E = P[which];
+  // what was drawn (thin), then the outline it makes (what prints: the accent)
+  if (E.mode === "draw")
+    for (const s of E.strokes.concat(padLive && padLive.which === which ? [padLive.s] : [])) {
+      g.strokeStyle = col("--ink", "#222");
+      g.globalAlpha = 0.6;
+      g.lineWidth = 1.5;
+      g.lineCap = g.lineJoin = "round";
+      g.beginPath();
+      for (let i = 0; i < s.length; i += 2) g[i ? "lineTo" : "moveTo"](X(s[i]), Y(s[i + 1]));
+      if (s.length === 2) g.lineTo(X(s[0]) + 0.1, Y(s[1]));
+      g.stroke();
+      g.globalAlpha = 1;
+    }
+  if (!(padLive && padLive.which === which)) outline(E, col("--accent", "#b0703a"), 2);
+}
+function padDrawAll() {
+  padDraw("bottom");
+  padDraw("top");
+}
+let padLive = null; // the stroke being drawn: { which, s, id }
+for (const which of ["bottom", "top"]) {
+  const cv = $(PADS[which].cv);
+  const at = (e) => {
+    const r = cv.getBoundingClientRect();
+    return [+((e.clientX - r.left) / r.width - 0.5).toFixed(4), +(0.5 - (e.clientY - r.top) / r.height).toFixed(4)];
+  };
+  cv.addEventListener("pointerdown", (e) => {
+    const P = padOf();
+    if (!P || P[which].mode !== "draw" || (e.pointerType === "mouse" && e.button !== 0)) return;
+    e.preventDefault();
+    cv.setPointerCapture(e.pointerId);
+    padLive = { which, s: at(e), id: e.pointerId };
+    padDraw(which);
+  });
+  cv.addEventListener("pointermove", (e) => {
+    if (!padLive || padLive.id !== e.pointerId) return;
+    const [u, v] = at(e),
+      s = padLive.s,
+      P = padOf();
+    // (a point every 0.4 mm or so)
+    if (Math.hypot(u - s[s.length - 2], v - s[s.length - 1]) * P.size < 0.4) return;
+    s.push(Math.max(-0.5, Math.min(0.5, u)), Math.max(-0.5, Math.min(0.5, v)));
+    padDraw(which);
+  });
+  const end = (e) => {
+    if (!padLive || padLive.id !== e.pointerId) return;
+    const s = padLive.s;
+    padLive = null;
+    // a tap is a dot: a little round shape
+    padOf()[which].strokes.push(s.length >= 4 ? s : padCircle(1.5 / padOf().size).map((v, i) => v + s[i % 2]));
+    padBuild(true);
+  };
+  cv.addEventListener("pointerup", end);
+  cv.addEventListener("pointercancel", end);
+}
+for (const [which, k] of [
+  ["bottom", "Bot"],
+  ["top", "Top"],
+]) {
+  $(`md${k}Undo`).addEventListener("click", () => {
+    const E = padOf() && padOf()[which];
+    if (!E || !E.strokes.length) return;
+    E.strokes.pop();
+    padBuild(true);
+  });
+  $(`md${k}Clear`).addEventListener("click", () => {
+    const E = padOf() && padOf()[which];
+    if (!E || !E.strokes.length) return;
+    E.strokes = [];
+    padBuild(true);
+  });
+  for (const mode of ["draw", "letters"])
+    $(`md${k}${mode === "draw" ? "Draw" : "Letters"}`).addEventListener("change", () => {
+      const P = padOf();
+      if (!P) return;
+      P[which].mode = mode;
+      if (mode === "letters" && !P[which].text) P[which].text = which === "top" ? "A" : "B";
+      padBuild(true);
+    });
+  // (typed: made after a short pause, since a word takes a second or two to make)
+  let timer = 0;
+  $(`md${k}Text`).addEventListener("input", () => {
+    const inp = $(`md${k}Text`),
+      v = morphChars(inp.value);
+    inp.value = v;
+    clearTimeout(timer);
+    const P = padOf();
+    if (!P || !v) return;
+    timer = setTimeout(() => {
+      P[which].text = v;
+      padBuild(true);
+    }, v.length > 1 ? 500 : 150);
+  });
+  $(`md${k}Text`).maxLength = UNB.MORPH_MAX2 + 1;
+}
+// Solid letters: the counters filled (an O a solid shape): every lettered end made again with it
+$("moSolid").addEventListener("change", () => {
+  const P = padOf();
+  if (!P) return;
+  P.solid = $("moSolid").checked;
+  padBuild(true);
+});
+// the canvas's size: everything on it with it (the piece's size); the height
+$("mdSize").addEventListener("input", () => {
+  const P = padOf();
+  if (!P) return;
+  P.size = +$("mdSize").value;
+  morphSizeLabels();
+  padDrawAll();
+});
+$("mdSize").addEventListener("change", () => padBuild(true));
+$("mdHeight").addEventListener("input", () => {
+  vaseCur.height = +$("mdHeight").value;
+  morphSizeLabels();
+  vaseSend(false);
+});
+$("mdHeight").addEventListener("change", () => vaseSend(true));
+function morphSizeLabels() {
+  const P = padOf();
+  if (!P) return;
+  $("mdSizeVal").textContent = `${P.size} × ${P.size} mm`;
+  $("mdHeightVal").textContent = `${fmt(vaseCur.height, 0)} mm tall`;
+}
+// the panel opened or the window resized: the canvases drawn at their size
+new ResizeObserver(() => padDrawAll()).observe($("mdBotPad"));
+new ResizeObserver(() => padDrawAll()).observe($("mdTopPad"));
+
+// one letter (or number) into another, from the 3D menu and the A into B example
+function morphLetters(a, b) {
+  if (!(st.model && st.model.vase && st.model.vase.planTop)) $("mfMorph").checked = true;
+  const P = padNew();
+  P.bottom = { mode: "letters", strokes: [], text: a };
+  P.top = { mode: "letters", strokes: [], text: b };
+  morphStart(P);
+}
+// a morph from a pad: the vase in use (or a new one) made into it
+function morphStart(P) {
+  if (st.art.kind !== "model") artUse("model");
+  vaseCur = st.model && st.model.vase ? structuredClone(st.model.vase) : UNB.vaseDefaults();
+  if (!vaseCur.planTop) vaseCur.height = 20;
+  vaseCur.pad = P;
+  vaseCur.planTop = null; // (a new morph: the turn found again)
+  if (padBuild(true) && typeof mapOpen === "function") mapOpen("mtop");
+  $("mfMorph").checked = true;
+}
+
+// ---------- the lettering ----------
 // the lettering: the picked font's buttons (made here, one per font), the letter made again from it
 {
   const box = $("moFonts");
@@ -309,8 +463,10 @@ $("moCap").addEventListener("input", () => ($("moCapVal").textContent = `${$("mo
     inp.addEventListener("change", () => {
       if (!inp.checked) return;
       morphFont = k;
-      if (vaseCur.planTop && vaseCur.planTop.letter) morphUseLetter(vaseCur.planTop.letter);
-      else morphLabels();
+      if (padOf()) {
+        padOf().font = k;
+        padBuild(true);
+      }
     });
   }
 }
@@ -340,222 +496,58 @@ function morphFontPics(ch) {
 }
 morphFontPics("A");
 
-// ---------- a ready-made shape at the bottom or the top (UNB.MORPH_SHAPES) ----------
-const morphShapeName = (k) =>
-  (k && k.startsWith("p:") ? UNB.MORPH_PATTERNS && UNB.MORPH_PATTERNS[k.slice(2)] : UNB.MORPH_SHAPES && UNB.MORPH_SHAPES[k]) || k;
-// (a shape's key, or "p:" and a pattern's: UNB.MORPH_PATTERNS)
-function morphShapeLoop(key) {
-  const S = key.startsWith("p:") ? UNB.morphPattern(key.slice(2)) : UNB.morphShape(key);
-  return S ? UNB.vaseLineLoop(S.x, S.y) : null;
-}
-// a pattern needs room for its channels: the end it's at is made at least its minW across (mm), keeping the other end
-function morphPatternRoom(where, key) {
-  if (!key.startsWith("p:")) return "";
-  const P = UNB.morphPattern(key.slice(2)),
-    O = morphShapeLoop(key),
-    need = +((O.reach * P.minW) / 40).toFixed(2),
-    k = where === "bottom" ? 0 : vaseCur.profile.length - 1;
-  if (vaseCur.profile[k][1] >= need) return "";
-  if (where === "bottom") morphFootReach(need);
-  else morphRimReach(need);
-  return ` Made ${P.minW} mm across, so its channels print.`;
-}
-// where: "bottom" (the vase's shape from above, at the size the profile gives it) or "top" (the rim's shape, at the
-// rim's size; entering a morph with it makes it 20 mm tall, a plain wall)
-function morphUseShape(where, key) {
-  const O = morphShapeLoop(key);
-  if (!O) return;
-  if (where === "bottom") {
-    vaseCur.plan = { kind: "drawing", loop: O.loop, exact: true, round: 0, shape: key, sides: 6, depth: 0.3 };
-    $("vpDrawMsg").textContent = morphPatternRoom("bottom", key).trim();
-  } else {
-    const was = vaseCur.planTop;
-    if (!was) {
-      morphPlainWall();
-      vaseCur.height = 20;
-    }
-    vaseCur.planTop = {
-      kind: "drawing",
-      loop: O.loop,
-      exact: true,
-      round: 0,
-      shape: key,
-      match: was && was.match === "even" ? "even" : "corners",
-      keepApart: true,
-      turn: 0,
-      auto: !(was && was.auto === false),
-      sides: 6,
-      depth: 0.3,
-    };
-    const room = morphPatternRoom("top", key);
-    if (room) $("vpDrawMsg").textContent = room.trim();
-  }
-  vaseSend(true);
-  vaseUI();
-}
-// one picker: in a morph the vase's own shapes (Circle, Polygon, Star, Flower; Flat at the bottom) are buttons at the
-// start of the grid, drawn like the rest; each taps the vase's own choice (its radio, put away in a morph)
-const MORPH_BUILTIN = {
-  bottom: [
-    ["circle", "Circle", "vpCircle"],
-    ["polygon", "Polygon", "vpPolygon"],
-    ["star", "Star", "vpStar"],
-    ["flower", "Flower", "vpFlower"],
-    ["plaque", "Flat", "vpPlaque"],
-  ],
-  top: [
-    ["circle", "Circle", "vrCircle"],
-    ["polygon", "Polygon", "vrPolygon"],
-    ["star", "Star", "vrStar"],
-    ["flower", "Flower", "vrFlower"],
-  ],
-};
-const builtinPath = (k) => {
-  const P = [];
-  for (let i = 0; i < 120; i++) {
-    const a = Math.PI / 2 + (2 * Math.PI * i) / 120,
-      r =
-        k === "polygon"
-          ? Math.cos(Math.PI / 6) / Math.cos((((a - Math.PI / 2) % (Math.PI / 3)) + Math.PI / 3) % (Math.PI / 3) - Math.PI / 6)
-          : k === "star"
-            ? 0.72 + 0.28 * Math.cos(5 * (a - Math.PI / 2))
-            : k === "flower"
-              ? 0.78 + 0.22 * Math.cos(6 * a)
-              : 1;
-    P.push(k === "plaque" ? [Math.cos(a), 0.32 * Math.sign(Math.sin(a)) * Math.min(1, Math.abs(Math.sin(a)) * 4)] : [r * Math.cos(a), r * Math.sin(a)]);
-  }
-  return P.map(([x, y], i) => `${i ? "L" : "M"}${(22 + 19 * x).toFixed(1)} ${(22 - 19 * y).toFixed(1)}`).join("") + "Z";
-};
-for (const [where, box] of [
-  ["bottom", $("moBotShapes")],
-  ["top", $("moTopShapes")],
-])
-  for (const [k, name, radio] of MORPH_BUILTIN[where]) {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "btn mini";
-    b.dataset.builtin = k;
-    b.title = name;
-    b.setAttribute("aria-label", name);
-    b.innerHTML = `<svg viewBox="0 0 44 44" aria-hidden="true"><path d="${builtinPath(k)}"/></svg>`;
-    b.addEventListener("click", () => {
-      $(radio).checked = true;
-      $(radio).dispatchEvent(new Event("change", { bubbles: true }));
-    });
-    box.append(b);
-  }
-// the patterns last (UNB.MORPH_PATTERNS: the few that morph), as shapes keyed "p:moore3"
-const morphShapeKeys = () => Object.keys(UNB.MORPH_SHAPES || {}).concat(Object.keys(UNB.MORPH_PATTERNS || {}).map((k) => "p:" + k));
-// the ready-made shapes after them: each drawn small, its name on hover
-for (const [where, box] of [
-  ["bottom", $("moBotShapes")],
-  ["top", $("moTopShapes")],
-]) {
-  for (const k of morphShapeKeys()) {
-    const S = k.startsWith("p:") ? UNB.morphPattern(k.slice(2)) : UNB.morphShape(k),
-      b = document.createElement("button");
-    b.type = "button";
-    b.className = "btn mini";
-    b.dataset.shape = k;
-    if (k.startsWith("p:")) b.classList.add("mo-pat"); // (a pattern: its line drawn, not filled)
-    b.title = morphShapeName(k);
-    b.setAttribute("aria-label", morphShapeName(k));
-    const x0 = Math.min(...S.x),
-      y1 = Math.max(...S.y),
-      d = S.x.map((x, i) => `${i ? "L" : "M"}${(x - x0 + 2).toFixed(1)} ${(y1 - S.y[i] + 2).toFixed(1)}`).join("") + "Z";
-    b.innerHTML = `<svg viewBox="0 0 44 44" aria-hidden="true"><path d="${d}"/></svg>`;
-    b.addEventListener("click", () => morphUseShape(where, k));
-    box.append(b);
-  }
-}
 
-// ---------- a traced line at the top of a morph (the Line tool: Use as the top shape) ----------
-function morphTopFromLine() {
-  const F = st.final,
+// ---------- a traced line as an end (the Line tool: Make a morph from this line; Use as the top shape) ----------
+// The traced line, as drawn, on the canvas (made big enough for it: a canvas a fifth wider than the line, in 5 mm)
+function morphLineStroke() {
+  const F = st.final;
+  if (!F || !F.re || F.re.length < 8) return null;
+  const k = scale(),
+    xs = Array.from(F.re, (v) => v * k),
+    ys = Array.from(F.im, (v) => -v * k),
+    cx = (Math.max(...xs) + Math.min(...xs)) / 2,
+    cy = (Math.max(...ys) + Math.min(...ys)) / 2,
+    ext = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+  return { xs: xs.map((v) => v - cx), ys: ys.map((v) => v - cy), ext, closed: !st.open };
+}
+function morphLineInto(P, which, L) {
+  P.size = Math.max(P.size || 0, Math.min(150, Math.ceil((1.2 * L.ext) / 5) * 5));
+  const s = [];
+  const step = Math.max(1, Math.floor(L.xs.length / 1500));
+  for (let i = 0; i < L.xs.length; i += step) s.push(+(L.xs[i] / P.size).toFixed(4), +(L.ys[i] / P.size).toFixed(4));
+  if (L.closed) s.push(s[0], s[1]);
+  P[which] = { mode: "draw", strokes: [s], text: "" };
+}
+function morphBottomFromLine() {
+  const L = morphLineStroke(),
     msg = $("vaseFromMsg");
-  if (!F || !F.re || F.re.length < 8) {
+  if (!L) {
     msg.textContent = "Nothing traced yet: trace a picture, text or pattern first.";
     msg.className = "hint warn";
     return;
   }
-  const k = scale(),
-    xs = Array.from(F.re, (v) => v * k),
-    ys = Array.from(F.im, (v) => -v * k);
-  let O = st.open ? null : UNB.vaseLineLoop(xs, ys);
-  if (!O) {
-    const E = UNB.vaseOutline(xs, ys);
-    if (!E) {
-      msg.textContent = "The traced line has no inside to make a rim from.";
-      msg.className = "hint warn";
-      return;
-    }
-    O = { loop: E.loop, reach: 0, exact: false };
-  }
-  const R = O.reach > 0 ? +O.reach.toFixed(2) : 15,
-    from = $("designName").value.trim() || (typeof autoName === "function" ? autoName() : "");
-  // no vase in use yet: a round one, a little narrower than the drawing, 20 mm tall
-  const inUse = st.art.kind === "model" && st.model && st.model.vase;
-  if (!inUse) {
-    vaseCur = UNB.vaseDefaults();
-    vaseCur.height = 20;
-    vaseCur.move = Object.assign(vaseCur.move, { kind: "none" });
-    vaseCur.profile = [
-      [0, +(0.9 * R).toFixed(2)],
-      [0.5, +(0.95 * R).toFixed(2)],
-      [1, R],
-    ];
-  } else vaseCur = structuredClone(st.model.vase);
-  if (!(vaseCur.planTop && vaseCur.planTop.kind === "drawing")) morphPlainWall();
-  artUse("model"); // art.js: the 3D model input, the vase in it
-  $("mfMorph").checked = true;
-  vaseCur.planTop = {
-    kind: "drawing",
-    loop: O.loop,
-    exact: O.exact,
-    round: 0,
-    from,
-    match: "corners",
-    keepApart: true,
-    turn: 0,
-    auto: true,
-    sides: 6,
-    depth: 0.3,
-  };
-  morphRimReach(R);
   msg.textContent = "";
-  useVase(vaseCur, true);
-  vaseUI();
-  if (!$("viewArt").checked) $("viewArt").click();
-  if (typeof mapOpen === "function") mapOpen("vshape");
+  const P = padNew();
+  P.size = 0;
+  morphLineInto(P, "bottom", L);
+  P.size = Math.max(20, P.size);
+  morphStart(P);
 }
-$("moTopFromLine").addEventListener("click", morphTopFromLine);
-// ---------- a traced line at the bottom, a letter at the top (the Line tool: Make a morph from this line) ----------
-// the vase's own Make a vase from this line, at the line's own size, then the letter on top
-function morphBottomFromLine() {
-  vaseFromLine(); // vase.js
-  const V = st.model && st.model.vase;
-  if (!(st.art.kind === "model" && V && V.plan.kind === "drawing")) return; // (it said why)
-  vaseCur = structuredClone(V);
-  if (
-    morphUseLetter((vaseCur.planTop && vaseCur.planTop.letter) || $("moLetter").value || "A") &&
-    typeof mapOpen === "function"
-  )
-    mapOpen("mtop");
-}
-$("moFromLine").addEventListener("click", morphBottomFromLine);
-// Drawing at the top: the traced line last there, or how to put one there
-$("vrDrawing").addEventListener("change", () => {
-  if (morphLastTop) {
-    vaseCur.planTop = Object.assign({}, vaseCur.planTop, morphLastTop, { kind: "drawing", round: 0, turn: 0 });
-    for (const k of ["letter", "cap", "font", "shape"]) delete vaseCur.planTop[k];
-    vaseSend(true);
-    vaseUI();
+function morphTopFromLine() {
+  const L = morphLineStroke(),
+    msg = $("vaseFromMsg");
+  if (!L) {
+    msg.textContent = "Nothing traced yet: trace a picture, text or pattern first.";
+    msg.className = "hint warn";
     return;
   }
-  $("moMsg").textContent = "Trace a line, then Use as the top shape on the Line tool, to put it at the top.";
-  $("moMsg").className = "hint";
-  vaseUI();
-});
+  msg.textContent = "";
+  const P = (st.model && st.model.vase && st.model.vase.pad && structuredClone(st.model.vase.pad)) || padNew();
+  morphLineInto(P, "top", L);
+  morphStart(P);
+}
+$("moFromLine").addEventListener("click", morphBottomFromLine);
+$("moTopFromLine").addEventListener("click", morphTopFromLine);
 
 // ---------- where the change happens, how the shapes pair, the turn ----------
 // the change from Change starts to Change ends (shares of the height) as the vase's blend curve; all the way: none
@@ -596,22 +588,18 @@ $("moAuto").addEventListener("change", () => {
   vaseCur.planTop.auto = $("moAuto").checked;
   vaseSend(true);
 });
-// Turn it over: the rim's shape at the bottom and the bottom's at the rim (the check found it prints that way)
+// Turn it over: the top at the bottom and the bottom at the top (the check found it prints that way)
 $("moFlip").addEventListener("click", () => {
-  const V = vaseCur,
-    Q = V.planTop;
-  if (!Q) return;
-  const bottom = Object.assign({}, V.plan);
-  V.plan = Object.assign({}, Q, { match: undefined, keepApart: undefined, turn: undefined, auto: undefined });
-  V.planTop = Object.assign({}, bottom, { match: Q.match, keepApart: true, turn: 0, auto: true });
-  V.profile = V.profile.map(([t, r]) => [+(1 - t).toFixed(4), r]).reverse();
-  if (V.blend) V.blend = V.blend.map(([t, k]) => [1 - t, 1 - k]).reverse();
-  vaseSend(true);
-  vaseUI();
+  const P = padOf();
+  if (!P) return;
+  [P.bottom, P.top] = [P.top, P.bottom];
+  if (vaseCur.blend) vaseCur.blend = vaseCur.blend.map(([t, k]) => [1 - t, 1 - k]).reverse();
+  vaseCur.planTop = Object.assign({}, vaseCur.planTop, { padKey: "", turn: 0, auto: true });
+  padBuild(true);
 });
 
-// ---------- Make a morph / Make a vase (the 3D model card) ----------
-// a morph from the vase in use (or a new one): the letter on top; a vase from a morph: the top shape goes
+// ---------- Make a morph / Make a vase (the 3D model card's Kind) ----------
+// a morph from the vase in use: its canvas if it had one, else a new one; a vase from a morph: the top goes
 $("mfMorph").addEventListener("change", () => {
   if (!$("mfMorph").checked) return;
   if (st.model && st.model.vase) vaseCur = structuredClone(st.model.vase);
@@ -620,13 +608,15 @@ $("mfMorph").addEventListener("change", () => {
     vaseUI();
     return;
   }
-  if (morphUseLetter($("moLetter").value || "A") && typeof mapOpen === "function") mapOpen("mtop");
+  morphStart(vaseCur.pad || padNew());
 });
 $("mfVase").addEventListener("change", () => {
   if (!($("mfVase").checked && st.model && st.model.vase && st.model.vase.planTop)) return;
   vaseCur = structuredClone(st.model.vase);
   vaseCur.planTop = null;
   vaseCur.blend = null;
+  vaseCur.plan = { kind: "circle" };
+  vaseCur.profile = UNB.vaseDefaults().profile;
   vaseSend(true);
   vaseUI();
 });
@@ -746,17 +736,15 @@ function morphVerdict() {
   };
 }
 
-// a word out of a round or plain bottom rarely prints (the trials: a circle → LOVE needs 723 mm; a heart, a star or a
-// pebble → LOVE print 72–125 mm tall): said with the failing verdict
+// a failing verdict's tip: letters at both ends print far better solid; a word wants room to grow from
 function morphWordTip(V) {
-  const Q = V.planTop,
-    P = V.plan;
-  if (!(Q && Q.letter)) return "";
-  // letters at both ends (letter to letter, word to word, 29 → 30): open counters are what stop them
-  if (P.letter && !Q.solid) return " Letters and numbers into each other print far better with Solid letters (Top).";
-  if (Q.letter.replace("/", "").length < 2) return "";
-  if (P.kind === "drawing" && (P.letter || ["heart", "star", "pebble"].includes(P.shape) || (P.shape || "").startsWith("p:"))) return "";
-  return " Words print far better out of a heart, a star or a pebble (Bottom), or with Solid letters.";
+  const P = V.pad;
+  if (!P) return "";
+  const lt = (E) => E.mode === "letters" && morphText(E.text);
+  if (lt(P.bottom) && lt(P.top) && !P.solid) return " Letters and numbers into each other print far better with Solid letters.";
+  if (lt(P.top) && morphText(P.top.text).replace("/", "").length > 1 && !lt(P.bottom))
+    return " A word grows best out of a bottom about as wide, with lobes for the letters to start from (a heart or a cloud drawn round, say).";
+  return " Ends a little more alike, a bigger canvas or a taller morph help.";
 }
 
 // From above: the bottom (grey) and the top (the accent) drawn over each other as they print, in a corner of the
@@ -841,64 +829,39 @@ function morphLabels() {
   const V = vaseCur,
     Q = V.planTop,
     on = !!Q,
-    letter = !!(Q && Q.letter);
+    P = V.pad;
   document.querySelectorAll("#vaseBox .mo-on").forEach((el) => (el.hidden = !on));
-  document.querySelectorAll("#vaseBox .mo-letter").forEach((el) => (el.hidden = !letter));
-  // (a letter is made rounded to the bead already: the rim's Rounded would only blur it)
-  document.querySelectorAll("#vaseBox .vr-round").forEach((el) => (el.hidden = letter));
-  if (letter) {
-    $("vrLetter").checked = true;
-    $("vaseTopVal").textContent = "a letter"; // (which, and its size, are on their own rows)
-  }
-  // a ready-made shape shows as the Drawing button, called Shape (its name on the row above and on its own button)
-  const topShape = !!(Q && Q.shape),
-    P = V.plan;
-  $("vrDrawingLab").hidden = $("vrDrawing").hidden = !((Q && Q.kind === "drawing" && !Q.letter) || morphLastTop);
-  $("vrDrawingLab").textContent = topShape ? "Shape" : "Drawing";
-  $("vpDrawingLab").textContent = P && P.shape ? "Shape" : "Drawing";
-  // (lit, and named, only while it's the shape in use: a Circle picked after it keeps it for the Shape button)
-  const botShape = P && P.kind === "drawing" && P.shape;
-  for (const [box, k] of [
-    ["moBotShapes", botShape],
-    ["moTopShapes", topShape && Q.shape],
-  ])
-    $(box).querySelectorAll("button[data-shape]").forEach((b) => b.classList.toggle("on", b.dataset.shape === k));
-  // the built-ins: lit when that's the shape (a top: not a letter or a shape); their radios put away in a morph
-  const mo = morphOn();
-  for (const [where, box, kind] of [
-    ["bottom", "moBotShapes", P && !botShape && P.kind],
-    ["top", "moTopShapes", Q && !letter && !topShape && Q.kind],
-  ]) {
-    $(box).querySelectorAll("button[data-builtin]").forEach((b) => b.classList.toggle("on", b.dataset.builtin === kind));
-    for (const [, , radio] of MORPH_BUILTIN[where]) {
-      $(radio).hidden = mo;
-      document.querySelector(`label[for="${radio}"]`).hidden = mo;
+  if (P) {
+    for (const [which, k] of [
+      ["bottom", "Bot"],
+      ["top", "Top"],
+    ]) {
+      const E = P[which],
+        lt = E.mode === "letters";
+      $(`md${k}${lt ? "Letters" : "Draw"}`).checked = true;
+      document.querySelector(`.md-letters-${k.toLowerCase()}`).hidden = !lt;
+      document.querySelector(`.md-draw-${k.toLowerCase()}`).hidden = lt;
+      if (document.activeElement !== $(`md${k}Text`)) $(`md${k}Text`).value = E.text || "";
+      $(`md${k}Undo`).disabled = $(`md${k}Clear`).disabled = !(E.strokes && E.strokes.length);
     }
+    const letters = P.bottom.mode === "letters" || P.top.mode === "letters";
+    document.querySelectorAll(".md-lettering").forEach((el) => (el.hidden = !letters));
+    $("moSolid").checked = !!P.solid;
+    morphFont = MORPH_FONTS[P.font] ? P.font : "chocolate";
+    const fb = $(`moFont-${morphFont}`);
+    if (fb) fb.checked = true;
+    $("moFontVal").textContent = morphFontLabel(morphFont);
+    const T = P.top.mode === "letters" ? P.top.text : P.bottom.mode === "letters" ? P.bottom.text : "A";
+    morphFontPics((T || "A")[0]);
+    if (document.activeElement !== $("mdSize")) $("mdSize").value = P.size;
+    if (document.activeElement !== $("mdHeight")) $("mdHeight").value = Math.round(V.height);
+    morphSizeLabels();
+    $("mdVal").textContent = `${P.size} mm, ${fmt(V.height, 0)} mm tall`;
   }
-  $("moBotShapeVal").textContent = botShape ? morphShapeName(P.shape) : "";
-  $("moTopShapeVal").textContent = topShape ? morphShapeName(Q.shape) : "";
-  if (topShape) $("vaseTopVal").textContent = `blends to ${morphShapeName(Q.shape).toLowerCase()}`;
-  $("moFontVal").textContent = morphFontLabel(letter ? Q.font || "chocolate" : morphFont);
-  // the bottom's letters, and Solid letters, as the design has them
-  if (document.activeElement !== $("moBotLetters")) $("moBotLetters").value = (P && P.kind === "drawing" && P.letter) || "";
-  if (letter || (P && P.letter)) {
-    morphSolid = !!((letter && Q.solid) || (P && P.letter && P.solid));
-    $("moSolid").checked = morphSolid;
-  }
-  morphFontPics(letter ? Q.letter : $("moLetter").value);
   morphParts();
   morphFromAbove(V);
-  // a shape choice with nothing left in it (a morph's built-ins are in the grid) isn't shown
-  for (const id of ["vpCircle", "vrCircle"]) {
-    const seg = $(id).closest(".seg");
-    seg.hidden = mo && ![...seg.querySelectorAll("input")].some((i) => !i.hidden);
-  }
-  // the 3D model card's switch, and the Line tool's second button (only once there's a morph)
   if (morphOn()) $("mfMorph").checked = true;
   $("moTopFromLine").hidden = !morphOn();
-  document.querySelectorAll("#vaseBox .mo-only").forEach((el) => (el.hidden = !morphOn()));
-  $("moCapVal").textContent = `${$("moCap").value} mm tall`;
-  $("moLetterVal").textContent = `up to ${UNB.MORPH_MAX}; / for a 2nd line`;
   const a = +$("moFrom").value,
     b = +$("moTo").value;
   $("moFromVal").textContent = a ? `${a}% up (${fmt((V.height * a) / 100, 1)} mm)` : "at the bottom";
@@ -914,6 +877,7 @@ function morphLabels() {
   } else if (!on) msg.textContent = "";
   if (!morphOn()) morphChip(null);
   $("moFlip").hidden = !(v && v.flip);
+  padDrawAll();
 }
 // what a morph's tools hold that a vase's don't: the twist and the lean are part of the change (Change, not Bottom),
 // and the line drawing of the view isn't the profile's (it stays with all the settings, on the Morph node)
@@ -934,17 +898,26 @@ function morphParts() {
   const N = typeof mapOpenId !== "undefined" && mapOpenId && MAP_NODES[mapOpenId];
   if (N) for (const el of moves) el.classList.toggle("part-off", !!N.part && !el.dataset.part.split(" ").includes(N.part));
 }
+// a design opened (or undone to): its canvas; a morph saved before the canvas: its two ends drawn on one, as they were
 on("vaseShown", (V) => {
-  const Q = V.planTop;
-  if (Q && Q.letter) {
-    $("moLetter").value = Q.letter;
-    $("moCap").value = Q.cap || 20;
-    morphFont = MORPH_FONTS[Q.font] ? Q.font : "chocolate";
-    const fb = $(`moFont-${morphFont}`);
-    if (fb) fb.checked = true;
+  if (V.planTop && !V.pad) {
+    const R = Math.max(...V.profile.map((p) => p[1])),
+      S = Math.min(150, Math.max(20, Math.ceil((2.2 * R) / 5) * 5)),
+      ring = (Pl, r) => {
+        const s = [];
+        for (let i = 0; i + 1 < Pl.loop.length; i += 2 * Math.max(1, Math.floor(Pl.loop.length / 1200))) s.push(+((Pl.loop[i] * r) / S).toFixed(4), +((Pl.loop[i + 1] * r) / S).toFixed(4));
+        s.push(s[0], s[1]);
+        return s;
+      };
+    const P = padNew();
+    P.size = S;
+    P.bottom = V.plan && V.plan.kind === "drawing" && V.plan.loop ? { mode: "draw", strokes: [ring(V.plan, V.profile[0][1])], text: "" } : { mode: "draw", strokes: [padCircle((0.45 * V.profile[0][1] * 2) / S)], text: "" };
+    P.top = V.planTop.letter ? { mode: "letters", strokes: [], text: V.planTop.letter } : V.planTop.loop ? { mode: "draw", strokes: [ring(V.planTop, V.profile[V.profile.length - 1][1])], text: "" } : { mode: "letters", strokes: [], text: "A" };
+    vaseCur.pad = V.pad = P;
   }
   // the blend curve back to its two sliders (a curve made here; anything else shows as the whole wall)
-  const B = V.blend;
+  const B = V.blend,
+    Q = V.planTop;
   let a = 0,
     b = 100;
   if (B && B.length >= 3) {

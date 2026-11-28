@@ -795,3 +795,7 @@ body[data-dims="1"] #vaseFromRow:not(:has(#moTopFromLine:not([hidden]))) { displ
 /* 3D: no line sources to pick from; a vase, morph or relief has no input card at all (an STL keeps its drop zone) */
 body[data-dims="1"][data-dim="3d"] .panel section[aria-labelledby="h-input"] .seg { display: none; }
 body[data-dims="1"][data-dim="3d"][data-vase="1"] .panel section[aria-labelledby="h-input"] { display: none; }
+/* the morph's canvas: square, the panel's width; drawing on it with a pencil or a finger doesn't scroll the page */
+.md-pad-box { margin: calc(6px * var(--space)) 0; }
+.md-pad { display: block; width: 100%; aspect-ratio: 1; box-sizing: border-box; border: 1px solid var(--rule); border-radius: calc(10px * var(--corner)); background: var(--paper); touch-action: none; cursor: crosshair; }
+.md-mode { margin-bottom: calc(4px * var(--space)); }

@@ -176,7 +176,7 @@
     if (kind === "drawing") {
       let h = 0;
       for (let i = 0; i < P.loop.length; i++) h = (h * 31 + Math.round(P.loop[i] * 1e4)) % 2147483647;
-      key = `drawing|${P.loop.length}|${h}|${round}`;
+      key = `drawing|${P.loop.length}|${h}|${round}|${P.keep ? 1 : 0}`;
     }
     let T = planCache.get(key);
     if (T) return T;
@@ -206,7 +206,8 @@
             b = pts[(i + 1) % pts.length];
           return [(a[0] + 2 * p[0] + b[0]) / 4, (a[1] + 2 * p[1] + b[1]) / 4];
         });
-      const mx = Math.max(...pts.map((p) => Math.hypot(p[0], p[1])));
+      // (keep: the scale it was given, as a morph's end on its shared canvas is: its furthest point may be under 1)
+      const mx = P.keep ? 1 : Math.max(...pts.map((p) => Math.hypot(p[0], p[1])));
       pts = pts.map((p) => [p[0] / mx, p[1] / mx]);
     } else {
       // the reach at each angle (A of them), corners rounded by smoothing it round, the furthest put back at 1
@@ -320,7 +321,9 @@
   // labyrinth's) followed exactly, not its outside edge. x, y: any units, y up. Returns { loop ([x0, y0, …], the middle
   // of its area at 0, its furthest point 1, anticlockwise, evenly spaced, up to 8192 points), reach (its furthest
   // point from that middle, in the units given), exact: true } or null (too few points, or no area).
-  UNB.vaseLineLoop = function (x, y) {
+  // about (optional): { x, y, reach } — the loop is placed about that point at that scale instead of about its own
+  // middle at its own reach (a morph's two ends on one canvas: where and how big each was drawn is kept).
+  UNB.vaseLineLoop = function (x, y, about) {
     const n = x.length;
     if (n < 8) return null;
     let R = [];
@@ -341,15 +344,21 @@
     cx /= 3 * A;
     cy /= 3 * A;
     if (A < 0) R.reverse();
+    if (about) {
+      cx = about.x || 0;
+      cy = about.y || 0;
+    }
     let mx = 0;
     for (const p of R) mx = Math.max(mx, Math.hypot(p[0] - cx, p[1] - cy));
+    const own = mx;
+    if (about && about.reach > 0) mx = about.reach;
     let len = 0;
     for (let i = 0; i < R.length; i++) {
       const q = R[(i + 1) % R.length];
       len += Math.hypot(q[0] - R[i][0], q[1] - R[i][1]);
     }
     // evenly spaced, about every 0.1% of the reach (fewer than 8192), so its corners stay
-    const N = Math.min(8192, Math.max(512, Math.ceil(len / mx / 0.002)));
+    const N = Math.min(8192, Math.max(512, Math.ceil(len / own / 0.002)));
     const E = resampleLoop(
       R.map((p) => [(p[0] - cx) / mx, (p[1] - cy) / mx]),
       len / mx / N
