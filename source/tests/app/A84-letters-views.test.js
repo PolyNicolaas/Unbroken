@@ -14,7 +14,7 @@ module.exports = {
       o = {};
     {
       const { page, errors, close } = await A.open(ctx, { example: "letters", viewport: { width: 1280, height: 860 } });
-      for (let i = 0; i < 60 && !(await page.evaluate(() => /^✓ Prints/.test($("moChip").textContent) && $("moBotLetters").value === "A")); i++) await A.idle(page, 500);
+      for (let i = 0; i < 60 && !(await page.evaluate(() => /^✓ Prints/.test($("moChip").textContent) && vaseCur.pad && vaseCur.pad.bottom.text === "A")); i++) await A.idle(page, 500);
       o.ab = await page.evaluate(() => ({ dim: document.body.dataset.dim, top: st.model.vase.planTop.letter, bot: st.model.vase.plan.letter, name: st.model.name, chip: $("moChip").textContent }));
       checks.push(
         check("A into B: a 3D morph, A at the bottom, B on top, named morph A to B", +(o.ab.dim === "3d" && o.ab.top === "B" && o.ab.bot === "A" && o.ab.name === "morph A to B"), "==", 1),
@@ -28,7 +28,7 @@ module.exports = {
           $(id).dispatchEvent(new Event("input", { bubbles: true }));
           return $(id).value;
         };
-        return [t("moLetter", "12"), t("moBotLetters", "7")];
+        return [t("mdTopText", "12"), t("mdBotText", "7")];
       });
       checks.push(check("digits kept in the Letters fields", +(o.digits[0] === "12" && o.digits[1] === "7"), "==", 1));
       await A.idle(page, 1500);

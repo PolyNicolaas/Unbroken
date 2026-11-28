@@ -27,17 +27,9 @@ module.exports = {
     await A.idle(page, 1500);
     await page.evaluate(() => $("mfMorph").click());
     await waitCheck();
-    // one shape picker
+    // (one shape picker, v182: since v189 there are no ready-made shapes, the ends are drawn: A85)
     await page.click('[data-node="mbottom"]');
     await A.idle(page, 400);
-    await page.click('#moBotShapes button[data-builtin="star"]');
-    await waitCheck();
-    o.star = await page.evaluate(() => ({
-      kind: st.model.vase.plan.kind,
-      lit: !!document.querySelector('#moBotShapes button.on[data-builtin="star"]'),
-      radio: $("vpStar").hidden && document.querySelector('label[for="vpStar"]').hidden,
-    }));
-    checks.push(check("the grid's Star: the vase's star at the bottom, its button lit, its radio put away", +(o.star.kind === "star" && o.star.lit && o.star.radio), "==", 1));
     o.chip = await page.evaluate(() => ({ t: $("moChip").textContent, shown: !$("moChip").hidden }));
     checks.push(check("the verdict on the preview: ✓ Prints", +(o.chip.shown && /Prints/.test(o.chip.t)), "==", 1));
     checks.push(check("From above shown", +(await vis("#moAbove")), "==", 1));

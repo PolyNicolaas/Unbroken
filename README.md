@@ -185,33 +185,21 @@ Everything comes in through the **Art** tab, the first of four (Art, Trace, 2D, 
   going back brings the line back at its own size; 2D from 3D is Draw this view (or back to the line). The
   morph takes letters and numbers at both ends (A into B, 29 into 30 with Solid letters). `?off=dims` gives back the For
   chips. Tests A83, A84, E71.
-- **A morph** (`web-app/features/morph/morph.js`, engine `20-morph.js`; trials and reasons in `docs/MORPH-PLAN.md`): a
-  shape at the bottom that changes into a letter (or another shape) at the top as the wall rises. It's its own design:
-  **Make a morph** on the 3D model card (a letter on top of the vase in use, 20 mm tall, no texture or movement), or
-  **Make a morph from this line** on the Line tool (a shape you draw or import, traced, at the bottom at its own size,
-  the letter on top). The rail then says **Morph**, with only its tools: **Bottom** (the vase's shape from above, or
-  the traced line, or one of 18 ready-made **Shapes**), **Top** (a **Letter**: one capital, ! or ?, with Letter size and
-  **Lettering**: Chocolate, Swirl or Grand; or Circle, Polygon, Star, Flower; or one of the **Shapes**; or **Drawing**:
-  Use as the top shape, on the Line tool), **Change** and the vase's **Profile** and **Rim**. The shapes
-  (`UNB.MORPH_SHAPES`: square, triangle, pentagon, hexagon, heart, star, pebble, crescent, cloud, gear, gem, plus,
-  rainbow, bell, tree, fir, bolt, speech bubble) were each drawn and approved by eye; Swirl and Grand
-  (`source/engine/morph-fonts.js`) are display fonts made bold enough to print, every letter one closed outline. Make a vase
-  turns it back into a vase, whose own tools have no top shape. The letter comes from the Chocolate lettering made
-  into one closed outline (`UNB.morphLetter`): choc OS's hairline letters flooded from outside so their shapes and
-  stroke width stay, each counter slit open where choc OS opens it (straightened, 1.7 spacings wide), so the line goes
-  in, round it and out again, the dots of ! and ? joined with a neck, corners rounded to the bead; G is redrawn without
-  the bar into its bowl, which tangled every morph. Every morph is **paired corner to corner** (`UNB.morphPair`: the
-  top's outline turned to sit best over the bottom's, then dynamic time warping on position and turning angle,
-  smoothed over 2/15 of the way round) and **each lap is kept apart** (`UNB.morphKeepApart`: a lap that crosses
-  itself or comes closer than the spacing is untangled the way a traced line is, and turns tighter than 0.36 of the
-  spacing are rounded off). **Change** has where it starts and ends (the vase's `blend` curve), **Pair the shapes**
-  (Corners or Evenly), **Turn the top shape**, and **Auto** (on): the check in its own background engine
-  (`UNB.morphCheck`) tries no turn, then 20°, 45°, 90° and 180°, keeps the smallest that prints and says so in the
-  panel and the ready list; if none prints it says *too short* with the height that would (the steps scale with
-  1 ÷ height), and offers **Turn it over** when the other way up prints. Changing the top keeps the height, profile
-  and bottom. Found in the trials: every character prints out of a circle, square, hexagon, pentagon, octagon, the
-  stars, the flowers and a heart on a 20 mm morph with 20 mm letters (a few turned); the letter at the top is cleaner
-  than at the bottom. **Words** (v184): up to 4 letters, or 5 over two touching lines (a / in Letters), with **Solid letters** for word to word and two lines; **Letters** at the bottom; the **patterns** Moore (three details) and Spiral (plain, twisted). A word needs about as much height as it is wide (60–150 mm). Tests E68, E70, A79, A80, A82.
+- **A morph** (`web-app/features/morph/morph.js`, engine `20-morph.js`; trials and reasons in `docs/MORPH-PLAN.md` and
+  `docs/DIMENSIONS-PLAN.md` §7–8): a shape at the bottom that changes into another at the top as the wall rises. Since
+  v189 both ends are **drawn on one canvas** or **lettered** (no ready-made shapes, no profile): **Bottom** and **Top**
+  each Draw (strokes on the canvas, seen from above; a closed stroke is a shape, an open one a line made a wall's
+  width, pieces joined, holes slit open: `UNB.morphDrawing`) or Letters (capitals, digits, ! ?, up to 4 on a line or
+  5 over two, filling the canvas, at least 14 mm tall, in Chocolate, Swirl or Grand, Solid letters to fill counters:
+  `UNB.morphLetter`); **Size** (the canvas, 20–150 mm: the piece's size, and the height); **Change** (where the
+  change starts and ends, Corners or Evenly, the turn with **Auto**, twist and lean). The canvas's middle is the
+  morph's axis: each end keeps where and how big it was drawn (`UNB.vaseLineLoop(x, y, about)`, `plan.keep`), and the
+  walls go straight from each point of the bottom to its partner on top (paired corner to corner, `UNB.morphPair`;
+  each lap kept apart, `UNB.morphKeepApart`). The check (`UNB.morphCheck`, its own background engine) says whether it
+  prints or how tall it would need to be, in the panel, on the preview and in the ready list; **Turn it over** when the
+  other way up prints. Start one from the 3D menu (A new morph: a drawn round bottom, A on top; One letter into
+  another), or from a traced line (Make a morph from this line; Use as the top shape). The design keeps the canvas
+  (`vase.pad`); a morph saved before it opens with its ends drawn on one. Tests E68, E70, E71, A85, A84.
 
 **Take a picture** (`web-app/features/camera/camera.js`, engine `14-photo.js`): a live camera in the preview (full screen on a
 phone) outlines the page it finds (`UNB.findPage`: the largest light, plain area on a small copy of the frame, its four

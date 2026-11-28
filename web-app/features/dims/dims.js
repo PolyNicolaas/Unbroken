@@ -186,8 +186,8 @@ function dimsMenu(open, chip, own) {
   if (items.length) items.push(null);
   // new
   if ($("mfVase")) items.push(["A new vase", "A profile, a shape, a texture", () => dimsModel("mfVase")]);
-  if ($("mfMorph")) items.push(["A new morph", "A shape that changes into letters as it rises", () => dimsModel("mfMorph")]);
-  if ($("mfMorph") && $("moBotLetters"))
+  if ($("mfMorph")) items.push(["A new morph", "Draw the bottom and the top, or letter them: it changes from one to the other as it rises", () => dimsModel("mfMorph")]);
+  if ($("mfMorph") && typeof morphLetters === "function")
     items.push(["One letter into another", "A at the bottom, B at the top (type your own: letters or numbers)", () => dimsLetters("A", "B")]);
   items.push(["An STL file…", "A 3D model, sliced and traced layer by layer", () => (dimsModel("mfStl"), $("anyFile").click())]);
   items.push(["The sample skull cup", "An STL to try", () => useExample("skull")]);
@@ -226,18 +226,10 @@ function dimsMenu(open, chip, own) {
   m.querySelector("button").focus();
 }
 // a new model of a kind: the 3D model input, its kind picked
-// a morph from one letter (or number) into another: the top's Letters, then the bottom's (at the top's size)
-async function dimsLetters(a, b) {
+// a morph from one letter (or number) into another (the morph's own: both ends lettered on its canvas)
+function dimsLetters(a, b) {
   dimsModel("mfMorph");
-  const type = (id, v) => {
-    $(id).value = v;
-    $(id).dispatchEvent(new Event("input", { bubbles: true }));
-  };
-  // (the morph is made a moment after it's picked: wait for it)
-  for (let i = 0; i < 80 && !(typeof morphOn === "function" && morphOn()); i++) await new Promise((r) => setTimeout(r, 100));
-  type("moLetter", b);
-  await new Promise((r) => setTimeout(r, 50));
-  type("moBotLetters", a);
+  if (typeof morphLetters === "function") morphLetters(a, b);
 }
 function dimsModel(id) {
   artUse("model");

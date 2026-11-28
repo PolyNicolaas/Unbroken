@@ -307,3 +307,26 @@ Trials: `source/bench/morph-trial/fonts/l2l.js` and `l2l-wide.js` (20 mm letters
 
 Two-digit numbers need Solid letters (not solid, Chocolate: 6 of 10; 29→30 needs 523 mm). So: **Solid letters for
 numbers**, and the failing verdict says so.
+
+## 8. The morph, drawn (v189, 28 November 2026)
+
+Nicolaas: *"get rid of the predrawn outlines and make it so you can draw your own. The combinations should be a draw or
+letter for the bottom and draw and letter for the top. You just set the size of the canvas so that you have some
+control over the size of the piece."* Then: *"Drop all shapes, let's keep it simple and just follow the walls."* And:
+*"Rotation is still good as it is needed for some shapes."*
+
+| | Before (v184–v188) | Now |
+|---|---|---|
+| Bottom | 18 shapes, 5 patterns, the vase's own, a traced line, letters | **Draw** or **Letters** |
+| Top | a letter or word, the shapes, a traced line | **Draw** or **Letters** |
+| Size | the profile's radii, Letter size | **one canvas** (20–150 mm): the piece's size; letters fill it |
+| Walls | the vase's profile (bulges) and rim | **straight** from each point of the bottom to its partner |
+| Change, turn, Auto, twist, lean | | kept |
+
+- A drawing becomes one printable outline the way a letter does: closed strokes are shapes (filled), open strokes are
+  lines made a wall's width, pieces joined with necks, holes slit open (or filled: Solid letters), corners rounded to
+  the bead (`UNB.morphDrawing`).
+- Both ends sit about the canvas's middle at one scale, so what's drawn small in a corner stays small in that corner.
+- Letters are at least 14 mm tall (smaller, a word's letters run into one blob): a word grows the canvas.
+- The check, Auto turn and the verdict are as before; with no ready-made shapes to recommend, a failing verdict says to
+  make the ends more alike, the canvas bigger or the morph taller, or (letters both ends) Solid letters.

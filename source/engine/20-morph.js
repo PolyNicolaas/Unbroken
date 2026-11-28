@@ -351,7 +351,62 @@
       align: "center",
     });
     if (!lay.strokes.length) return null;
-    const g = o.g || Math.max(Math.min(0.06, cap / 250), (lay.width + 6 * d) / 1600),
+    return morphOutline(lay, Object.assign({}, o, { d, cap }));
+  };
+
+  // A drawing as one printable outline (the morph's own ends, drawn on its canvas): strokes are lines drawn in mm
+  // ([x0, y0, x1, y1, …], y up, any origin). Made as a letter is (morphOutline): a closed stroke (its ends within
+  // `close` of each other: 8% of its size, at least 2 mm) is a shape and filled; an open one is a line, made `line` wide
+  // (× d, 2.4) so it prints as a wall of its own. opt as UNB.morphLetter's (d, slit, neck, round, g, solid), plus
+  // close, line. Returns as UNB.morphLetter does, the outline in the strokes' own mm (y up); or null (nothing drawn).
+  UNB.morphDrawing = function (strokes, opt) {
+    const o = opt || {},
+      d = o.d || 1.34;
+    const S = (strokes || []).filter((s) => s && s.length >= 2);
+    if (!S.length) return null;
+    let x0 = Infinity,
+      y0 = Infinity,
+      x1 = -Infinity,
+      y1 = -Infinity;
+    for (const s of S)
+      for (let i = 0; i < s.length; i += 2) {
+        x0 = Math.min(x0, s[i]);
+        x1 = Math.max(x1, s[i]);
+        y0 = Math.min(y0, s[i + 1]);
+        y1 = Math.max(y1, s[i + 1]);
+      }
+    const open = [],
+      out = [];
+    for (const s of S) {
+      const n = s.length,
+        sx = Math.max(...s.filter((_, i) => i % 2 === 0)) - Math.min(...s.filter((_, i) => i % 2 === 0)),
+        sy = Math.max(...s.filter((_, i) => i % 2)) - Math.min(...s.filter((_, i) => i % 2)),
+        gap = Math.hypot(s[n - 2] - s[0], s[n - 1] - s[1]),
+        closed = n >= 8 && gap <= Math.max(o.close != null ? o.close : 2, 0.08 * Math.max(sx, sy));
+      const L = [];
+      for (let i = 0; i < n; i += 2) L.push(s[i] - x0, y1 - s[i + 1]); // (layout: from the top left, y down)
+      if (closed) L.push(L[0], L[1]);
+      out.push(L);
+      open.push(!closed);
+    }
+    const R = morphOutline(
+      { strokes: out, open, width: x1 - x0, height: y1 - y0, baselines: [{ y: y1 - y0 }] },
+      Object.assign({}, o, { d, cap: Math.max(10, y1 - y0) })
+    );
+    if (!R) return null;
+    return Object.assign(R, { x: R.x.map((v) => v + x0), y: R.y.map((v) => v + y1) });
+  };
+
+  // lay: { strokes (hairlines, layout mm: from the top left, y down), open (per stroke: a line to be made wide, not an
+  // outline), width, height, baselines: [{ y }] }; opt: d, cap, slit, neck, round, line, g, solid
+  function morphOutline(lay, opt) {
+    const o = opt || {},
+      d = o.d || 1.34,
+      cap = o.cap || 20,
+      ws = (o.slit || 1.7) * d,
+      neck = (o.neck || 1.5) * d,
+      rc = (o.round || 1) * d;
+    const g = o.g || Math.max(Math.min(0.06, cap / 250), (Math.max(lay.width, lay.height) + 6 * d) / 1600),
       pad = 3 * d,
       w = Math.ceil((lay.width + 2 * pad) / g),
       h = Math.ceil((lay.height + 2 * pad) / g),
@@ -382,6 +437,17 @@
     const B0 = label4(w, h, (q) => line[q] === 0);
     let ink = new Uint8Array(N);
     for (let i = 0; i < N; i++) ink[i] = B0.lab[i] === B0.lab[0] ? 0 : 1;
+    // (a drawing's open strokes: lines, made a wall's width so they print, not rounded away)
+    if (lay.open && lay.open.some(Boolean)) {
+      const m = new Uint8Array(N);
+      lay.strokes.forEach((st, k) => {
+        if (!lay.open[k]) return;
+        for (let i = 2; i < st.length; i += 2) plotLine(m, w, h, P(st[i - 2]), P(st[i - 1]), P(st[i]), P(st[i + 1]));
+        if (st.length === 2) plotLine(m, w, h, P(st[0]), P(st[1]), P(st[0]), P(st[1]));
+      });
+      const add = fat(m, ((o.line || 2.4) * d) / 2);
+      for (let i = 0; i < N; i++) ink[i] |= add[i];
+    }
     const outsideFine = Uint8Array.from(ink, (v) => 1 - v),
       base = P(lay.baselines[0].y),
       bandTop = base - (0.35 * cap) / g,
@@ -642,7 +708,7 @@
     for (let i = 0; i < n; i++) A += L[i][0] * L[(i + 1) % n][1] - L[(i + 1) % n][0] * L[i][1];
     if (A < 0) L.reverse();
     return { x: L.map((p) => p[0]), y: L.map((p) => p[1]), loops: loops.length, ...stats };
-  };
+  }
 
   // ---------- basic shapes, for the bottom or the top ----------
   // Outlines that morph, each one drawn and approved by eye (27 November 2026; the drawings: source/bench/morph-trial/

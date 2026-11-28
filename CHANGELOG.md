@@ -3,6 +3,32 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v189 · 2026-11-28
+
+**The morph, drawn** (Nicolaas: "get rid of the predrawn outlines and make it so you can draw your own. The
+combinations should be a draw or letter for the bottom and draw and letter for the top. You just set the size of the
+canvas"; "drop all shapes, let's keep it simple and just follow the walls"; "rotation is still good").
+
+- **Bottom** and **Top** are each **Draw** or **Letters**, on one canvas seen from above:
+  - Draw with a pencil, a finger or the mouse: a closed stroke is a shape, an open one a line made a wall's width
+    (2.4 spacings); pieces are joined and holes slit open, as letters are (`UNB.morphDrawing`, the letter pipeline's
+    outline step made shared: `morphOutline`). Undo stroke, Clear.
+  - Letters fill the canvas (80% of it), at least 14 mm tall: a word grows the canvas to fit, and says so.
+  - Each canvas shows the other end dashed, to draw one to the other, and the outline that prints in the accent.
+- **Size**: the canvas (20–150 mm) is the piece's size (everything on it scales with it), and the height.
+- **The walls follow the ends**: both are kept where and how big they were drawn (the canvas's middle is the axis:
+  `UNB.vaseLineLoop(x, y, about)`, `plan.keep` in 17-vase.js), and the wall runs straight between them. No profile, no
+  rim, no ready-made shapes or patterns in the morph (the engine still has them).
+- **Change** as before: where it starts and ends, Corners or Evenly, the turn with Auto, twist and lean.
+- A new morph: a drawn round bottom and A on top, 40 mm, 20 mm tall. Make a morph from this line puts the traced line
+  on the canvas as the bottom (the canvas made to fit); Use as the top shape, as the top.
+- The design keeps the canvas (`vase.pad`); a morph saved before opens with its ends drawn on one.
+- Trials (`source/bench/morph-trial/draw/draw.js`, 20–25 mm tall): a drawn circle (centred or off-centre), a heart,
+  a zigzag line and two separate circles into A, a zigzag, a heart or a circle all print.
+- Tests: A85 (new: the canvas, drawing with the mouse, an open line, Undo stroke, letters and the canvas growing, the
+  canvas's size, A into B solid, saved and opened again, an old morph, ready list, G-code, Make a vase, ?off=morph)
+  replaces A79, A80 and A82; A81 and A84 follow. 149 of 149 pass.
+
 ## v188 · 2026-11-28
 
 Nicolaas: "we do need to be able to morph from one letter to another letter, and we should add numbers. Then also do
