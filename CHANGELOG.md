@@ -3,6 +3,25 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v191 · 2026-11-28
+
+**The morph's letters** (Nicolaas: "improve the morph fonts … allow a way into the letters like A and B to make it
+more clear what they are"; "get rid of the swirl font … evaluate the Dune font").
+
+- **Ways into the letters**, picked letter by letter: each counter is cut straight out in a direction of its own, as a
+  stencil opens it, instead of the shortest way (which made B read as 3 and closed some letters up):
+  A down (its crossbar split), B and 8 top and bottom, D through its stem, O, Q and 0 at the top, P and R under the
+  bowl, 9 to the left; 4 and 6 as they were. The same in every lettering (`UNB.MORPH_WAYS`; a cut can also start from
+  a point of the counter, `[degrees, across, up]`). Checked: every character into the next still prints at 20 mm in
+  Chocolate and Desert; in Grand all but R→S (47 mm).
+- **Desert** in place of Swirl: made from Dune Rise (Fontswan, SIL OFL 1.1; its licence in
+  `docs/licenses/Dune_Rise-OFL.txt`), at weight 30. Its letters are its own (A without a crossbar, D a half circle).
+  Checked: every digit from a pebble, heart, square and star; 31 of 36 neighbouring characters into each other at
+  20 mm (the rest 25–38 mm). A design that used Swirl opens in Chocolate.
+- The morph's messages no longer show in the other end's tool (setting their class dropped the rail's part-off).
+- Bench: `source/bench/morph-trial/ways/` (the sheets and options), `fonts/dune.js`.
+- Tests: E71 uses Desert.
+
 ## v190 · 2026-11-28
 
 From Nicolaas ("we don't need two morph things … we don't need the stl skull example in that menu … click around to

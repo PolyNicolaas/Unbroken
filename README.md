@@ -190,7 +190,7 @@ Everything comes in through the **Art** tab, the first of four (Art, Trace, 2D, 
   v189 both ends are **drawn on one canvas** or **lettered** (no ready-made shapes, no profile): **Bottom** and **Top**
   each Draw (strokes on the canvas, seen from above; a closed stroke is a shape, an open one a line made a wall's
   width, pieces joined, holes slit open: `UNB.morphDrawing`) or Letters (capitals, digits, ! ?, up to 4 on a line or
-  5 over two, filling the canvas, at least 14 mm tall, in Chocolate, Swirl or Grand, Solid letters to fill counters:
+  5 over two, filling the canvas, at least 14 mm tall, in Chocolate, Desert or Grand, Solid letters to fill counters:
   `UNB.morphLetter`); **Size** (the canvas, 20–150 mm: the piece's size, and the height); **Change** (where the
   change starts and ends, Corners or Evenly, the turn with **Auto**, twist and lean). The canvas's middle is the
   morph's axis: each end keeps where and how big it was drawn (`UNB.vaseLineLoop(x, y, about)`, `plan.keep`), and the
@@ -499,12 +499,12 @@ Tests E23 (slicing and fitting), E29 (cutting, outside only, overlapping shells)
 
 ## Credits
 
-- **The morph fonts** (`source/engine/morph-fonts.js`): **Swirl** is made from Lobster, Copyright 2010 The Lobster
-  Project Authors (https://github.com/impallari/The-Lobster-Font), with Reserved Font Name "Lobster"; **Grand** from
-  Playfair Display, Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display),
-  with Reserved Font Name "Playfair Display". Both licensed under the
+- **The morph fonts** (`source/engine/morph-fonts.js`): **Desert** is made from Dune Rise, Copyright (c) 2021,
+  Fontswan (https://fontswan.com), with Reserved Font Name "Dune Rise" (its licence: `docs/licenses/Dune_Rise-OFL.txt`);
+  **Grand** from Playfair Display, Copyright 2017 The Playfair Display Project Authors
+  (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name "Playfair Display". Both licensed under the
   [SIL Open Font License 1.1](https://openfontlicense.org); changed (made bolder, counters opened, traced to outlines)
-  and so given their own names.
+  and so given their own names. (Swirl, from Lobster, was taken out in v191.)
 - **The sample 3D model** (the Skull cup example, `web-app/features/model/sample-skull.js`): "Low Poly Skull Pencil Cup" from
   [Printables](https://www.printables.com/model/555563-low-poly-skull-pencil-cup), licensed under
   [Creative Commons Attribution-NonCommercial 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Used unchanged;

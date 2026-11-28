@@ -7,13 +7,13 @@ module.exports = {
   id: "E71",
   title: "Morph letters: the digits in every lettering, one letter into another, one number into the next",
   guards:
-    "engine/20-morph.js (UNB.MORPH_CHARS with 0–9) and engine/morph-fonts.js (Swirl's and Grand's digits): each digit one outline, and letter to letter and digit to digit passing the check as the 28 November trials did",
+    "engine/20-morph.js (UNB.MORPH_CHARS with 0–9) and engine/morph-fonts.js (Desert's and Grand's digits): each digit one outline, and letter to letter and digit to digit passing the check as the 28 November trials did",
   why: "Nicolaas (28 November 2026): morph from one letter to another, and add numbers.",
-  how: "Makes 0–9 in Chocolate, Swirl and Grand; runs the morph check (20 mm letters, 20 mm tall) for A → B, 1 → 2, 7 → 8 (Chocolate), M → W (Grand), 3 → 4 (Swirl), and 29 → 30 (Chocolate, solid, 60 mm tall: two-digit numbers print with Solid letters).",
+  how: "Makes 0–9 in Chocolate, Desert and Grand; runs the morph check (20 mm letters, 20 mm tall) for A → B, 1 → 2, 7 → 8 (Chocolate), M → W (Grand), 3 → 4 (Desert), and 29 → 30 (Chocolate, solid, 60 mm tall: two-digit numbers print with Solid letters).",
   pass: "Every digit is one closed outline in each lettering; each of the morphs prints.",
   slow: true,
   async run() {
-    const fonts = { chocolate: FONTS.chocolate, swirl: MF.swirl, grand: MF.grand },
+    const fonts = { chocolate: FONTS.chocolate, desert: MF.desert, grand: MF.grand },
       notes = [];
     let bad = [];
     for (const [k, F] of Object.entries(fonts))
@@ -48,7 +48,7 @@ module.exports = {
       ["chocolate", "1", "2", 20],
       ["chocolate", "7", "8", 20],
       ["grand", "M", "W", 20],
-      ["swirl", "3", "4", 20],
+      ["desert", "3", "4", 20],
       ["chocolate", "29", "30", 60, true],
     ];
     const fails = [];

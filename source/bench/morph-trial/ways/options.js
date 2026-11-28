@@ -39,3 +39,14 @@ for (const [c, opts] of Object.entries(OPT)) {
   });
 }
 fs.writeFileSync(__dirname + "/options.html", html + "</table></body></html>");
+// one page per letter, bigger (to go through them one by one)
+for (const [c, opts] of Object.entries(OPT)) {
+  const rows = [["now", undefined], ...Object.entries(opts)];
+  let h = `<html><body style="font:15px sans-serif;margin:10px;background:#fff"><table style="border-collapse:collapse"><tr><th></th>${Object.keys(fonts).map((f) => `<th>${f}</th>`).join("")}</tr>`;
+  rows.forEach(([name, cuts], i) => {
+    h += `<tr style="border-top:1px solid #ddd"><td style="padding:4px 10px;color:${i ? "#000" : "#888"}">${i ? String.fromCharCode(96 + i) + ". " : ""}${name}</td>`;
+    for (const F of Object.values(fonts)) h += `<td style="padding:2px 10px">${svgOf(UNB.morphLetter(c, F, { cap: 20, d: 1.34, ways: cuts ? { [c]: cuts } : null })).replace(/width="70" height="70"/, 'width="110" height="110"')}</td>`;
+    h += `</tr>`;
+  });
+  fs.writeFileSync(__dirname + `/letter-${c}.html`, h + "</table></body></html>");
+}

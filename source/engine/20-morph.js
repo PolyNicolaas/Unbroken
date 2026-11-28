@@ -326,6 +326,15 @@
   // solid (every counter filled, no slits: an O is a solid shape; what makes word to word print). Returns { x, y }
   // (the outline, mm, y up, closed, anticlockwise, evenly every 0.15 mm), loops (how many outlines it came to: 1),
   // slits, filled; or null.
+  // The ways into the letters (Nicolaas picked each, 28 November 2026): for each letter with counters, the direction
+  // each counter is cut out to the outside, top counter first (degrees: 0 right, 90 up, 180 left, 270 down), as a
+  // stencil opens them, so the letter still reads: A's crossbar split, B and 8 open top and bottom, D through its stem,
+  // O, Q and 0 at the top, P and R under the bowl, 9 to the left. 4 and 6 keep their own (the shortest way). The same
+  // for the Chocolate lettering, Desert and Grand (by the font's label).
+  {
+    const ways = { A: [270], B: [90, 270], D: [180], O: [90], P: [270], Q: [90], R: [270], 0: [90], 8: [90, 270], 9: [180] };
+    UNB.MORPH_WAYS = { "Chocolate (choc OS lettering)": ways, Desert: ways, Grand: ways };
+  }
   UNB.morphLetter = function (ch, font, opt) {
     const o = opt || {},
       d = o.d || 1.34,
@@ -662,7 +671,8 @@
       ink = thin(fat(ink, cr), cr);
     }
     // 3a. the ways in, designed (UNB.MORPH_WAYS; lay.ways: [{ ks: the letter's strokes, cuts }]): cuts is a direction
-    // (degrees: 0 right, 90 up, 270 down) for each of the letter's counters, top to bottom: each counter is cut
+    // (degrees: 0 right, 90 up, 270 down; or [degrees, across, up] to start from that point of the counter's box) for
+    // each of the letter's counters, top to bottom: each counter is cut
     // straight out that way, a slit wide, from its middle through the stroke to the outside, so the letter keeps the
     // look a stencil gives it (an A's crossbar split, an O open at the top). What's left over is slit open the
     // shortest way, as before. Not for solid letters.
@@ -688,23 +698,36 @@
         const L = B.lab[i];
         if (ink[i] || L === outside) continue;
         let a = acc.get(L);
-        if (!a) acc.set(L, (a = { n: 0, sx: 0, sy: 0 }));
+        if (!a) acc.set(L, (a = { n: 0, sx: 0, sy: 0, x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity }));
+        const xi = i % w,
+          yi = (i / w) | 0;
         a.n++;
-        a.sx += i % w;
-        a.sy += (i / w) | 0;
+        a.sx += xi;
+        a.sy += yi;
+        a.x0 = Math.min(a.x0, xi);
+        a.x1 = Math.max(a.x1, xi);
+        a.y0 = Math.min(a.y0, yi);
+        a.y1 = Math.max(a.y1, yi);
       }
       for (const [L, a] of acc) {
         if (a.n * g * g < 0.5) continue; // (specks)
         const cx = a.sx / a.n,
           cy = a.sy / a.n,
           bx = boxes.find((b) => cx >= b.x0 && cx <= b.x1 && cy >= b.y0 && cy <= b.y1);
-        if (bx) bx.holes.push({ L, cx, cy });
+        if (bx) bx.holes.push({ L, cx, cy, a });
       }
       for (const bx of boxes) {
         bx.holes.sort((p, q) => p.cy - q.cy);
         bx.holes.forEach((H, n) => {
-          const deg = bx.cuts[Math.min(n, bx.cuts.length - 1)];
-          if (deg == null) return;
+          // (a direction, or [direction, across, up]: from that point of the counter, its box 0…1 each way, not its
+          // middle — a 6 cut straight up hugging its tail, say)
+          const c = bx.cuts[Math.min(n, bx.cuts.length - 1)];
+          if (c == null) return;
+          const deg = Array.isArray(c) ? c[0] : c;
+          if (Array.isArray(c)) {
+            H.cx = H.a.x0 + c[1] * (H.a.x1 - H.a.x0);
+            H.cy = H.a.y1 - c[2] * (H.a.y1 - H.a.y0);
+          }
           const ux = Math.cos((deg * Math.PI) / 180),
             uy = -Math.sin((deg * Math.PI) / 180);
           // (out that way from the counter's middle, to the first of the outside)
