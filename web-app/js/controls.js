@@ -231,7 +231,7 @@ function loadFile(f, label) {
     URL.revokeObjectURL(url);
     const name = label || f.name || "image";
     artUsePicture(c, name.length > 22 ? name.slice(0, 20) + "…" : name); // art.js: into the chosen picture layer
-    $("selectBtn").textContent = "Select area";
+    toolText("selectBtn", "Select");
     busyFor("load", false);
   };
   img.onerror = () => {

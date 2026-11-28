@@ -29,7 +29,7 @@ module.exports = {
       await A.idle(page, 2000);
       await page.click('.dims-chip[data-dim="3d"]');
       await A.idle(page, 300);
-      await page.click(".dims-menu button:has-text('A new morph')");
+      await page.click('.dims-menu [data-item="morph"]');
       o.new = { chip: await waitCheck(), v: await V(), rail: await rail(), name: await page.evaluate(() => st.model.name) };
       checks.push(
         check("a new morph: a drawn round bottom, the letter A on top, named morph A", +(o.new.v.pad.bottom.mode === "draw" && o.new.v.pad.bottom.strokes.length === 1 && o.new.v.pad.top.text === "A" && o.new.name === "morph A"), "==", 1),

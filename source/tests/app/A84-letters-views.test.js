@@ -37,9 +37,9 @@ module.exports = {
       checks.push(check("the chosen D says what it is now", +/Now: morph/.test(o.tip), "==", 1));
       await page.click('.dims-chip[data-dim="2d"]');
       await A.idle(page, 300);
-      o.menu2 = await page.$$eval(".dims-menu button b", (bs) => bs.map((b) => b.textContent));
-      checks.push(check("2D from 3D: Draw this view first (back to a line only when there was one)", +(o.menu2[0] === "Draw this view" && o.menu2.length <= 2), "==", 1));
-      await page.click(".dims-menu button:has-text('Draw this view')");
+      o.menu2 = await page.evaluate(() => [...document.querySelectorAll(".dims-menu button")].map((b) => b.dataset.item));
+      checks.push(check("2D from 3D: Draw this view first (back to a line only when there was one)", +(o.menu2[0] === "draw-view" && o.menu2.length <= 2), "==", 1));
+      await page.click('.dims-menu [data-item="draw-view"]');
       for (let i = 0; i < 40 && (await page.evaluate(() => document.body.dataset.dim)) !== "2d"; i++) await A.idle(page, 500);
       await A.idle(page, 2500);
       o.drawn = await page.evaluate(() => ({ dim: document.body.dataset.dim, kind: st.art.kind, chip: !$("moChip").hidden, above: !$("moAbove").hidden }));
@@ -59,8 +59,8 @@ module.exports = {
       await A.idle(page, 3000);
       await page.click('.dims-chip[data-dim="2d"]');
       await A.idle(page, 300);
-      o.skull = await page.$$eval(".dims-menu button b", (bs) => bs.map((b) => b.textContent));
-      checks.push(check("the skull (no line before it): 2D offers Draw this view only", +(o.skull.join() === "Draw this view"), "==", 1));
+      o.skull = await page.evaluate(() => [...document.querySelectorAll(".dims-menu button")].map((b) => b.dataset.item));
+      checks.push(check("the skull (no line before it): 2D offers Draw this view only", +(o.skull.join() === "draw-view"), "==", 1));
       await close();
     }
     return { checks, notes: [JSON.stringify(o).slice(0, 1200)] };

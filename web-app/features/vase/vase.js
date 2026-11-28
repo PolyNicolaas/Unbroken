@@ -196,7 +196,7 @@ function vaseLabels() {
     }[T.kind] || "smooth";
   $("vpThickVal").textContent = `${fmt(vaseThickMM(V), 1)} mm`;
   // a relief says so (its labels: "vaseLabelled"): the 3D model card's switch and the Input card's name
-  $("mfVase").nextElementSibling.textContent = "Make a vase";
+  ($("mfVase").nextElementSibling.querySelector("span") || $("mfVase").nextElementSibling).textContent = "Make a vase";
   if ($("mfVase").checked && st.model && st.model.vase) $("inputVal").textContent = st.model.name || "";
   $("vaseMoveVal").textContent =
     M.kind === "none"

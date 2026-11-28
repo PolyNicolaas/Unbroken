@@ -27,16 +27,14 @@ const BTNS = {
 const DRAW_W = 1000,
   DRAW_H = 750;
 st.strokes = [];
+// a tool button's words (its icon stays: the words are its <span>)
+const toolText = (id, t) => (($(id).querySelector("span") || $(id)).textContent = t);
 function updateToolLabels() {
-  $("selectBtn").textContent = st.tool === "select" ? "Cancel" : st.sel ? "Edit selection" : "Select area";
-  $("eraseBtn").textContent = st.erase && st.erase.length ? `Erase (${st.erase.length})` : "Erase";
-  $("startBtn").textContent = st.start ? "Start set" : "Set start";
-  $("crossBtn").textContent = st.zones.cross.length
-    ? `Crossing areas (${st.zones.cross.filter((z) => !z.erase).length})`
-    : "Crossing areas";
-  $("laneBtn").textContent = st.zones.lane.length
-    ? `Connector paths (${st.zones.lane.filter((z) => !z.erase).length})`
-    : "Connector paths";
+  toolText("selectBtn", st.tool === "select" ? "Cancel" : st.sel ? "Edit" : "Select");
+  toolText("eraseBtn", st.erase && st.erase.length ? `Erase (${st.erase.length})` : "Erase");
+  toolText("startBtn", st.start ? "Start set" : "Start");
+  toolText("crossBtn", st.zones.cross.length ? `Crossings (${st.zones.cross.filter((z) => !z.erase).length})` : "Crossings");
+  toolText("laneBtn", st.zones.lane.length ? `Paths (${st.zones.lane.filter((z) => !z.erase).length})` : "Paths");
   if (st.tool === "cross" || st.tool === "lane") {
     $("zoneSwatch").className = "swatch zone" + (st.tool === "lane" ? " lane" : "");
     $("paintHint").textContent =

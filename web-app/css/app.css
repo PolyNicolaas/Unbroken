@@ -782,7 +782,7 @@ body[data-dims="1"] header .map-top { display: none; }
   /* (and the tools a little shorter: a picture's rail, Layers included, still reaches Print… at the foot) */
   body[data-dims="1"] :is(.map-node, .map-go, .map-back) { min-height: 46px; padding-top: 4px; padding-bottom: 4px; }
 }
-.dims-menu { position: fixed; z-index: 60; min-width: 300px; background: var(--surface); border: 1px solid var(--rule); border-radius: calc(10px * var(--corner)); box-shadow: 0 10px 30px rgba(0,0,0,0.14); padding: 6px; display: flex; flex-direction: column; }
+.dims-menu { position: fixed; z-index: 60; min-width: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: calc(10px * var(--corner)); box-shadow: 0 10px 30px rgba(0,0,0,0.14); padding: 6px; display: flex; flex-direction: column; }
 .dims-menu button { text-align: left; border: 0; background: none; padding: 8px 10px; border-radius: calc(6px * var(--corner)); cursor: pointer; color: var(--ink); display: flex; flex-direction: column; gap: 2px; }
 .dims-menu button:hover, .dims-menu button:focus-visible { background: color-mix(in srgb, var(--accent) 12%, transparent); outline: none; }
 .dims-menu button b { font: 600 calc(13.5px * var(--text))/1.2 var(--font-body); }
@@ -802,3 +802,17 @@ body[data-dims="1"][data-dim="3d"][data-vase="1"] .panel section[aria-labelledby
 /* the morph's lettering: only in the Bottom or Top whose end is letters */
 body[data-tool="mbottom"][data-md-bot="draw"] .md-lettering,
 body[data-tool="mtop"][data-md-top="draw"] .md-lettering { display: none; }
+/* the 3D menu (and 2D from 3D): tiles, an icon over a word or two, under small headings */
+.dims-menu .dims-head { font: 600 calc(11px * var(--text))/1 var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: calc(8px * var(--space)) calc(10px * var(--space)) calc(4px * var(--space)); }
+.dims-menu .dims-row { display: grid; grid-template-columns: repeat(3, 84px); gap: 4px; padding: 0 calc(6px * var(--space)) calc(4px * var(--space)); }
+.dims-menu .dims-row button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px 8px; border-radius: calc(10px * var(--corner)); }
+.dims-menu .dims-row button b { font: 600 calc(12.5px * var(--text))/1.15 var(--font-body); text-align: center; }
+/* small line icons in buttons and segmented choices (the rail's style) */
+svg.ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -4px; margin-right: 6px; flex: none; }
+.icon-btn svg.ic { margin: 0; }
+.icon-btn { min-width: 36px; display: inline-flex; align-items: center; justify-content: center; }
+/* a vase's or a morph's first tool is its Kind: the STL's line drawing of the view isn't (2D from 3D has it) */
+body[data-tool="art"][data-vase="1"] #drawViewRow { display: none; }
+/* the Examples tray: each tile its name (what it is, the tooltip) */
+.map-ex span { display: none; }
+.map-ex { min-height: 0; padding-top: calc(10px * var(--space)); padding-bottom: calc(10px * var(--space)); }

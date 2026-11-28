@@ -29,8 +29,11 @@ module.exports = {
     const pw = await L.page.evaluate(() => document.querySelector(".stage").getBoundingClientRect().width);
     const ph = await L.page.evaluate(() => document.getElementById("box").getBoundingClientRect().bottom);
     checks.push(check("laptop 1512 px: the preview's width (px)", pw, ">=", 1000), check("… inside the window's height (its bottom, px)", ph, "<=", 900));
-    await A.out(L.page); await A.idle(L.page, 800); await L.page.click("[data-notice] .notice-x"); await L.page.reload(); await A.idle(L.page, 1500);
-    checks.push(check("a notice closed stays closed after a reload", +(await L.page.evaluate(() => document.querySelector("[data-notice]").hidden)), "==", 1));
+    // (no notices since v192: the last, the G-code one from v95, went with the clean-up; checked again if one comes back)
+    if (await L.page.$("[data-notice]")) {
+      await A.out(L.page); await A.idle(L.page, 800); await L.page.click("[data-notice] .notice-x"); await L.page.reload(); await A.idle(L.page, 1500);
+      checks.push(check("a notice closed stays closed after a reload", +(await L.page.evaluate(() => document.querySelector("[data-notice]").hidden)), "==", 1));
+    }
     await L.page.evaluate(() => { try { localStorage.clear(); } catch {} });
     const vis = (sel) => L.page.isVisible(sel);
     checks.push(check("the play speed in the View menu, not the toolbar", +(!(await vis("#speed")) && (await L.page.evaluate(() => !!$("speed").closest("#viewMenu")))), "==", 1));

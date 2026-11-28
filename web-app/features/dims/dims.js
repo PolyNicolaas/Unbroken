@@ -131,8 +131,9 @@ function dimsGo(key, chip) {
     // (back only when there was a line before 3D: an example or STL opened straight into 3D has none)
     const had = dimsLast2D !== "picture" || !!st.art.picture;
     return dimsMenu(true, chip, [
-      ["Draw this view", "Its outlines and folds as the 3D preview shows them, as one line (turn the preview first)", () => dimsDrawView(), "plot"],
-      had && [`Back to your ${back}`, "The line you had before 3D", () => ((dimsChoosing = true), dimsGo("2d", chip), (dimsChoosing = false)), "plot"],
+      { head: "2D from this shape" },
+      ["Draw this view", "A line drawing of the 3D preview as it's turned now: its outlines and folds as one line", () => dimsDrawView(), "plot", "plotter", "draw-view"],
+      had && [`Your ${back}`, `Back to the ${back} you had before 3D`, () => ((dimsChoosing = true), dimsGo("2d", chip), (dimsChoosing = false)), "plot", { picture: "picture", text: "text", pattern: "pattern", molecule: "molecule" }[dimsLast2D] || "picture", "back"],
     ].filter(Boolean));
   }
   if (now === "3d") {
@@ -175,34 +176,39 @@ function dimsMenu(open, chip, own) {
   m.setAttribute("role", "menu");
   m.dataset.for = own ? "2d" : "3d";
   const src = dimsSource() ? { picture: "picture", text: "text", pattern: "pattern", molecule: "molecule" }[st.art.kind] || "drawing" : "";
+  // tiles: an icon and a word or two; what each makes is its tooltip (Nicolaas: icons and few words, menus clean)
   const items = [];
   // from what's here: the line (vase, morph) and the source (relief)
-  if (src && $("vaseFromLine"))
-    items.push(["A vase from this line", "Its shape from above is the line", () => dimsWithLine(() => $("vaseFromLine").click())]);
-  if (src && $("moFromLine"))
-    items.push(["A morph from this line", "The line at the bottom, a letter on top", () => dimsWithLine(() => $("moFromLine").click())]);
+  if (src && ($("vaseFromLine") || $("moFromLine") || $("reliefMake"))) items.push({ head: "From this line" });
+  if (src && $("vaseFromLine")) items.push(["Vase", "A vase whose shape from above is this line", () => dimsWithLine(() => $("vaseFromLine").click()), null, "vase", "vase-line"]);
+  if (src && $("moFromLine")) items.push(["Morph", "A morph: this line at the bottom, a letter on top", () => dimsWithLine(() => $("moFromLine").click()), null, "morph", "morph-line"]);
   if ($("reliefMake") && typeof reliefFromNow === "function" && reliefFromNow())
-    items.push([`A relief from this ${src || "picture"}`, "Its greys stand out from an upright wall", () => $("reliefMake").click()]);
-  if (items.length) items.push(null);
-  // new
-  if ($("mfVase")) items.push(["A new vase", "A profile, a shape, a texture", () => dimsModel("mfVase")]);
+    items.push(["Relief", `A relief: this ${src || "picture"}'s greys stand out from an upright wall`, () => $("reliefMake").click(), null, "relief", "relief"]);
+  items.push({ head: "New" });
+  if ($("mfVase")) items.push(["Vase", "A new vase: a profile, a shape, a texture", () => dimsModel("mfVase"), null, "vase", "vase"]);
   // (one morph: its Bottom and Top are each drawn or lettered, so letter to letter and drawing to drawing are the same)
-  if ($("mfMorph")) items.push(["A new morph", "Draw or letter the bottom and the top: it changes from one into the other as it rises", () => dimsModel("mfMorph")]);
-  items.push(["An STL file…", "A 3D model, sliced and traced layer by layer", () => (dimsModel("mfStl"), $("anyFile").click())]);
+  if ($("mfMorph")) items.push(["Morph", "A new morph: draw or letter the bottom and the top; it changes from one into the other as it rises", () => dimsModel("mfMorph"), null, "morph", "morph"]);
+  items.push(["STL file…", "A 3D model from a file, sliced and traced layer by layer", () => (dimsModel("mfStl"), $("anyFile").click()), null, "model", "stl"]);
   // (the skull cup is in Examples)
   if (own) items.splice(0, items.length, ...own);
+  let row = null;
   for (const it of items) {
-    if (!it) {
-      m.append(Object.assign(document.createElement("hr"), { className: "dims-sep" }));
+    if (!it) continue;
+    if (it.head) {
+      m.append(Object.assign(document.createElement("div"), { className: "dims-head", textContent: it.head }));
+      row = null;
       continue;
     }
-    const [cap, what, go, out] = it,
+    if (!row) m.append((row = Object.assign(document.createElement("div"), { className: "dims-row" })));
+    const [cap, what, go, out, icon, key] = it,
       b = document.createElement("button");
     b.type = "button";
     b.setAttribute("role", "menuitem");
-    b.innerHTML = "<b></b><span></span>";
+    b.title = what;
+    if (key) b.dataset.item = key; // (what it is, whatever it says)
+    b.setAttribute("aria-label", `${cap}: ${what}`);
+    b.innerHTML = `${typeof mapSvg === "function" ? mapSvg(icon || "dot") : ""}<b></b>`;
     b.querySelector("b").textContent = cap;
-    b.querySelector("span").textContent = what;
     b.addEventListener("click", async () => {
       dimsMenu(false);
       await go();
@@ -214,7 +220,7 @@ function dimsMenu(open, chip, own) {
         mapOpen("art");
       }, 0);
     });
-    m.append(b);
+    row.append(b);
   }
   const r = chip.getBoundingClientRect();
   // (beside the rail, level with the 3D button)
@@ -260,8 +266,9 @@ on("dimNow", () => dimsNow());
   h.textContent = "Kind";
   const names = { "Make a vase": "Vase", "A relief": "Relief", "Make a morph": "Morph", "An STL file": "STL file" };
   const rename = (L) => {
-    const t = names[L.textContent];
-    if (t && L.textContent !== t) L.textContent = t;
+    const S = L.querySelector("span") || L, // (its words: the icon stays)
+      t = names[S.textContent];
+    if (t && S.textContent !== t) S.textContent = t;
   };
   for (const L of [vase, morph, stl].filter(Boolean)) {
     rename(L);

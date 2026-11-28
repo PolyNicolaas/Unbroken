@@ -3,6 +3,24 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v192 · 2026-11-28
+
+**Icons and few words** (Nicolaas: "we should have icons and limited words for the things we want to do … keep the
+menus and cards as clean as possible"). What each thing does is its tooltip now.
+
+- **3D menu**: tiles, an icon over a word or two, under From this line (Vase, Morph, Relief) and New (Vase, Morph,
+  STL file…). **2D from 3D**: Draw this view, Your picture. Each item has a `data-item` key (vase-line, morph-line,
+  relief, vase, morph, stl, draw-view, back).
+- **Morph**: Draw and Letters with a pen and an Aa; Undo stroke and Clear as icon buttons; Change says Starts, Ends,
+  Pair, Turn top, Auto turn, Twist, Lean. A morph's Kind tool no longer shows the STL's line drawing rows.
+- **Kind** (Vase · Morph · STL file) and **Input** (Picture · Text · Pattern · Molecule) with icons, no second lines.
+- **Picture**: Camera, Image…, Draw (with icons).
+- **Edit tools**: Select, Erase, Start, Draw, Crossings, Paths, with icons.
+- **Examples**: each tile its name; the header Examples.
+- **Empty screen**: Start with a picture; drop or paste one, choose a file, or try an Example.
+- **Print**: the morph's line says Morph: Prints (turned 20°); the old G-code notice (v95) is gone.
+- Tests: A83, A84, A85 and A60 pick menu items by `data-item`; A38 checks a notice only when there is one. 149 of 149 pass.
+
 ## v191 · 2026-11-28
 
 **The morph's letters** (Nicolaas: "improve the morph fonts … allow a way into the letters like A and B to make it

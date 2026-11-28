@@ -32,17 +32,17 @@ module.exports = {
       checks.push(check("2D: the pen plotter, no Layers", +(o.d2.dim === "2d" && o.d2.out === "plot" && !o.d2.rail.includes("layers")), "==", 1));
       await page.click('.dims-chip[data-dim="3d"]');
       await A.idle(page, 400);
-      o.menu = await page.evaluate(() => [...document.querySelectorAll(".dims-menu button b")].map((b) => b.textContent));
+      o.menu = await page.evaluate(() => [...document.querySelectorAll(".dims-menu button")].map((b) => b.dataset.item));
       await page.screenshot({ path: path.join(out, "dims-menu.png") });
       checks.push(
         check(
           "3D asks how: a vase or a morph from this line, a relief, new ones, an STL",
-          +["A vase from this line", "A morph from this line", "A relief from this picture", "A new vase", "A new morph", "An STL file…"].every((t) => o.menu.includes(t)),
+          +["vase-line", "morph-line", "relief", "vase", "morph", "stl"].every((t) => o.menu.includes(t)),
           "==",
           1
         )
       );
-      await page.click(".dims-menu button:has-text('A morph from this line')");
+      await page.click('.dims-menu [data-item="morph-line"]');
       for (let i = 0; i < 40 && (await dim()) !== "3d"; i++) await A.idle(page, 500);
       await A.idle(page, 2000);
       o.d3 = { dim: await dim(), rail: await rail(), w: await page.evaluate(() => Math.max(...st.model.vase.profile.map((q) => q[1])) * 2) };
@@ -56,15 +56,15 @@ module.exports = {
       checks.push(check("2.5D from 3D: the picture again, for the printer", +(o.back.dim === "2.5d" && o.back.kind === "picture" && o.back.out === "print"), "==", 1));
       await page.click('.dims-chip[data-dim="3d"]');
       await A.idle(page, 400);
-      await page.click(".dims-menu button:has-text('A relief from this')");
+      await page.click('.dims-menu [data-item="relief"]');
       await A.idle(page, 4000);
       o.relief = { dim: await dim(), rail: await rail() };
       checks.push(check("a relief is 3D, with the vase's tools", +(o.relief.dim === "3d" && o.relief.rail.includes("vtexture")), "==", 1));
       await page.click('.dims-chip[data-dim="3d"]');
       await A.idle(page, 300);
       // (in 3D the menu starts another full shape: nothing "from this line", there's no line)
-      o.menu3 = await page.$$eval(".dims-menu button b", (bs) => bs.map((b) => b.textContent));
-      checks.push(check("3D again while in 3D: the menu, without the line's items", +(o.menu3.includes("A new vase") && !o.menu3.some((t) => /this (line|picture)/.test(t))), "==", 1));
+      o.menu3 = await page.evaluate(() => [...document.querySelectorAll(".dims-menu button")].map((b) => b.dataset.item));
+      checks.push(check("3D again while in 3D: the menu, without the line's items", +(o.menu3.includes("vase") && !o.menu3.some((t) => /-line|relief/.test(t))), "==", 1));
       await page.click('.dims-chip[data-dim="3d"]');
       await A.idle(page, 200);
       checks.push(check("… a second tap closes it", await page.evaluate(() => document.querySelectorAll(".dims-menu").length), "==", 0));
@@ -75,14 +75,14 @@ module.exports = {
       checks.push(check("2.5D from a relief: the print's own width again (mm off)", +Math.abs(o.wAfter - o.wBefore).toFixed(2), "<", 0.1));
       await page.click('.dims-chip[data-dim="3d"]');
       await A.idle(page, 300);
-      await page.click(".dims-menu button:has-text('A new vase')");
+      await page.click('.dims-menu [data-item="vase"]');
       await A.idle(page, 3000);
       await page.click('.dims-chip[data-dim="2d"]');
       await A.idle(page, 300);
       // (from 3D, 2D asks: Draw this view, or back to the line)
-      o.menu2 = await page.$$eval(".dims-menu button b", (bs) => bs.map((b) => b.textContent));
-      checks.push(check("2D from 3D asks: Draw this view, or back to the picture", +(o.menu2.join() === "Draw this view,Back to your picture"), "==", 1));
-      await page.click(".dims-menu button:has-text('Back to your')");
+      o.menu2 = await page.evaluate(() => [...document.querySelectorAll(".dims-menu button")].map((b) => b.dataset.item));
+      checks.push(check("2D from 3D asks: Draw this view, or back to the picture", +(o.menu2.join() === "draw-view,back"), "==", 1));
+      await page.click('.dims-menu [data-item="back"]');
       await A.idle(page, 3000);
       o.d2b = { dim: await dim(), kind: await page.evaluate(() => st.art.kind) };
       checks.push(check("2D from 3D: the picture, plotted", +(o.d2b.dim === "2d" && o.d2b.kind === "picture"), "==", 1));
