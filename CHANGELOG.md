@@ -3,6 +3,15 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v193 · 2026-11-28
+
+- **Mirror**, on the morph's Bottom and Top (Nicolaas: "one of the letters/sides have to be mirrored for it to make
+  sense and be read from both sides"): the end flipped left to right about the canvas's middle. The bottom is read from
+  below, so letters there read the right way round only mirrored. The canvas shows the end as it prints, seen from
+  above; what's drawn on a mirrored end is kept the other way round, so it stays under the pencil. Kept with the
+  design (`pad.bottom.mirror`, `pad.top.mirror`).
+- Tests: A85 mirrors an R at the bottom.
+
 ## v192 · 2026-11-28
 
 **Icons and few words** (Nicolaas: "we should have icons and limited words for the things we want to do … keep the

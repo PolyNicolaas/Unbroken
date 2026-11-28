@@ -8,7 +8,7 @@ module.exports = {
   guards:
     "features/morph/morph.js (the canvas, vaseCur.pad), engine/20-morph.js (UNB.morphDrawing) and 17-vase.js (a loop kept about the canvas's middle, plan.keep): drawing not making the bottom or the top, an open line not printing as a wall, letters too small to read, the canvas's size not being the piece's, the walls not straight, the check or the ready list missing, the canvas lost on saving, an old morph not opening, Make a vase leaving a top, ?off=morph leaving parts",
   why: "Nicolaas (28 November 2026): no ready-made shapes; draw your own or use letters, at the bottom and the top; the canvas's size gives the piece's; keep it simple and follow the walls; rotation stays.",
-  how: "Opens the leaf; 3D → A new morph. Clears the bottom and draws a five-pointed star with the mouse, then an open zigzag, then Undo stroke. Types # and then LOVE at the top. Sets the canvas to 80 mm. Letters A at the bottom and B on top, solid. Saves and opens it again; opens an old morph (no canvas). Prints and exports G-code. Make a vase. Opens with ?off=morph.",
+  how: "Opens the leaf; 3D → A new morph. Clears the bottom and draws a five-pointed star with the mouse, then an open zigzag, then Undo stroke. Types # and then LOVE at the top. Sets the canvas to 80 mm. Letters A at the bottom and B on top, solid. Mirrors the bottom. Saves and opens it again; opens an old morph (no canvas). Prints and exports G-code. Make a vase. Opens with ?off=morph.",
   pass: "As each check says. No page errors.",
   slow: true,
   async run(ctx) {
@@ -107,6 +107,20 @@ module.exports = {
       await page.click("#moSolid");
       o.ab = { chip: await waitCheck(), v: await V(), name: await page.evaluate(() => st.model.name) };
       checks.push(check("A into B, solid: both ends lettered, named, and it prints", +(o.ab.v.pad.bottom.text === "A" && o.ab.v.pad.top.text === "B" && o.ab.v.pad.solid && o.ab.name === "morph A to B" && /^✓ Prints/.test(o.ab.chip)), "==", 1));
+      // Mirror: the bottom flipped left to right (it's read from below), kept with the design
+      o.mirror = await page.evaluate(() => {
+        vaseCur.pad.bottom.text = "R"; // (an A looks the same mirrored)
+        padBuild(true);
+        const P = vaseCur.pad,
+          a = padOutline(P, P.bottom),
+          right = (O) => O.x.reduce((s, v) => s + v, 0) / O.x.length; // (its weight's left-right middle)
+        const before = right(a);
+        $("mdBotMirror").checked = true;
+        $("mdBotMirror").dispatchEvent(new Event("change", { bubbles: true }));
+        const b = padOutline(vaseCur.pad, vaseCur.pad.bottom);
+        return { before, after: right(b), kept: !!st.model.vase.pad.bottom.mirror };
+      });
+      checks.push(check("Mirror: the bottom flipped left to right, kept in the design", +(Math.abs(o.mirror.before + o.mirror.after) < 0.05 && Math.abs(o.mirror.before) > 0.05 && o.mirror.kept), "==", 1));
       // saved and opened again; an old morph (no canvas) opened
       o.saved = await page.evaluate(() => {
         const d = JSON.stringify(designState()),

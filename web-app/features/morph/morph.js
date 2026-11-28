@@ -129,7 +129,15 @@ const morphText = (v) => morphChars(v).replace(/\/$/, "");
 // One end as an outline in mm on the canvas (its middle at 0, 0; y up), kept by what makes it: { x, y } or a reason
 // ({ why }). Letters fill the canvas (80% of it, either way); a drawing is as drawn.
 const padCache = new Map();
+// mirrored (E.mirror: flipped left to right about the canvas's middle): the bottom is read from below, so letters
+// there read backwards unless flipped (Nicolaas, 28 November 2026: "one of the sides has to be mirrored … to be read
+// from both sides")
 function padOutline(P, E) {
+  const O = padOutlineAsMade(P, E);
+  if (!E.mirror || !O || O.why) return O;
+  return Object.assign({}, O, { x: O.x.map((v) => -v).reverse(), y: O.y.slice().reverse() });
+}
+function padOutlineAsMade(P, E) {
   const S = P.size,
     d = morphD(),
     font = MORPH_FONTS[P.font] ? P.font : "chocolate",
@@ -210,7 +218,7 @@ function padBuild(record) {
   if (!la || !lb) return false;
   const was = vaseCur.planTop,
     end = (E, O) => (E.mode === "letters" ? { letter: morphText(E.text), cap: +O.cap.toFixed(1), font: P.font, solid: !!P.solid } : {}),
-    topKey = JSON.stringify([P.top, P.size, P.font, P.solid]),
+    topKey = JSON.stringify([P.top, P.size, P.font, P.solid]), // (P.top holds its mirror too)
     first = !was;
   vaseCur.plan = Object.assign({ kind: "drawing", loop: la.loop, exact: true, keep: true, round: 0, sides: 6, depth: 0.3 }, end(P.bottom, A));
   vaseCur.planTop = Object.assign(
@@ -315,8 +323,9 @@ function padDraw(which) {
       g.lineWidth = 1.5;
       g.lineCap = g.lineJoin = "round";
       g.beginPath();
-      for (let i = 0; i < s.length; i += 2) g[i ? "lineTo" : "moveTo"](X(s[i]), Y(s[i + 1]));
-      if (s.length === 2) g.lineTo(X(s[0]) + 0.1, Y(s[1]));
+      const mx = E.mirror ? -1 : 1;
+      for (let i = 0; i < s.length; i += 2) g[i ? "lineTo" : "moveTo"](X(mx * s[i]), Y(s[i + 1]));
+      if (s.length === 2) g.lineTo(X(mx * s[0]) + 0.1, Y(s[1]));
       g.stroke();
       g.globalAlpha = 1;
     }
@@ -331,7 +340,9 @@ for (const which of ["bottom", "top"]) {
   const cv = $(PADS[which].cv);
   const at = (e) => {
     const r = cv.getBoundingClientRect();
-    return [+((e.clientX - r.left) / r.width - 0.5).toFixed(4), +(0.5 - (e.clientY - r.top) / r.height).toFixed(4)];
+    // (a mirrored end: the canvas shows it flipped, so what's drawn is kept the other way round)
+    const m = padOf() && padOf()[which].mirror ? -1 : 1;
+    return [+(m * ((e.clientX - r.left) / r.width - 0.5)).toFixed(4), +(0.5 - (e.clientY - r.top) / r.height).toFixed(4)];
   };
   cv.addEventListener("pointerdown", (e) => {
     const P = padOf();
@@ -402,6 +413,18 @@ for (const [which, k] of [
   });
   $(`md${k}Text`).maxLength = UNB.MORPH_MAX2 + 1;
 }
+// Mirror: each end flipped left to right (the top's turn found again)
+for (const [which, k] of [
+  ["bottom", "Bot"],
+  ["top", "Top"],
+])
+  $(`md${k}Mirror`).addEventListener("change", () => {
+    const P = padOf();
+    if (!P) return;
+    P[which].mirror = $(`md${k}Mirror`).checked;
+    if (vaseCur.planTop) vaseCur.planTop.padKey = "";
+    padBuild(true);
+  });
 // Solid letters: the counters filled (an O a solid shape): every lettered end made again with it
 $("moSolid").addEventListener("change", () => {
   const P = padOf();
@@ -850,6 +873,7 @@ function morphLabels() {
       document.querySelector(`.md-draw-${k.toLowerCase()}`).hidden = lt;
       if (document.activeElement !== $(`md${k}Text`)) $(`md${k}Text`).value = E.text || "";
       $(`md${k}Undo`).disabled = $(`md${k}Clear`).disabled = !(E.strokes && E.strokes.length);
+      $(`md${k}Mirror`).checked = !!E.mirror;
     }
     // (the lettering shows in the tool whose end is letters: app.css, from these and the open tool)
     document.body.dataset.mdBot = P.bottom.mode;
