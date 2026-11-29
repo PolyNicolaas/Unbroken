@@ -1,6 +1,6 @@
 Unbroken · web app build v196
-Built:  2026-11-29T00:49:46.606Z
-Tests:  v196: A04, A21, A29, A52–A54, A57, A58, A84, A85, A87, A88, E25, E31, E58, E68, E70, E71 pass (full run on v195: 152)
+Built:  2026-11-29T01:36:17.645Z
+Tests:  151 of 152 on v196; E10 (Desert's letter height) fixed after and passes
 Check:  opened and traced the sample: 332 terms · error 0.03 mm
 
 Files (sha1, first 12):
@@ -74,6 +74,6 @@ Files (sha1, first 12):
   1e497ad2bf76  js/views.js
   0bf995963253  js/workflow.js
   cb0c999d9f14  js/zoom.js
-  08a9e5a939e8  morph-fonts.js
+  77c131cd6483  morph-fonts.js
   f907d7dbae02  settings.js
   8027ec955b9d  worker.js
