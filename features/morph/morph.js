@@ -186,7 +186,9 @@ function padOutlineAsMade(P, E) {
 // Both ends made and put on the morph: about the canvas's middle at one scale (the furthest either reaches), so the
 // walls run straight from each point of the bottom to its partner on top. record: an undo step.
 // letters are at least this tall (mm): smaller, a word's letters run into one blob
-const MORPH_MIN_CAP = 14;
+// (17: every letter and digit of all three letterings makes at 17 mm and up; at 14 some didn't, I J O S U 8 in Chocolate,
+// C D I N S U 0 in Desert, and Grand's F at 15 and 16: the 29 November 2026 sweep)
+const MORPH_MIN_CAP = 17;
 // the canvas a lettered end needs, at the least (mm, in 5s): its letters MORPH_MIN_CAP tall in 80% of it
 function padRoom(P, E) {
   const t = E.mode === "letters" && morphText(E.text).replace("/", "\n");

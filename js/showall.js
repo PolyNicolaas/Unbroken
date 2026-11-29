@@ -19,6 +19,10 @@ const NA_RULES = [
     '#pathRow, #looseRow, #cornerRow, .card[aria-labelledby="h-size"], .card[aria-labelledby="h-fit"]',
     (b) => (b.src === "model" ? "Not for 3D models" : ""),
   ],
+  [
+    "#pathRow, #looseRow, #endTurnRow, #uncrossRow, .opt-row",
+    (b) => (b.made === "strokes" ? "For a traced line: this text is made straight from its font's strokes" : ""),
+  ],
 ];
 const NA_PARTS = NA_RULES.map(([sel]) => sel).join(", ");
 
@@ -57,7 +61,7 @@ function showAllSet(on) {
 }
 $("showAll").addEventListener("change", () => showAllSet($("showAll").checked));
 // what applies follows what's being made: a picture, text, a 3D model, a vase
-new MutationObserver(showAllMark).observe(document.body, { attributes: true, attributeFilter: ["data-src", "data-vase"] });
+new MutationObserver(showAllMark).observe(document.body, { attributes: true, attributeFilter: ["data-src", "data-vase", "data-made"] });
 {
   let on = false;
   try {

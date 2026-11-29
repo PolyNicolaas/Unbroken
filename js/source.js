@@ -347,6 +347,8 @@ function buildText() {
     minCap = Math.max(CFG.rules.minLetterStrokes * band, worst * thick);
     if (minCap === CFG.rules.minLetterStrokes * band) limit = null;
   }
+  // (a font with a smallest height of its own, mm: Desert's outlines, made as a morph's letters are)
+  if (font.minCap && !artForPlot() && font.minCap > minCap) ((minCap = font.minCap), (limit = null));
   let cap = +$("capH").value || 15;
   const hint = $("capHint"),
     what =

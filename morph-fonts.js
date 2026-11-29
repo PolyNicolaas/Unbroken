@@ -110,6 +110,8 @@
   // (its cap: the H's outline as tall as the letter height asked for, as every text font's H is)
   const hy = String((FONTS.desert.glyphs.H || [0, "0,700"])[1]).split(/[\s|]+/).map((p) => +p.split(",")[1]).filter(Number.isFinite);
   const text = { label: "Desert (display, capitals)", style: "display", scripts: "Latin", family: "Desert", cap: Math.max(...hy) - Math.min(0, ...hy), joined: false, hairline: true, outlined: true, glyphs };
+  // (its letters as a morph's need 17 mm in the morph's units, cap 700: below that some fail to make, morph.js)
+  text.minCap = Math.ceil(((17 * text.cap) / 700) * 10) / 10;
   Object.defineProperty(FONTS, "text", { value: text, enumerable: false });
   if (typeof module !== "undefined" && module.exports) module.exports = FONTS;
   else {
