@@ -3,6 +3,19 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v198 · 2026-11-29
+
+- **Input has its own tool and tray** (Nicolaas: "The input tile should have its own toolbar icon and tray"): Input
+  sits on the rail under Examples; its tray shows Picture, Text, Pattern and Molecule as tiles (with Make a relief), and
+  picking one closes it and opens the Art tool on that input's settings. The Art tool no longer holds the Input card.
+  In 3D there's no Input: a shape's kind is the 3D Kind. The rail is a little tighter under 880 px tall, so it still
+  reaches Print… on an iPad.
+- **Text shown as its strokes** (Nicolaas: "it seems like it makes an image and then draws it"): since v195 a text for
+  a printer is made straight from the font's strokes, but its preview was still the blurry picture the old trace read
+  (4 px a mm, thick strokes). It's now drawn sharp and thin from the strokes (12 px a mm). The Chocolate lettering is
+  still traced from its picture. Letters join a little closer to the baseline (its lowest tenth of a capital).
+- Tests: A90; A31, A32, A33, A38, A41, A60 pick inputs from the tray.
+
 ## v197 · 2026-11-28
 
 A bug hunt (Nicolaas: "I think it is worth looking for bugs"): every example through every tool and 2D · 2.5D · 3D,

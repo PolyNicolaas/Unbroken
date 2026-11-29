@@ -68,6 +68,12 @@ async function open(ctx, opts = {}) {
     await page.click("label[for=viewDesign]");
     await idle(page, 100);
   }
+  // (Picture, Text, Pattern, Molecule are in the Input tray since 29 November 2026: a tap on one opens it first)
+  const click0 = page.click.bind(page);
+  page.click = async (sel, opt) => {
+    if (/^label\[for=src\w+\]$/.test(sel) && !(await page.isVisible(sel))) await page.evaluate(() => mapTray("input"));
+    return click0(sel, opt);
+  };
   return { page, errors, close: () => context.close() };
 }
 // Wait until the app has finished: no debounce pending and no background job, three checks in a row 50 ms apart
@@ -121,7 +127,7 @@ async function reveal(page, sel, method) {
       const tool = sel.match(/^(?:#mapNodes )?\[data-node="?(\w+)"?\]$/);
       if (tool && method === "click" && MAP_NODES[tool[1]]) {
         const id = tool[1];
-        if (MAP_NODES[id].tray) mapTray(!mapTrayOpen);
+        if (MAP_NODES[id].tray) mapTray(mapTrayOpen === id ? false : id);
         else if (!(mapOpenId === id && !mapShut)) {
           const P = mapPalette();
           if (!P.design.some((g) => g.includes(id))) mapScreen = "out";

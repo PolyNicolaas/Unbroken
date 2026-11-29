@@ -13,7 +13,7 @@ module.exports = {
       const art = await shownCards(page);
       await page.click('[data-node="levels"]'); await A.idle(page, 400);
       const prep = await shownCards(page);
-      checks.push(check(`${W}: Art has Input, Picture and Image prep (brightness and contrast with the picture, 10 November 2026)`, +["card-h-input", "card-h-pic", "card-h-prep"].every((c) => art.includes(c)), "==", 1), check(`${W}: Grey levels has its own chip`, prep.join(","), "==", "card-h-levels"));
+      checks.push(check(`${W}: Art has Picture and Image prep (brightness and contrast with the picture, 10 November 2026; Input in its own tray, 29 November 2026)`, +["card-h-pic", "card-h-prep"].every((c) => art.includes(c)), "==", 1), check(`${W}: Grey levels has its own chip`, prep.join(","), "==", "card-h-levels"));
       // (on Art the Tools bar keeps its place, greyed and not tappable, v171)
       const toolsArt = await page.evaluate(() => { const t = document.querySelector(".toolbar.tools"); return t.getClientRects().length > 0 && getComputedStyle(t).pointerEvents !== "none"; });
       await page.click("label[for=viewDesign]"); await A.idle(page, 800);

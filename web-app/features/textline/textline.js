@@ -8,6 +8,8 @@
 // The bench: source/bench/text-line/.
 
 // the strokes' ribbons need room: neighbouring letters' strokes at least two spacings apart (one ribbon, one gap)
+// the text's letters are made from their strokes (source.js shows them thin and sharp, no picture to trace)
+on("textVector", (font) => (font && (!font.hairline || font.outlined) && !st.sel && !(st.erase && st.erase.length) ? true : null));
 on("textGap", (font) => (!font || !font.hairline ? 2.1 : font.outlined ? 1.6 : 0) * spacingMM());
 // the core's tracing asks for the line (pipeline.js; pieces.js for one line of a text): a promise of the walk, or null
 on("textWalk", (W, engine, li) => (textLineUse() ? textLineWalk(W, engine, li) : null));
