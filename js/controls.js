@@ -53,6 +53,7 @@ function launch(fn) {
   clearTimeout(pending);
   pendingFn = null;
   const g = ++gen;
+  ask("launch", fn);
   PIPE.cancel();
   stopPlay();
   setBusy(true);
@@ -72,6 +73,8 @@ function launch(fn) {
 // Changes are gathered for a short pause (e.g. while a slider is dragged), then run once from the earliest stage they
 // need.
 function schedule(fn) {
+  // a change can be held for a press (features/live: Live off); the app's own follow-ups never are
+  if (!autoRun && answer("hold", fn)) return;
   if (!pendingFn || ORDER.indexOf(fn) < ORDER.indexOf(pendingFn)) pendingFn = fn;
   clearTimeout(pending);
   setBusy(true);

@@ -238,6 +238,7 @@ window.unbroken = {
       ready = st.final || isModel() ? readyItems() : [];
     return {
       state: document.body.dataset.state,
+      waiting: +(document.body.dataset.waiting || 0), // changes held for ▶ Update (Live off)
       version: $("appVersion").textContent,
       madeFor: artForPlot() ? "pen plotter" : "printer",
       input: st.art ? st.art.kind : null,
@@ -316,6 +317,7 @@ window.unbroken = {
     for (const [n, fn] of AGENT_SETTINGS)
       if (n in s) {
         fn(s[n]);
+        ask("runNow"); // a change held for a press (features/live) is run: an agent's settings are meant to apply
         await agentReady(); // each step settled before the next (a new input, a new trace, a new size)
       }
     return agentReady();

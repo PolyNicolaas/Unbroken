@@ -194,6 +194,7 @@ window.UNB_SETTINGS = {
     testprint: true,                  // the test print
     matrix: true,                     // the test matrix
     ties: true,                       // ties: more connectors across the gaps between parts, for a large print
+    live: true,                       // the Live switch: off, changes wait for ▶ Update
   },
 
   // ---------- Starting defaults ----------
