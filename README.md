@@ -430,7 +430,9 @@ The Text card lays typed text out in a single-stroke font (`source/engine/fonts.
 `03-text.js`).
 
 - **Fonts.** Six, kept for how they read as a printed line. Each has a style and the scripts it writes. Sans, Script
-  and Dune Rise are basic Latin. **Pebble** (rounded, a single-stroke Comfortaa) writes accented Latin,
+  and **Desert** (capitals, its letters' outlines printed, as on a morph; in place of Dune Rise since v196) are basic
+  Latin. For a printer every font but Chocolate is made straight from its strokes (or outlines): the line runs round
+  each stroke, round letters open at the top, letters join along the baseline (`features/textline`). **Pebble** (rounded, a single-stroke Comfortaa) writes accented Latin,
   Greek and Cyrillic; **Bad Script** (handwriting) accented Latin and Cyrillic; **Chocolate** (choc OS's lettering,
   each letter its printed outline) Latin and Cyrillic: Russian, Ukrainian, Belarusian Ў, and , : ; ' " « ».
   Chinese, Japanese and similar scripts aren't planned (too many strokes for a needle): import them as a picture and

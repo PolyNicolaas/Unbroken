@@ -93,7 +93,7 @@ const BUILTIN = {
   },
   rules: {
     maxTextLines: 12,
-    minLetterHeight: { default: 8, badscript: 10 },
+    minLetterHeight: { default: 8, script: 12, badscript: 14 }, // (Script and Bad Script crowd below these: Nicolaas, 28 November 2026)
     minLetterStrokes: 4,
     letterGapShare: 0.15,
     minLetterGap: 1.2,

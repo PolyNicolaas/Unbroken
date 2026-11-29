@@ -3,6 +3,20 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v196 · 2026-11-28
+
+- **Desert for text, in place of Dune Rise** (Nicolaas picked it of three): Dune Rise's thin capitals read badly (an A
+  with no bar, B as 3, ? as P, & as 6). Desert, the morph font made from the same face, is a text font now: its
+  letters' outlines filled and printed, as a morph's are, with the morph's ways in, joined along the baseline,
+  lowercase set in capitals. A design saved in Dune Rise opens in Sans and says so.
+- **Script and Bad Script** keep to a bigger smallest height (Nicolaas: "Bigger smallest size"): measured from the
+  letters typed, as before (about 30 and 35 mm for Happy Birthday with the 0.84 mm needle); with Measured off, 12 and
+  14 stroke widths (were 8 and 10). Below that their small loops fill in and their strands run together.
+- The text line keeps every letter whole: an opening that would cut a piece of a letter off isn't made (another way
+  is tried, or the counter filled); strokes outside the layout's box (a script capital's swash) fit on the grid; each
+  line of text joins along its own baseline.
+- Tests: A88 (Desert), A52 and A57 (Desert in place of Dune Rise).
+
 ## v195 · 2026-11-28
 
 - **Text made from its strokes** (Nicolaas: "the text is just not that clean"), a module of its own

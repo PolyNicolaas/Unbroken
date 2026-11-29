@@ -33,6 +33,20 @@ module.exports = {
         checks.push(check("on: fitted close (error, mm)", err, "<=", 0.05));
         checks.push(check("on: the joins are marked as connectors", +(r.conn > 0), "==", 1));
       } else checks.push(check("off: traced from the picture, as before", +r.vector, "==", 0));
+      if (!off) {
+        // Desert (in place of Dune Rise): its outlines, filled and outlined as a morph's letters are
+        await page.evaluate(() => {
+          $("font").value = "desert";
+          $("font").dispatchEvent(new Event("change", { bubbles: true }));
+        });
+        for (let i = 0; i < 30; i++) {
+          await A.idle(page, 500);
+          if (await page.evaluate(() => !!(st.walk && st.walk.vector) && st.srcLabel && /Desert/.test(st.srcLabel))) break;
+        }
+        o.desert = await read(page);
+        checks.push(check("Desert: made from its outlines (a vector walk)", +o.desert.vector, "==", 1));
+        checks.push(check("Desert: no Dune Rise any more", await page.evaluate(() => +!!document.querySelector("#font option[value=dune]")), "==", 0));
+      }
       const pageErrors = errors.filter((e) => !/favicon\.ico/.test(e));
       checks.push(check(`${off ? "off" : "on"}: no page errors`, pageErrors.length, "==", 0));
       await close();
