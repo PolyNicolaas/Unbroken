@@ -623,8 +623,6 @@ body[data-screen="out"] .map-node[data-rail="design"], body[data-screen="out"] :
 .map-head-t .hint { flex: 1 1 0; }
 .btn.danger { border-color: var(--warn); color: var(--warn); }
 .mitem.danger { color: var(--warn); }
-.map-tray-own { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.map-tray-own .spacer { flex: 1; }
 /* the math in its own panel: open, at the panel's width */
 .map-extra .math { display: block; border: 0; background: none; }
 .map-extra .math > summary { display: none; }
@@ -690,12 +688,20 @@ label.field.changed > .map-reset { display: block; }
 .panel section.card[data-map] { padding: 0 0 6px; }
 .panel section.card[data-map] > .card-body { gap: 0; padding: 0; }
 /* the examples tray, over the preview */
-.map-tray { position: absolute; left: 12px; right: 12px; top: 12px; z-index: 6; background: var(--surface); border: 1px solid var(--rule); border-radius: calc(14px * var(--corner)); box-shadow: var(--shadow-menu); padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px; max-height: calc(100% - 24px); overflow: auto; }
-.map-tray-head { display: flex; align-items: baseline; gap: 10px; }
-.map-tray-head h2 { margin: 0; font: 600 calc(17px * var(--text)) var(--font-body); }
-.map-tray-x { margin-left: auto; border: none; background: none; font-size: 20px; color: var(--muted); cursor: pointer; }
-.map-tray-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-.map-ex { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: calc(12px * var(--corner)); background: color-mix(in srgb, var(--paper) 45%, var(--surface)); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+/* the Examples and Input menus: beside the rail, like the 3D menu (.dims-menu) */
+.map-tray { position: fixed; z-index: 60; background: var(--surface); border: 1px solid var(--rule); border-radius: calc(10px * var(--corner)); box-shadow: 0 10px 30px rgba(0,0,0,0.14); padding: 6px; display: flex; flex-direction: column; max-height: calc(100vh - 16px); overflow: auto; }
+.map-pop-row { display: grid; grid-template-columns: repeat(4, 84px); gap: 4px; padding: 0 calc(6px * var(--space)) calc(4px * var(--space)); }
+.map-pop-row button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px 8px; border: 0; background: none; border-radius: calc(10px * var(--corner)); cursor: pointer; color: var(--ink); }
+.map-pop-row button:hover, .map-pop-row button:focus-visible { background: color-mix(in srgb, var(--accent) 12%, transparent); outline: none; }
+.map-pop-row button b { font: 600 calc(12.5px * var(--text))/1.15 var(--font-body); text-align: center; }
+.map-pop-row button.danger { color: var(--warn); }
+.input-tray > section.card { display: flex !important; flex-direction: column; gap: 6px; border: none; box-shadow: none; padding: 0; margin: 0; background: none; }
+.input-tray #h-input, .input-tray .help { display: none; }
+.input-tray .seg { display: grid; grid-template-columns: repeat(4, 84px); gap: 4px; background: none; border: none; padding: calc(4px * var(--space)) calc(6px * var(--space)); }
+.input-tray .seg > label { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px 8px; border: 0; border-radius: calc(10px * var(--corner)); background: none; box-shadow: none; font: 600 calc(12.5px * var(--text))/1.15 var(--font-body); color: var(--ink); }
+.input-tray .seg > label:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.input-tray .seg > label svg.ic { width: 22px; height: 22px; }
+.input-tray .seg > input:checked + label { background: var(--accent-soft); color: var(--accent); box-shadow: none; }.map-ex { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: calc(12px * var(--corner)); background: color-mix(in srgb, var(--paper) 45%, var(--surface)); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
 .map-ex b { font-weight: 600; }
 .map-ex span { font-size: calc(12px * var(--text)); color: var(--muted); }
 .map-ex:hover { border-color: var(--accent); }
@@ -768,8 +774,7 @@ body[data-dims="1"] header .map-top { display: none; }
 .dims-chip[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
 .dims-chip[aria-pressed="true"] small { color: var(--accent); }
 .dims-chip:disabled { opacity: 0.4; cursor: default; }
-.map-tray-group { grid-column: 1 / -1; margin: 6px 2px 0; font: 500 calc(12px * var(--text))/1.3 var(--font-body); color: var(--muted); }
-.map-tray-group b { font-weight: 700; color: var(--ink); margin-right: 6px; }
+.map-tray-group { margin: 0; font: 600 calc(11px * var(--text))/1 var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: calc(8px * var(--space)) calc(10px * var(--space)) calc(4px * var(--space)); }
 /* (on a landscape iPad the busiest rail, a morph's, needs the room: the names only, what each is on the tooltip) */
 @media (max-height: 880px) {
   .dims-chip { min-height: 32px; } .dims-chip small { display: none; }
@@ -810,10 +815,3 @@ body[data-tool="art"][data-vase="1"] #drawViewRow { display: none; }
 .map-ex span { display: none; }
 .map-ex { min-height: 0; padding-top: calc(10px * var(--space)); padding-bottom: calc(10px * var(--space)); }
 /* the Input tray (map.js inputTray): the Input card, its choices as big tiles */
-.input-tray > section.card { display: flex !important; flex-direction: column; gap: 12px; border: none; box-shadow: none; padding: 0; margin: 0; background: none; }
-.input-tray #h-input { display: none; }
-.input-tray .seg { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; background: none; border: none; padding: 0; }
-.input-tray .seg > label { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 96px; border: 1px solid var(--rule); border-radius: calc(12px * var(--corner)); background: var(--surface); font: 600 calc(14px * var(--text)) var(--font-body); }
-.input-tray .seg > label svg.ic { width: 30px; height: 30px; }
-.input-tray .seg > input:checked + label { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
-.input-tray .help { display: none; }

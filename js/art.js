@@ -366,12 +366,12 @@ document.querySelectorAll('input[name="artFor"]').forEach((r) =>
 // or the page's address does (?example=leaf: the tests start that way). The examples are a tray on the map (map.js);
 // each becomes the input in use just as choosing it by hand would. The pictures and the lettering are added here;
 // a pattern, a molecule, a model and the vase by their own scripts (state.js addExample).
-addExample(10, "leaf", "Leaf", "a line drawing", () => artExamplePicture("leaf"));
-addExample(20, "still", "Still life", "flat greys: try Grey levels", () => artExamplePicture("still"));
-addExample(30, "face", "Face", "soft greys: try a picture pattern", () => artExamplePicture("face"));
-addExample(40, "shapes", "Shapes & text", "outlines and letters", () => artExamplePicture("shapes"));
-addExample(50, "smiley", "Smiley", "a simple drawing", () => artExamplePicture("smiley"));
-addExample(90, "lettering", "Lettering", "text in a single-stroke font", () => artUse("text"));
+addExample(10, "leaf", "Leaf", "a line drawing", () => artExamplePicture("leaf"), false, "", "leaf");
+addExample(20, "still", "Still life", "flat greys: try Grey levels", () => artExamplePicture("still"), false, "", "still");
+addExample(30, "face", "Face", "soft greys: try a picture pattern", () => artExamplePicture("face"), false, "", "face");
+addExample(40, "shapes", "Shapes & text", "outlines and letters", () => artExamplePicture("shapes"), false, "", "shapes");
+addExample(50, "smiley", "Smiley", "a simple drawing", () => artExamplePicture("smiley"), false, "", "smiley");
+addExample(90, "lettering", "Lettering", "text in a single-stroke font", () => artUse("text"), false, "", "lettering");
 function useExample(key) {
   const e = EXAMPLES.find((x) => x.key === key);
   if (!e) return false;

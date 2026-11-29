@@ -67,8 +67,9 @@ for (const el of document.querySelectorAll("[data-feature]")) if (!featureOn(el.
 // leaves each one out and checks the app still opens, traces and exports.
 const EXAMPLES = []; // { order, key, name, what, use, blank, dim }: the Examples tray (map.js), in order
 // dim: "3d" for a full shape (the tray groups them apart when the dims module is on); a line otherwise
-function addExample(order, key, name, what, use, blank = false, dim = "") {
-  EXAMPLES.push({ order, key, name, what, use, blank, dim });
+// icon: its tile's icon, a name in map.js MAP_ICONS or an SVG path of its own on a 24 × 24 grid (a feature's)
+function addExample(order, key, name, what, use, blank = false, dim = "", icon = "") {
+  EXAMPLES.push({ order, key, name, what, use, blank, dim, icon });
   EXAMPLES.sort((a, b) => a.order - b.order);
 }
 // The map of the steps (map.js). A step or chip: id → { cap, step, cards, rows, holds, quiet, val } (map.js says what

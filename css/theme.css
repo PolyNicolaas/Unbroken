@@ -36,9 +36,8 @@
   --plate-fit: rgba(60, 170, 90, 0.12);       /* a copy's footprint that fits on the plate */
   --plate-off: rgba(200, 80, 30, 0.18);       /* a copy's footprint that doesn't */
 
-  /* "Draw your own" pad: kept paper-like in both modes, since it stands for a sheet of paper */
-  --pad-paper: #ffffff;
-  --pad-ink: #111111;
+  /* "Draw your own" pad: no sheet, the grid shows through (29 November 2026); its ink the page's own */
+  --pad-ink: var(--ink);
   --pad-hint: #8a93a0;
 
   /* shadows */

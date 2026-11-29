@@ -299,7 +299,7 @@ on("dimNow", () => dimsNow());
 
 
 // the 3D examples: one letter into another (next to the skull cup and the wavy vase)
-addExample(130, "letters", "A into B", "a morph: one letter into another", () => dimsLetters("A", "B"), true, "3d");
+addExample(130, "letters", "A into B", "a morph: one letter into another", () => dimsLetters("A", "B"), true, "3d", "M3 20l4-12 4 12 M4.5 16h5 M14 8h4a2 2 0 0 1 0 5h-4z M14 13h4.5a2.5 2.5 0 0 1 0 5H14z");
 
 // What the design is, in words, on the chosen D (its tooltip, and what a screen reader says):
 // "2.5D: a line in layers · printer. Now: a picture, 1 layer: no base · 0.30 mm each"
