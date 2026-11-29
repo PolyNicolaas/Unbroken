@@ -32,7 +32,7 @@ module.exports = {
     const cap = () => page.evaluate(() => st.text.cap), cap0 = await cap(), w0 = (await size()).w;
     await page.fill("#outW", String(+(2 * w0).toFixed(1))); await page.press("#outW", "Enter"); await A.idle(page, 1500);
     const cap1 = await cap(), w1 = (await size()).w;
-    checks.push(check("text: doubling the width doubles the letter height (ratio)", cap1 / cap0, ">=", 1.94), check("text: … at most (ratio)", cap1 / cap0, "<=", 2.06), check("text: width follows (ratio)", w1 / w0, ">=", 1.9));
+    checks.push(check("text: doubling the width doubles the letter height (ratio)", cap1 / cap0, ">=", 1.94), check("text: … at most (ratio; a little over 2 since v195: the gaps a line spacing or two wide stay as they are)", cap1 / cap0, "<=", 2.2), check("text: width follows (ratio)", w1 / w0, ">=", 1.94), check("text: … at most (ratio)", w1 / w0, "<=", 2.06));
     await page.fill("#fitW", "300"); await page.fill("#fitH", ""); await page.click("#fitBtn"); await A.idle(page, 1500);
     checks.push(check("text: fit 300 mm wide (mm)", (await size()).w, "<=", 306), check("text: … and close to it (mm)", (await size()).w, ">=", 285));
     checks.push(check("page errors", errors.length, "==", 0));

@@ -3,6 +3,21 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v195 · 2026-11-28
+
+- **Text made from its strokes** (Nicolaas: "the text is just not that clean"), a module of its own
+  (`features/textline/textline.js`; `?off=textline` traces it as before). A text for a printer was drawn as a picture
+  at about 4 px a mm, thinned and traced: ramps where letters joined, notches, wobble. Now the line is built straight
+  from the font's strokes (`UNB.textOutline`, the morph's outline engine in a ribbon mode, on a 0.05 mm grid): each
+  stroke a ribbon the line runs round, its two sides one line spacing apart; the font's polygons made smooth first,
+  corners kept.
+  - Round letters open **at the top** (Nicolaas picked it of four: bottom, next to the stem, top, shortest).
+  - Letters join along the baseline (lowest 15% of a capital); the joins are the line's connectors, shown as such.
+  - A dot on a stalk to its stem. Lines printed apart, as before; as one piece they join at their left ends.
+  - Letters at least two line spacings apart (one ribbon, one gap); words three.
+  - A selection or erasing, a pen plotter and the Chocolate lettering are traced as before.
+- Tests: A88; A61 has textline on its scoreboard. Bench: `source/bench/text-line/` (the line, the four openings).
+
 ## v194 · 2026-11-28
 
 - **Layers**, a count in the Layers tool's Height and time (Nicolaas: "we need to be able to change the height by

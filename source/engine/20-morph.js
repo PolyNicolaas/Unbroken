@@ -475,7 +475,10 @@
       base = P(lay.baselines[0].y),
       bandTop = base - (0.35 * cap) / g,
       stats = { slits: 0, filled: 0, joins: 0 };
+    const bars = [];
     const bar = (i, j) => {
+      // (each join, layout mm, y down: textOutline says which part of the line joins pieces, a connector)
+      bars.push([(i % w) * g - pad, Math.floor(i / w) * g - pad, (j % w) * g - pad, Math.floor(j / w) * g - pad]);
       const L = new Uint8Array(N);
       plotLine(L, w, h, i % w, Math.floor(i / w), j % w, Math.floor(j / w));
       const add = fat(L, neck / 2);
@@ -508,7 +511,8 @@
           I.y1 = Math.max(I.y1, y);
         }
         for (const I of info) I.line = lineOfY(I.sy / Math.max(1, I.n));
-        const top = (k) => bases[k] - (0.35 * cap) / g;
+        // (lettering joins lower still, on the baseline: a join part way up an o reads as part of a letter)
+        const top = (k) => bases[k] - ((o.ribbon ? 0.15 : 0.35) * cap) / g;
         const med = info.map((I) => I.n).sort((a, b) => a - b)[Math.floor(L.count / 2)];
         let a = info.findIndex((I) => I.n < 0.25 * med && I.y1 < top(I.line)),
           b,
@@ -540,8 +544,8 @@
             lo = top(info[a].line);
           }
         }
-        // (lettering: pieces join where they come closest, a little favouring low: an r's arm to the t beside it)
-        const inBand = (i) => !band || o.ribbon || Math.floor(i / w) >= lo;
+        // (letters join along the baseline: a join across their tops or middles reads as part of a letter)
+        const inBand = (i) => !band || Math.floor(i / w) >= lo;
         const mA = new Uint8Array(N);
         for (let i = 0; i < N; i++) mA[i] = L.lab[i] === a && inBand(i) ? 1 : 0;
         const E = UNB.edt(mA, w, h);
@@ -550,7 +554,7 @@
         for (let i = 0; i < N; i++)
           if (L.lab[i] === b && inBand(i)) {
             // (lines joined towards their left end, where the reading starts: not through the middle of a word)
-            const sc = E.dist[i] + (band ? (o.ribbon ? o.low != null ? o.low : 0.5 : 1.5) * Math.max(0, base - Math.floor(i / w)) : 0) + (cross ? 0.35 * (i % w) : 0);
+            const sc = E.dist[i] + (band ? 1.5 * Math.max(0, base - Math.floor(i / w)) : 0) + (cross ? 0.35 * (i % w) : 0);
             if (sc < best) {
               best = sc;
               bi = i;
@@ -840,16 +844,79 @@
     let A = 0;
     for (let i = 0; i < n; i++) A += L[i][0] * L[(i + 1) % n][1] - L[(i + 1) % n][0] * L[i][1];
     if (A < 0) L.reverse();
-    return { x: L.map((p) => p[0]), y: L.map((p) => p[1]), loops: loops.length, ...stats };
+    return { x: L.map((p) => p[0]), y: L.map((p) => p[1]), loops: loops.length, ...stats, bars };
   }
 
   // Text in a single-stroke font (fonts.js) as one line, made from its strokes (no picture traced): each stroke a ribbon
   // the line runs round, its two sides d apart (o.line × d); the pieces joined low, left to right (bars o.neck × d wide);
   // each counter slit open. lay: UNB.textLayout's; opt as morphOutline's. Returns { x, y (mm, y up), loops, slits,
   // joins, filled } or null. (Bench: source/bench/text-line/.)
+  // a font's polygon made smooth (opt.smooth): Chaikin, 4 rounds, a corner sharper than 40° kept sharp
+  function textSmooth(st) {
+    let P = [];
+    for (let i = 0; i < st.length; i += 2) P.push([st[i], st[i + 1]]);
+    if (P.length < 3) return st;
+    const closed = Math.hypot(P[0][0] - P[P.length - 1][0], P[0][1] - P[P.length - 1][1]) < 1e-6;
+    const corner = (Q, i) => {
+      if (i === 0 || i === Q.length - 1) return !closed;
+      const a = Q[i - 1],
+        b = Q[i],
+        c = Q[i + 1];
+      const t = Math.abs(
+        Math.atan2(
+          (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]),
+          (b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1])
+        )
+      );
+      return t > (40 * Math.PI) / 180;
+    };
+    let fixed = P.map((_, i) => corner(P, i));
+    for (let r = 0; r < 4; r++) {
+      const Q = [],
+        F = [];
+      for (let i = 0; i < P.length; i++) {
+        if (fixed[i]) {
+          Q.push(P[i]);
+          F.push(true);
+        }
+        if (i === P.length - 1) break;
+        const a = P[i],
+          b = P[i + 1];
+        Q.push([0.75 * a[0] + 0.25 * b[0], 0.75 * a[1] + 0.25 * b[1]]);
+        F.push(false);
+        Q.push([0.25 * a[0] + 0.75 * b[0], 0.25 * a[1] + 0.75 * b[1]]);
+        F.push(false);
+      }
+      if (closed && !fixed[0]) {
+        Q.push(Q[0]);
+        F.push(false);
+      }
+      P = Q;
+      fixed = F;
+    }
+    return P.flat();
+  }
+  // opt.ways, opt.text, opt.font: the ways into the counters, { char: cuts } as UNB.MORPH_WAYS (needs the text and font
+  // laid out without joins, so each letter's strokes are its glyph's, in order).
   UNB.textOutline = function (lay, opt) {
     const o = Object.assign({ line: 1, round: 0.25, neck: 1.2, slit: 1.4, ribbon: true }, opt || {});
-    return morphOutline(Object.assign({}, lay, { open: lay.strokes.map(() => true) }), o);
+    const L = Object.assign({}, lay, { open: lay.strokes.map(() => true) });
+    if (o.smooth) L.strokes = lay.strokes.map(textSmooth);
+    if (o.ways && o.text && o.font) {
+      let k = 0;
+      L.ways = [];
+      for (const c of o.text) {
+        const g = o.font.glyphs[c];
+        const n = g && String(g[1]).trim() ? String(g[1]).split("|").length : 0;
+        if (n && o.ways[c]) L.ways.push({ ks: Array.from({ length: n }, (_, i) => k + i), cuts: o.ways[c] });
+        k += n;
+      }
+      if (k !== lay.strokes.length) L.ways = null;
+    } else if (o.open != null) {
+      // one way for every counter (degrees; Nicolaas picked the top, 90, of four, 28 November 2026)
+      L.ways = [{ ks: lay.strokes.map((_, k) => k), cuts: [o.open] }];
+    }
+    return morphOutline(L, o);
   };
 
   // ---------- basic shapes, for the bottom or the top ----------

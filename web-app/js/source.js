@@ -277,9 +277,11 @@ function textSizeUI(t) {
       "Type a width or height, or fit it inside a box: the letter height follows (and the other way round).";
   }
 }
+let textWant = null; // (scaleText → buildText: the layout's width asked for)
 function scaleText(f) {
   // the print f times as big: the letter height (and set gaps) with it
   if (!(f > 0) || !st.text) return;
+  textWant = st.text.layout ? { w: st.text.layout.width * f, w0: st.text.layout.width, cap0: st.text.cap } : null;
   $("capH").value = +(st.text.cap * f).toFixed(2);
   for (const id of ["letterGap", "wordGap"]) if ($(id).value !== "") $(id).value = +(+$(id).value * f).toFixed(2);
   recordSoon();
@@ -378,20 +380,38 @@ function buildText() {
   const mode = $("txtSpacing").value === "auto" ? (font.joined ? "font" : "even") : $("txtSpacing").value;
   const TR = CFG.rules,
     gapIn = $("letterGap").value === "" ? TR.letterGapShare * cap : +$("letterGap").value;
-  const gap = Math.max(gapIn, TR.minLetterGap * lw); // letters never closer than the line spacing
+  // letters never closer than the line spacing; made from their strokes (features/textline), two spacings
+  const ribbon = !artForPlot() && !font.hairline ? answer("textGap") || 0 : 0;
+  const gap = Math.max(gapIn, TR.minLetterGap * lw, ribbon);
   const wordIn = $("wordGap").value === "" ? TR.wordGapShare * cap : +$("wordGap").value;
-  const lay = UNB.textLayout(text, font, {
+  const layAt = (cap) => UNB.textLayout(text, font, {
     cap,
     spacing: mode,
     gap,
     track: 0,
-    word: Math.max(wordIn, TR.minWordGap * lw),
+    word: Math.max(wordIn, TR.minWordGap * lw, 1.5 * ribbon),
     lineGap: Math.max(1, +$("lineGap").value || 1.7),
     align: document.querySelector('input[name="align"]:checked').value,
     join: L.join,
     snap: L.snap ? band : 0, // an end within a stroke's width would run into it in chocolate anyway
     dots: L.dots,
   });
+  let lay = layAt(cap);
+  // a size typed or fitted (scaleText): the gaps that are set in mm (a line spacing or two) don't grow with the letters,
+  // so the letter height is found again for the width asked for (width = a × letter height + the fixed gaps)
+  const want = textWant;
+  textWant = null;
+  if (want && want.cap0 !== cap && lay.width > 0) {
+    const a = (lay.width - want.w0) / (cap - want.cap0);
+    if (a > 0) {
+      const c2 = Math.max(minCap, cap + (want.w - lay.width) / a);
+      if (Math.abs(c2 - cap) > 0.01) {
+        cap = c2;
+        $("capH").value = +cap.toFixed(2);
+        lay = layAt(cap);
+      }
+    }
+  }
   letteringHint(lay);
   if (!lay.strokes.length) {
     setChip("Type some text to trace");
