@@ -270,9 +270,19 @@ const MAP_ICONS = {
   relief: "M4 20h16V7l-8-4-8 4z M7 16c1.5-3 3-4 5-1s3.5 2 5-1", // (a wall with a raised picture on it)
   morph: "M5 20h14M7 20c0-4 2-6 2-9M17 20c0-4-2-6-2-9M8 3h8l-2 8h-4z",
   dot: "M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8",
+  // the examples' tiles (a feature's own example brings its icon as a path)
+  leaf: "M5 19C5 10 11 4 20 4c0 9-6 15-15 15z M5 19l9-9",
+  still: "M8 3h3v4l1 2v11H7V9l1-2z M14 16a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M17 13v-2",
+  face: "M12 3c4 0 7 3 7 8s-3 10-7 10-7-5-7-10 3-8 7-8z M9.5 10h.01M14.5 10h.01 M10 16c1 .8 3 .8 4 0",
+  shapes: "M4 4h6v6H4z M14 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M4 20l3-6 3 6z M14 14h6M17 14v6",
+  smiley: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0 M9 10h.01M15 10h.01 M8.5 14.5c2 2.5 5 2.5 7 0",
+  lettering: "M4 19L9 5l5 14 M6 14h6 M18 8v11",
+  folder: "M3 6h6l2 2h10v11H3z",
+  restart: "M4 12a8 8 0 1 0 2.4-5.7 M4 3.5V8h4.5",
 };
+// name: an icon above, or a path of its own ("M…")
 const mapSvg = (name) =>
-  `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${MAP_ICONS[name] || MAP_ICONS.dot}"/></svg>`;
+  `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${/^M/.test(name || "") ? name : MAP_ICONS[name] || MAP_ICONS.dot}"/></svg>`;
 // the source tool's icon and name follow what the art is. A feature can name it (a vase that's really something else):
 // it answers "artKind" with { kind (its icon in MAP_ICONS), cap } or nothing
 const mapArtOwn = () => ask("artKind").find((a) => a && a.kind);
@@ -639,13 +649,41 @@ function mapFollowStep() {
   mapOpen(S.spine.find((k) => MAP_NODES[k].step === v) || S.spine[0]);
 }
 
-// ---------- the examples tray ----------
-// the examples (state.js EXAMPLES) as tiles over the preview; picking one starts from it. It opens only when asked.
+// ---------- the examples and input menus ----------
+// Beside the rail, level with their button, like the 3D menu (dims.js): small headings, tiles of an icon and a word
+// or two, what each is as its tooltip (Nicolaas, 29 November 2026: "the input and examples menus are huge let's make
+// them more consistent with the 3d menu"). A tap outside or Esc closes them.
 let mapTrayWasShut = false;
-// on: false, or the tray ("examples", "input"; true: the examples)
+// put away without picking: the open panel comes back
+function mapTrayClose() {
+  mapTray(false);
+  mapShut = mapTrayWasShut;
+  mapRender();
+}
+// beside the rail, level with its button, kept on the screen
+function mapTrayPlace(t, id) {
+  const b = document.querySelector(`#mapNodes .map-node[data-node="${id}"]`);
+  if (!b || t.hidden) return;
+  const r = b.getBoundingClientRect();
+  t.style.left = `${r.right + 10}px`;
+  t.style.top = `${Math.max(8, Math.min(r.top, innerHeight - t.offsetHeight - 8))}px`;
+}
+function mapTile(icon, cap, what) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.setAttribute("role", "menuitem");
+  b.title = cap && what ? `${cap}: ${what}` : what || cap;
+  b.innerHTML = `${mapSvg(icon)}<b></b>`;
+  b.querySelector("b").textContent = cap;
+  return b;
+}
+const mapTrayHead = (text, title) =>
+  Object.assign(document.createElement("h3"), { className: "map-tray-group", textContent: text, title: title || "" });
+const mapTrayRow = () => Object.assign(document.createElement("div"), { className: "map-pop-row" });
+// on: false, or the menu ("examples", "input"; true: the examples)
 function mapTray(on) {
   if (on === true) on = "examples";
-  // the tray over the preview puts the open panel away (closed without picking: it comes back)
+  // the menu puts the open panel away (closed without picking: it comes back)
   if (on && !mapTrayOpen) mapTrayWasShut = mapShut;
   if (on) mapShut = true;
   mapTrayOpen = on || false;
@@ -655,89 +693,72 @@ function mapTray(on) {
   if (on && !t) {
     t = document.createElement("div");
     t.id = "mapTray";
-    t.className = "map-tray";
-    t.setAttribute("role", "dialog");
+    t.className = "map-tray map-pop";
+    t.setAttribute("role", "menu");
     t.setAttribute("aria-label", "Examples");
-    const head = document.createElement("div");
-    head.className = "map-tray-head";
-    head.innerHTML =
-      '<h2>Examples</h2><button type="button" class="map-tray-x" aria-label="Close">×</button>';
-    head.querySelector("button").addEventListener("click", () => {
-      mapTray(false);
-      mapShut = mapTrayWasShut;
-      mapRender();
-    });
-    // your own: a picture, an STL model or a saved design (the same as dropping it on the page)
-    const own = document.createElement("div");
-    own.className = "map-tray-own";
-    own.innerHTML =
-      '<button type="button" class="btn" id="trayFile" title="A picture, a photo, an STL model or a saved design">Open a file…</button><span class="spacer"></span><button type="button" class="btn" id="startOver" title="A clean start: the design, its picture and every change are cleared (save it first from File)">Start over</button>';
-    own.querySelector("#trayFile").addEventListener("click", () => {
-      mapTray(false);
-      $("anyFile").click();
-    });
-    startOverButton(own.querySelector("#startOver"));
-    const grid = document.createElement("div");
-    grid.className = "map-tray-grid";
     // (with 2D · 2.5D · 3D: the lines first, then the full shapes, each under its heading)
     const grouped = document.body.dataset.dims === "1" && EXAMPLES.some((E) => E.dim === "3d"),
       list = grouped ? [...EXAMPLES.filter((E) => E.dim !== "3d"), ...EXAMPLES.filter((E) => E.dim === "3d")] : EXAMPLES;
-    let group = null;
-    for (const { key, name, what, dim } of list) {
+    let group = null,
+      row = null;
+    for (const { key, name, what, dim, icon } of list) {
       const g = dim === "3d" ? "3d" : "line";
       if (grouped && g !== group) {
         group = g;
-        const hd = document.createElement("h3");
-        hd.className = "map-tray-group";
-        hd.innerHTML = g === "3d" ? "<b>3D</b>" : "<b>2D · 2.5D</b>";
-        hd.title = g === "3d" ? "A full shape" : "A line: plot it, or print it in layers";
-        grid.appendChild(hd);
+        t.append(g === "3d" ? mapTrayHead("3D", "A full shape") : mapTrayHead("2D · 2.5D", "A line: plot it, or print it in layers"));
+        row = null;
       }
-      const b = document.createElement("button");
-      b.type = "button";
+      if (!row) t.append((row = mapTrayRow()));
+      const b = mapTile(icon, name, what);
       b.className = "map-ex";
       b.dataset.example = key;
-      b.innerHTML = "<b></b><span></span>";
-      b.querySelector("b").textContent = name;
-      b.querySelector("span").textContent = what;
-      b.title = `${name}: ${what}`; // (what it is: the tooltip; the tile says its name)
       b.addEventListener("click", () => {
         useExample(key);
         recordSoon();
         mapTray(false);
         setTimeout(() => mapOpen("art"), 0);
       });
-      grid.appendChild(b);
+      row.append(b);
     }
-    t.append(head, own, grid);
-    $("box").appendChild(t);
+    // your own: a picture, an STL model or a saved design (the same as dropping it on the page); a clean start
+    t.append(mapTrayHead("Yours"));
+    const own = mapTrayRow(),
+      file = mapTile("folder", "Open…", "A picture, a photo, an STL model or a saved design"),
+      over = mapTile("restart", "", "A clean start: the design, its picture and every change are cleared (save it first from File)");
+    file.id = "trayFile";
+    over.id = "startOver";
+    over.querySelector("b").append(document.createTextNode("Start over")); // (startOverButton swaps this text)
+    over.setAttribute("aria-label", "Start over");
+    file.addEventListener("click", () => {
+      mapTray(false);
+      $("anyFile").click();
+    });
+    startOverButton(over.querySelector("b"));
+    own.append(file, over);
+    t.append(own);
+    document.body.appendChild(t);
   }
-  if (t) t.hidden = !on;
+  if (t) {
+    t.hidden = !on;
+    mapTrayPlace(t, "examples");
+  }
   mapRender();
 }
 
-// ---------- the input tray ----------
-// Picture, Text, Pattern, Molecule as tiles over the preview, with a file dropped or chosen and Make a relief: the
-// Input card itself, moved here. Picking one closes it and opens the Art tool on that input's settings.
+// ---------- the input menu ----------
+// Picture, Text, Pattern, Molecule as tiles, with a file dropped or chosen: the Input card itself, moved here. Picking
+// one closes it and opens the Art tool on that input's settings.
 function inputTray(on) {
   let t = $("inputTray");
   if (on && !t) {
     t = document.createElement("div");
     t.id = "inputTray";
-    t.className = "map-tray input-tray";
+    t.className = "map-tray map-pop input-tray";
     t.setAttribute("role", "dialog");
     t.setAttribute("aria-label", "Input");
-    const head = document.createElement("div");
-    head.className = "map-tray-head";
-    head.innerHTML = '<h2>Input</h2><button type="button" class="map-tray-x" aria-label="Close">×</button>';
-    head.querySelector("button").addEventListener("click", () => {
-      mapTray(false);
-      mapShut = mapTrayWasShut;
-      mapRender();
-    });
     const card = $("h-input").closest("section");
-    t.append(head, card);
-    $("box").appendChild(t);
+    t.append(card);
+    document.body.appendChild(t);
     document.querySelectorAll('input[name="srcType"]').forEach((r) =>
       r.addEventListener("change", () => {
         if (mapTrayOpen !== "input") return;
@@ -746,8 +767,25 @@ function inputTray(on) {
       })
     );
   }
-  if (t) t.hidden = !on;
+  if (t) {
+    t.hidden = !on;
+    mapTrayPlace(t, "input");
+  }
 }
+// a tap outside the open menu, or Esc, puts it away (a tap on its own rail button toggles it: mapNodeClick)
+document.addEventListener("pointerdown", (e) => {
+  if (!mapTrayOpen || e.target.closest(".map-pop") || e.target.closest(`#mapNodes .map-node[data-node="${mapTrayOpen}"]`)) return;
+  mapTrayClose();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && mapTrayOpen) {
+    mapTrayClose();
+    e.preventDefault();
+  }
+});
+addEventListener("resize", () => {
+  if (mapTrayOpen) mapTrayPlace(mapTrayOpen === "input" ? $("inputTray") : $("mapTray"), mapTrayOpen);
+});
 
 // what's on the rail follows the line's kind (separate strokes have no Math or Size of their own)
 new MutationObserver(() => {

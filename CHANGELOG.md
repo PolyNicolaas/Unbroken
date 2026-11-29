@@ -3,6 +3,16 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v201 · 2026-11-29
+
+- **Examples and Input as small menus** (Nicolaas: "the input and examples menus are huge let's make them more
+  consistent with the 3d menu"): each opens beside the rail, level with its button, like the 3D menu: small headings,
+  tiles of an icon and a word or two, what each is in its tooltip. Every example has an icon (a feature's example
+  brings its own: `addExample(…, icon)`); Open… and Start over sit under Yours. A tap outside or Esc closes them.
+- **The drawing pad is clear** (Nicolaas: "make it have a transparent background, it currently looks white"): no white
+  sheet, the grid shows through, the ink in the page's own colour (light in dark mode).
+- Tests: A92; A81 closes the menu with Esc.
+
 ## v200 · 2026-11-29
 
 - **Live or on a press** (Nicolaas: "a toggle for rendering in real time or only on a button press … for more complex

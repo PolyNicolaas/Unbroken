@@ -680,7 +680,7 @@ async function modelViewSVG() {
 }
 $("drawSvg").addEventListener("click", () => exportAs("viewsvg", $("drawMsg")));
 
-addExample(110, "skull", "Skull cup", "a 3D model", () => artUse("model"), true, "3d");
+addExample(110, "skull", "Skull cup", "a 3D model", () => artUse("model"), true, "3d", "M12 3c4.5 0 7 3 7 7 0 2.5-1 4-2.5 5v3h-9v-3C6 14 5 12.5 5 10c0-4 2.5-7 7-7z M9.5 10h.01M14.5 10h.01 M10.5 18v3M13.5 18v3");
 
 // the ready list (export.js): does any part of the model reach out past what a bead can hold?
 on("ready", (L, add) => {

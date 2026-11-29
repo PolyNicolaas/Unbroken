@@ -229,8 +229,7 @@ $("startDone").addEventListener("click", exitTool);
 function renderDraw() {
   const { cv, g, k, ox, oy, dpr } = surfView(DRAW_W, DRAW_H);
   g.clearRect(0, 0, cv.width, cv.height);
-  g.fillStyle = css("--pad-paper");
-  g.fillRect(ox, oy, DRAW_W * k, DRAW_H * k);
+  // (no sheet: the drawing on a clear background, the grid showing through; Nicolaas, 29 November 2026)
   g.strokeStyle = css("--rule");
   g.lineWidth = dpr;
   g.strokeRect(ox, oy, DRAW_W * k, DRAW_H * k);

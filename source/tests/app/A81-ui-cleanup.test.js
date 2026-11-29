@@ -71,10 +71,10 @@ module.exports = {
     await page.click('[data-node="examples"]');
     await A.idle(page, 500);
     o.tray = { panel: await vis(".panel"), tray: await vis("#mapTray") };
-    await page.click("#mapTray .map-tray-x");
+    await page.keyboard.press("Escape");
     await A.idle(page, 400);
     o.tray.back = await vis(".panel");
-    checks.push(check("Examples puts the open panel away; closing it brings it back", +(o.tray.tray && !o.tray.panel && o.tray.back), "==", 1));
+    checks.push(check("Examples puts the open panel away; Esc brings it back", +(o.tray.tray && !o.tray.panel && o.tray.back), "==", 1));
     // Image prep folded on a picture
     await page.evaluate(() => useExample("leaf"));
     await A.idle(page, 3000);
