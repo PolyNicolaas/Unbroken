@@ -102,6 +102,14 @@ for (const [id, k] of [
     M.cut = Object.assign({}, modelCut(), { [k]: Math.min(f, 0.95 - other) }); // at least 5% of the model is left
     modelChanged(true);
   });
+// body[data-vase="1"]: a vase or relief is what's in use (its rows shown, the STL-only ones such as Layers and Height
+// hidden). Only while the model is the input: a picture or text picked after a vase is printed in layers, with its
+// Layers and Height back (Nicolaas, 29 November 2026: "where do I [add] layers on the 2.5d print?").
+function modelVaseMark() {
+  const v = st.model && st.model.vase && document.body.dataset.src === "model" ? "1" : "";
+  if (document.body.dataset.vase !== v) document.body.dataset.vase = v;
+}
+new MutationObserver(modelVaseMark).observe(document.body, { attributes: true, attributeFilter: ["data-src"] });
 function modelChanged(record) {
   const M = st.model;
   if (!M) return;
@@ -109,7 +117,7 @@ function modelChanged(record) {
   $("modelInfo").textContent = M.vase
     ? `${fmt(w, 1)} × ${fmt(d, 1)} × ${fmt(h, 1)} mm`
     : `${M.n.toLocaleString()} triangles · ${fmt(w, 1)} × ${fmt(d, 1)} × ${fmt(h, 1)} mm`;
-  document.body.dataset.vase = M.vase ? "1" : "";
+  modelVaseMark();
   $("mfVase").checked = !!M.vase;
   $("mfStl").checked = !M.vase;
   // the sample's credit (its licence asks for it wherever it's used)
