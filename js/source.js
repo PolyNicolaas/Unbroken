@@ -381,7 +381,7 @@ function buildText() {
   const TR = CFG.rules,
     gapIn = $("letterGap").value === "" ? TR.letterGapShare * cap : +$("letterGap").value;
   // letters never closer than the line spacing; made from their strokes (features/textline), two spacings
-  const ribbon = !artForPlot() && !font.hairline ? answer("textGap") || 0 : 0;
+  const ribbon = !artForPlot() ? answer("textGap", font) || 0 : 0;
   const gap = Math.max(gapIn, TR.minLetterGap * lw, ribbon);
   const wordIn = $("wordGap").value === "" ? TR.wordGapShare * cap : +$("wordGap").value;
   const layAt = (cap) => UNB.textLayout(text, font, {
@@ -392,7 +392,8 @@ function buildText() {
     word: Math.max(wordIn, TR.minWordGap * lw, 1.5 * ribbon),
     lineGap: Math.max(1, +$("lineGap").value || 1.7),
     align: document.querySelector('input[name="align"]:checked').value,
-    join: L.join,
+    // (made from its letters' outlines, a font like the Chocolate lettering is joined as a morph's letters are)
+    join: L.join && !(font.outlined && !artForPlot() && heard("textWalk")),
     snap: L.snap ? band : 0, // an end within a stroke's width would run into it in chocolate anyway
     dots: L.dots,
   });

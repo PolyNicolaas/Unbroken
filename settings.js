@@ -320,7 +320,7 @@ window.UNB_SETTINGS = {
   // (used) Fixed rules the app follows.
   rules: {
     maxTextLines: 12,                 // lines of typed text (each can print as a piece of its own)
-    minLetterHeight: { default: 8, badscript: 10 },   // smallest readable letter height, in line widths, per font
+    minLetterHeight: { default: 8, script: 12, badscript: 14 },   // smallest readable letter height, in line widths, per font
     minLetterStrokes: 4,              // with the measured smallest height (defaults.measuredHeight): never below this many stroke widths
     letterGapShare: 0.15,             // default letter gap, × letter height
     minLetterGap: 1.2,                // letters never closer than this × line width

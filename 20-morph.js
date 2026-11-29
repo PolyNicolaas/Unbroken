@@ -471,6 +471,7 @@
       const add = fat(m, ((o.line || 2.4) * d) / 2);
       for (let i = 0; i < N; i++) ink[i] |= add[i];
     }
+    if (o.debug) o.debug.ink0 = Uint8Array.from(ink);
     const outsideFine = Uint8Array.from(ink, (v) => 1 - v),
       base = P(lay.baselines[0].y),
       bandTop = base - (0.35 * cap) / g,
@@ -487,7 +488,7 @@
     // 2. pieces joined: a dot straight down to the piece under it; otherwise left to right, as low as it goes
     // (lettering over several lines: each piece belongs to the line whose baseline is next under its middle; the pieces
     // of a line are joined along its own baseline, then the lines to each other, the shortest way)
-    const bases = (lay.baselines || [{ y: lay.height }]).slice(0, o.ribbon ? undefined : 1).map((b) => P(b.y)),
+    const bases = (lay.baselines || [{ y: lay.height }]).slice(0, o.whole ? undefined : 1).map((b) => P(b.y)),
       lineOfY = (cy) => {
         for (let k = 0; k < bases.length; k++) if (cy <= bases[k] + (0.15 * cap) / g) return k;
         return bases.length - 1;
@@ -512,7 +513,7 @@
         }
         for (const I of info) I.line = lineOfY(I.sy / Math.max(1, I.n));
         // (lettering joins lower still, on the baseline: a join part way up an o reads as part of a letter)
-        const top = (k) => bases[k] - ((o.ribbon ? 0.15 : 0.35) * cap) / g;
+        const top = (k) => bases[k] - ((o.whole ? 0.15 : 0.35) * cap) / g;
         const med = info.map((I) => I.n).sort((a, b) => a - b)[Math.floor(L.count / 2)];
         let a = info.findIndex((I) => I.n < 0.25 * med && I.y1 < top(I.line)),
           b,
@@ -545,9 +546,15 @@
           }
         }
         // (letters join along the baseline: a join across their tops or middles reads as part of a letter)
-        const inBand = (i) => !band || Math.floor(i / w) >= lo;
+        let inBand = (i) => !band || Math.floor(i / w) >= lo;
         const mA = new Uint8Array(N);
-        for (let i = 0; i < N; i++) mA[i] = L.lab[i] === a && inBand(i) ? 1 : 0;
+        let nA = 0;
+        for (let i = 0; i < N; i++) nA += mA[i] = L.lab[i] === a && inBand(i) ? 1 : 0;
+        if (!nA) {
+          // (nothing of the piece down on the baseline: from anywhere on it)
+          inBand = () => true;
+          for (let i = 0; i < N; i++) mA[i] = L.lab[i] === a ? 1 : 0;
+        }
         const E = UNB.edt(mA, w, h);
         let best = Infinity,
           bi = -1;
@@ -581,6 +588,9 @@
       plotLine(M, w, h, ax - ux * ext, ay - uy * ext, bx + ux * ext, by + uy * ext);
       return fat(M, ws / 2);
     };
+    // (lettering, o.whole: a slit through a stroke can cut a piece off: such a slit isn't made)
+    const pieces = (m) => label4(w, h, (q) => m[q] === 1).count;
+    const splits = (trial) => o.whole && pieces(trial) > pieces(ink);
     const holes = () => {
       for (let guard = 0; guard < 40; guard++) {
         const B = label4(w, h, (q) => ink[q] === 0),
@@ -657,7 +667,7 @@
               trial = Uint8Array.from(ink);
             for (let i = 0; i < N; i++) if (cut[i]) trial[i] = 0;
             const T = label4(w, h, (q) => trial[q] === 0);
-            if (T.lab[bh] === T.lab[0]) {
+            if (T.lab[bh] === T.lab[0] && !splits(trial)) {
               ink = trial;
               done = true;
             }
@@ -667,25 +677,36 @@
           const om = new Uint8Array(N);
           for (let i = 0; i < N; i++) om[i] = B.lab[i] === outside ? 1 : 0;
           const E = UNB.edt(om, w, h);
-          let best = Infinity,
-            bi = -1;
+          const cand = [];
           for (let i = w; i < N - w; i++) {
             if (!holeM[i] || !(ink[i - 1] || ink[i + 1] || ink[i - w] || ink[i + w])) continue;
-            const below = (Math.floor(i / w) - y0) / Math.max(1, y1 - y0),
-              sc = E.dist[i] * (1 + 0.5 * (1 - below));
-            if (sc < best) {
-              best = sc;
-              bi = i;
-            }
+            const below = (Math.floor(i / w) - y0) / Math.max(1, y1 - y0);
+            cand.push([E.dist[i] * (1 + 0.5 * (1 - below)), i]);
           }
-          if (bi < 0) {
+          cand.sort((p, q) => p[0] - q[0]);
+          // (the shortest way; lettering tries the next ways out, a slit apart, until one cuts nothing off)
+          const tried = [];
+          let made = false;
+          for (const [, bi] of cand) {
+            if (tried.length >= (o.whole ? 12 : 1)) break;
+            const bx = bi % w,
+              by = Math.floor(bi / w);
+            if (tried.some(([x, y]) => Math.hypot(x - bx, y - by) < ws / g)) continue;
+            tried.push([bx, by]);
+            const bj = E.near[bi],
+              cut = cutLine(bx, by, bj % w, Math.floor(bj / w)),
+              trial = Uint8Array.from(ink);
+            for (let i = 0; i < N; i++) if (cut[i]) trial[i] = 0;
+            if (splits(trial)) continue;
+            ink = trial;
+            made = true;
+            break;
+          }
+          if (!made) {
             for (let i = 0; i < N; i++) if (holeM[i]) ink[i] = 1;
             stats.filled++;
             continue;
           }
-          const bj = E.near[bi],
-            cut = cutLine(bi % w, Math.floor(bi / w), bj % w, Math.floor(bj / w));
-          for (let i = 0; i < N; i++) if (cut[i]) ink[i] = 0;
         }
         stats.slits++;
       }
@@ -778,8 +799,11 @@
             }
           }
           if (!hit) return;
-          const M = cutLine(H.cx, H.cy, ex + ux * 2, ey + uy * 2);
-          for (let i = 0; i < N; i++) if (M[i]) ink[i] = 0;
+          const M = cutLine(H.cx, H.cy, ex + ux * 2, ey + uy * 2),
+            trial = Uint8Array.from(ink);
+          for (let i = 0; i < N; i++) if (M[i]) trial[i] = 0;
+          if (splits(trial)) return; // (left to the shortest way)
+          ink = trial;
           stats.slits++;
         });
       }
@@ -898,23 +922,59 @@
   }
   // opt.ways, opt.text, opt.font: the ways into the counters, { char: cuts } as UNB.MORPH_WAYS (needs the text and font
   // laid out without joins, so each letter's strokes are its glyph's, in order).
+  // opt.outline: a font whose letters are closed outlines (the Chocolate lettering, Desert): each letter filled and its
+  // outline printed, as a morph's letters are, with the font's ways into its counters (UNB.MORPH_WAYS).
   UNB.textOutline = function (lay, opt) {
-    const o = Object.assign({ line: 1, round: 0.25, neck: 1.2, slit: 1.4, ribbon: true }, opt || {});
-    const L = Object.assign({}, lay, { open: lay.strokes.map(() => true) });
-    if (o.smooth) L.strokes = lay.strokes.map(textSmooth);
+    const outline = !!(opt && opt.outline);
+    const o = Object.assign(outline ? { whole: true } : { line: 1, round: 0.25, neck: 1.2, slit: 1.4, ribbon: true, whole: true }, opt || {});
+    const L = Object.assign({}, lay, { open: lay.strokes.map(() => !outline) });
+    if (o.smooth && !outline) L.strokes = lay.strokes.map(textSmooth);
+    if (outline && o.font && o.ways === undefined) {
+      const W = UNB.MORPH_WAYS || {};
+      o.ways = W[o.font.label] || W[o.font.family] || null;
+    }
     if (o.ways && o.text && o.font) {
       let k = 0;
       L.ways = [];
       for (const c of o.text) {
         const g = o.font.glyphs[c];
         const n = g && String(g[1]).trim() ? String(g[1]).split("|").length : 0;
-        if (n && o.ways[c]) L.ways.push({ ks: Array.from({ length: n }, (_, i) => k + i), cuts: o.ways[c] });
+        // (a lowercase letter drawn as its capital, as Desert's are, opens as the capital does)
+        const G = o.font.glyphs[c.toUpperCase()],
+          cuts = o.ways[c] || (G && g && G[1] === g[1] ? o.ways[c.toUpperCase()] : null);
+        if (n && cuts) L.ways.push({ ks: Array.from({ length: n }, (_, i) => k + i), cuts });
         k += n;
       }
       if (k !== lay.strokes.length) L.ways = null;
     } else if (o.open != null) {
       // one way for every counter (degrees; Nicolaas picked the top, 90, of four, 28 November 2026)
       L.ways = [{ ks: lay.strokes.map((_, k) => k), cuts: [o.open] }];
+    }
+    // (strokes reaching outside the layout's box, a script capital's swash: the grid is made to hold them all)
+    let x0 = 0,
+      y0 = 0,
+      x1 = lay.width,
+      y1 = lay.height;
+    for (const st of L.strokes)
+      for (let i = 0; i < st.length; i += 2) {
+        x0 = Math.min(x0, st[i]);
+        x1 = Math.max(x1, st[i]);
+        y0 = Math.min(y0, st[i + 1]);
+        y1 = Math.max(y1, st[i + 1]);
+      }
+    if (x0 < 0 || y0 < 0 || x1 > lay.width || y1 > lay.height) {
+      L.strokes = L.strokes.map((st) => st.map((v, i) => v - (i % 2 ? y0 : x0)));
+      L.baselines = (lay.baselines || []).map((b) => Object.assign({}, b, { y: b.y - y0 }));
+      L.width = x1 - x0;
+      L.height = y1 - y0;
+      if (L.ways) L.ways = L.ways.slice();
+      const R = morphOutline(L, o);
+      if (!R) return null;
+      return Object.assign(R, {
+        x: R.x.map((v) => v + x0),
+        y: R.y.map((v) => v - y0),
+        bars: (R.bars || []).map(([a, b, c, e]) => [a + x0, b + y0, c + x0, e + y0]),
+      });
     }
     return morphOutline(L, o);
   };

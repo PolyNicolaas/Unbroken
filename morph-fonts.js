@@ -102,6 +102,16 @@
       },
     },
   };
+  // Desert for text (fonts.js): capitals and digits as the closed outlines the line prints, once round each, joined
+  // along the baseline (lowercase set in capitals)
+  const glyphs = Object.assign({}, FONTS.desert.glyphs);
+  for (const c of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") if (glyphs[c] && !glyphs[c.toLowerCase()]) glyphs[c.toLowerCase()] = glyphs[c];
+  if (!glyphs[" "]) glyphs[" "] = [260, ""];
+  const text = { label: "Desert (display, capitals)", style: "display", scripts: "Latin", family: "Desert", cap: 700, joined: false, hairline: true, outlined: true, glyphs };
+  Object.defineProperty(FONTS, "text", { value: text, enumerable: false });
   if (typeof module !== "undefined" && module.exports) module.exports = FONTS;
-  else root.UNB_MORPH_FONTS = FONTS;
+  else {
+    root.UNB_MORPH_FONTS = FONTS;
+    if (root.UNB_FONTS) root.UNB_FONTS.desert = text;
+  }
 })(typeof window !== "undefined" ? window : globalThis);
