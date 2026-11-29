@@ -453,7 +453,7 @@ function textChanged() {
   textTimer = setTimeout(() => {
     if (!textMode()) return artTextChanged(); // art.js: the text is one of several layers, drawn into the art
     const c = buildText();
-    if (!c) return;
+    if (!c) return lineGone(); // (no text: the old one's line goes, buildText says what to do)
     c.__id = ++srcCounter;
     st.source = c;
     st.sel = null;

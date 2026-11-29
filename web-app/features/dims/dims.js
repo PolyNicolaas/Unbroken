@@ -124,16 +124,36 @@ function dimsGo(key, chip) {
     return dimsMenu(true, chip);
   }
   if (key === now) return;
-  // 3D → 2D: a line drawing of the view (Draw this view), or back to the line you had
-  if (now === "3d" && key === "2d" && wasFor === "2d") return; // (a second tap closes it)
-  if (now === "3d" && key === "2d" && !dimsChoosing && st.model && st.model.om && $("drawView")) {
+  // 3D → 2D (or 2.5D): a line drawing of the view (Draw this view), or back to the line you had. (2.5D straight from a
+  // shape that came with no line, the skull or a vase example, used to open an empty picture)
+  const flat = key === "2d" || key === "2.5d";
+  if (now === "3d" && flat && wasFor === key) return; // (a second tap closes it)
+  if (now === "3d" && flat && !dimsChoosing && st.model && st.model.om && $("drawView")) {
     const back = { picture: "picture", text: "lettering", pattern: "pattern", molecule: "molecule" }[dimsLast2D] || "picture";
     // (back only when there was a line before 3D: an example or STL opened straight into 3D has none)
     const had = dimsLast2D !== "picture" || !!st.art.picture;
+    // (2.5D: the line goes back to the printer: the line traced in layers)
+    const draw = async () => {
+      await dimsDrawView();
+      if (key !== "2.5d") return;
+      // (the drawing lands as a pen plotter's: once it has, over to the printer)
+      for (let i = 0; i < 200 && dimsNow() !== "2d"; i++) await new Promise((r) => setTimeout(r, 100));
+      await new Promise((r) => setTimeout(r, 300));
+      dimsChoosing = true;
+      dimsGo("2.5d", chip);
+      dimsChoosing = false;
+    };
+    // (from 2.5D straight to its own line: nothing to choose)
+    if (key === "2.5d" && had) {
+      dimsChoosing = true;
+      dimsGo(key, chip);
+      dimsChoosing = false;
+      return;
+    }
     return dimsMenu(true, chip, [
-      { head: "2D from this shape" },
-      ["Draw this view", "A line drawing of the 3D preview as it's turned now: its outlines and folds as one line", () => dimsDrawView(), "plot", "plotter", "draw-view"],
-      had && [`Your ${back}`, `Back to the ${back} you had before 3D`, () => ((dimsChoosing = true), dimsGo("2d", chip), (dimsChoosing = false)), "plot", { picture: "picture", text: "text", pattern: "pattern", molecule: "molecule" }[dimsLast2D] || "picture", "back"],
+      { head: key === "2d" ? "2D from this shape" : "2.5D from this shape" },
+      ["Draw this view", "A line drawing of the 3D preview as it's turned now: its outlines and folds as one line", draw, "plot", "plotter", "draw-view"],
+      had && [`Your ${back}`, `Back to the ${back} you had before 3D`, () => ((dimsChoosing = true), dimsGo(key, chip), (dimsChoosing = false)), "plot", { picture: "picture", text: "text", pattern: "pattern", molecule: "molecule" }[dimsLast2D] || "picture", "back"],
     ].filter(Boolean));
   }
   if (now === "3d") {
@@ -174,7 +194,7 @@ function dimsMenu(open, chip, own) {
   const m = document.createElement("div");
   m.className = "dims-menu";
   m.setAttribute("role", "menu");
-  m.dataset.for = own ? "2d" : "3d";
+  m.dataset.for = own ? (chip && chip.dataset && chip.dataset.dim) || "2d" : "3d";
   const src = dimsSource() ? { picture: "picture", text: "text", pattern: "pattern", molecule: "molecule" }[st.art.kind] || "drawing" : "";
   // tiles: an icon and a word or two; what each makes is its tooltip (Nicolaas: icons and few words, menus clean)
   const items = [];

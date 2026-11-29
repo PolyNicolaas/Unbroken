@@ -758,7 +758,10 @@ async function morphCheckNow() {
     vaseCur = structuredClone(V);
     vaseCur.planTop.turn = r.turn;
     morphRes = null;
-    vaseSend(true);
+    // (the turn found is part of the change that asked for it: the same undo step, not one of its own)
+    // (made at once, as vaseSend(true) would, but not recorded: amendHistory folds it into the step before)
+    useVase(vaseCur, false);
+    amendHistory();
     vaseUI();
     return;
   }

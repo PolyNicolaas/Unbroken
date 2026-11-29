@@ -130,6 +130,8 @@ function showHeight() {
   if (!model && document.activeElement !== $("layerTotal")) $("layerTotal").value = n;
   // the − and + buttons move a whole layer (the height snaps to whole layers, so a 0.05 mm step came straight back);
   // a model scales freely
+  $("printHeightMM").max = String(tallest());
+  $("layerTotal").max = String(Math.max(1, Math.floor(tallest() / S.h + 1e-9)));
   const box = $("printHeightMM"),
     step = model ? 0.05 : +S.h.toFixed(3);
   box.step = String(step);
@@ -145,7 +147,15 @@ function forgetHeightGoal() {
   heightGoal = null;
   lastHeight = null;
 }
+// (no taller than the printer reaches: a typed 500 mm made a model's slices, or a drawing's layers, by the thousand)
+function tallest() {
+  return CFG.printer.buildHeight || 500;
+}
 $("printHeightMM").addEventListener("change", () => {
+  if (+$("printHeightMM").value > tallest()) {
+    $("printHeightMM").value = tallest();
+    toast(`At most ${fmt(tallest(), 0)} mm: as tall as the printer reaches`);
+  }
   const H = +$("printHeightMM").value;
   if (isModel()) {
     // a model: scale it evenly to this height
@@ -174,7 +184,7 @@ $("layerTotal").addEventListener("change", () => {
     showHeight();
     return;
   }
-  heightGoal = Math.max(n, S.N, 1) * S.h;
+  heightGoal = Math.min(Math.max(n, S.N, 1) * S.h, Math.floor(tallest() / S.h + 1e-9) * S.h);
   layersFromHeight(heightGoal);
   showHeight();
   recordSoon();

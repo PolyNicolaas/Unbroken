@@ -230,6 +230,18 @@ async function traceWalk(W, s, engine = PIPE) {
     { startAt: st.start ? toWork(st.start, W.crop) : null },
   ]);
 }
+// nothing to draw (no lines found, the text emptied): every view of the old line is cleared too, so it can't be
+// printed or exported as if it were still the design
+function lineGone(P = {}, say = "") {
+  Object.assign(P, { final: null, plot: null, pfill: null, walk: null, finalVer: (st.finalVer || 0) + 1 });
+  Object.assign(st, P);
+  forgetLayers();
+  if (say) setChip(say);
+  render();
+  drawPlate();
+  drawMini();
+  ask("redraw");
+}
 async function extract(g, P = Object.create(st), again = false) {
   if (st.art.kind === "model") return; // a model is sliced (model.js), not traced
   // workflow.js: Trace off, as drawn: nothing to trace (the page redrawn)
@@ -259,18 +271,7 @@ async function extract(g, P = Object.create(st), again = false) {
     resUsed: st.text ? 0 : s.res,
     fillUsed: st.text ? 0 : W.fill,
   });
-  if (!walk) {
-    // nothing to draw: every view of the old line is cleared too
-    Object.assign(P, { final: null, plot: null, pfill: null, finalVer: (st.finalVer || 0) + 1 });
-    Object.assign(st, P);
-    forgetLayers();
-    setChip(answer("noLinesAdvice", false) || "No lines found — lower the threshold or the speck filter");
-    render();
-    drawPlate();
-    drawMini();
-    ask("redraw");
-    return;
-  }
+  if (!walk) return lineGone(P, answer("noLinesAdvice", false) || "No lines found — lower the threshold or the speck filter");
   const b = walk.bbox;
   P.bw = Math.max(1, b.maxX - b.minX);
   P.bh = Math.max(1, b.maxY - b.minY);

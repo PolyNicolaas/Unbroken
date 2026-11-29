@@ -3,6 +3,21 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v197 · 2026-11-28
+
+A bug hunt (Nicolaas: "I think it is worth looking for bugs"): every example through every tool and 2D · 2.5D · 3D,
+every control on every panel pushed to its end, and edge cases of the newest parts.
+
+- **An emptied text** left the old line on screen, ready to export. Now the line goes with it (pipeline.js `lineGone`).
+- **2.5D from a 3D shape with no line** (the skull, a vase or morph example) opened an empty picture. It now offers
+  Draw this view, as 2D does, and goes on to 2.5D with the drawing; with a line from before, straight back to it.
+- **A morph's lettering changed took two undos**: the turn the check finds is now part of the same step, and one copy's
+  centred position on the plate (it follows the design's size) is no undo step of its own.
+- **A height typed far past the printer** (500 mm) sliced a model into thousands of layers and crashed the page. Height
+  and Layers now stop at the printer's reach (settings.js buildHeight, 160 mm), and say so.
+- Found, not changed: the Whole plate 3D view of dozens of copies is slow and heavy (35 vases: about 18 s, 300 MB).
+- Tests: A89.
+
 ## v196 · 2026-11-28
 
 - **Desert for text, in place of Dune Rise** (Nicolaas picked it of three): Dune Rise's thin capitals read badly (an A
