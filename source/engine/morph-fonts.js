@@ -107,7 +107,9 @@
   const glyphs = Object.assign({}, FONTS.desert.glyphs);
   for (const c of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") if (glyphs[c] && !glyphs[c.toLowerCase()]) glyphs[c.toLowerCase()] = glyphs[c];
   if (!glyphs[" "]) glyphs[" "] = [260, ""];
-  const text = { label: "Desert (display, capitals)", style: "display", scripts: "Latin", family: "Desert", cap: 700, joined: false, hairline: true, outlined: true, glyphs };
+  // (its cap: the H's outline as tall as the letter height asked for, as every text font's H is)
+  const hy = String((FONTS.desert.glyphs.H || [0, "0,700"])[1]).split(/[\s|]+/).map((p) => +p.split(",")[1]).filter(Number.isFinite);
+  const text = { label: "Desert (display, capitals)", style: "display", scripts: "Latin", family: "Desert", cap: Math.max(...hy) - Math.min(0, ...hy), joined: false, hairline: true, outlined: true, glyphs };
   Object.defineProperty(FONTS, "text", { value: text, enumerable: false });
   if (typeof module !== "undefined" && module.exports) module.exports = FONTS;
   else {
