@@ -133,6 +133,8 @@
       </div>
       <div class="toolbar">
         <label class="trace-switch" title="Trace on: the art becomes the line (Line step: one continuous line or separate strokes). Off: the art as it is, nothing traced: a pattern or text plots as its exact lines; a picture shows as the picture"><input type="checkbox" role="switch" id="traceOn" checked><span class="ts-track" aria-hidden="true"></span><span>Trace</span></label>
+        <label class="trace-switch" data-feature="live" title="Live: each change is worked out as you make it. Off: changes wait for ▶ Update, for big or slow designs"><input type="checkbox" role="switch" id="liveOn" checked><span class="ts-track" aria-hidden="true"></span><span>Live</span></label>
+        <button class="btn live-go" id="liveGo" data-feature="live" type="button" title="Work out the waiting changes" hidden>▶ Update <span class="live-n" id="liveN"></span></button>
         <button class="btn primary" id="play" type="button" title="Watch it being drawn: the circles drawing the line, the pen drawing the page, or the layers stacking up">Play<span class="pl-long"> drawing</span></button>
         <span class="tb-sep" aria-hidden="true"></span>
         <button class="btn icon" type="button" id="undoBtn" title="Undo (Ctrl/⌘ Z)" aria-label="Undo" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 5 3.5 9l4 4M4 9h7.5a5 5 0 0 1 0 10H9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -1135,6 +1137,7 @@
 <script>feature("optimize", "features/optimize/optimize.js");</script>
 <script>feature("pieces", "features/pieces/pieces.js");</script>
 <script>feature("textline", "features/textline/textline.js");</script>
+<script>feature("live", "features/live/live.js");</script>
 <script>feature("ties", "features/ties/ties.js");</script>
 <script src="js/views.js"></script>
 <script src="js/zoom.js"></script>

@@ -469,6 +469,9 @@ body[data-empty="1"] .pv-size { display: none; }
 .trace-switch input:checked + .ts-track::after { transform: translateX(16px); }
 .trace-switch input:focus-visible + .ts-track { outline: 2px solid var(--accent); outline-offset: 2px; }
 .trace-switch:has(input:disabled) { opacity: .5; cursor: default; }
+.live-go { background: #e8590c; border-color: #e8590c; color: #fff; font-weight: 650; }
+.live-go:hover { background: #d9480f; }
+.live-n { display: inline-block; min-width: 1.4em; margin-left: 4px; padding: 0 5px; border-radius: 9px; background: #fff; color: #e8590c; font-size: .85em; text-align: center; }
 .trace-off-note { margin: 0 0 calc(8px * var(--space)); padding: calc(8px * var(--space)) calc(10px * var(--space)); border-radius: calc(6px * var(--corner)); background: var(--paper); }
 .trace-off-note[hidden] { display: none; }
 .trace-needed { position: absolute; inset: 0; z-index: 4; display: grid; place-content: center; justify-items: center; gap: calc(10px * var(--space)); padding: calc(24px * var(--space)); text-align: center; background: color-mix(in srgb, var(--surface) 90%, transparent); }

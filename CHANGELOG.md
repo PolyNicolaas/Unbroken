@@ -3,6 +3,15 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v200 · 2026-11-29
+
+- **Live or on a press** (Nicolaas: "a toggle for rendering in real time or only on a button press … for more complex
+  shapes"): a Live switch beside Trace. Off, a change to the settings waits; the orange ▶ Update shows how many are
+  waiting and works them all out in one run, from the earliest stage any of them needs. A new picture, text or example
+  and the app's own follow-ups still run at once; an agent's `unbroken.set()` applies at once. Kept on this device.
+  Its own module (features/live, `?off=live`); the core only asks `hold` before a change runs and says `launch`.
+- Tests: A91; A61 scores live 3.
+
 ## v199 · 2026-11-29
 
 A clean-up pass (Nicolaas: "make the engine more efficient and keep it as modular as possible … more robust, remove
