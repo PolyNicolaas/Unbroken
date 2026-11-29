@@ -3,6 +3,14 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v202 · 2026-11-29
+
+- **Fixed: Layers and Height missing from a 2.5D print** (Nicolaas: "where do I [add] layers on the 2.5d print? … The
+  2.5d is just a 2d line pulled up"). A vase or relief opened earlier left the page marked as a vase, which hides the
+  STL-only rows, Layers and Height among them, for the picture or text that came after. The mark now holds only while
+  the model is the input, and Height and time is shown again whenever the input changes.
+- Tests: A93.
+
 ## v201 · 2026-11-29
 
 - **Examples and Input as small menus** (Nicolaas: "the input and examples menus are huge let's make them more

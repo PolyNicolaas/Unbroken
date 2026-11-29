@@ -116,6 +116,8 @@ $("layerH").addEventListener(
 );
 // Height (mm): the chocolate from the plate to its top = layers × layer height (base layers + the layers above them).
 // Typing a height sets the layers above the base (whole layers, so the height shown snaps to the nearest reachable).
+// a switch between a model and a drawing changes what Height and time shows (a drawing's Layers count, or none)
+new MutationObserver(() => showHeight()).observe(document.body, { attributes: true, attributeFilter: ["data-src"] });
 function showHeight() {
   const model = isModel(),
     S = layerSettings(),
