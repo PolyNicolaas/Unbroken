@@ -199,7 +199,9 @@ async function tracePieces() {
     if (!(ppm > 0 && Number.isFinite(ppm))) return { key, list }; // (no scale yet: nothing to trace pieces at)
     for (let i = 0; i < items.length; i++) {
       const it = items[i],
-        walk = await LAY.call("stageTrace", traceArgs(W, s, it.text || null, it.mask || null));
+        walk =
+          (it.text && (await answer("textWalk", W, LAY, i))) ||
+          (await LAY.call("stageTrace", traceArgs(W, s, it.text || null, it.mask || null)));
       if (!walk) continue; // every letter of the line erased
       const r = await LAY.call("stagePrint", [
         walk,

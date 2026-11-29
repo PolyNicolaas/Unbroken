@@ -214,7 +214,10 @@ function traceArgs(W, s, textMask, region) {
 }
 // the walk for one working image: a pattern drawn as one line is followed exactly (art.js gives its points: crossings
 // stay crossings, nothing is doubled); anything else, or a pattern with a selection or erasing, is traced
-function traceWalk(W, s, engine = PIPE) {
+async function traceWalk(W, s, engine = PIPE) {
+  // a text for a printer: its line made from the font's strokes (features/textline), else traced as a picture
+  const made = await answer("textWalk", W, engine);
+  if (made) return made;
   const v = st.source && st.source.__vector;
   if (!v || st.text || st.sel || (st.erase && st.erase.length)) return engine.call("stageTrace", traceArgs(W, s));
   const { sx, sy, kx, ky } = W.crop;
