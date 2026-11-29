@@ -418,7 +418,10 @@ function buildText() {
     setChip("Type some text to trace");
     return null;
   }
-  const ppm = Math.min(Math.max(4, 60 / cap), 1600 / Math.max(lay.width, lay.height, 1)),
+  // (made from its strokes, features/textline: no picture to trace, the letters shown sharp and thin, as the font's
+  // strokes are; else the picture the trace reads)
+  const vec = !artForPlot() && !!answer("textVector", font);
+  const ppm = Math.min(Math.max(vec ? 12 : 4, 60 / cap), 1600 / Math.max(lay.width, lay.height, 1)),
     margin = Math.max(3, 3 * lw);
   const R = UNB.rasterText(lay, ppm, margin);
   const c = document.createElement("canvas");
@@ -428,7 +431,7 @@ function buildText() {
   g.fillStyle = "#fff";
   g.fillRect(0, 0, R.w, R.h);
   g.strokeStyle = "#000";
-  g.lineWidth = Math.max(1.5, 0.8 * lw * ppm);
+  g.lineWidth = vec ? Math.max(1, 0.25 * lw * ppm) : Math.max(1.5, 0.8 * lw * ppm);
   g.lineCap = g.lineJoin = "round";
   g.beginPath();
   for (const s2 of lay.strokes) {

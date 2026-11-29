@@ -513,7 +513,7 @@
         }
         for (const I of info) I.line = lineOfY(I.sy / Math.max(1, I.n));
         // (lettering joins lower still, on the baseline: a join part way up an o reads as part of a letter)
-        const top = (k) => bases[k] - ((o.whole ? 0.15 : 0.35) * cap) / g;
+        const top = (k) => bases[k] - ((o.whole ? 0.1 : 0.35) * cap) / g;
         const med = info.map((I) => I.n).sort((a, b) => a - b)[Math.floor(L.count / 2)];
         let a = info.findIndex((I) => I.n < 0.25 * med && I.y1 < top(I.line)),
           b,

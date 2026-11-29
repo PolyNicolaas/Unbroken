@@ -780,7 +780,7 @@ body[data-dims="1"] header .map-top { display: none; }
 @media (max-height: 880px) {
   .dims-chip { min-height: 32px; } .dims-chip small { display: none; }
   /* (and the tools a little shorter: a picture's rail, Layers included, still reaches Print… at the foot) */
-  body[data-dims="1"] :is(.map-node, .map-go, .map-back) { min-height: 46px; padding-top: 4px; padding-bottom: 4px; }
+  body[data-dims="1"] :is(.map-node, .map-go, .map-back) { min-height: 42px; padding-top: 3px; padding-bottom: 3px; }
 }
 .dims-menu { position: fixed; z-index: 60; min-width: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: calc(10px * var(--corner)); box-shadow: 0 10px 30px rgba(0,0,0,0.14); padding: 6px; display: flex; flex-direction: column; }
 .dims-menu button { text-align: left; border: 0; background: none; padding: 8px 10px; border-radius: calc(6px * var(--corner)); cursor: pointer; color: var(--ink); display: flex; flex-direction: column; gap: 2px; }
@@ -816,3 +816,11 @@ body[data-tool="art"][data-vase="1"] #drawViewRow { display: none; }
 /* the Examples tray: each tile its name (what it is, the tooltip) */
 .map-ex span { display: none; }
 .map-ex { min-height: 0; padding-top: calc(10px * var(--space)); padding-bottom: calc(10px * var(--space)); }
+/* the Input tray (map.js inputTray): the Input card, its choices as big tiles */
+.input-tray > section.card { display: flex !important; flex-direction: column; gap: 12px; border: none; box-shadow: none; padding: 0; margin: 0; background: none; }
+.input-tray #h-input { display: none; }
+.input-tray .seg { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; background: none; border: none; padding: 0; }
+.input-tray .seg > label { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 96px; border: 1px solid var(--rule); border-radius: calc(12px * var(--corner)); background: var(--surface); font: 600 calc(14px * var(--text)) var(--font-body); }
+.input-tray .seg > label svg.ic { width: 30px; height: 30px; }
+.input-tray .seg > input:checked + label { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+.input-tray .help { display: none; }

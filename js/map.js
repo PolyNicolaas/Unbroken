@@ -64,11 +64,22 @@ const MAP_CORE = {
         .join(" · "),
   },
   examples: { cap: "Examples", tray: true, val: () => "" },
+  // what the design starts from (Picture, Text, Pattern, Molecule): its own tray (Nicolaas, 29 November 2026); the
+  // Art tool keeps the chosen input's settings. (A 3D shape's kind: the 3D Kind, dims.js)
+  input: {
+    cap: "Input",
+    tray: true,
+    off: () => st.art.kind === "model",
+    val: () => {
+      const r = document.querySelector('input[name="srcType"]:checked');
+      return r ? $(r.id).labels[0].textContent.trim() : "";
+    },
+  },
   art: {
     cap: "Art",
     step: "art",
     // (a picture's brightness, contrast and background are with the picture: Image prep)
-    cards: ["h-input", "h-pic", "h-prep", "h-text", "h-art", "h-mol", "h-model"],
+    cards: ["h-pic", "h-prep", "h-text", "h-art", "h-mol", "h-model"],
     // (a vase or a morph: its Kind and size only; its profile, shape and the rest are its own tools)
     part: () => (st.art.kind === "model" && st.model && st.model.vase ? "whole" : null),
     val: () => {
@@ -225,6 +236,7 @@ let mapLastDesign = null, // the design tool open last (Design, from the output'
 // a tool's icon: 24 × 24 paths, by name (a node's icon, else its id)
 const MAP_ICONS = {
   examples: "M12 5v14M5 12h14",
+  input: "M4 4h16v16H4z M8 12h8 M13 9l3 3-3 3",
   picture: "M3 7h18v13H3z M12 10.5a3 3 0 1 0 0 6a3 3 0 1 0 0-6 M8 7l1.5-2h5L16 7",
   text: "M5 5h14M12 5v14",
   pattern: "M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z",
@@ -301,8 +313,8 @@ function mapPalette() {
     before = O.before || [],
     // (a tool with nothing in it for this design, its off(): not on the rail)
     group = (id) =>
-      [id, ...(S.up[id] || []), ...(S.down[id] || [])].filter((k) => k !== "examples" && MAP_NODES[k] && !mapNodeOff(k));
-  const design = [["examples"]];
+      [id, ...(S.up[id] || []), ...(S.down[id] || [])].filter((k) => k !== "examples" && k !== "input" && MAP_NODES[k] && !mapNodeOff(k));
+  const design = [["examples", "input"].filter((k) => !mapNodeOff(k))];
   for (const id of S.spine) if (id !== O.step && !before.includes(id)) design.push(group(id));
   // (a picture's Tracing is with the picture; the line's Size with the line; how it's made, a group of its own)
   const take = (ids) => {
@@ -353,7 +365,7 @@ function mapButton(id, rail) {
     el.innerHTML =
       '<span class="map-ico"></span><span class="map-cap"></span><span class="map-val"></span><span class="map-dot"></span>';
     el.addEventListener("click", () => {
-      if (MAP_NODES[id].tray) return mapTray(!mapTrayOpen);
+      if (MAP_NODES[id].tray) return mapTray(mapTrayOpen === id ? false : id);
       if (mapOpenId === id && !mapShut && mapScreen === rail) return mapClose();
       mapScreen = rail;
       mapOpen(id);
@@ -436,7 +448,7 @@ function mapRender() {
     const id = el.dataset.node,
       rail = el.dataset.key.split(":")[0],
       N = MAP_NODES[id],
-      open = N.tray ? mapTrayOpen : mapOpenId === id && !mapShut && mapScreen === rail;
+      open = N.tray ? mapTrayOpen === id : mapOpenId === id && !mapShut && mapScreen === rail;
     el.dataset.rail = rail;
     el.classList.toggle("big", P.S.spine.includes(id) && rail === "design");
     el.classList.toggle("open", open);
@@ -630,11 +642,15 @@ function mapFollowStep() {
 // ---------- the examples tray ----------
 // the examples (state.js EXAMPLES) as tiles over the preview; picking one starts from it. It opens only when asked.
 let mapTrayWasShut = false;
+// on: false, or the tray ("examples", "input"; true: the examples)
 function mapTray(on) {
+  if (on === true) on = "examples";
   // the tray over the preview puts the open panel away (closed without picking: it comes back)
   if (on && !mapTrayOpen) mapTrayWasShut = mapShut;
   if (on) mapShut = true;
-  mapTrayOpen = !!on;
+  mapTrayOpen = on || false;
+  inputTray(on === "input");
+  on = on === "examples";
   let t = $("mapTray");
   if (on && !t) {
     t = document.createElement("div");
@@ -698,6 +714,39 @@ function mapTray(on) {
   }
   if (t) t.hidden = !on;
   mapRender();
+}
+
+// ---------- the input tray ----------
+// Picture, Text, Pattern, Molecule as tiles over the preview, with a file dropped or chosen and Make a relief: the
+// Input card itself, moved here. Picking one closes it and opens the Art tool on that input's settings.
+function inputTray(on) {
+  let t = $("inputTray");
+  if (on && !t) {
+    t = document.createElement("div");
+    t.id = "inputTray";
+    t.className = "map-tray input-tray";
+    t.setAttribute("role", "dialog");
+    t.setAttribute("aria-label", "Input");
+    const head = document.createElement("div");
+    head.className = "map-tray-head";
+    head.innerHTML = '<h2>Input</h2><button type="button" class="map-tray-x" aria-label="Close">×</button>';
+    head.querySelector("button").addEventListener("click", () => {
+      mapTray(false);
+      mapShut = mapTrayWasShut;
+      mapRender();
+    });
+    const card = $("h-input").closest("section");
+    t.append(head, card);
+    $("box").appendChild(t);
+    document.querySelectorAll('input[name="srcType"]').forEach((r) =>
+      r.addEventListener("change", () => {
+        if (mapTrayOpen !== "input") return;
+        mapTray(false);
+        setTimeout(() => mapOpen("art"), 0);
+      })
+    );
+  }
+  if (t) t.hidden = !on;
 }
 
 // what's on the rail follows the line's kind (separate strokes have no Math or Size of their own)
