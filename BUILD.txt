@@ -1,6 +1,6 @@
-Unbroken · web app build v196
-Built:  2026-11-29T01:36:17.645Z
-Tests:  151 of 152 on v196; E10 (Desert's letter height) fixed after and passes
+Unbroken · web app build v197
+Built:  2026-11-29T05:34:28.524Z
+Tests:  153 of 153 on v197
 Check:  opened and traced the sample: 332 terms · error 0.03 mm
 
 Files (sha1, first 12):
@@ -25,19 +25,19 @@ Files (sha1, first 12):
   0e52c6f85462  18-ties.js
   6005b41c00a4  19-relief.js
   ba0c07d907c3  20-morph.js
-  2ef7a6214125  core.js
+  1d397d0ae4cf  core.js
   cd7bc1f15f95  css/app.css
   2e7b02cdb930  css/theme.css
   8ddfb3bb0b15  features/camera/camera.js
   91b174b409e5  features/cutout/cutout.js
-  f21b343312bf  features/dims/dims.js
+  c62214cd7d7c  features/dims/dims.js
   c78689907075  features/levels/levels.js
   86a7dd76f6ff  features/matrix/matrix.js
   43bd26afaf2b  features/model/model.js
   ce0678154019  features/model/sample-skull.js
   da8e563b27ca  features/molecule/molecule.js
   add9b908520a  features/molecule/moleditor.js
-  a6e54ddb5e49  features/morph/morph.js
+  4304b36c1dae  features/morph/morph.js
   993de1d0b4b7  features/optimize/optimize.js
   035f0cc17156  features/patterns/pathpad.js
   c064bb2fa3f9  features/patterns/patterns.js
@@ -49,24 +49,24 @@ Files (sha1, first 12):
   265c82ae5c9b  features/ties/ties.js
   d9417b76ce38  features/vase/vase.js
   a928a1520059  fonts.js
-  635d6eff4fa5  index.html
+  bb19acd19667  index.html
   97fe045db38e  js/agent.js
   ce4fd6897391  js/art.js
   54bf85afd297  js/config.js
   e566f165155b  js/controls.js
-  3fd504057178  js/engine-bridge.js
+  bc85d3ff0832  js/engine-bridge.js
   f703454f1231  js/export.js
-  e877225ef298  js/history.js
-  3005893437c7  js/layers.js
+  79c9dc47eab2  js/history.js
+  dfb0ba129f74  js/layers.js
   f0e0c037d497  js/main.js
   c1d92b9d0a79  js/map.js
   620f87a5cad0  js/parts.js
-  779feb3f8ed0  js/pipeline.js
+  898d77905c2c  js/pipeline.js
   2e48d2a66bf6  js/preview.js
   6da715462e92  js/readouts.js
   01f3cf4a980c  js/scroll.js
   d6016ac55cd8  js/showall.js
-  0b4263429bca  js/source.js
+  0a54fbc1cb08  js/source.js
   aa7c1e44f42e  js/state.js
   49125f92bd01  js/steppers.js
   91a8d93a6cba  js/tools.js
@@ -76,4 +76,4 @@ Files (sha1, first 12):
   cb0c999d9f14  js/zoom.js
   77c131cd6483  morph-fonts.js
   f907d7dbae02  settings.js
-  8027ec955b9d  worker.js
+  36eab7eca8e2  worker.js

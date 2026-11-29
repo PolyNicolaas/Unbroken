@@ -98,6 +98,9 @@ function designState() {
   const v = {};
   for (const id of DESIGN_IDS) {
     const el = $(id);
+    // (one copy centred on the plate: its position follows the design's size, so it's no change of its own: an
+    // undo step otherwise, after any change that resizes the print)
+    if (!posManual && (id === "gOx" || id === "gOy")) continue;
     if (el) v[id] = el.type === "checkbox" || el.type === "radio" ? el.checked : el.value;
   }
   return {
