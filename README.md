@@ -190,7 +190,7 @@ Everything comes in through the **Art** tab, the first of four (Art, Trace, 2D, 
   v189 both ends are **drawn on one canvas** or **lettered** (no ready-made shapes, no profile): **Bottom** and **Top**
   each Draw (strokes on the canvas, seen from above; a closed stroke is a shape, an open one a line made a wall's
   width, pieces joined, holes slit open: `UNB.morphDrawing`) or Letters (capitals, digits, ! ?, up to 4 on a line or
-  5 over two, filling the canvas, at least 14 mm tall, in Chocolate, Desert or Grand, Solid letters to fill counters:
+  5 over two, filling the canvas, at least 17 mm tall (14 until v199), in Chocolate, Desert or Grand, Solid letters to fill counters:
   `UNB.morphLetter`); **Size** (the canvas, 20–150 mm: the piece's size, and the height); **Change** (where the
   change starts and ends, Corners or Evenly, the turn with **Auto**, twist and lean). The canvas's middle is the
   morph's axis: each end keeps where and how big it was drawn (`UNB.vaseLineLoop(x, y, about)`, `plan.keep`), and the

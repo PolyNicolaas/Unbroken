@@ -26,12 +26,6 @@ function stageFor(view) {
   if (view === "choc") return stageNow() === "plate" ? "plate" : "layers";
   return lineModeNow() === "drawn" ? "page" : "line";
 }
-const LINE_SUB = {
-  one: "traced into one line",
-  strokes: "traced into strokes",
-  drawn: "trace off: as drawn",
-  none: "trace off",
-};
 function workflowUI() {
   const plot = artForPlot(),
     mode = lineModeNow(),

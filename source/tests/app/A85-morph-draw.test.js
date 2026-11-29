@@ -85,7 +85,7 @@ module.exports = {
       await page.fill("#mdTopText", "LOVE");
       o.love = { chip: await waitCheck(), v: await V(), msg: await page.evaluate(() => $("mdTopMsg").textContent), name: await page.evaluate(() => st.model.name) };
       checks.push(
-        check("LOVE on top: the canvas grew so the letters are at least 14 mm, the morph 60 mm tall or more", +(o.love.v.pad.size >= 60 && /grew/.test(o.love.msg) && o.love.v.height >= 60 && o.love.v.planTop.cap >= 14), "==", 1),
+        check("LOVE on top: the canvas grew so the letters are at least 17 mm (14 until v199), the morph 60 mm tall or more", +(o.love.v.pad.size >= 60 && /grew/.test(o.love.msg) && o.love.v.height >= 60 && o.love.v.planTop.cap >= 17), "==", 1),
         check("… named morph LOVE", +(o.love.name === "morph LOVE"), "==", 1)
       );
       const r0 = o.love.v.profile[0][1],

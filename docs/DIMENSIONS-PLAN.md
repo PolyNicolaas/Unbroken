@@ -177,7 +177,7 @@ pattern or things like that would be amazing, full words would also be great."*
 ### Trials (27 November 2026, the app's own check, `UNB.morphCheck`)
 
 All morphs are 125 mm tall with 0.3 mm layers. Patterns are 80 mm across, words 16–30 mm tall. Spacing is 1.34 mm and
-each layer can step 0.28 mm. Scripts: `source/bench/morph-trial/big/`.
+each layer can step 0.28 mm. (The trial scripts were removed in v199; git history has them.)
 
 | Morph | Prints? | Height it needs |
 |---|---|---|
@@ -327,6 +327,6 @@ control over the size of the piece."* Then: *"Drop all shapes, let's keep it sim
   lines made a wall's width, pieces joined with necks, holes slit open (or filled: Solid letters), corners rounded to
   the bead (`UNB.morphDrawing`).
 - Both ends sit about the canvas's middle at one scale, so what's drawn small in a corner stays small in that corner.
-- Letters are at least 14 mm tall (smaller, a word's letters run into one blob): a word grows the canvas.
+- Letters are at least 17 mm tall (14 until v199: below 17 some letters failed to make, and smaller still a word's letters run into one blob): a word grows the canvas.
 - The check, Auto turn and the verdict are as before; with no ready-made shapes to recommend, a failing verdict says to
   make the ends more alike, the canvas bigger or the morph taller, or (letters both ends) Solid letters.

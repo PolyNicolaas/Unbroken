@@ -21,7 +21,6 @@ const DIMS = [
 let dimsLast2D = "picture"; // the line's source to come back to from 3D
 const dimsNow = () => (OUTPUTS.plot && outputNow() === "plot" ? "2d" : st.art.kind === "model" ? "3d" : "2.5d");
 let dimsSayTimer = 0; // (the tooltip saying what the design is: dimsSaySoon)
-const dimsSay = (k) => (DIMS.find((D) => D.key === k) || DIMS[1]).cap;
 
 // ---------- the header ----------
 document.body.dataset.dims = "1";

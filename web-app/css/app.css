@@ -104,8 +104,6 @@ canvas.page.picking { cursor: pointer; }
 .pen-row .f-x { grid-area: cross; align-self: center; }
 .pen-row input[type=color], #penColor { min-width: 56px; width: 100%; height: calc(30px * var(--space)); padding: 0 2px; border: 1px solid var(--rule); border-radius: calc(6px * var(--corner)); background: var(--surface); }
 .pen-row .pen-del { grid-area: del; justify-self: end; align-self: center; }
-.construction { margin: 0; padding: calc(10px * var(--space)) calc(12px * var(--space)); border-radius: calc(8px * var(--corner)); background: color-mix(in srgb, var(--warn) 12%, transparent); color: var(--ink); font-size: calc(13px * var(--text)); line-height: 1.45; }
-.construction b { color: var(--warn); }
 /* (sized from its pane, like the page and plate: a percentage here falls back to the canvas's own drawing size when
    the pane's row can't shrink, so it stayed as tall as it had ever been and crept taller with every redraw) */
 canvas.stack { width: 100cqw; height: 100cqh; display: block; border-radius: calc(6px * var(--corner)); background: var(--paper); cursor: grab; touch-action: none; }
@@ -156,12 +154,13 @@ ul.plan { margin: 0; padding-left: calc(18px * var(--space)); display: grid; gap
    panel stay, greyed with when they apply (.na), and everything outside the panel still hides */
 body[data-src="text"] .img-only:is(body:not(.show-all) *, :not(.panel *)), body:not([data-src="text"]) .text-only:is(body:not(.show-all) *, :not(.panel *)) { display: none !important; }
 body:not([data-src="model"]) .model-only:is(body:not(.show-all) *, :not(.panel *)) { display: none !important; }
+/* a text made from its strokes (features/textline): nothing traced, so the tracing's own settings go */
+body[data-made="strokes"] :is(#pathRow, #looseRow, #endTurnRow, #uncrossRow, .opt-row):is(body:not(.show-all) *, :not(.panel *)) { display: none !important; }
 body[data-src="model"][data-stage="line"] :is(#play, #speed) { display: none !important; }
 body[data-src="model"] :is(.img-only, #pathRow, #looseRow, #cornerRow, .card[aria-labelledby="h-size"], .card[aria-labelledby="h-fit"]):is(body:not(.show-all) *, :not(.panel *)),
 body[data-src="model"] :is(.toolbar.tools, #minimap, #math) { display: none !important; }
 #textIn { width: 100%; font: calc(15px * var(--text))/1.4 var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: calc(7px * var(--corner)); padding: calc(8px * var(--space)); resize: vertical; }
 #textIn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.panel-tools { display: flex; justify-content: flex-end; align-items: center; gap: calc(6px * var(--space)); margin-bottom: -4px; }
 .needle-pick { display: flex; align-items: center; gap: calc(8px * var(--space)); min-width: 0; }
 .needle-pick select { flex: 1 1 0; min-width: 0; width: 100%; text-overflow: ellipsis; }
 .needle-dot { width: 16px; height: 16px; border-radius: 50%; flex: none; border: 1px solid var(--rule); }
@@ -503,11 +502,9 @@ body:not([data-empty="1"]) .panel .examples .chips { flex-wrap: wrap; overflow: 
 }
 
 /* ---------- v115: a slim top to the settings, the tools on the Line step, notices that go, a bigger preview ---------- */
-.viewpanel .vhead { font-size: calc(11.5px * var(--text)); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 /* the trace's tools (select area, erase, set start…) belong to the Line step: elsewhere they keep their place, greyed */
 body[data-view="art"] .toolbar.tools { opacity: .35; pointer-events: none; }
 /* a notice that can be put away (views.js) */
-.construction { position: relative; padding-right: calc(34px * var(--space)); }
 .notice-x { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; }
 .notice-x:hover { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--ink); }
 @media (min-width: 1400px) { header.top { max-width: 1760px; } }
@@ -745,12 +742,6 @@ body[data-empty="1"] #chip { display: none; }
 body[data-empty="1"] :is(.trace-switch, #play) { opacity: .35; pointer-events: none; }
 
 /* the morph's letter box (features/morph) */
-.mo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 4px; margin-top: 4px; }
-.mo-grid button { padding: 3px; height: 38px; display: flex; align-items: center; justify-content: center; }
-.mo-grid button svg { width: 28px; height: 28px; }
-.mo-grid button svg path { fill: currentColor; fill-opacity: 0.18; stroke: currentColor; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
-.mo-grid button.mo-pat svg path { fill: none; stroke-width: 0.8; }
-.mo-grid button.on { outline: 2px solid var(--accent); outline-offset: -2px; }
 body[data-tool-part="1"] .panel section.card[data-map] > h2 { display: none; }
 .hint.verdict { padding: 6px 10px; border-radius: calc(8px * var(--corner)); color: var(--ink); background: color-mix(in srgb, var(--good) 14%, transparent); }
 .hint.verdict.warn { background: color-mix(in srgb, var(--warn) 14%, transparent); }
@@ -787,7 +778,6 @@ body[data-dims="1"] header .map-top { display: none; }
 .dims-menu button:hover, .dims-menu button:focus-visible { background: color-mix(in srgb, var(--accent) 12%, transparent); outline: none; }
 .dims-menu button b { font: 600 calc(13.5px * var(--text))/1.2 var(--font-body); }
 .dims-menu button span { font: 400 calc(12px * var(--text))/1.3 var(--font-body); color: var(--muted); }
-.dims-sep { border: 0; border-top: 1px solid var(--rule); margin: 4px 6px; }
 /* the line's sources only (3D is the 3D button), no "Make it 3D" on the Picture and Line panels (the 3D button's menu) */
 body[data-dims="1"] #srcModel, body[data-dims="1"] label[for="srcModel"] { display: none !important; }
 body[data-dims="1"] #reliefRow, body[data-dims="1"] #vaseFromLine, body[data-dims="1"] #moFromLine { display: none !important; }

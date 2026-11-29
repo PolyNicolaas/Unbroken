@@ -260,6 +260,8 @@ async function extract(g, P = Object.create(st), again = false) {
   const { w, h } = W;
   const walk = await traceWalk(W, s);
   guard(g);
+  // (a text made from its strokes, not traced: the tracing's own settings don't apply, app.css and showall.js)
+  document.body.dataset.made = walk && walk.vector && st.text ? "strokes" : "";
   Object.assign(P, {
     w,
     h,
@@ -947,6 +949,9 @@ function chartSweep() {
         st.autoPending = false;
         applyAuto();
       }
+      // the run that finished while this sweep was still going left "working" on for it (controls.js launch): end it
+      // here, unless a term pick or another change has queued a run
+      if (!pendingFn && !PIPE.busy) setBusy(false);
     }) // a newer run started meanwhile: its own sweep picks the terms
     .catch((e) => {
       if (e === CANCELLED) return;

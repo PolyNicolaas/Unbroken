@@ -3,6 +3,34 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v199 · 2026-11-29
+
+A clean-up pass (Nicolaas: "make the engine more efficient and keep it as modular as possible … more robust, remove
+unused code and clean it up").
+
+- **Faster text line**: each join between letters is worked out in the box round its two pieces, and joins and slits
+  are stamped straight into the grid instead of a distance transform of the whole grid each. Happy Birthday on two
+  lines: 3.7 s → 1.7 s; one line: 1.5 s → 1.0 s.
+- **The engine keeps its recent answers** (worker.js): the same trace, prep, size marks, sweep, text line or vector line
+  asked again (an example opening traced its picture four or five times over) is answered from the last 8, by a
+  fingerprint of the call.
+- **Morph letters at least 17 mm** (MORPH_MIN_CAP; was 14): a sweep of every character found some that didn't make at
+  14 (I J O S U 8 in Chocolate; C D I N S U 0 in Desert). A letter that comes out as two outlines at one grid (Desert's
+  8 at 17 mm, Grand's D at 18) is tried again a little finer and coarser: every character in all three letterings now
+  makes from 16 mm up. **Desert text** has its own smallest height (18.5 mm, the same letters at text size): below it a
+  Desert text fell back to being traced from a picture.
+- **Text made from its strokes hides the tracing's own settings** (Path, Loose ends, Stroke ends, Crossings, Optimize
+  tracing): they don't apply when nothing is traced; with All settings on they show greyed, saying so.
+- **Removed**: the morph's predrawn shapes (UNB.morphShape, MORPH_SHAPES, the vase's naming of them; dropped from the
+  app on 28 November), two unused names (dimsSay, LINE_SUB), CSS for classes nothing uses (.construction, .panel-tools,
+  .vhead, .mo-grid, .dims-sep), the abandoned big-morph trial scripts and their logs (source/bench/morph-trial/big),
+  and the morph trial logs.
+- **Fixed: the app could stay on "working" for good** after a change made while the number of terms was still being
+  picked (e.g. text after a relief from a photo): the finished run left the busy mark for the sweep, and a sweep whose
+  pick was no longer wanted never cleared it. The sweep now clears it whenever nothing else is queued.
+- Every module still switches off cleanly (A61: all 17 at the top level).
+- Tests: E72 (every morph character at 17 mm, Desert text at its smallest height, the text line's speed); A85 (17 mm).
+
 ## v198 · 2026-11-29
 
 - **Input has its own tool and tray** (Nicolaas: "The input tile should have its own toolbar icon and tray"): Input
