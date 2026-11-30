@@ -3,6 +3,28 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v206 · 2026-11-30
+
+- **A manual, in the app** (Nicolaas: "write a manual to use the app that gets updated every time we make changes and
+  can be accessed from the app"): the **?** at the top right (or the ? key) opens it beside the picture, at the page for
+  the tool that's open; search finds a word across every page. 16 pages: start here, the screen, inputs, tracing, the
+  line and its size, material, printing, 3D shapes, pen plotting, files, the agent pages, a reference and what's new.
+  `?help=page` opens it from the address. A feature (`help`): `?off=help` takes it away.
+- **Written once, read three ways**: the pages are markdown in `docs/manual/` (`manual.json` lists them and the tools
+  each explains); `node source/tools/manual.js` builds `web-app/manual/manual.js` for the app and
+  `web-app/manual/MANUAL.md`, the whole manual in one file for an agent. AGENT.md and the agent playbook are pages of it
+  as they are. The **Reference** (the settings `set()` knows, the calls, the examples, the features, the rail's tools)
+  and **What's new** (the newest entries here) are written from the code, never by hand.
+- **Kept current by the build**: test E73 fails when a setting, call, rail tool, feature or example has no place in
+  the manual, a link between pages goes nowhere, or the built files are behind; `build.js` builds the manual first.
+- **The agent system, planned** (manual: The agent system): the runner (Unbroken in a headless browser behind an MCP
+  server, its tools built from the Reference), the agent for Nicolaas first, then hosted with a review queue, the
+  storefront later, and the browser-free core last; what the app still needs for it.
+- Tests: E73; A61 has the help feature. Two tests brought up to date with v203–v205 (both failed on v205 too): A59
+  opens the Profile tool before dragging the profile, and picks Spiral again on the skull cup (a new example starts
+  from its own settings), where a pair of base layers that pinches in two gets rings; A75 reads the Size header as
+  width × depth, then the height.
+
 ## v205 · 2026-11-29
 
 - **The whole plate, fast** (Nicolaas picked "a faster whole-plate view"): with 4 copies or more, the 3D layers view's

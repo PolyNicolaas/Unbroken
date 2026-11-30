@@ -16,6 +16,7 @@
   <h1>Unbroken</h1>
   <p>One continuous line. <span class="version" id="appVersion" title="Version (CHANGELOG.md)">dev</span></p>
   <label class="design-name" title="The print's name: every file you save or export is named after it (G-code, the saved design, SVG, DXF). Empty: named after the text, pattern or picture, shown here in grey."><span>Name</span><input type="text" id="designName" maxlength="60" spellcheck="false" autocomplete="off" placeholder="Name this print"></label>
+  <button data-feature="help" type="button" class="help-btn" id="helpBtn" aria-expanded="false" aria-controls="helpBox" title="The manual (?): opens at the page for the tool you have open">?</button>
 </header>
 
 <div class="wrap">
@@ -1164,6 +1165,7 @@
 <script src="js/history.js"></script>
 <script src="js/map.js"></script>
 <script>feature("dims", "features/dims/dims.js");</script>
+<script>feature("help", "features/help/help.js");</script>
 <script src="js/showall.js"></script>
 <script src="js/main.js"></script>
 <script src="js/parts.js"></script>

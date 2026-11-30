@@ -1,0 +1,21 @@
+{
+  "about": "The manual's pages, in order. file: the page's markdown (from the repo's root). tools: the rail tools (map nodes) it explains: the Help panel opens at that page when the tool is open. features: the features (settings.js) it explains. generated: written by source/tools/manual.js. Every tool and every feature must be claimed by a page (test E73).",
+  "pages": [
+    { "id": "start", "file": "docs/manual/start.md", "tools": ["examples", "input"], "features": ["help", "dims"] },
+    { "id": "screen", "file": "docs/manual/screen.md", "features": ["live"] },
+    { "id": "inputs", "file": "docs/manual/inputs.md", "tools": ["art"], "features": ["camera", "patterns", "molecule", "textline"] },
+    { "id": "tracing", "file": "docs/manual/tracing.md", "tools": ["tracing", "levels"], "features": ["levels", "cutout", "optimize"] },
+    { "id": "line-and-size", "file": "docs/manual/line-and-size.md", "tools": ["line", "size", "watch", "math"] },
+    { "id": "material", "file": "docs/manual/material.md", "tools": ["material", "machine"] },
+    { "id": "printing", "file": "docs/manual/printing.md", "tools": ["print", "plate", "layers", "ties", "tests"], "features": ["pieces", "ties", "testprint", "matrix"] },
+    { "id": "shapes-3d", "file": "docs/manual/shapes-3d.md", "tools": ["vprofile", "vshape", "vtexture", "vmove", "vrim", "mbottom", "mtop", "msize", "mchange"], "features": ["model", "vase", "relief", "morph"] },
+    { "id": "plotting", "file": "docs/manual/plotting.md", "tools": ["plot", "fills", "pexport"], "features": ["plotter"] },
+    { "id": "files", "file": "docs/manual/files.md" },
+    { "id": "agent-calls", "file": "web-app/AGENT.md", "title": "Driving Unbroken as an agent" },
+    { "id": "agent-playbook", "file": "docs/AGENT-PLAYBOOK.md", "title": "How an agent works with a person" },
+    { "id": "agent-system", "file": "docs/manual/agent-system.md" },
+    { "id": "reference", "generated": "reference", "title": "Reference" },
+    { "id": "whats-new", "generated": "whats-new", "title": "What's new" },
+    { "id": "about", "file": "docs/manual/about.md" }
+  ]
+}

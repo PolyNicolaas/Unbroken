@@ -133,7 +133,12 @@ report.
 | [E64](#e64) | Gaps too narrow for the needle are filled before an outline is traced | an outline squeezing two walls into paper narrower than the needle can draw (where they're pushed apart and wobble), and the fill eating gaps wide enough to draw or thin dark strokes | – |
 | [E65](#e65) | A picture in relief on a wall: flat (a closed loop) or round, on the front, back or both | the picture on the wrong face, mirrored, raised where it's light, leaning further a layer than a bead holds, or turning tighter than the bead | – |
 | [E66](#e66) | A relief's direction: standing out, pressed in, or both (mid-grey on the wall) | a picture pressed the wrong way, Both not centred on mid-grey, or a plaque's front and back pressed into each other | – |
-| [E67](#e67) | A relief's height from its source: Smooth, Steps or Shapes, a text's strokes, specks, taps, transparency, and what can't be printed | a style that doesn't do what it says (a slope that isn't one, steps that aren't flat or the wrong number of them, shapes that keep their greys or lose their rounded edge), a text's stroke not thickened to its line width, a speck smaller than the bead left in, a tap that presses in or flattens the wrong part, and a thin band across the wall not flagged as short | 0.3 s |
+| [E67](#e67) | A relief's height from its source: Smooth, Steps or Shapes, a text's strokes, specks, taps, transparency, and what can't be printed | a style that doesn't do what it says (a slope that isn't one, steps that aren't flat or the wrong number of them, shapes that keep their greys or lose their rounded edge), a text's stroke not thickened to its line width, a speck smaller than the bead left in, a tap that presses in or flattens the wrong part, and a thin band across the wall not flagged as short | – |
+| [E68](#e68) | Morphs: one letter as one outline, paired corner to corner, each lap kept apart, and the check that finds a turn | UNB.morphLetter (20-morph.js) giving more than one outline or none for a capital, ! or ?; the corner pairing or keeping laps apart going back to letting a morph cross itself; UNB.morphCheck not finding a turn, not flagging a morph too short to print, or its height suggestion; a vase without the morph's settings changing | – |
+| [E70](#e70) | Big morphs (M1): words of up to 4 letters, 5 over two touching lines, solid letters, the morph's patterns | engine/20-morph.js: UNB.morphLetter making a word or two lines as one outline (and refusing too many letters), Solid letters filling every counter, UNB.MORPH_PATTERNS and UNB.morphPattern (closed loops, a minimum width for the channels), and the check passing what the 125 mm trials passed | – |
+| [E71](#e71) | Morph letters: the digits in every lettering, one letter into another, one number into the next | engine/20-morph.js (UNB.MORPH_CHARS with 0–9) and engine/morph-fonts.js (Desert's and Grand's digits): each digit one outline, and letter to letter and digit to digit passing the check as the 28 November trials did | – |
+| [E72](#e72) | Lettering made as outlines: every morph character at the morph's smallest height, Desert text at its own, the text line's joins and slits stamped | web-app/features/morph/morph.js (MORPH_MIN_CAP: 17 mm), engine/morph-fonts.js (Desert for text: its minCap) and engine/20-morph.js (morphOutline: joins worked out in the box round their two pieces, joins and slits stamped without a distance transform of the whole grid) | – |
+| [E73](#e73) | The manual is complete and current | the manual (the Help panel, MANUAL.md for agents) going stale: a new setting, call, tool, feature or example with no place in it, a broken link between its pages, or its built files older than the pages and the code | – |
 
 ### App tests
 
@@ -158,7 +163,7 @@ report.
 | [A17](#a17) | 3D models: load an STL, turn it, slice it on the 3D tab, set its height, export | a model that doesn't load, image controls left showing for a model, turns that don't change how it stands, a height that doesn't scale it, G-code that doesn't reach the top, and a model that can't be left again | – |
 | [A18](#a18) | 3D → 2D: Draw this view turns a model into a traced line drawing | a drawing preview that doesn't follow the fold angle, a drawing that doesn't become the traced picture, and losing the model or the drawing when switching sources | – |
 | [A20](#a20) | Races found in the October 2026 bug hunt stay fixed | a cancelled background worker breaking the next run, an old term-count sweep overwriting a new trace, typed text coming back after switching to an image, the 2D page keeping a drawing that's gone, and two open tabs overwriting each other's notes | – |
-| [A21](#a21) | Size card: the gap leaves the size alone, fit inside a box, the plate limit, and text's size and letter height linked | the size jumping when the gap between lines changes, a print that can't be made bigger than the plate for 2D, a plate limit that doesn't hold, a box fit that overflows, and text whose size and letter height disagree | – |
+| [A21](#a21) | Size card: the gap leaves the size alone, fit inside a box, the plate limit, and text's size and letter size linked | the size jumping when the gap between lines changes, a print that can't be made bigger than the plate for 2D, a plate limit that doesn't hold, a box fit that overflows, and text whose size and letter size disagree | – |
 | [A22](#a22) | The big view: the 2D page and the 3D layers, played, and the layers turned | fills and layers squeezed into the side panel, a big view that doesn't follow the tab, an animation that only works on the line, and a 3D view that can't be turned | – |
 | [A23](#a23) | Zoom in every view, and One copy / Whole plate | a zoom that moves what's under the pointer, clicks and tools that land in the wrong place once zoomed, a zoom shared between views, and the copies crowding the view while you work on the design | – |
 | [A24](#a24) | One drop area for every input file | an STL or a design file dropped on the page being refused as 'not an image', a drop area that doesn't open the file chooser, and a wrong file changing anything | – |
@@ -185,7 +190,7 @@ report.
 | [A46](#a46) | Level fixes: levels only for a picture, an edge block filled, pens and modes kept apart, the advice and names | levels left on from a picture spoiling a molecule's trace, a printer's Fill skipping a block on the picture's edge, fill pens frozen from one picture into the next or into Colours, one printer tap turning the plotter's Fills into Both, the threshold advice with every level on Skip, and Colours' controls named Grey | – |
 | [A47](#a47) | Workflow and state: Trace off on a printer, the output switched by undo, the Next bar's messages, a model start, opened designs, the phone bar | a printer exporting the last trace's G-code with Trace off, an undo that switches printer/plotter leaving the other step's cards, a Next bar export that seems to do nothing, a page error when a model goes to the plotter, a model start that can't be saved or undone, a design opened as drawn saying Nothing yet, a pattern saved as nothing-yet, a broken design file half-applied, and the phone's preview bar and 3D layers controls running off or over each other | – |
 | [A48](#a48) | Tuning a chocolate: the Flow in Fine-tuning, and test prints of the flow and the first layer's Z | a Flow that doesn't reach the G-code, test strips that don't print what they're labelled, a first-layer Z test whose strips all start at one height, Use it that doesn't set the setting, and a Flow that isn't saved with the design | – |
-| [A49](#a49) | Test matrix: the skull cup as nine copies, each with its own speed, flow and layer height (L9), scored for the best levels | copies printed with the wrong settings, a layer height that doesn't change the slicing, a comb that doesn't count its copy, a flow that doesn't reach the plunger, scores that don't pick the best levels, and levels or scores lost from the design | – |
+| [A49](#a49) | Test matrix: the skull cup as nine copies, each with its own speed, flow and layer thickness (L9), scored for the best levels | copies printed with the wrong settings, a layer thickness that doesn't change the slicing, a comb that doesn't count its copy, a flow that doesn't reach the plunger, scores that don't pick the best levels, and levels or scores lost from the design | – |
 | [A50](#a50) | A molecule on the Print step: its labels printed by their bonds, One copy showing them, and the structure turned | labels piled up at the molecule's corner in the G-code (each laid out from its own corner instead of the molecule's), One copy showing only the bonds, a Turn that doesn't turn or isn't saved, and an aldehyde without its H | – |
 | [A51](#a51) | Spirograph: more wheels from the Pattern card, a centre path drawn on its pad, and the frame | the Wheels setting not reaching the drawing, the path pad not taking a drag, a path that isn't saved or undone, Clear not clearing, and the frame settings not showing | – |
 | [A52](#a52) | Font picker: fonts that can write the text, style filter, Cyrillic and accents | lettering that silently prints “?” for letters the font doesn't have | – |
@@ -195,10 +200,10 @@ report.
 | [A56](#a56) | The print's name: typed at the top, it names every file saved or exported, and is saved with the design | files named after the wrong thing, or all called "design" (a Cyrillic text's name used to come out empty) | – |
 | [A57](#a57) | Opening a design: settings it was saved without come back as they were then, and the Text card follows it | an older design opening changed (new options switched on, the last print's name kept), and a Text card left showing the design before | – |
 | [A58](#a58) | Lettering for a printer reads: every letter stroke a pair of strands, connectors along the baseline | two letters printed as one (ll as a single l), connectors across the tops and middles of letters, and a design in a removed font opening blank | – |
-| [A59](#a59) | Make a vase: the profile editor, texture and movement, the Print step's checks, the G-code, undo and design files | a profile point that can't be dragged or added, a change that doesn't reach the print, the STL's controls (turns, cuts, walls, support) showing for a vase, a shift past what a bead holds not flagged, G-code that isn't the vase's height, and a vase lost on undo or from a saved design | – |
+| [A59](#a59) | Make a vase: the profile editor, texture and movement, the Print step's checks, the G-code, undo and design files | a profile point that can't be dragged or added, a change that doesn't reach the print, the STL's controls (turns, cuts, walls, support) showing for a vase, a shift past what a bead holds not flagged, G-code that isn't the vase's height, and a vase lost on undo or from a saved design | 34.2 s |
 | [A60](#a60) | The tool palette: the design's rail, the output's screen, a panel per tool, settings as rows, examples in their own tray | a map whose line doesn't follow the design (a model sent through the Line step, a plotter ending in Print), a node that opens the wrong settings, a row moved out of its card and not put back (the step tabs would lose it), a warning from the ready list that doesn't reach its node, and the examples tray opening by itself | – |
 | [A61](#a61) | Features switched off: how well the app does without each one (the modules' scoreboard) | a feature growing new ties to the rest of the app (the app breaking, or throwing errors, without a feature it used to do without), and the record of how modular the app is going stale | – |
-| [A62](#a62) | Vase shapes in the app: the shape from above (a traced drawing's too), the rim's shape, twist, strength, lattice and rim, undo, and a vase from before them | features/vase/vase.js: the Shape, Texture, Movement and Rim controls and their map chips, the strength curve editors, Make a vase from this line; model.js passing the lattice to the ready list | – |
+| [A62](#a62) | Vase shapes in the app: the shape from above (a traced drawing's too), twist, strength, lattice and rim, undo, and a vase from before them | features/vase/vase.js: the Shape, Texture, Movement and Rim controls and their map chips, the strength curve editors, Make a vase from this line; model.js passing the lattice to the ready list | – |
 | [A63](#a63) | Layout: no overlapping or cut-off words at iPad and laptop sizes, on every tool of the palette | map.js's layout (the band, the chips, a phone's row of the open step's chips), the cards' rows and readouts (app.css), any card that grows wider than the panel | – |
 | [A64](#a64) | Each printer brings its own nozzles and G-code: adding one is an entry in settings.js | a second printer showing the first one's needles, a needle size kept that the new printer doesn't have, the menu's label stuck on Needle, a printer's own G-code lines not reaching the file, and the example printer in settings.js going stale | – |
 | [A65](#a65) | Draw your own from the empty start: the pad takes the strokes, and Trace drawing traces them | the empty start's message (Start with a picture …) staying over the drawing pad, hiding it and catching every stroke, so nothing could be drawn | – |
@@ -208,13 +213,28 @@ report.
 | [A69](#a69) | The agent API: open, parts, select, set, snapshot, optimize and export through window.unbroken | an agent having to reach into the app's own functions (applySel, artUse, firing input events by hand) to do what a person does with clicks, or a call that answers before the app has finished | – |
 | [A70](#a70) | A picture in pieces: its parts traced on their own at one scale, a G-code file for each | a picture's parts printed at different scales (they wouldn't fit together in a box), pieces sharing one G-code file when each should be its own, or the picture split when it should stay one line | – |
 | [A71](#a71) | Ties: Layers adds struts across the gaps between a drawing's parts, to the print only | ties that don't reach the G-code or the layers' readout, that change the trace itself, that stay after they're switched off, or that are added for a pen plotter | – |
-| [A72](#a72) | A relief: a picture standing out from a wall, flat (a closed loop) or round, printed upright | Make a relief not making one from the picture, the sides or the shape not reaching the wall, the picture changing width between flat and round, and a relief that doesn't export | 31.8 s |
+| [A72](#a72) | A relief: a picture standing out from a wall, flat (a closed loop) or round, printed upright | Make a relief not making one from the picture, the sides or the shape not reaching the wall, the picture changing width between flat and round, and a relief that doesn't export | – |
 | [A73](#a73) | All settings (View menu): the settings for another kind of art stay in the panel, greyed, saying when they apply | a setting still hidden with All settings on, a greyed setting that can still be changed or says nothing, the note left behind when it's off or the setting applies again, the switch not remembered, and the hiding leaking outside the settings panel | – |
 | [A74](#a74) | Fixes from making a relief, a vase, a pattern and text on an iPad-sized screen | a relief's note saying dark parts stand out whatever the Direction, Make a relief only on the Line step, a relief called a vase (the 3D model switch, the Input card), a font style tab that leaves the font as it was, and the size jumping with no word when a font or a pattern style needs it | – |
-| [A75](#a75) | The interface on an iPad: one size as printed, the rail always at the left, controls big enough to tap | sizes that disagree (the Width box, the Size readout, the Plate card), the rail jumping to the right on Print, the preview resizing as the Tools bar comes and goes, controls too small for a fingertip, the Math panel empty, Make it 3D with nothing to make it from, a one-layer print's layer slider, and the old start message | – |
+| [A75](#a75) | The interface on an iPad: one size as printed, the rail always at the left, controls big enough to tap | sizes that disagree (the Width box, the Size readout, the Plate card), the rail jumping to the right on Print, the preview resizing as the Tools bar comes and goes, controls too small for a fingertip, the Math panel empty, Make it 3D with nothing to make it from, a one-layer print's layer slider, and the old start message | 11.1 s |
 | [A76](#a76) | The rail keeps its shared tools in place; Design comes back where you were; small things from a third walkthrough | Size, Material or Print moving on the rail with the kind of art, Design opening Line instead of the tool you left, the files' name stuck on the art before, text checked tilted on the Print screen, and the empty start's faint corner label and live buttons | – |
-| [A77](#a77) | A relief from a logo, text, a pattern or a photo: one button, the height style, the inset's taps, made again keeping its shape | Make a relief offered for one kind of source only, a logo starting as a slope instead of flat shapes, a tap on the inset that misses its part or doesn't go through Undo, making the relief again from something else resetting its shape, a text's baseline joins standing out, a pattern's lines run together into one block, and the relief not kept in a design file | 30.5 s |
-| [A78](#a78) | The Solid view's light (Front, Raking, Light from, the slope up the wall) and a relief from a picture with a transparent background | a relief's top and bottom edges shading like the wall round them, a raking light that leaves the wall black, the light forgotten on reload, Auto not raking for a relief, a picture's transparent background raised by Swap out and in like white paper, and white art on a transparent background starting with nothing raised | 36.6 s |
+| [A77](#a77) | A relief from a logo, text, a pattern or a photo: one button, the height style, the inset's taps, made again keeping its shape | Make a relief offered for one kind of source only, a logo starting as a slope instead of flat shapes, a tap on the inset that misses its part or doesn't go through Undo, making the relief again from something else resetting its shape, a text's baseline joins standing out, a pattern's lines run together into one block, and the relief not kept in a design file | – |
+| [A78](#a78) | The Solid view's light (Front, Raking, Light from, the slope up the wall) and a relief from a picture with a transparent background | a relief's top and bottom edges shading like the wall round them, a raking light that leaves the wall black, the light forgotten on reload, Auto not raking for a relief, a picture's transparent background raised by Swap out and in like white paper, and white art on a transparent background starting with nothing raised | – |
+| [A81](#a81) | UI cleanup (v182): one shape picker, lettering drawn, the verdict and From above on the preview, Layers for a vase, the tray and the folds | features/morph/morph.js, js/layers.js, js/map.js, js/controls.js, model.js: the vase's own shapes not in the morph's grid (or their radios left showing), the lettering buttons not drawing the letter, the verdict chip or the From above view missing or stale, a vase's Layers showing infill or a second height, the too-short warning without its fix, Trace shown for a 3D design, the Examples tray left over an open panel, Image prep not folded while it's off | – |
+| [A83](#a83) | 2D · 2.5D · 3D: the header says what it is, the rail follows, and going between them keeps the work | features/dims/dims.js and map.js: the three chips (in place of For), the dimension read from the design, each one's rail (2D: the plotter's, no Layers; 2.5D: Layers on the design rail; 3D: the model's tools), the 3D menu (from this line, a relief, new, an STL), back from 3D to the line's source, 2D and 2.5D each keeping its own size, Input without 3D model and no Make it 3D rows, and ?off=dims giving For back | – |
+| [A84](#a84) | One letter into another, numbers, Draw this view from 3D, the 3D Kind, the Examples grouped by D | features/dims/dims.js (One letter into another and the A into B example; 2D from 3D: Draw this view, or back to the line when there was one; the model card as Kind; the D's tooltip), features/morph/morph.js (digits in the Letters fields, the name A to B, the verdict and From above only on a morph) and map.js (the Examples tray grouped) | – |
+| [A85](#a85) | The morph drawn: both ends on one canvas (Draw or Letters), the canvas's size, straight walls, the check, saved and opened again | features/morph/morph.js (the canvas, vaseCur.pad), engine/20-morph.js (UNB.morphDrawing) and 17-vase.js (a loop kept about the canvas's middle, plan.keep): drawing not making the bottom or the top, an open line not printing as a wall, letters too small to read, the canvas's size not being the piece's, the walls not straight, the check or the ready list missing, the canvas lost on saving, an old morph not opening, Make a vase leaving a top, ?off=morph leaving parts | – |
+| [A86](#a86) | Layers: the number of layers for a 2.5D print, the height following | js/layers.js (the Layers field: whole layers, base included, kept in step with the Height and the base layers) and index.html (the field in the Layers card, hidden for a 3D model) | – |
+| [A87](#a87) | Morph: each end has its own lettering; changing one leaves the other as it was | features/morph/morph.js (E.font per end, the picker following the Top or Bottom tool, a morph from before with one P.font for both) | – |
+| [A88](#a88) | Text for a printer: one line made from the font's strokes, round letters open at the top, joins along the baseline | features/textline/textline.js and UNB.textOutline (engine 20-morph.js): the line built from the strokes, not traced from a picture; ?off=textline traces it as before | – |
+| [A89](#a89) | Bug hunt (28 November 2026): an emptied text leaves no line, 2.5D from a shape with no line, one undo step per morph lettering | js/source.js and pipeline.js (lineGone: the old line cleared when the text is emptied), features/dims/dims.js (2.5D from a 3D shape opens its menu: Draw this view), features/morph/morph.js (the turn found is part of the change's undo step) and js/history.js (one copy's centred position isn't a change of its own) | – |
+| [A90](#a90) | The Input tool: its own icon on the rail and its own tray; text shown from its strokes | js/map.js (MAP_NODES.input, inputTray: the Input card in a tray of its own, picking closes it and opens Art), css/app.css (the tiles) and js/source.js (a text made from its strokes shown sharp and thin, features/textline) | – |
+| [A91](#a91) | Live or on a press: off, changes wait for ▶ Update, then run once | features/live/live.js (the hold and launch moments), js/controls.js schedule() asking hold and launch() saying so, js/agent.js (its settings run at once; status().waiting) | – |
+| [A92](#a92) | Examples and Input open as small menus beside the rail, like the 3D menu; the drawing pad is clear | js/map.js (mapTray, inputTray, mapTrayPlace, the tiles with icons, closing on a tap outside or Esc), css/app.css (.map-tray, .map-pop-row) and js/tools.js renderDraw (no white sheet) | – |
+| [A93](#a93) | A picture or text after a vase: Layers and Height are back in Height and time | features/model/model.js modelVaseMark (body[data-vase] only while the model is the input), js/layers.js (showHeight again when the input changes) | – |
+| [A94](#a94) | Nothing left over from the last design: the skull after a vase or a morph, the rows after text, an open tool after Undo | features/model/model.js (the skull example loads the skull), js/pipeline.js (data-made only while the text is the input), js/map.js mapPartsSync with js/art.js useExample and js/history.js syncDesignUI | – |
+| [A95](#a95) | Whole plate with many copies: one copy drawn, stamped at every place, as it looked drawn bead by bead | js/layers.js plateStamp (in drawPlateStack's Solid view) and its picture kept while only the view pans | – |
+| [A96](#a96) | The Size card's Height: the print's whole size in one place, the same Height as in Layers | js/layers.js sizeHeight (mirrored with Layers' Height), index.html #sizeZRow, js/map.js sizeText (W × D × H) | – |
 
 #### E01
 
@@ -292,8 +312,8 @@ report.
 
 **Lettering: height, letters never touching, even spacing** · `engine/E10-text-layout.test.js`
 
-- **Why:** Typed text is printed with a needle-wide line, so neighbouring letters closer than the line width merge into a blob, and uneven gaps look sloppy. Letter height is what the customer asks for ("15 mm letters").
-- **How:** Lays out "Happy Birthday" in every bundled font at 15 mm letter height with the app's gap rule (15% of the height, never under 1.2 × a 1 mm line), measures the height of a capital H, and the closest distance between each pair of neighbouring letters within a word in the fonts with separate letters.
+- **Why:** Typed text is printed with a needle-wide line, so neighbouring letters closer than the line width merge into a blob, and uneven gaps look sloppy. Letter size is what the customer asks for ("15 mm letters").
+- **How:** Lays out "Happy Birthday" in every bundled font at 15 mm letter size with the app's gap rule (15% of the height, never under 1.2 × a 1 mm line), measures the height of a capital H, and the closest distance between each pair of neighbouring letters within a word in the fonts with separate letters.
 - **Pass when:** Capital H within 3% of 15 mm in every font; no two neighbouring letters closer than 1.2 mm in any separate-letter font; in those fonts the closest gaps vary by under 35% (coefficient of variation).
 
 #### E11
@@ -380,7 +400,7 @@ report.
 
 **Layers: flat filled base, spiralling walls, one continuous 3D path** · `engine/E21-layers.test.js`
 
-- **Why:** The choc mate 2 can't stop the flow, so the whole object is one path. A filled base prints flat (its layers are different paths, so they can't spiral onto each other), stepping up one layer height between layers. The walls are the same line every lap, so they spiral: every point one layer height above the same point of the lap below, with no seam. The first spiral lap climbs off the flat layer below, so its flow ramps up from nothing; a last level lap evens the rim, its flow ramping down. Copies print one after another, the needle lifting above everything printed before travelling.
+- **Why:** The choc mate 2 can't stop the flow, so the whole object is one path. A filled base prints flat (its layers are different paths, so they can't spiral onto each other), stepping up one layer thickness between layers. The walls are the same line every lap, so they spiral: every point one layer thickness above the same point of the lap below, with no seam. The first spiral lap climbs off the flat layer below, so its flow ramps up from nothing; a last level lap evens the rim, its flow ramping down. Copies print one after another, the needle lifting above everything printed before travelling.
 - **How:** Traces the leaf at 50 mm with an 18G needle and 0.5 mm gap, with Lines infill (and the rows turned 90°) for the base and without for the walls, and stacks 2 base + 5 wall layers at 0.3 mm. Checks each lap's height and flow, the height difference between matching points of consecutive wall laps, that the path never breaks, and the total height. Repeats with no base and with an open path. Then writes G-code for 2 copies and reads back Z, E and the moves.
 - **Pass when:** Base laps flat at 0, 0.3 mm; wall laps rise exactly 0.3 mm per lap with every point 0.3 mm above the lap below (within 1 µm); first spiral lap's flow goes 0 → 1, the last level lap's 1 → 0, all others 1; no step between points longer than 3 mm inside a copy; height = (layers − 1) × 0.3 mm; without a base the first wall layer is flat; open paths alternate direction, each layer flat, stepping straight up one layer where it turns, full flow; G-code: Z never above the top + lift, travel only between copies (2 G0 moves each) and E never decreases.
 
@@ -438,7 +458,7 @@ report.
 
 - **Why:** choc OS (the choc mate 2's own slicer) writes files the printer is known to print well. Its sample file (source/printer/choc-mate-2/sample) shows the recipe: the needle size for the printer, a purge line, a slow pull-back before travelling, a push forward and the printer's pause before printing, and a wipe that pulls back while finishing the line. The tracer's files should follow the same recipe, with the plunger speed set by the needle.
 - **How:** Measures choc OS's own files: E per mm and the length of the wipe move in its Welcome, and E per mm in the same Welcome made with three needles (two copies each). Then writes G-code for two copies of a 40 mm square (4 layers, as layerStack would close them) with the choc mate 2's settings.js values, and reads it back.
-- **Pass when:** E per mm from the formula (needle × layer height ÷ cartridge area) is within 1% of choc OS's, for its 0.84, 1.19 and 1.60 mm needle files too; the start lines carry the needle size and the purge line; the first copy is preceded by a retract and the first-unretract offset; each copy starts with an unretract and the pause; each copy ends with a wipe along its own line, as long as print speed × wipe time (choc OS's own wipe is the same length), pulling back exactly the retraction; E only grows while printing; travel moves extrude nothing. Time per layer: a lap too quick for 20 s is slowed until it takes 20 s (F480 for a 160 mm lap), or counted when it would have to go below the floor, and the G-code carries that feed. Read back for the preview, the file gives walls, fill, travel, the purge line along the back edge and a wipe per copy.
+- **Pass when:** E per mm from the formula (needle × layer thickness ÷ cartridge area) is within 1% of choc OS's, for its 0.84, 1.19 and 1.60 mm needle files too; the start lines carry the needle size and the purge line; the first copy is preceded by a retract and the first-unretract offset; each copy starts with an unretract and the pause; each copy ends with a wipe along its own line, as long as print speed × wipe time (choc OS's own wipe is the same length), pulling back exactly the retraction; E only grows while printing; travel moves extrude nothing. Time per layer: a lap too quick for 20 s is slowed until it takes 20 s (F480 for a 160 mm lap), or counted when it would have to go below the floor, and the G-code carries that feed. Read back for the preview, the file gives walls, fill, travel, the purge line along the back edge and a wipe per copy.
 
 #### E29
 
@@ -638,7 +658,7 @@ report.
 
 - **Why:** In chocolate every separate piece of a text needs a connector, and every free stroke end a turn. Joining a word's letters along the baseline makes each word one piece, like handwriting; a stroke end that nearly touches its letter (the font meant it to) prints into it anyway, so closing it saves a turn; an i's dot is a piece of its own. The smallest readable height is measured from the typed letters: the size where none of their holes fills in and no dot runs into its stem. None of this may change a letter: an opening the font leaves (э's) stays open.
 - **How:** Lays out words in Sans, Pebble and Bad Script with each option, counts pieces and joins, checks the joins sit on the baseline, finds the near-misses Bad Script's letters close and that э stays open, drops i and j dots but keeps ü's, and measures the smallest height for an o, an e and a dotted i.
-- **Pass when:** Joined, each word is one piece (Sans "Choco love": 2, Pebble "Шоколад ёж": 2 plus ё's dots) and every join's ends sit in the lowest third of the letters (within 30% of the letter height of the baseline); joining off, more pieces. Bad Script "dhkqrvxy" closes near-misses at 12 mm, э closes none at any size; "jüi" without i and j dots keeps 2 of its 4 dots (ü's). The measured height: an o is at least 4 stroke widths and at most 8; an i with its dot needs more than without; the measured heights are cached; every font's every basic letter measures in under 45 stroke widths.
+- **Pass when:** Joined, each word is one piece (Sans "Choco love": 2, Pebble "Шоколад ёж": 2 plus ё's dots) and every join's ends sit in the lowest third of the letters (within 30% of the letter size of the baseline); joining off, more pieces. Bad Script "dhkqrvxy" closes near-misses at 12 mm, э closes none at any size; "jüi" without i and j dots keeps 2 of its 4 dots (ü's). The measured height: an o is at least 4 stroke widths and at most 8; an i with its dot needs more than without; the measured heights are cached; every font's every basic letter measures in under 45 stroke widths.
 
 #### E55
 
@@ -670,7 +690,7 @@ report.
 
 - **Why:** A feature is a module (DESIGN.md, Modules): it adds itself to the core's lists and answers the moments the core announces (state.js). The moment a core script calls a feature's function directly, that feature can't be switched off any more; A61 would catch it in a browser, this catches it at once and says where.
 - **How:** Reads every script of the app. Lists the top-level names each feature's scripts define; searches the core's scripts (comments and strings left out) for them, and each feature's scripts for another feature's names.
-- **Pass when:** No core script uses a name a feature's script defines; no feature uses another's names except the ones it's allowed (the vase needs the model, the relief the vase and the model; a text's pieces and the molecule know of each other).
+- **Pass when:** No core script uses a name a feature's script defines; no feature uses another's names except the ones it's allowed (the vase needs the model, the relief and the morph the vase and the model; a text's pieces and the molecule know of each other).
 
 #### E59
 
@@ -744,6 +764,46 @@ report.
 - **How:** UNB.reliefHeight on a left-to-right gradient (with a 2 px speck), at 0.5 mm a pixel, in each style; on a one-pixel stroke drawing as a text at 0.2 mm a pixel and a 3 mm line width. Then a plaque with two squares through UNB.reliefGrid: no taps, the right square tapped in, then flat. Then a thin band across the wall (1 mm tall) and a tall one (10 mm) through UNB.reliefShort. Then the two squares with the left half transparent (source.clear), swapped, in Shapes and on a plaque with Direction Both.
 - **Pass when:** Smooth falls steadily from 1 at black to 0 at white, Contrast 100 lifting the greys; Steps 4 has exactly 4 heights (1, ⅔, ⅓, 0) and the speck gone; Shapes is 1 on the dark half and 0 on the light (the speck merged away and reported), rising in a curve over its Rounded edge (2 mm: under 1 a pixel from the edge, 1 four pixels in); the stroke stands 3 mm wide (13–17 rows at 0.2 mm), both strokes one part each; the right square stands out 2 mm untapped, −2 mm tapped in and 0 tapped flat while the left stays at 2; the thin band is short and the tall one isn't; with the left half transparent and swapped, its white stays the wall (without transparency it stands out) while the right half's white stands out, and with Direction Both the transparent half isn't pressed in.
 
+#### E68
+
+**Morphs: one letter as one outline, paired corner to corner, each lap kept apart, and the check that finds a turn** · `engine/E68-morph.test.js`
+
+- **Why:** Nicolaas (26–27 November 2026): a vase whose shape from above changes into a letter, one character from the Chocolate lettering, checked for which turn prints and how tall it needs to be (docs/MORPH-PLAN.md). The trials found every capital, ! and ? printing out of a circle, square, star, flower and heart on a 20 mm morph, with a turn for a few.
+- **How:** Makes every character of UNB.MORPH_CHARS at 20 mm and counts its outlines. Morphs a circle, square, star and flower into A, G, E, N and ? through UNB.morphCheck (each laps' step, inward step and closest parts). Morphs a star into a G with even pairing and no keeping apart, and with corners and kept apart, and compares the closest parts. Makes a 6 mm tall morph and reads the check's verdict and its height. Compares a star-to-circle vase with and without the morph's settings removed.
+- **Pass when:** Every character is exactly one closed outline; all 20 morphs print (some turned); corners and kept apart keep the closest parts at least 0.9 spacings where even pairing doesn't; the 6 mm morph doesn't print and the check asks for more than 6 mm; a vase without match and keepApart is the same lap for lap whether or not this part is loaded (here: the same as before the morph existed).
+
+#### E70
+
+**Big morphs (M1): words of up to 4 letters, 5 over two touching lines, solid letters, the morph's patterns** · `engine/E70-morph-big.test.js` · slow
+
+- **Why:** Nicolaas (27 November 2026): the morph on bigger prints, 125 mm tall, pattern to pattern and full words; M1 is the target, with a limited set that works; a word over two lines, the lines touching.
+- **How:** Makes LOVE, HAP/PY (solid), MOM (solid) and the five patterns; checks that HAPPY on one line and 6 letters over two are refused; runs the morph check for Moore 3 → Moore 4 and MOM → HAP/PY (solid) at 125 mm.
+- **Pass when:** Every word and pattern is one closed outline; too many letters give null; solid letters have no slits; Moore 3 → Moore 4 and MOM → HAP/PY print at 125 mm.
+
+#### E71
+
+**Morph letters: the digits in every lettering, one letter into another, one number into the next** · `engine/E71-morph-letters.test.js` · slow
+
+- **Why:** Nicolaas (28 November 2026): morph from one letter to another, and add numbers.
+- **How:** Makes 0–9 in Chocolate, Desert and Grand; runs the morph check (20 mm letters, 20 mm tall) for A → B, 1 → 2, 7 → 8 (Chocolate), M → W (Grand), 3 → 4 (Desert), and 29 → 30 (Chocolate, solid, 60 mm tall: two-digit numbers print with Solid letters).
+- **Pass when:** Every digit is one closed outline in each lettering; each of the morphs prints.
+
+#### E72
+
+**Lettering made as outlines: every morph character at the morph's smallest height, Desert text at its own, the text line's joins and slits stamped** · `engine/E72-lettering-floor.test.js` · slow
+
+- **Why:** The 29 November 2026 clean-up: at the morph's old 14 mm some letters didn't make (I J O S U 8 in Chocolate, C D I N S U 0 in Desert, and Grand's F at 15 and 16), and a Desert text under about 18 mm fell back to being traced. Making a text line took 1.5 s for Happy Birthday, mostly distance transforms of the whole grid for each join.
+- **How:** Makes every morph character (UNB.MORPH_CHARS) in Chocolate, Desert and Grand at 17 mm; lays out the Desert digits, capitals and !? as text at Desert's minCap and makes their lines; times the Sans text line for Happy Birthday on two lines.
+- **Pass when:** Every character is one outline; every Desert text line is one loop; Happy Birthday on two lines is one loop in under 2.5 s.
+
+#### E73
+
+**The manual is complete and current** · `engine/E73-manual.test.js`
+
+- **Why:** Nicolaas (30 November 2026) wants a manual inside the app that is updated with every change, and the same manual for an agent that uses the app without the screen. The words can only be kept true by whoever changes the app; this makes sure nothing new is left out of the manual and that the built copy the app and agents read is never behind its sources (docs/manual/about.md).
+- **How:** Runs source/tools/manual.js's check: builds the manual in memory from docs/manual/manual.json, its pages, AGENT.md, the playbook, the code (the settings unbroken.set() knows, the window.unbroken calls, the examples, the features, the rail's tools) and CHANGELOG.md, and compares it with web-app/manual/manual.js and MANUAL.md.
+- **Pass when:** Every set() name and call is in web-app/AGENT.md; every rail tool and every feature is claimed by a page in manual.json, and no page claims a tool the rail doesn't have; every link between pages goes somewhere; both built files match a fresh build (else: node source/tools/manual.js).
+
 #### A01
 
 **The app opens and traces the sample** · `app/A01-loads-and-traces.test.js`
@@ -805,7 +865,7 @@ report.
 **Optimize tracing improves or keeps the trace, and undoes cleanly** · `app/A08-optimize.test.js` · slow
 
 - **Why:** Optimize tracing tries tracing settings for you and shows a before/after. It must never hand back something worse, must say what it changed, and Undo must put every setting back.
-- **How:** With the 18G needle on the leaf, runs Optimize tracing, reads its result, applies Undo and compares the settings with the starting ones; then runs it on the Lettering preset.
+- **How:** With the 18G needle on the leaf, runs Optimize tracing, reads its result, applies Undo and compares the settings with the starting ones; then opens the Lettering preset, made from its strokes since v199, where Optimize tracing has nothing to do and hides.
 - **Pass when:** Each run finishes with either an improvement ("Line to picture … → …" with a lower number) or "already the best"; the result has no crossings; Undo restores threshold, smoothing, specks and loose ends; no page errors.
 
 #### A09
@@ -898,11 +958,11 @@ report.
 
 #### A21
 
-**Size card: the gap leaves the size alone, fit inside a box, the plate limit, and text's size and letter height linked** · `app/A21-size-card.test.js`
+**Size card: the gap leaves the size alone, fit inside a box, the plate limit, and text's size and letter size linked** · `app/A21-size-card.test.js`
 
-- **Why:** Size is its own card on the Trace tab. A drawing for the pen plotter can be bigger than the chocolate printer's plate, so the slider goes to 1 m unless Keep the size within the build plate is ticked on the 3D tab (per printer). Fit inside a box scales to the biggest size that fits a given width and height. For text the print size leads: changing the width or height changes the letter height, and the other way round.
-- **How:** Opens the app (the leaf). Reads the slider's top; sets the gap to 0.2, 2 and back to 0.5 mm, reading the size each time; fits the leaf inside 50 × 50 mm; ticks Keep within the plate and types a 400 mm width; unticks it. Then switches to Text, doubles the width and reads the letter height, and fits the text inside a box 300 mm wide. (Text can't shrink below the smallest readable letter height, so the box is a big one.)
-- **Pass when:** A smaller gap leaves the size as it is; a 2 mm gap grows it to the new smallest and says so, and going back to 0.5 mm keeps that size; the slider reaches 1000 mm without the limit and the plate's width with it; the box fit is at most 50 × 50 mm with one side at 50 (to 0.2 mm); with the limit a typed 400 mm stops at the plate's widest; text: doubling the width doubles the letter height (to 3%), and the 300 mm box gives a print at most 300 mm wide (to 2%), at least 285 mm; no page errors.
+- **Why:** Size is its own card on the Trace tab. A drawing for the pen plotter can be bigger than the chocolate printer's plate, so the slider goes to 1 m unless Keep the size within the build plate is ticked on the 3D tab (per printer). Fit inside a box scales to the biggest size that fits a given width and height. For text the print size leads: changing the width or height changes the letter size, and the other way round.
+- **How:** Opens the app (the leaf). Reads the slider's top; sets the gap to 0.2, 2 and back to 0.5 mm, reading the size each time; fits the leaf inside 50 × 50 mm; ticks Keep within the plate and types a 400 mm width; unticks it. Then switches to Text, doubles the width and reads the letter size, and fits the text inside a box 300 mm wide. (Text can't shrink below the smallest readable letter size, so the box is a big one.)
+- **Pass when:** A smaller gap leaves the size as it is; a 2 mm gap grows it to the new smallest and says so, and going back to 0.5 mm keeps that size; the slider reaches 1000 mm without the limit and the plate's width with it; the box fit is at most 50 × 50 mm with one side at 50 (to 0.2 mm); with the limit a typed 400 mm stops at the plate's widest; text: doubling the width doubles the letter size (to 3%), and the 300 mm box gives a print at most 300 mm wide (to 2%), at least 285 mm; no page errors.
 
 #### A22
 
@@ -934,7 +994,7 @@ report.
 
 - **Why:** October 2026 simplification: explanations sit behind an ⓘ (readouts and warnings stay on the page); a cartridge can't be changed mid-print, so the 3D tab says when a plate needs more chocolate than one holds; a checklist above Export G-code says whether the print is ready; a slider shows the print up to a layer; and a test print steps one setting across numbered strips.
 - **How:** Opens the app: counts ⓘ buttons and visible help paragraphs, opens one. 3D tab: reads the ready list; sets a 15 mm height and 20 copies and reads the cartridge line and the list; clicks Export G-code, which still exports (only a red line holds it back). Sets 2 base layers, opens the layers view and moves the slider to 2. Opens Test print, exports it and reads the strips' layer heights from the G-code; Use it on strip 4.
-- **Pass when:** At least 10 ⓘ and no help paragraph showing until one is opened; ready list starts all ✓; 20 copies × 15 mm: the cartridge line warns and names the copy to refill after, the list shows ⚠; the slider reads 2 of N and names the base; the test G-code has strips at 0.2–0.4 mm (first-layer Z 0.2, 0.25, 0.3, 0.35, 0.4); strip 4 sets the layer height to 0.35; no page errors.
+- **Pass when:** At least 10 ⓘ and no help paragraph showing until one is opened; ready list starts all ✓; 20 copies × 15 mm: the cartridge line warns and names the copy to refill after, the list shows ⚠; the slider reads 2 of N and names the base; the test G-code has strips at 0.2–0.4 mm (first-layer Z 0.2, 0.25, 0.3, 0.35, 0.4); strip 4 sets the layer thickness to 0.35; no page errors.
 
 #### A26
 
@@ -942,7 +1002,7 @@ report.
 
 - **Why:** Found in the October 2026 review (REVIEW.md): the Height box kept a model's 40 mm and the height-leads logic read it (133 layers); Z, lift and speed went from the boxes straight into the G-code; and a chocolate's costPer100g written as a string threw during start-up, so the chocolate menu stopped switching.
 - **How:** Opens the app, loads the sample model, goes to the 3D tab, back to Image, changes the chocolate and reads the layer count. Empties First-layer Z and sets Lift to −3, reads the ready list, exports G-code and reads its first printing move and its travel height. Then opens the app with costPer100g: "2.50" in settings.js and switches chocolate.
-- **Pass when:** After the model the drawing is still 1 layer; with Z empty the ready list warns and the G-code's first layer is at the layer height (0.3), never Z 0, with travel at least 0.5 mm above it; the quoted price is named in the 3D tab, switching chocolate still changes the speed, and there are no page errors.
+- **Pass when:** After the model the drawing is still 1 layer; with Z empty the ready list warns and the G-code's first layer is at the layer thickness (0.3), never Z 0, with travel at least 0.5 mm above it; the quoted price is named in the 3D tab, switching chocolate still changes the speed, and there are no page errors.
 
 #### A27
 
@@ -1110,15 +1170,15 @@ report.
 
 - **Why:** Prints fail on the settings first: a thin or broken line (too little chocolate) and a first layer that won't stick (the needle too high). v124 adds the Flow (%) to Fine-tuning and a First layer Z test print, and a Flow strip's Use it now sets the Flow (it used to say to set it on the printer).
 - **How:** Opens the leaf example for a printer. Sets Flow 110% and reads E per mm. Makes a Flow test (80–120%) and a First layer Z test (0.2–0.4 mm) through the app's own plan, reads each strip's flow factor and its first layer's height, and uses strip 4 of each. Then undoes once.
-- **Pass when:** E per mm at 110% is 1.1× the 100% value; with the Flow at 110%, the Flow strips push 80, 90, 100, 110, 120% of the worked-out amount; the First layer Z strips' first layers sit at 0.2, 0.25, 0.3, 0.35, 0.4 mm above the plate (the export's first-layer Z plus each strip's offset) and every strip's layers stay one layer height apart; Use it sets Flow 110 and First layer Z 0.35; Undo takes the First layer Z back; no page errors.
+- **Pass when:** E per mm at 110% is 1.1× the 100% value; with the Flow at 110%, the Flow strips push 80, 90, 100, 110, 120% of the worked-out amount; the First layer Z strips' first layers sit at 0.2, 0.25, 0.3, 0.35, 0.4 mm above the plate (the export's first-layer Z plus each strip's offset) and every strip's layers stay one layer thickness apart; Use it sets Flow 110 and First layer Z 0.35; Undo takes the First layer Z back; no page errors.
 
 #### A49
 
-**Test matrix: the skull cup as nine copies, each with its own speed, flow and layer height (L9), scored for the best levels** · `app/A49-test-matrix.test.js`
+**Test matrix: the skull cup as nine copies, each with its own speed, flow and layer thickness (L9), scored for the best levels** · `app/A49-test-matrix.test.js`
 
 - **Why:** Settings are where prints fail (v124): a Taguchi L9 tests three settings at three levels in nine prints. The sample is a low-poly skull cup (Printables, CC BY-NC 4.0) at 30 mm, a harder shape than a plain vase.
 - **How:** Opens ?example=vase (the skull now), goes to Print, sets levels 15/20/25 mm/s, 90/100/110%, 0.25/0.3/0.35 mm, and builds the matrix plan. Reads each copy's comb, first layer, layers, feed and flow. Exports the G-code and reads its head. Scores the nine copies so that 25 mm/s, 110% and 0.25 mm come out best, and uses the best levels.
-- **Pass when:** The sample is the skull cup, 30 mm tall; nine combs with 1 to 9 teeth; each copy's first layer at its own layer height and its layers that far apart (30 mm ÷ the height, ±2 layers); its feed its speed; its flow (e against the export's) its layer height × flow ÷ the Print step's; nine copies inside the plate; the G-code names the nine copies; the best levels shown and put into Fine-tuning (25 mm/s, 110%, 0.25 mm); the levels and scores saved with the design; no page errors.
+- **Pass when:** The sample is the skull cup, 30 mm tall; nine combs with 1 to 9 teeth; each copy's first layer at its own layer thickness and its layers that far apart (30 mm ÷ the height, ±2 layers); its feed its speed; its flow (e against the export's) its layer thickness × flow ÷ the Print step's; nine copies inside the plate; the G-code names the nine copies; the best levels shown and put into Fine-tuning (25 mm/s, 110%, 0.25 mm); the levels and scores saved with the design; no page errors.
 
 #### A50
 
@@ -1164,7 +1224,7 @@ report.
 
 **Layers card: Height's − and + move a whole layer** · `app/A55-height-buttons.test.js`
 
-- **Why:** The height snaps to whole layers (layers × layer height), but its buttons stepped 0.05 mm: + went 0.3 → 0.35, which snapped straight back to 0.3, so pressing + did nothing (found 3 November 2026). The buttons now step one layer, and − stops at the base (or one layer).
+- **Why:** The height snaps to whole layers (layers × layer thickness), but its buttons stepped 0.05 mm: + went 0.3 → 0.35, which snapped straight back to 0.3, so pressing + did nothing (found 3 November 2026). The buttons now step one layer, and − stops at the base (or one layer).
 - **How:** Opens the Print step with the sample, presses Height's + three times and − once, reading the height and the layer count; then sets 2 base layers and reads the box's lowest value.
 - **Pass when:** + goes 0.3 → 0.6 → 0.9 → 1.2 mm (1 → 4 layers), − back to 0.9; with 0.125 mm layers every press moves exactly a layer (the box once showed 0.38 for 0.375, and the next step landed on the same layer); with 2 base layers the lowest height is 0.6 mm; no page errors.
 
@@ -1206,7 +1266,7 @@ report.
 
 - **Why:** Nicolaas (11 November 2026) chose the tool palette: the picture fills the screen, a rail of tools opens floating panels, and Print… and Plot… open their own screens; the steps keep the map's shape underneath (the spine, the chips). Before it, he (9 November 2026) chose the steps as a map: a band on top, the preview biggest, settings in a narrow column as one row each (like a slicer), Material first, quiet steps faded, and examples as a module of the map that opens only when asked. The map moves the real controls into its rows while a node is open, so this checks they come back.
 - **How:** Opens the empty start with the map on and reads Line, Size and Print. Opens the leaf with the map on: reads the spine and the chips, checks the tray is closed and no example chips show in the settings. Opens Material, sets Flow to 110 and reads its row, presses ↺. Opens Line (the math in its panel, no drop area, line width only in Material). Opens Size, scrolls and drags over the preview, then opens Layers. Opens Examples and picks the Wavy vase: reads the spine, opens Movement. Makes it for a pen plotter. Opens another step and finds every moved control back in its card.
-- **Pass when:** Leaf: the design's rail is Start from, Picture, Grey levels, Tracing, Line, Size, Drawing, Math, Material and Print…, left of the preview; Print… shows Design, Print, Plate, Machine, Layers, Tests and Material right of it with Print open; Design goes back to Line; the open tool tapped, Esc or × closes its panel and the preview grows by more than 300 px, Line staying in use. The 3D preview no taller than its pane after the window shrinks; no step or chip of the band on another (leaf, vase, plotter); Empty: Line and Print say nothing yet, Size blank; Leaf: the spine is Material, Art, Line, Size, Print, with Examples, Grey levels, Tracing, Plate, Machine, Layers and Tests as chips, Tracing and Tests faded; the tray closed and no example chips in the settings; Material: its settings as rows (printer, chocolate, needle, line width, gap, layer height, speed, flow), Flow 110 marked changed with ↺, which puts back 100; Size: only the Size card, and scrolling over the preview zooms it and dragging pans it without moving the page; Layers: Print height and Seconds per layer as rows, the Walls and support group hidden for a drawing; the tray lists every example and the Wavy vase from it gives Material, Art, Print with Profile, Texture and Movement chips and a dot on Layers; Movement opens the 3D model card; a pen plotter: Art, Line, Size, Plot, no Material; another step opened: every control and the math back in its place; no page errors.
+- **Pass when:** Leaf: the design's rail is Start from, Picture, Grey levels, Tracing, Line, Size, Drawing, Math, Material and Print…, left of the preview; Print… shows Design, Print, Plate, Machine, Layers, Tests and Material right of it with Print open; Design goes back to Line; the open tool tapped, Esc or × closes its panel and the preview grows by more than 300 px, Line staying in use. The 3D preview no taller than its pane after the window shrinks; no step or chip of the band on another (leaf, vase, plotter); Empty: Line and Print say nothing yet, Size blank; Leaf: the spine is Material, Art, Line, Size, Print, with Examples, Grey levels, Tracing, Plate, Machine, Layers and Tests as chips, Tracing and Tests faded; the tray closed and no example chips in the settings; Material: its settings as rows (printer, chocolate, needle, line width, gap, layer thickness, speed, flow), Flow 110 marked changed with ↺, which puts back 100; Size: only the Size card, and scrolling over the preview zooms it and dragging pans it without moving the page; Layers: Print height and Seconds per layer as rows, the Walls and support group hidden for a drawing; the tray lists every example and the Wavy vase from it gives Material, Art, Print with Profile, Texture and Movement chips and a dot on Layers; Movement opens the 3D model card; a pen plotter: Art, Line, Size, Plot, no Material; another step opened: every control and the math back in its place; no page errors.
 
 #### A61
 
@@ -1218,7 +1278,7 @@ report.
 
 #### A62
 
-**Vase shapes in the app: the shape from above (a traced drawing's too), the rim's shape, twist, strength, lattice and rim, undo, and a vase from before them** · `app/A62-vase-shapes.test.js`
+**Vase shapes in the app: the shape from above (a traced drawing's too), twist, strength, lattice and rim, undo, and a vase from before them** · `app/A62-vase-shapes.test.js`
 
 - **Why:** Added 10 November 2026 with the vase shapes (E59 checks the engine): the controls have to reach the vase in use, show only what applies, undo, and open a vase saved before they existed.
 - **How:** Opens the leaf (traced) and taps the Line tool's Make a vase from this line, then Star with 5 points, a circle at the rim and a 45° turn. Picks Diamond, the Middle strength, a lattice of 2 layers and a rolled rim; reads the Print step's ready list; undoes the rim; picks a scalloped rim. Last, puts in a vase with only the old settings (no shape, lean, strength or rim) and reads the controls.
@@ -1351,6 +1411,126 @@ report.
 - **Why:** Nicolaas (26 November 2026): the Solid view's lighting doesn't show reliefs off well, and a relief should know a transparent background from white in the art (docs: claude/solid-view-lighting-plan.md, review item 21).
 - **How:** In the page: beadShade for a bead's side facing you, stepping out (its underside) and stepping back (its top edge), under Front and Raking light from the top and from the bottom (lightVector, the default view); beadOffsets on two laps 0.2 mm apart. Then four PNG badges (a dark ring and letters, white inside the ring): on a transparent background, on white, on blue, and white art on a transparent background; each through Make a relief, reading the relief's source, its swap, and the wall at the picture's corner (outside the ring) with and without Swap out and in; and the Print step's Solid view with Light on Auto, Raking from the top and from the bottom (the drawing's pixels compared), then a reload. Screenshots in results/light-*.png.
 - **Pass when:** Raking from the top: a top edge takes more light than the flat wall, an underside less, and from the bottom the other way round; Raking's top edge against its underside differs more than Front's; the wall facing you isn't black under Raking (at least 0.2); the offsets come out 0.2 mm; a relief puts Auto on Raking, a drawing on Front; Light from 0° and 180° draw different pictures; the light comes back after a reload. The transparent badge keeps its transparency (source.clear) and, swapped, its corner stays the wall while the white badge's corner stands out; white art on a transparent background starts swapped with parts raised; the blue background raises the corner as a panel; no page errors.
+
+#### A81
+
+**UI cleanup (v182): one shape picker, lettering drawn, the verdict and From above on the preview, Layers for a vase, the tray and the folds** · `app/A81-ui-cleanup.test.js` · slow
+
+- **Why:** Nicolaas (27 November 2026), after trying v181: all twelve suggestions — Layers without what a vase doesn't use, a one-line warning with a fix, one height, no Trace for 3D, the verdict on the preview, lettering as pictures, one shape picker, a from-above view, the tray putting the panel away, the morph's design first, Image prep folded, the model filling an upright iPad's view.
+- **How:** Opens the Wavy vase, makes a morph; on Bottom taps the grid's Star, reads the radios, the chip and From above; reads Top's lettering pictures; opens Layers; opens the Morph node; opens Examples over a panel and closes it; opens the leaf and reads Image prep.
+- **Pass when:** The Star button lit and the vase's star in use, its radio put away; the chip says Prints and From above shows; each lettering button draws an A; Layers has no infill or height and a one-line warning with its Allow … s button, which sets the time; Trace isn't shown; the Morph node shows the 3D model card above Input, no drop zone; the tray puts the panel away and closing it brings it back; Image prep folded, its heading opening it. No page errors.
+
+#### A83
+
+**2D · 2.5D · 3D: the header says what it is, the rail follows, and going between them keeps the work** · `app/A83-dims.test.js` · slow
+
+- **Why:** Nicolaas (27 November 2026): organise the app by 2D, 2.5D and 3D; reliefs are 3D, a one-layer print is 2.5D; build it.
+- **How:** Opens the leaf (2.5D), goes to 2D, then 3D → A morph from this line, then 2.5D, then 3D → A relief, then 2D. Opens the skull (3D). Opens the leaf with ?off=dims.
+- **Pass when:** Each step's dimension and rail are as listed; the morph from the 2D leaf is the print's size, not the page's; coming back from 3D gives the picture again; the skull opens in 3D; with dims off the For chips are back and no D chips. No page errors.
+
+#### A84
+
+**One letter into another, numbers, Draw this view from 3D, the 3D Kind, the Examples grouped by D** · `app/A84-letters-views.test.js` · slow
+
+- **Why:** Nicolaas (28 November 2026): morph one letter into another, add numbers, and do the rest of the 2D · 2.5D · 3D list.
+- **How:** Opens the A into B example; reads the morph, its name, verdict and the Kind card; types 12 and 7 into the Letters fields; taps 2D and picks Draw this view. Opens the skull and taps 2D. Opens the Examples tray.
+- **Pass when:** A into B is a morph with A at the bottom and B on top, named morph A to B, and prints; the Kind card reads Vase, Morph, STL file; digits are kept in both Letters fields; Draw this view makes a 2D picture with no morph verdict left on it; the skull's 2D menu has only Draw this view; the tray has the 2D · 2.5D and 3D groups with A into B in 3D; the chosen D's tooltip says what the design is. No page errors.
+
+#### A85
+
+**The morph drawn: both ends on one canvas (Draw or Letters), the canvas's size, straight walls, the check, saved and opened again** · `app/A85-morph-draw.test.js` · slow
+
+- **Why:** Nicolaas (28 November 2026): no ready-made shapes; draw your own or use letters, at the bottom and the top; the canvas's size gives the piece's; keep it simple and follow the walls; rotation stays.
+- **How:** Opens the leaf; 3D → A new morph. Clears the bottom and draws a five-pointed star with the mouse, then an open zigzag, then Undo stroke. Types # and then LOVE at the top. Sets the canvas to 80 mm. Letters A at the bottom and B on top, solid. Mirrors the bottom. Saves and opens it again; opens an old morph (no canvas). Prints and exports G-code. Make a vase. Opens with ?off=morph.
+- **Pass when:** As each check says. No page errors.
+
+#### A86
+
+**Layers: the number of layers for a 2.5D print, the height following** · `app/A86-layer-count.test.js` · slow
+
+- **Why:** Nicolaas (28 November 2026): the 2.5D layers only showed the time for a layer; add layers to change the height.
+- **How:** Opens the Lettering example in 2.5D and the Layers tool; taps + on Layers nine times; sets 2 base layers; types a height of 1.5 mm. Opens the skull.
+- **Pass when:** 10 layers make a 3 mm print with 10 layers in the 3D layers bar; 2 base layers keep 10 layers (2 base + 8 above); 1.5 mm reads 5 layers; the skull has no Layers field. No page errors.
+
+#### A87
+
+**Morph: each end has its own lettering; changing one leaves the other as it was** · `app/A87-morph-end-fonts.test.js` · slow
+
+- **Why:** Nicolaas (28 November 2026): changing the morph font on the top or bottom reset the other side; he'd rather it fail and adjust it himself.
+- **How:** Opens the A into B example; in the Top tool picks Desert; in the Bottom tool picks Grand; goes back to the Top tool.
+- **Pass when:** Top Desert leaves the bottom in Chocolate; Bottom Grand leaves the top in Desert; each tool's picker shows its own end's lettering. No page errors.
+
+#### A88
+
+**Text for a printer: one line made from the font's strokes, round letters open at the top, joins along the baseline** · `app/A88-text-line.test.js` · slow
+
+- **Why:** Nicolaas (28 November 2026): "the text is just not that clean". The picture the text was traced from was only about 4 px a mm: ramps at the joins, notches, wobble. He picked the openings at the top of four (bottom, by the stem, top, shortest), lines printed apart, a dot on a stalk.
+- **How:** Types Happy and Birthday on two lines in Sans, for a printer; reads the walk the line came from, the fit and the joins. Opens it again with ?off=textline.
+- **Pass when:** On: the walk is a vector one (made from the strokes), one closed line, fitted within 0.05 mm, with connectors marked; off: a traced walk. No page errors.
+
+#### A89
+
+**Bug hunt (28 November 2026): an emptied text leaves no line, 2.5D from a shape with no line, one undo step per morph lettering** · `app/A89-bug-hunt.test.js` · slow
+
+- **Why:** Nicolaas asked for a bug hunt. Found: emptying the text left the old line ready to export; 2.5D from the skull or a vase example opened an empty picture; a morph's lettering changed took two undos to undo; a 500 mm height crashed the page slicing a model.
+- **How:** Lettering: empties the text and reads the Print step. Skull: taps 2.5D, picks Draw this view. A into B: picks Desert on the Top tool, then undoes once.
+- **Pass when:** A height typed taller than the printer reaches stops at it. The emptied text leaves nothing traced and no line; 2.5D on the skull opens a menu with Draw this view, which ends in 2.5D with a line; one undo takes the top's lettering back. No page errors.
+
+#### A90
+
+**The Input tool: its own icon on the rail and its own tray; text shown from its strokes** · `app/A90-input-tray.test.js` · slow
+
+- **Why:** Nicolaas (29 November 2026): "The input tile should have its own toolbar icon and tray. Why does text not use the font vectors, it seems like it makes an image and then draws it."
+- **How:** Opens the leaf; taps Input on the rail; picks Text in the tray; reads the Art tool and the text's picture. Opens the skull (3D).
+- **Pass when:** Input is on the rail under Examples; its tray shows Picture, Text, Pattern and Molecule; picking Text closes it and opens the Text tool; the Art tool no longer holds the Input card; the text's picture is drawn at 12 px a mm (or as fine as 1600 px across allows; was 4); 3D has no Input. No page errors.
+
+#### A91
+
+**Live or on a press: off, changes wait for ▶ Update, then run once** · `app/A91-live.test.js` · slow
+
+- **Why:** Nicolaas (29 November 2026): "I think we need to add a toggle for rendering in real time or only on a button press. I think this will help with more complex shapes."
+- **How:** Opens the leaf; turns Live off; moves the terms slider twice; reads the line, the button and the state; presses ▶ Update; reloads; uses unbroken.set with Live off.
+- **Pass when:** With Live off two changes leave the line as it was, the app ready, ▶ Update showing 2; one press works them out (the terms change) and hides the button; Live off is kept after a reload; an agent's set() applies at once; Live back on runs changes as they're made. No page errors.
+
+#### A92
+
+**Examples and Input open as small menus beside the rail, like the 3D menu; the drawing pad is clear** · `app/A92-menus-pad.test.js`
+
+- **Why:** Nicolaas (29 November 2026): "the input and examples menus are huge let's make them more consistent with the 3d menu. Also when we draw an image … let's make it have a transparent background, it currently looks white."
+- **How:** Opens the leaf at 1280 × 820; opens Examples and Input from the rail and measures them; taps outside; opens Draw and reads a pixel in the pad.
+- **Pass when:** Each menu is at most 420 px wide and 500 px tall, starts just right of the rail level with its button, has an icon on every tile; a tap outside and Esc close it; the pad inside its edge is clear (alpha 0). No page errors.
+
+#### A93
+
+**A picture or text after a vase: Layers and Height are back in Height and time** · `app/A93-layers-after-vase.test.js`
+
+- **Why:** Nicolaas (29 November 2026), a 2.5D print of a picture with only Seconds per layer showing: "So where do I [add] layers on the 2.5d print?" The vase opened earlier kept the page marked as a vase.
+- **How:** Opens the Wavy vase, then the Face example, then the text; reads the Layers and Height fields and the page's mark; sets Layers to 4.
+- **Pass when:** With the vase the fields hide (its height comes from its profile); after it, for the face and the text, Layers and Height show, the page isn't marked a vase, and Layers 4 gives 4 layers. No page errors.
+
+#### A94
+
+**Nothing left over from the last design: the skull after a vase or a morph, the rows after text, an open tool after Undo** · `app/A94-leftovers.test.js` · slow
+
+- **Why:** Nicolaas (29 November 2026), after Layers went missing on a 2.5D print because of a vase opened earlier: "Check for other bugs like this and let's fix some of them." A sweep of example pairs found these.
+- **How:** Opens the Wavy vase then the Skull cup; A into B then the Skull cup; the lettering then the Skull cup; the Wavy vase, the Art tool open, the face, then Undo.
+- **Pass when:** The skull cup opens as the skull (an STL, not the vase or the morph, Kind on STL); after text the page isn't marked as text made from strokes; after Undo back to the vase, the open Art tool shows the vase's Kind only, as when it was opened on the vase. No page errors.
+
+#### A95
+
+**Whole plate with many copies: one copy drawn, stamped at every place, as it looked drawn bead by bead** · `app/A95-plate-stamp.test.js` · slow
+
+- **Why:** Nicolaas (29 November 2026) picked "a faster whole-plate view": with many copies it was slow and heavy (60 copies of the face, 30 layers: 1.2–1.4 s a redraw).
+- **How:** The face, 12 layers, 30 copies; 3D layers, Whole plate, Solid; draws it stamped and bead by bead (plateStamp off), times redraws and compares the two pictures.
+- **Pass when:** A redraw at most 150 ms (bead by bead: several times that); the stamped picture differs from the bead-by-bead one in under 1 % of the view's pixels. No page errors.
+
+#### A96
+
+**The Size card's Height: the print's whole size in one place, the same Height as in Layers** · `app/A96-size-height.test.js`
+
+- **Why:** Nicolaas (29 November 2026) picked "one Size box with a height": Width × Depth × Height together for a 2.5D print, Height staying in Layers too.
+- **How:** Opens the face on the printer; reads the Size card; types 3 mm in its Height; reads Layers; sets Layers to 4; reads the Size card; switches to the plotter.
+- **Pass when:** On the printer the Size card shows Height, as Layers' Height; 3 mm there gives 10 layers of 0.30 mm in Layers; Layers 4 shows 1.2 mm in the Size card; the Size step's summary reads W × D × H; on a plotter no Height. No page errors.
 
 <!-- catalogue:end -->
 

@@ -1,0 +1,55 @@
+# The line and its size
+
+## Line
+
+**On a pen plotter** the line can be **One continuous line** (traced; plots without lifting) or **Separate strokes**
+(traced; the pen lifts between them). With Trace off, the art plots **as drawn**. A printer always makes one line.
+
+**Spacing.** A chocolate line has width: the **line width** comes from the needle (0.84 mm for the 18G), and the
+**gap between lines** keeps the next line off the chocolate already laid (0.5 mm to start). So lines start at least
+1.34 mm apart, centre to centre, and a stroke's end loops back 2.18 mm wide. The panel's header shows the closest
+gap in the line now.
+
+| Setting | Does |
+|---|---|
+| **Path** | **Closed loop** (ends where it starts) or **Open** (separate start and end) |
+| **Loose ends** | At a stroke's end: loop back along the stroke, or connect across to the next part when that's much shorter, or whenever it's shorter |
+| **Stroke ends** | The turn at a stroke's end: a smooth turn, a small loop or a round loop |
+| **Round corners** | Rounds sharp corners to a radius (off to start). Large radii melt small letters together |
+| **Export simplification** | How far the exported path may stray to drop points (0.05 mm) |
+| **Crossings** | Keep them (the pure Fourier curve), remove where the line doubles back, or remove all |
+| **Allow overlaps** | Lets the line cross itself: needed for patterns like the spirograph |
+
+**Fit** (the same panel):
+- **Optimize tracing** ([Tracing a picture](tracing.md)).
+- **Complexity (terms)**: how many terms of the Fourier series draw the line. More follows the picture more closely;
+  **Auto** picks the count where the error stops improving. The term count is picked again only when the print is
+  traced at a finer resolution (past about 100 mm along the long side), so it can stay put after a resize.
+- The **error**, **stray** and **missing** numbers, in mm.
+
+## Size
+
+One size everywhere: the print's outside **as printed**, square to the plate.
+
+- The **width slider** has marks: **smallest** (every line still 1.34 mm apart), **medium** and **high** detail,
+  and the **plate**. A new picture starts at medium detail, and the ready list says "Size picked for you" until you
+  type a size.
+- **Width** × **Depth** × **Height** (mm) on a printer; Width × Height on a plotter's page. Height is how tall the
+  print stands; it's the same box as Layers' Height, and either one moves the other.
+- **Letter size** (text): the letters' size, linked to the width. The panel says the smallest readable size for
+  these letters with this needle and which letter sets it.
+- **Fit inside a box**: type a width and depth, then Fit.
+
+Lettering needs room: with the 0.84 mm needle, letters under about 10 mm tall, or strokes under about 2.5 mm wide,
+wobble or blob. The app's picked size is often too small for a logo with text.
+
+## Drawing
+
+**Play the drawing**: each circle turns at its own speed and the tip of the last one draws the line. Slow, Normal or
+Fast; **Show the circles** on or off. On the print screen, Play stacks the layers instead.
+
+## Math
+
+The series behind the line: x(t) and y(t) are each a sum of circles (a term is one axis at one frequency), ordered
+by size so the slider keeps the strongest first. **Your series** shows the actual numbers in mm, the table of terms,
+and the **error score**: ½ (stray + missing).

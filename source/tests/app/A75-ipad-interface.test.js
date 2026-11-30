@@ -58,7 +58,7 @@ module.exports = {
       check("a picture: Make it 3D on the Input card", +o.relief, "==", 1),
       check("Width box = the Plate card's footprint (mm off)", Math.abs(o.size.w - o.size.lay.w), "<=", 0.15),
       check("Height box = the Plate card's footprint (mm off)", Math.abs(o.size.h - o.size.lay.h), "<=", 0.15),
-      check("the Size header says the boxes' size", +(o.size.head === `${o.size.w.toFixed(1)} × ${o.size.h.toFixed(1)} mm`), "==", 1),
+      check("the Size header says the boxes' size (width × depth, then the height since v205)", +o.size.head.startsWith(`${o.size.w.toFixed(1)} × ${o.size.h.toFixed(1)}`), "==", 1),
       check("the readout names the line centre as the other size", +/line centre/.test(o.size.info), "==", 1),
       check("60 typed as the width: printed that wide (mm off)", Math.abs(o.typed.lay - 60), "<=", 1.5),
       check("Grey levels: the Tools bar keeps its height (px off)", Math.abs(o.toolsLevels.h - o.toolsLine), "<=", 1),

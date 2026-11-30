@@ -7,7 +7,7 @@
 //   node web-app/build.js --quick      run the quick tests instead of the full suite
 //   node web-app/build.js --no-tests   build without testing (marked "untested" in BUILD.txt)
 //
-// Steps: 1. tests  2. copy + rewrite paths  3. check every file the page loads is there  4. open the built
+// Steps: 0. build the manual (source/tools/manual.js)  1. tests  2. copy + rewrite paths  3. check every file the page loads is there  4. open the built
 // copy in a headless browser and check it traces with its background workers  5. write dist/BUILD.txt.
 // Stops at the first step that fails and leaves the previous dist/ untouched.
 "use strict";
@@ -32,6 +32,11 @@ const fail = (msg) => {
 };
 
 (async () => {
+  // 0 ---------- the manual (docs/manual/ → web-app/manual/), so the tests (E73) and the copy see it current
+  step(0, "The manual");
+  const man = spawnSync(process.execPath, [path.join(REPO, "source/tools/manual.js")], { stdio: "inherit" });
+  if (man.status !== 0 && !flag("--no-tests")) fail("the manual has gaps (above): fill them, or build with --no-tests to try something out.");
+
   // 1 ---------- tests
   let tested = "untested (--no-tests)";
   if (!flag("--no-tests")) {
@@ -71,7 +76,7 @@ const fail = (msg) => {
       )
   );
   copy(path.join(APP, "settings.js"), path.join(TMP, "settings.js"));
-  for (const dir of ["css", "js"])
+  for (const dir of ["css", "js", "manual"])
     for (const f of fs.readdirSync(path.join(APP, dir)))
       copy(path.join(APP, dir, f), path.join(TMP, dir, f), dir === "js");
   for (const name of fs.readdirSync(path.join(APP, "features")))
@@ -112,6 +117,8 @@ const fail = (msg) => {
     (f) => /\.(html|js|css)$/.test(f) && fs.readFileSync(f, "utf8").includes("../source/")
   );
   if (outside.length) fail(`still pointing at ../source/: ${outside.map((f) => path.relative(TMP, f)).join(", ")}`);
+  // (the Help panel loads the manual when it's opened, so it isn't among the page's own files)
+  if (!fs.existsSync(path.join(TMP, "manual/manual.js"))) fail("manual/manual.js is missing: run node source/tools/manual.js");
   console.log(`   ${refs.length} files loaded by the page, all present`);
 
   // 4 ---------- open the built copy and let it trace

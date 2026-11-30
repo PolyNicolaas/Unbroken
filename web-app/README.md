@@ -53,6 +53,8 @@ It loads the engine parts from `../source/engine/` (listed in `index.html`) and 
 | `js/main.js` | Start-up. |
 | `js/parts.js` | The parts of a picture (bands, then groups side by side): `unbroken.parts()` and a picture in pieces. |
 | `js/agent.js` | `window.unbroken`: the calls an agent or a script drives the app with (AGENT.md). |
+| `features/help/help.js` | The manual in the app: the **?** button, the pages beside the picture (opening at the page for the tool that's open), search, `?help=page`. Loads `manual/manual.js` when first opened. |
+| `manual/` | The manual, built by `source/tools/manual.js` from `docs/manual/` (don't edit): `manual.js` for the Help panel, `MANUAL.md` for agents. |
 
 The scripts are plain scripts, not ES modules, so the app still works when `index.html` is opened straight from disk
 (browsers block modules there). They share top-level names, so the load order in `index.html` matters: a file may use

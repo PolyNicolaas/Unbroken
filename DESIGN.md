@@ -168,5 +168,8 @@ more than they save.
 - **docs/history/** (AUDIT.md, REVIEW.md): what the audits found and fixed, kept as written; whatever they left open
   moves to ROADMAP.md. CHANGELOG.md says what each version changed.
 - **PLAN.md**: decisions made together, the rules, later and not doing.
+- **docs/manual/**: the manual, for people (the app's **?**) and agents (`web-app/manual/MANUAL.md`). Change the page
+  that explains what changed, in the same commit; test E73 stops the build when something new isn't in it
+  (docs/manual/about.md).
 - **docs/TIDY.md**: the recurring tidy-up (every Monday, a scheduled task): `source/tools/tidy-report.js` looks,
   the mechanical fixes go on a branch, and anything that removes or restructures is proposed first.

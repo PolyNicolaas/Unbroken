@@ -9,14 +9,15 @@ work on one, its folder, its marked parts of the page and its tests are everythi
 
 | Feature | What it is | Scripts | Lines | Parts of the page | Tests |
 |---|---|---|---|---|---|
-| **plotter** | made for a pen plotter: the Plot step, pens, fills, SVG | `plot.js` | 1063 | 6 | E22, A15, A16, A32 |
-| **model** | a 3D model (STL) sliced into layers | `model.js`, `sample-skull.js` | 824 | 9 | E23, E30, E50, A17, A28 |
-| **vase** | Make a vase (needs model) | `vase.js` | 912 | 2 | E57, E59, E62, A59, A62, A66 |
-| **relief** | a picture, text or pattern standing out from a wall (needs vase) | `relief.js` | 634 | 14 | E65, E66, E67, A72, A77 |
-| **morph** | a vase whose shape changes into another up the wall: a letter, a drawing (needs vase) | `morph.js` | 524 | 18 | E68, A79 |
+| **plotter** | made for a pen plotter: the Plot step, pens, fills, SVG | `plot.js` | 1064 | 6 | E22, A15, A16, A32 |
+| **model** | a 3D model (STL) sliced into layers | `model.js`, `sample-skull.js` | 845 | 9 | E23, E30, E50, A17, A28 |
+| **vase** | Make a vase (needs model) | `vase.js` | 913 | 2 | E57, E59, E62, A59, A62, A66, A93 |
+| **relief** | a picture, text or pattern standing out from a wall (needs vase) | `relief.js` | 636 | 14 | E65, E66, E67, A72, A77 |
+| **morph** | a vase whose shape changes into another up the wall: a letter, a drawing (needs vase) | `morph.js` | 1020 | 14 | E68, E70, E71, A85, A87 |
+| **dims** | 2D · 2.5D · 3D in the header in place of "For": what it is decides the tools shown | `dims.js` | 330 | 0 | A83 |
 | **patterns** | the pattern styles (labyrinth, spirograph, wave portrait …) | `pathpad.js`, `patterns.js` | 592 | 4 | E33, A31 |
 | **molecule** | a molecule drawn from its name | `molecule.js`, `moleditor.js` | 939 | 5 | E39, E40, E44, A40, A45, A50 |
-| **pieces** | a text printed as a piece per line | `pieces.js` | 444 | 1 | E31, A29, A70 |
+| **pieces** | a text printed as a piece per line | `pieces.js` | 446 | 1 | E31, A29, A70 |
 | **camera** | a photo of a drawing, straightened | `camera.js` | 512 | 5 | E37, E43, A36, A44 |
 | **cutout** | cut the subject out of a picture | `cutout.js` | 312 | 2 | E38, E43, A39 |
 | **levels** | Grey levels | `levels.js` | 279 | 2 | E34, E36, E41, E45, A32, A42, A43, A46 |
@@ -24,6 +25,8 @@ work on one, its folder, its marked parts of the page and its tests are everythi
 | **testprint** | the test print | `testprint.js` | 169 | 1 | A25, A48 |
 | **matrix** | the test matrix | `matrix.js` | 277 | 1 | E46, A49 |
 | **ties** | ties: more connectors across the gaps between parts, for a large print | `ties.js` | 273 | 1 | E63, A71 |
+| **live** | the Live switch: off, changes wait for ▶ Update | `live.js` | 53 | 2 | A91 |
+| **help** | the manual in the app: the ? button (docs/manual/, built by source/tools/manual.js) | `help.js` | 269 | 1 | E73 |
 
 ## How each one joins the app
 
@@ -44,7 +47,7 @@ a 3D model (STL) sliced into layers
 - examples: skull
 - kinds of art: model
 - moments it answers: ready, buildFile, save, modelRestore, modelEnter, modelFile, modelDraw, modelPlate, modelLayers, modelPrintedMM, modelHeight, artUI
-- moments it announces: modelSized, redraw, preset, modelSave, modelRestoring
+- moments it announces: modelSized, redraw, vaseName, preset, modelSave, modelRestoring
 
 ### vase
 
@@ -59,15 +62,22 @@ Make a vase (needs model) Needs: model.
 
 a picture, text or pattern standing out from a wall (needs vase) Needs: vase, model.
 
-- moments it answers: vaseSending, vaseReshape, artUI, sourceChanged, vaseShown, vaseLabelled, lightDefault
+- moments it answers: artKind, vaseSending, vaseReshape, artUI, sourceChanged, vaseShown, vaseLabelled, lightDefault
 - moments it announces: vaseSending
 
 ### morph
 
 a vase whose shape changes into another up the wall: a letter, a drawing (needs vase) Needs: vase, model.
 
-- steps and chips of the map: mbottom, mtop, mchange
-- moments it answers: artKind, vaseSending, vaseShown, vaseLabelled, ready
+- steps and chips of the map: mbottom, mtop, msize, mchange
+- moments it answers: artKind, vaseName, vaseSending, vaseShown, vaseLabelled, ready
+
+### dims
+
+2D · 2.5D · 3D in the header in place of "For": what it is decides the tools shown
+
+- examples: letters
+- moments it answers: artUI, dimNow
 
 ### patterns
 
@@ -93,6 +103,7 @@ a molecule drawn from its name
 a text printed as a piece per line
 
 - moments it answers: piecesOn, piecesApart, piecePlate, pieceLayers, lineLifts, plateUI, piecePlateText, pieceShown
+- moments it announces: textWalk
 
 ### camera
 
@@ -141,3 +152,15 @@ ties: more connectors across the gaps between parts, for a large print
 - steps and chips of the map: ties
 - controls saved with a design: 6
 - moments it answers: wallLine, layersKey, layersReady, designUI
+
+### live
+
+the Live switch: off, changes wait for ▶ Update
+
+- moments it answers: hold, launch, runNow
+
+### help
+
+the manual in the app: the ? button (docs/manual/, built by source/tools/manual.js)
+
+

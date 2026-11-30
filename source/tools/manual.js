@@ -1,0 +1,234 @@
+#!/usr/bin/env node
+// Unbroken · manual.js
+// Builds the manual (docs/manual/, listed in docs/manual/manual.json) into the two files the app and agents read:
+//   web-app/manual/manual.js   window.UNB_MANUAL: the pages for the Help panel (a script, so it loads from disk too)
+//   web-app/manual/MANUAL.md   the whole manual in one markdown file (for agents, and anyone reading it in one go)
+// Two pages are written here from the code, never by hand: the Reference (the settings unbroken.set() knows, the
+// calls, the examples, the features, the rail tools) and What's new (the newest CHANGELOG.md entries).
+//   node source/tools/manual.js           build the files
+//   node source/tools/manual.js --check   only say whether they're current and complete (exit 1 if not)
+// Test E73 runs check() and fails when the files are stale or something isn't documented (docs/manual/about.md).
+"use strict";
+const fs = require("fs"),
+  path = require("path");
+const ROOT = path.resolve(__dirname, "../.."),
+  OUT = path.join(ROOT, "web-app/manual"),
+  REPO_URL = "https://github.com/PolyNicolaas/Unbroken/blob/main/";
+const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
+const WHATS_NEW = 8; // how many CHANGELOG entries What's new shows
+
+// ---------- what the code says ----------
+const PAGE_IDS = new Set([...read("web-app/index.html").matchAll(/\bid="([\w-]+)"/g)].map((m) => m[1]));
+// the settings unbroken.set() knows, in order: { name, controls, note }
+function agentSettings() {
+  const s = read("web-app/js/agent.js"),
+    a = s.indexOf("const AGENT_SETTINGS"),
+    body = s.slice(a, s.indexOf("\n];", a));
+  const out = [];
+  const starts = [...body.matchAll(/^\s*\[\s*"(\w+)",/gm)];
+  starts.forEach((m, i) => {
+    const chunk = body.slice(m.index, i + 1 < starts.length ? starts[i + 1].index : body.length);
+    // (its controls: every quoted name in it that is an id on the page, so "artForPlot" in a ternary counts too)
+    const controls = [...new Set([...chunk.slice(m[0].length).matchAll(/"(\w+)"/g)].map((c) => c[1]).filter((c) => PAGE_IDS.has(c)))];
+    // (its note: a comment after code on one of its lines; a comment on a line of its own belongs to what follows)
+    const note = (chunk.match(/^(?!\s*\/\/).*?\/\/ ?(.*)$/m) || [])[1] || "";
+    out.push({ name: m[1], controls, note: note.trim() });
+  });
+  return out;
+}
+// the calls on window.unbroken
+function agentCalls() {
+  const s = read("web-app/js/agent.js"),
+    a = s.indexOf("window.unbroken = {"),
+    body = s.slice(a, s.indexOf("\n};", a));
+  return [...body.matchAll(/^  (?:async )?(\w+)(?:\(|:)/gm)].map((m) => m[1]);
+}
+// the examples: addExample(order, "key", "Name", "what", …)
+function examples() {
+  const files = [...walk(path.join(ROOT, "web-app/js")), ...walk(path.join(ROOT, "web-app/features"))].filter((f) => f.endsWith(".js"));
+  const out = [];
+  for (const f of files) {
+    const s = fs.readFileSync(f, "utf8");
+    for (const m of s.matchAll(/addExample\(\s*(\d+),\s*"(\w+)",\s*"([^"]*)",\s*"([^"]*)",/g)) {
+      // (its blank and dim arguments come after the function, which may run over several lines)
+      const rest = s.slice(m.index + m[0].length, m.index + 2000),
+        d = rest.match(/,\s*(?:true|false),\s*"(\w*)"/);
+      out.push({ order: +m[1], key: m[2], name: m[3], what: m[4], dim: d && d[1] === "3d" ? "3D" : "2D · 2.5D" });
+    }
+  }
+  return out.sort((a, b) => a.order - b.order);
+}
+// the features: settings.js features, and any feature(name) the page loads that isn't listed there (on by default)
+function features() {
+  const settings = read("web-app/settings.js"),
+    block = (settings.match(/features: \{([\s\S]*?)\n  \},/) || [, ""])[1];
+  const out = [...block.matchAll(/^\s*(\w+): (true|false),?\s*(?:\/\/ (.*))?$/gm)].map((m) => ({ name: m[1], on: m[2] === "true", what: (m[3] || "").trim() }));
+  for (const m of read("web-app/index.html").matchAll(/feature\("(\w+)", "/g))
+    if (!out.some((f) => f.name === m[1])) out.push({ name: m[1], on: true, what: "(not in settings.js: on)" });
+  return out;
+}
+// the rail's tools: the core's (map.js MAP_CORE) and the features' (addMapNode("id", { … cap: "…" }))
+function tools() {
+  const map = read("web-app/js/map.js"),
+    a = map.indexOf("const MAP_CORE = {"),
+    core = map.slice(a, map.indexOf("\n};", a));
+  const out = new Map();
+  for (const m of core.matchAll(/^  (\w+): \{[\s\S]*?cap: "([^"]*)"/gm)) out.set(m[1], { id: m[1], cap: m[2], from: "core" });
+  const files = walk(path.join(ROOT, "web-app/features")).filter((f) => f.endsWith(".js"));
+  for (const f of files)
+    for (const m of fs.readFileSync(f, "utf8").matchAll(/addMapNode\("(\w+)", \{[\s\S]*?cap: "([^"]*)"/g))
+      if (!out.has(m[1])) out.set(m[1], { id: m[1], cap: m[2], from: path.basename(path.dirname(f)) });
+  return [...out.values()];
+}
+function walk(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(path.join(dir, d.name)) : [path.join(dir, d.name)]));
+}
+// the newest CHANGELOG entries, and the version (the top heading)
+function changelog() {
+  const s = read("CHANGELOG.md"),
+    heads = [...s.matchAll(/^## (v\d+)\b.*$/gm)];
+  const entries = heads.slice(0, WHATS_NEW).map((h, i) => s.slice(h.index, i + 1 < heads.length ? heads[i + 1].index : s.length).trim());
+  return { version: heads.length ? heads[0][1] : "dev", entries };
+}
+
+// ---------- the generated pages ----------
+const cell = (s) => String(s).replace(/\|/g, "\\|");
+function referencePage(pagesByTool) {
+  const S = agentSettings(),
+    C = agentCalls(),
+    E = examples(),
+    F = features(),
+    T = tools();
+  let md = "# Reference\n\nWritten from the code by `source/tools/manual.js` (don't edit by hand): these lists are always what the app has.\n\n";
+  md += "## Settings by name: `unbroken.set()`\n\nApplied in this order, each settled before the next. How each is used: [Driving Unbroken as an agent](agent-calls.md).\n\n| Name | Control | Note |\n|---|---|---|\n";
+  for (const s of S) md += `| \`${s.name}\` | ${s.controls.map((c) => `\`#${c}\``).join(" ") || "–"} | ${cell(s.note)} |\n`;
+  md += "\n## Calls: `window.unbroken`\n\n" + C.map((c) => `\`${c}\``).join(" · ") + "\n\n";
+  md += "## Examples\n\nOpen one from the Examples tool, or with `?example=` and its key.\n\n| Key | Example | What it is | Kind |\n|---|---|---|---|\n";
+  for (const e of E) md += `| \`${e.key}\` | ${e.name} | ${cell(e.what)} | ${e.dim} |\n`;
+  md += "\n## Features\n\nEach can be switched off in `settings.js` (`features`) or tried off with `?off=` and its name.\n\n| Feature | On | What it is |\n|---|---|---|\n";
+  for (const f of F) md += `| \`${f.name}\` | ${f.on ? "yes" : "no"} | ${cell(f.what)} |\n`;
+  md += "\n## Tools on the rail\n\n| Tool | Id | From | Explained in |\n|---|---|---|---|\n";
+  for (const t of T) {
+    const p = pagesByTool[t.id];
+    md += `| **${t.cap}** | \`${t.id}\` | ${t.from} | ${p ? `[${p.title}](${p.id}.md)` : "–"} |\n`;
+  }
+  return md;
+}
+function whatsNewPage() {
+  const { entries } = changelog();
+  return (
+    "# What's new\n\nThe newest versions, from CHANGELOG.md (written by `source/tools/manual.js`).\n\n" +
+    entries.map((e) => e.replace(/^## /, "## ")).join("\n\n") +
+    "\n"
+  );
+}
+
+// ---------- links ----------
+// a link to another page becomes #id (the Help panel and MANUAL.md both resolve it); a link to another file in the
+// repo goes to GitHub; a web link stays. Returns { md, broken: [links] }
+function relink(md, file, pageByFile, pageById) {
+  const broken = [];
+  const out = md.replace(/\]\(([^)\s]+)\)/g, (all, href) => {
+    if (/^(https?:|mailto:|#)/.test(href)) return all;
+    const [p, hash] = href.split("#");
+    // a page by its id ("screen.md" in docs/manual) or by its file anywhere in the repo
+    const full = path.normalize(path.join(path.dirname(file), p)).replace(/\\/g, "/");
+    const id = (pageByFile[full] && pageByFile[full].id) || (pageById[p.replace(/\.md$/, "")] && p.replace(/\.md$/, ""));
+    if (id) return `](#${id})`;
+    if (fs.existsSync(path.join(ROOT, full))) return `](${REPO_URL}${full}${hash ? "#" + hash : ""})`;
+    broken.push(href);
+    return all;
+  });
+  return { md: out, broken };
+}
+
+// ---------- the build ----------
+function build() {
+  const conf = JSON.parse(read("docs/manual/manual.json")),
+    problems = [];
+  const pageByFile = {},
+    pageById = {},
+    pagesByTool = {};
+  for (const p of conf.pages) {
+    if (p.file) pageByFile[p.file] = p;
+    pageById[p.id] = p;
+  }
+  // titles first (the Reference names the page each tool is on)
+  for (const p of conf.pages) {
+    if (p.file) {
+      if (!fs.existsSync(path.join(ROOT, p.file))) problems.push(`manual.json: ${p.file} doesn't exist`);
+      else p.title = p.title || (read(p.file).match(/^# (.+)$/m) || [, p.id])[1];
+    }
+    for (const t of p.tools || []) pagesByTool[t] = p;
+  }
+  const pages = conf.pages.map((p) => {
+    let md = p.generated === "reference" ? referencePage(pagesByTool) : p.generated === "whats-new" ? whatsNewPage() : p.file && fs.existsSync(path.join(ROOT, p.file)) ? read(p.file) : `# ${p.title}\n`;
+    // a page from elsewhere keeps its own first heading; the manual's title for it goes on top
+    if (p.file && p.title && !md.startsWith(`# ${p.title}\n`)) md = md.replace(/^# .+\n/, `# ${p.title}\n`);
+    const r = relink(md, p.file || (p.generated === "whats-new" ? "CHANGELOG.md" : "docs/manual/" + p.id + ".md"), pageByFile, pageById);
+    for (const b of r.broken) problems.push(`${p.file || p.id}: the link (${b}) goes nowhere`);
+    return { id: p.id, title: p.title, tools: p.tools || [], md: r.md.trim() + "\n" };
+  });
+
+  // ---- complete? ----
+  const agentDoc = read("web-app/AGENT.md");
+  for (const s of agentSettings()) if (!agentDoc.includes("`" + s.name + "`")) problems.push(`unbroken.set() knows "${s.name}", but web-app/AGENT.md doesn't say what it is`);
+  for (const c of agentCalls()) if (!agentDoc.includes("`" + c + "(") && !agentDoc.includes("`await " + c + "(")) problems.push(`window.unbroken.${c}() isn't in web-app/AGENT.md`);
+  for (const t of tools()) if (!pagesByTool[t.id]) problems.push(`the rail tool "${t.cap}" (${t.id}) isn't claimed by a page in docs/manual/manual.json`);
+  const claimed = new Set(conf.pages.flatMap((p) => p.features || []));
+  for (const f of features()) if (!claimed.has(f.name)) problems.push(`the feature "${f.name}" isn't claimed by a page in docs/manual/manual.json`);
+  for (const t of Object.keys(pagesByTool)) if (!tools().some((x) => x.id === t)) problems.push(`manual.json names a tool "${t}" the rail doesn't have`);
+
+  const { version } = changelog();
+  const js =
+    "// Built by source/tools/manual.js from docs/manual/ (don't edit): the manual for the Help panel.\n" +
+    "window.UNB_MANUAL = " +
+    JSON.stringify({ version, pages }) +
+    ";\n";
+  let all = `# The Unbroken manual · ${version}\n\nBuilt by \`source/tools/manual.js\` from \`docs/manual/\` (don't edit this file). The same manual is in the app (the **?** button).\n\n## Contents\n\n`;
+  all += pages.map((p) => `- [${p.title}](#${p.id})`).join("\n") + "\n";
+  // each page's headings one level down, under its own anchor
+  for (const p of pages) all += `\n<a id="${p.id}"></a>\n\n` + headingsDown(p.md);
+  return { js, md: all, problems, pages };
+}
+
+// every heading one level down (# → ##), leaving code blocks as they are
+function headingsDown(md) {
+  let fence = false;
+  return md
+    .split("\n")
+    .map((l) => {
+      if (/^```/.test(l)) fence = !fence;
+      return !fence && /^#+ /.test(l) ? "#" + l : l;
+    })
+    .join("\n");
+}
+
+function check() {
+  const b = build(),
+    stale = [];
+  for (const [f, text] of [["manual.js", b.js], ["MANUAL.md", b.md]]) {
+    const p = path.join(OUT, f);
+    if (!fs.existsSync(p) || fs.readFileSync(p, "utf8") !== text) stale.push(`web-app/manual/${f}`);
+  }
+  return { problems: b.problems, stale, pages: b.pages.length };
+}
+
+module.exports = { build, check, agentSettings, agentCalls, examples, features, tools };
+
+if (require.main === module) {
+  if (process.argv.includes("--check")) {
+    const c = check();
+    for (const p of c.problems) console.log("  · " + p);
+    if (c.stale.length) console.log(`  · out of date: ${c.stale.join(", ")} (run node source/tools/manual.js)`);
+    console.log(c.problems.length || c.stale.length ? "The manual needs work." : `The manual is complete and current: ${c.pages} pages.`);
+    process.exit(c.problems.length || c.stale.length ? 1 : 0);
+  }
+  const b = build();
+  fs.mkdirSync(OUT, { recursive: true });
+  fs.writeFileSync(path.join(OUT, "manual.js"), b.js);
+  fs.writeFileSync(path.join(OUT, "MANUAL.md"), b.md);
+  console.log(`Manual built: ${b.pages.length} pages → web-app/manual/manual.js, MANUAL.md`);
+  for (const p of b.problems) console.log("  · " + p);
+  if (b.problems.length) process.exitCode = 1;
+}
