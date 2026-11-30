@@ -332,7 +332,18 @@
   // O, Q and 0 at the top, P and R under the bowl, 9 to the left. 4 and 6 keep their own (the shortest way). The same
   // for the Chocolate lettering, Desert and Grand (by the font's label).
   {
-    const ways = { A: [270], B: [90, 270], D: [180], O: [90], P: [270], Q: [90], R: [270], 0: [90], 8: [90, 270], 9: [180] };
+    const ways = {
+      A: [270],
+      B: [90, 270],
+      D: [180],
+      O: [90],
+      P: [270],
+      Q: [90],
+      R: [270],
+      0: [90],
+      8: [90, 270],
+      9: [180],
+    };
     UNB.MORPH_WAYS = { "Chocolate (choc OS lettering)": ways, Desert: ways, Grand: ways };
   }
   UNB.morphLetter = function (ch, font, opt) {
@@ -345,7 +356,12 @@
       F = Object.assign({}, font, { glyphs: Object.assign({}, font.glyphs, morphGlyphs(font)) });
     const lines = String(ch || "").split("\n"),
       count = lines.join("").length;
-    if (!count || lines.length > 2 || lines.some((l) => !l) || count > (lines.length > 1 ? UNB.MORPH_MAX2 : UNB.MORPH_MAX))
+    if (
+      !count ||
+      lines.length > 2 ||
+      lines.some((l) => !l) ||
+      count > (lines.length > 1 ? UNB.MORPH_MAX2 : UNB.MORPH_MAX)
+    )
       return null;
     if ([...lines.join("")].some((c) => !F.glyphs[c])) return null;
     // (two lines touch: the second's capitals just overlap the first's baseline, so the letters meet)
@@ -441,7 +457,8 @@
       ws = (o.slit || 1.7) * d,
       neck = (o.neck || 1.5) * d,
       rc = (o.round || 1) * d;
-    const g = o.g || (o.gk || 1) * Math.max(Math.min(0.06, cap / 250), (Math.max(lay.width, lay.height) + 6 * d) / 1600),
+    const g =
+        o.g || (o.gk || 1) * Math.max(Math.min(0.06, cap / 250), (Math.max(lay.width, lay.height) + 6 * d) / 1600),
       pad = 3 * d,
       w = Math.ceil((lay.width + 2 * pad) / g),
       h = Math.ceil((lay.height + 2 * pad) / g),
@@ -607,7 +624,8 @@
               k = y * ww + x;
             if (L.lab[i] !== b || !inBand(i)) continue;
             // (lines joined towards their left end, where the reading starts: not through the middle of a word)
-            const sc = E.dist[k] + (band ? 1.5 * Math.max(0, base - Math.floor(i / w)) : 0) + (cross ? 0.35 * (i % w) : 0);
+            const sc =
+              E.dist[k] + (band ? 1.5 * Math.max(0, base - Math.floor(i / w)) : 0) + (cross ? 0.35 * (i % w) : 0);
             if (sc < best) {
               best = sc;
               bi = i;
@@ -977,7 +995,10 @@
   // outline printed, as a morph's letters are, with the font's ways into its counters (UNB.MORPH_WAYS).
   UNB.textOutline = function (lay, opt) {
     const outline = !!(opt && opt.outline);
-    const o = Object.assign(outline ? { whole: true } : { line: 1, round: 0.25, neck: 1.2, slit: 1.4, ribbon: true, whole: true }, opt || {});
+    const o = Object.assign(
+      outline ? { whole: true } : { line: 1, round: 0.25, neck: 1.2, slit: 1.4, ribbon: true, whole: true },
+      opt || {}
+    );
     const L = Object.assign({}, lay, { open: lay.strokes.map(() => !outline) });
     if (o.smooth && !outline) L.strokes = lay.strokes.map(textSmooth);
     if (outline && o.font && o.ways === undefined) {

@@ -188,7 +188,8 @@ async function smokeTest(dir) {
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (m) => {
       // (the browser asking the local server for a favicon it doesn't have isn't the page's error)
-      if (m.type() === "error" && !/\/favicon\.ico$/.test((m.location && m.location().url) || "")) errors.push(m.text());
+      if (m.type() === "error" && !/\/favicon\.ico$/.test((m.location && m.location().url) || ""))
+        errors.push(m.text());
     });
     page.on("response", (r) => {
       if (r.status() === 404) missing.push(r.url());

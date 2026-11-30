@@ -119,7 +119,7 @@ function dimsGo(key, chip) {
   // 3D opens the menu, in 3D too (it's how to start another full shape); a second tap closes it
   if (key === "3d") {
     if (wasFor === "3d") return;
-    if (now !== "3d") dimsPrintW = (OUTPUTS.plot && outputNow() === "plot") ? dimsPrintW : +$("outW").value || dimsPrintW;
+    if (now !== "3d") dimsPrintW = OUTPUTS.plot && outputNow() === "plot" ? dimsPrintW : +$("outW").value || dimsPrintW;
     return dimsMenu(true, chip);
   }
   if (key === now) return;
@@ -128,7 +128,8 @@ function dimsGo(key, chip) {
   const flat = key === "2d" || key === "2.5d";
   if (now === "3d" && flat && wasFor === key) return; // (a second tap closes it)
   if (now === "3d" && flat && !dimsChoosing && st.model && st.model.om && $("drawView")) {
-    const back = { picture: "picture", text: "lettering", pattern: "pattern", molecule: "molecule" }[dimsLast2D] || "picture";
+    const back =
+      { picture: "picture", text: "lettering", pattern: "pattern", molecule: "molecule" }[dimsLast2D] || "picture";
     // (back only when there was a line before 3D: an example or STL opened straight into 3D has none)
     const had = dimsLast2D !== "picture" || !!st.art.picture;
     // (2.5D: the line goes back to the printer: the line traced in layers)
@@ -149,11 +150,29 @@ function dimsGo(key, chip) {
       dimsChoosing = false;
       return;
     }
-    return dimsMenu(true, chip, [
-      { head: key === "2d" ? "2D from this shape" : "2.5D from this shape" },
-      ["Draw this view", "A line drawing of the 3D preview as it's turned now: its outlines and folds as one line", draw, "plot", "plotter", "draw-view"],
-      had && [`Your ${back}`, `Back to the ${back} you had before 3D`, () => ((dimsChoosing = true), dimsGo(key, chip), (dimsChoosing = false)), "plot", { picture: "picture", text: "text", pattern: "pattern", molecule: "molecule" }[dimsLast2D] || "picture", "back"],
-    ].filter(Boolean));
+    return dimsMenu(
+      true,
+      chip,
+      [
+        { head: key === "2d" ? "2D from this shape" : "2.5D from this shape" },
+        [
+          "Draw this view",
+          "A line drawing of the 3D preview as it's turned now: its outlines and folds as one line",
+          draw,
+          "plot",
+          "plotter",
+          "draw-view",
+        ],
+        had && [
+          `Your ${back}`,
+          `Back to the ${back} you had before 3D`,
+          () => ((dimsChoosing = true), dimsGo(key, chip), (dimsChoosing = false)),
+          "plot",
+          { picture: "picture", text: "text", pattern: "pattern", molecule: "molecule" }[dimsLast2D] || "picture",
+          "back",
+        ],
+      ].filter(Boolean)
+    );
   }
   if (now === "3d") {
     artUse(dimsLast2D || "picture"); // (back to the line's source, as it was)
@@ -194,20 +213,61 @@ function dimsMenu(open, chip, own) {
   m.className = "dims-menu";
   m.setAttribute("role", "menu");
   m.dataset.for = own ? (chip && chip.dataset && chip.dataset.dim) || "2d" : "3d";
-  const src = dimsSource() ? { picture: "picture", text: "text", pattern: "pattern", molecule: "molecule" }[st.art.kind] || "drawing" : "";
+  const src = dimsSource()
+    ? { picture: "picture", text: "text", pattern: "pattern", molecule: "molecule" }[st.art.kind] || "drawing"
+    : "";
   // tiles: an icon and a word or two; what each makes is its tooltip (Nicolaas: icons and few words, menus clean)
   const items = [];
   // from what's here: the line (vase, morph) and the source (relief)
   if (src && ($("vaseFromLine") || $("moFromLine") || $("reliefMake"))) items.push({ head: "From this line" });
-  if (src && $("vaseFromLine")) items.push(["Vase", "A vase whose shape from above is this line", () => dimsWithLine(() => $("vaseFromLine").click()), null, "vase", "vase-line"]);
-  if (src && $("moFromLine")) items.push(["Morph", "A morph: this line at the bottom, a letter on top", () => dimsWithLine(() => $("moFromLine").click()), null, "morph", "morph-line"]);
+  if (src && $("vaseFromLine"))
+    items.push([
+      "Vase",
+      "A vase whose shape from above is this line",
+      () => dimsWithLine(() => $("vaseFromLine").click()),
+      null,
+      "vase",
+      "vase-line",
+    ]);
+  if (src && $("moFromLine"))
+    items.push([
+      "Morph",
+      "A morph: this line at the bottom, a letter on top",
+      () => dimsWithLine(() => $("moFromLine").click()),
+      null,
+      "morph",
+      "morph-line",
+    ]);
   if ($("reliefMake") && typeof reliefFromNow === "function" && reliefFromNow())
-    items.push(["Relief", `A relief: this ${src || "picture"}'s greys stand out from an upright wall`, () => $("reliefMake").click(), null, "relief", "relief"]);
+    items.push([
+      "Relief",
+      `A relief: this ${src || "picture"}'s greys stand out from an upright wall`,
+      () => $("reliefMake").click(),
+      null,
+      "relief",
+      "relief",
+    ]);
   items.push({ head: "New" });
-  if ($("mfVase")) items.push(["Vase", "A new vase: a profile, a shape, a texture", () => dimsModel("mfVase"), null, "vase", "vase"]);
+  if ($("mfVase"))
+    items.push(["Vase", "A new vase: a profile, a shape, a texture", () => dimsModel("mfVase"), null, "vase", "vase"]);
   // (one morph: its Bottom and Top are each drawn or lettered, so letter to letter and drawing to drawing are the same)
-  if ($("mfMorph")) items.push(["Morph", "A new morph: draw or letter the bottom and the top; it changes from one into the other as it rises", () => dimsModel("mfMorph"), null, "morph", "morph"]);
-  items.push(["STL file…", "A 3D model from a file, sliced and traced layer by layer", () => (dimsModel("mfStl"), $("anyFile").click()), null, "model", "stl"]);
+  if ($("mfMorph"))
+    items.push([
+      "Morph",
+      "A new morph: draw or letter the bottom and the top; it changes from one into the other as it rises",
+      () => dimsModel("mfMorph"),
+      null,
+      "morph",
+      "morph",
+    ]);
+  items.push([
+    "STL file…",
+    "A 3D model from a file, sliced and traced layer by layer",
+    () => (dimsModel("mfStl"), $("anyFile").click()),
+    null,
+    "model",
+    "stl",
+  ]);
   // (the skull cup is in Examples)
   if (own) items.splice(0, items.length, ...own);
   let row = null;
@@ -297,9 +357,17 @@ on("dimNow", () => dimsNow());
   stl.parentNode.append($("mfStl"), stl);
 })();
 
-
 // the 3D examples: one letter into another (next to the skull cup and the wavy vase)
-addExample(130, "letters", "A into B", "a morph: one letter into another", () => dimsLetters("A", "B"), true, "3d", "M3 20l4-12 4 12 M4.5 16h5 M14 8h4a2 2 0 0 1 0 5h-4z M14 13h4.5a2.5 2.5 0 0 1 0 5H14z");
+addExample(
+  130,
+  "letters",
+  "A into B",
+  "a morph: one letter into another",
+  () => dimsLetters("A", "B"),
+  true,
+  "3d",
+  "M3 20l4-12 4 12 M4.5 16h5 M14 8h4a2 2 0 0 1 0 5h-4z M14 13h4.5a2.5 2.5 0 0 1 0 5H14z"
+);
 
 // What the design is, in words, on the chosen D (its tooltip, and what a screen reader says):
 // "2.5D: a line in layers · printer. Now: a picture, 1 layer: no base · 0.30 mm each"
@@ -312,7 +380,11 @@ function dimsTell() {
     D = DIMS.find((x) => x.key === now),
     b = dimsBar.querySelector(`[data-dim="${now}"]`);
   if (!D || !b) return;
-  const name = st.art.kind === "model" ? (st.model && st.model.name) || "a 3D model" : { picture: "a picture", text: "lettering", pattern: "a pattern", molecule: "a molecule" }[st.art.kind] || "a drawing",
+  const name =
+      st.art.kind === "model"
+        ? (st.model && st.model.name) || "a 3D model"
+        : { picture: "a picture", text: "lettering", pattern: "a pattern", molecule: "a molecule" }[st.art.kind] ||
+          "a drawing",
     layers = now === "2.5d" && $("layerCount") ? $("layerCount").textContent.trim() : "",
     page = now === "2d" && $("pageHint") ? $("pageHint").textContent.trim().split(/[.:]/)[0] : "";
   b.title = `${D.cap}: ${D.sub}. Now: ${name}${layers ? ", " + layers : ""}${page ? ", " + page : ""}`;
@@ -323,7 +395,8 @@ function dimsTell() {
     }
   });
 }
-for (const id of ["layerCount", "pageHint"]) if ($(id)) new MutationObserver(dimsSaySoon).observe($(id), { childList: true, characterData: true, subtree: true });
+for (const id of ["layerCount", "pageHint"])
+  if ($(id)) new MutationObserver(dimsSaySoon).observe($(id), { childList: true, characterData: true, subtree: true });
 // (and fresh whenever it's about to be read)
 dimsBar.addEventListener("pointerenter", dimsTell);
 dimsBar.addEventListener("focusin", dimsTell);

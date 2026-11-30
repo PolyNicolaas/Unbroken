@@ -110,10 +110,23 @@ const MAP_CORE = {
             : "one line";
     },
   },
-  size: { cap: "Size", step: "design", cards: ["h-size"], val: () => sizeText(), off: () => /^(strokes|drawn|none)$/.test(document.body.dataset.line || "") },
+  size: {
+    cap: "Size",
+    step: "design",
+    cards: ["h-size"],
+    val: () => sizeText(),
+    off: () => /^(strokes|drawn|none)$/.test(document.body.dataset.line || ""),
+  },
   // how it's made: the drawing played (the circles drawing the line), and the series behind it
   watch: { cap: "Drawing", step: "design", cards: ["h-watch"], val: () => "" },
-  math: { cap: "Math", step: "design", cards: [], extra: ["#math"], val: () => mapText("mathSummary"), off: () => /^(strokes|drawn|none)$/.test(document.body.dataset.line || "") },
+  math: {
+    cap: "Math",
+    step: "design",
+    cards: [],
+    extra: ["#math"],
+    val: () => mapText("mathSummary"),
+    off: () => /^(strokes|drawn|none)$/.test(document.body.dataset.line || ""),
+  },
   print: {
     cap: "Print",
     icon: "printer",
@@ -139,7 +152,19 @@ const MAP_CORE = {
     cap: "Layers",
     step: "choc",
     rows: [
-      ["Height and time", ["layerTotal", "printHeightMM", "layerTime", "#layerCount", "#layerHint", "#layerFix", "#layerHow", "#cartHint"]],
+      [
+        "Height and time",
+        [
+          "layerTotal",
+          "printHeightMM",
+          "layerTime",
+          "#layerCount",
+          "#layerHint",
+          "#layerFix",
+          "#layerHow",
+          "#cartHint",
+        ],
+      ],
       ["Walls and support", ["cutRow", "wallCount", "support"]],
       ["Base", ["baseLayers", "basePattern", "baseCover", "baseDensity", "baseDirRow", "infillMin"]],
       ["Infill", ["fillDensity", "fillPattern", "fillAngle", "fillTurnF", "fillMin"]],
@@ -325,7 +350,9 @@ function mapPalette() {
     before = O.before || [],
     // (a tool with nothing in it for this design, its off(): not on the rail)
     group = (id) =>
-      [id, ...(S.up[id] || []), ...(S.down[id] || [])].filter((k) => k !== "examples" && k !== "input" && MAP_NODES[k] && !mapNodeOff(k));
+      [id, ...(S.up[id] || []), ...(S.down[id] || [])].filter(
+        (k) => k !== "examples" && k !== "input" && MAP_NODES[k] && !mapNodeOff(k)
+      );
   const design = [["examples", "input"].filter((k) => !mapNodeOff(k))];
   for (const id of S.spine) if (id !== O.step && !before.includes(id)) design.push(group(id));
   // (a picture's Tracing is with the picture; the line's Size with the line; how it's made, a group of its own)
@@ -348,7 +375,11 @@ function mapPalette() {
   const own = before.flatMap(group);
   // a 3D object's layers are its design: they're with its material too (above it, as Math is above it for a line)
   // (in 2.5D, dims.js, a line's layers are its design too: the dimension it's named for)
-  if ((st.art.kind === "model" || document.body.dataset.dim === "2.5d") && MAP_NODES.layers && OUTPUTS[outputNow()] === OUTPUTS.print)
+  if (
+    (st.art.kind === "model" || document.body.dataset.dim === "2.5d") &&
+    MAP_NODES.layers &&
+    OUTPUTS[outputNow()] === OUTPUTS.print
+  )
     own.unshift("layers");
   if (own.length) design.push(own);
   const out = [...group(O.step), ...before.filter((k) => MAP_NODES[k])];
@@ -716,14 +747,20 @@ function mapTray(on) {
     t.setAttribute("aria-label", "Examples");
     // (with 2D · 2.5D · 3D: the lines first, then the full shapes, each under its heading)
     const grouped = document.body.dataset.dims === "1" && EXAMPLES.some((E) => E.dim === "3d"),
-      list = grouped ? [...EXAMPLES.filter((E) => E.dim !== "3d"), ...EXAMPLES.filter((E) => E.dim === "3d")] : EXAMPLES;
+      list = grouped
+        ? [...EXAMPLES.filter((E) => E.dim !== "3d"), ...EXAMPLES.filter((E) => E.dim === "3d")]
+        : EXAMPLES;
     let group = null,
       row = null;
     for (const { key, name, what, dim, icon } of list) {
       const g = dim === "3d" ? "3d" : "line";
       if (grouped && g !== group) {
         group = g;
-        t.append(g === "3d" ? mapTrayHead("3D", "A full shape") : mapTrayHead("2D · 2.5D", "A line: plot it, or print it in layers"));
+        t.append(
+          g === "3d"
+            ? mapTrayHead("3D", "A full shape")
+            : mapTrayHead("2D · 2.5D", "A line: plot it, or print it in layers")
+        );
         row = null;
       }
       if (!row) t.append((row = mapTrayRow()));
@@ -742,7 +779,11 @@ function mapTray(on) {
     t.append(mapTrayHead("Yours"));
     const own = mapTrayRow(),
       file = mapTile("folder", "Open…", "A picture, a photo, an STL model or a saved design"),
-      over = mapTile("restart", "", "A clean start: the design, its picture and every change are cleared (save it first from File)");
+      over = mapTile(
+        "restart",
+        "",
+        "A clean start: the design, its picture and every change are cleared (save it first from File)"
+      );
     file.id = "trayFile";
     over.id = "startOver";
     over.querySelector("b").append(document.createTextNode("Start over")); // (startOverButton swaps this text)
@@ -792,7 +833,12 @@ function inputTray(on) {
 }
 // a tap outside the open menu, or Esc, puts it away (a tap on its own rail button toggles it: mapNodeClick)
 document.addEventListener("pointerdown", (e) => {
-  if (!mapTrayOpen || e.target.closest(".map-pop") || e.target.closest(`#mapNodes .map-node[data-node="${mapTrayOpen}"]`)) return;
+  if (
+    !mapTrayOpen ||
+    e.target.closest(".map-pop") ||
+    e.target.closest(`#mapNodes .map-node[data-node="${mapTrayOpen}"]`)
+  )
+    return;
   mapTrayClose();
 });
 document.addEventListener("keydown", (e) => {

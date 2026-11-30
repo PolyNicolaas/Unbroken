@@ -22,8 +22,8 @@
         q[n++] = i;
       }
     };
-    for (let x = 0; x < w; x++) push(x), push((h - 1) * w + x);
-    for (let y = 0; y < h; y++) push(y * w), push(y * w + w - 1);
+    for (let x = 0; x < w; x++) (push(x), push((h - 1) * w + x));
+    for (let y = 0; y < h; y++) (push(y * w), push(y * w + w - 1));
     for (let k = 0; k < n; k++) {
       const i = q[k],
         x = i % w,
@@ -98,7 +98,16 @@
       fused = 1.2 * sp,
       short = (o.lineMM || 0.84) / 2,
       n = re.length;
-    const none = { re: Float64Array.from(re), im: Float64Array.from(im), ties: [], tapped: [], skipped: [], missed: 0, count: 0, addedMM: 0 };
+    const none = {
+      re: Float64Array.from(re),
+      im: Float64Array.from(im),
+      ties: [],
+      tapped: [],
+      skipped: [],
+      missed: 0,
+      count: 0,
+      addedMM: 0,
+    };
     if (n < 4 || !(k > 0)) return none;
     const open = openOutside(o.ink, w, h);
     // how far each open pixel is from anything that isn't open (px): the trace's own connectors run out in the open
@@ -294,7 +303,7 @@
       if (o_ >= 0) {
         if (!takenShown.has(o_) && (out[o_][0] - mx) ** 2 + (out[o_][1] - my) ** 2 < 9) {
           const T = shape(i, j, d);
-          if (T) takenShown.add(o_), skipped.push({ t: px4(T), why: "taken away" });
+          if (T) (takenShown.add(o_), skipped.push({ t: px4(T), why: "taken away" }));
         }
         continue;
       }
@@ -328,7 +337,7 @@
         const T = shape(i, j, d);
         if (T) best = Object.assign(T, { r });
       }
-      if (best) place(best, true), (best.tapped = true);
+      if (best) (place(best, true), (best.tapped = true));
       else missed++;
     }
     // (one a tap brought back isn't shown as left out too)

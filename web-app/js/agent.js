@@ -54,11 +54,14 @@ const AGENT_SETTINGS = [
   ["widthMM", (v) => (st.text ? scaleText(+v / st.outW) : setSize(+v, true))],
   ["pieces", (v) => agentSet("picPieces", v === true || /piece/i.test(v) ? "pieces" : "one")], // a picture: a file a piece
   ["splitMM", (v) => agentSet("picSplit", v)], // a picture in pieces: split at gaps of (mm)
-  ["heightMM", (v) => {
-    const W = st.bh ? (+v * st.bw) / st.bh : +v;
-    if (st.text) scaleText(W / st.outW);
-    else setSize(W, true);
-  }],
+  [
+    "heightMM",
+    (v) => {
+      const W = st.bh ? (+v * st.bw) / st.bh : +v;
+      if (st.text) scaleText(W / st.outW);
+      else setSize(W, true);
+    },
+  ],
   ["letterHeightMM", (v) => agentSet("capH", v)],
   [
     "fitInside",

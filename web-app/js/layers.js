@@ -495,7 +495,9 @@ function layerReadout() {
   // too short: said in a line, with the one change that fixes it here (the most seconds every layer can take at the
   // slowest speed); bigger, more copies or a filled base are the other ways, said under it
   const vMin = CFG.printer.minPrintSpeed || 5,
-    shortest = Math.min(...all.flatMap((Q) => Q.stack.laps.filter((q) => q.kind !== "wall-finish" && q.length > 0).map((q) => q.length))),
+    shortest = Math.min(
+      ...all.flatMap((Q) => Q.stack.laps.filter((q) => q.kind !== "wall-finish" && q.length > 0).map((q) => q.length))
+    ),
     canTake = Number.isFinite(shortest) ? Math.floor(shortest / vMin) : 0;
   layerFixUI(lf.short && canTake >= 1 && canTake < need ? canTake : 0);
   const timing = lf.short
@@ -551,7 +553,9 @@ function layerReadout() {
         : "";
     if (L.vase) {
       how.textContent =
-        (lf.short ? `To take ${need} s: make it bigger, print more copies at once (Plate) or add a filled base. ` : "") +
+        (lf.short
+          ? `To take ${need} s: make it bigger, print more copies at once (Plate) or add a filled base. `
+          : "") +
         `The vase's path is written lap by lap from its profile, texture and movement (no slicing): the profile is the middle of the bead${S.N ? `; the first ${S.N} layer${S.N === 1 ? " is" : "s are"} filled at ${dens}% for the base` : "; no base, so the bottom is open"}. The layers spiral up with no seam; the top is open.` +
         noSpiral;
       return;
@@ -568,7 +572,8 @@ function layerReadout() {
   }
   const h = $("layerHint");
   h.className = lf.short ? "hint warn" : "hint";
-  h.textContent = timing.trim() + (lf.short ? ` Make it bigger, print more copies at once (Plate) or add a filled base.` : "");
+  h.textContent =
+    timing.trim() + (lf.short ? ` Make it bigger, print more copies at once (Plate) or add a filled base.` : "");
   h.hidden = !timing;
   $("layerHow").hidden = true;
   $("layerCount").title =

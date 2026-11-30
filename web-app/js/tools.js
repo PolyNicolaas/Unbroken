@@ -33,7 +33,10 @@ function updateToolLabels() {
   toolText("selectBtn", st.tool === "select" ? "Cancel" : st.sel ? "Edit" : "Select");
   toolText("eraseBtn", st.erase && st.erase.length ? `Erase (${st.erase.length})` : "Erase");
   toolText("startBtn", st.start ? "Start set" : "Start");
-  toolText("crossBtn", st.zones.cross.length ? `Crossings (${st.zones.cross.filter((z) => !z.erase).length})` : "Crossings");
+  toolText(
+    "crossBtn",
+    st.zones.cross.length ? `Crossings (${st.zones.cross.filter((z) => !z.erase).length})` : "Crossings"
+  );
   toolText("laneBtn", st.zones.lane.length ? `Paths (${st.zones.lane.filter((z) => !z.erase).length})` : "Paths");
   if (st.tool === "cross" || st.tool === "lane") {
     $("zoneSwatch").className = "swatch zone" + (st.tool === "lane" ? " lane" : "");
