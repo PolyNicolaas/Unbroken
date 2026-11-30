@@ -57,7 +57,7 @@ function baseUI() {
   $("wallLayers").min = baseCount() ? 0 : 1;
   infillUI();
 }
-// Height leads: the height typed (heightGoal, mm) stays put while the base layers or the layer height change, and the
+// Height leads: the height typed (heightGoal, mm) stays put while the base layers or the layer thickness change, and the
 // layers above the base follow (whole layers). null: take it from the layers as they are (after a restore or settings).
 // lastHeight: the drawing's height as last shown (never a 3D model's, which is the model's own and lives in st.model)
 let heightGoal = null,
@@ -114,7 +114,7 @@ $("layerH").addEventListener(
   },
   true
 );
-// Height (mm): the chocolate from the plate to its top = layers × layer height (base layers + the layers above them).
+// Height (mm): the chocolate from the plate to its top = layers × layer thickness (base layers + the layers above them).
 // Typing a height sets the layers above the base (whole layers, so the height shown snaps to the nearest reachable).
 // a switch between a model and a drawing changes what Height and time shows (a drawing's Layers count, or none)
 new MutationObserver(() => showHeight()).observe(document.body, { attributes: true, attributeFilter: ["data-src"] });
@@ -287,7 +287,7 @@ async function buildLayers() {
 // One design's layers (D: st, or a piece), its lines turned and moved into its plate footprint by xf. Kept for the
 // last few designs and settings, so moving between tabs or pieces doesn't redo them.
 const designLayersCache = new Map();
-// (h: another layer height than the Print step's, for the Test matrix)
+// (h: another layer thickness than the Print step's, for the Test matrix)
 async function designLayers(D, xf, h) {
   const S = h ? { ...layerSettings(), h } : layerSettings();
   // (ask("layersKey"): a feature that changes the walls' line, ties.js, adds its settings)
@@ -369,7 +369,7 @@ function stackFeeds(stack) {
   return UNB.lapFeeds(stack, feedMMmin(), layerTimeS(), (CFG.printer.minPrintSpeed || 5) * 60);
 }
 // Chocolate per copy and per plate (ml), against one full cartridge: the purge line (from the printer's start lines),
-// then each copy's line (length × line width × layer height). A cartridge can't be swapped mid-print without a new
+// then each copy's line (length × line width × layer thickness). A cartridge can't be swapped mid-print without a new
 // calibration, so the warning says how many copies one cartridge prints.
 function cartridgeUse() {
   const L = st.layers;
@@ -842,8 +842,8 @@ function lightVector(light, az, el) {
   return L.map((v) => v / l);
 }
 // How much light a bead's side takes (0–1): its side faces (nx, ny) along the layer (a unit vector, towards you), and
-// tips down by how far it steps out from the layer below over the layer height h (out mm: an overhang faces down, a
-// step back faces up; at most 3 × the layer height).
+// tips down by how far it steps out from the layer below over the layer thickness h (out mm: an overhang faces down, a
+// step back faces up; at most 3 × the layer thickness).
 function beadShade(nx, ny, out, h, L) {
   const nz = -Math.max(-3, Math.min(3, out / h)),
     nl = Math.hypot(nx, ny, nz);

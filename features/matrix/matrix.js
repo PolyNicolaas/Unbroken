@@ -34,7 +34,7 @@ function mxRunList() {
   const L = mxLevels();
   return UNB.L9.map((r, i) => ({ n: i + 1, lv: r, speed: L.speed[r[0]], flow: L.flow[r[1]], h: L.h[r[2]] }));
 }
-// a copy's first layer: one of its own layer heights up, unless First layer Z is set apart from the layer height
+// a copy's first layer: one of its own layer thicknesses up, unless First layer Z is set apart from the layer thickness
 const mxFollowsZ = () => Math.abs(+$("gZ").value - layerHmm()) < 1e-6;
 const mxZ0 = (h) => (mxFollowsZ() ? h : firstZ());
 
@@ -70,7 +70,7 @@ function mxBestUI(fx = UNB.mainEffects(UNB.L9, mxScores())) {
     names = [
       ["Speed", L.speed, (v) => `${fmt(v, 1)} mm/s`],
       ["Flow", L.flow, (v) => `${fmt(v, 0)}%`],
-      ["Layer height", L.h, (v) => `${fmt(v, 2)} mm`],
+      ["Layer thickness", L.h, (v) => `${fmt(v, 2)} mm`],
     ];
   if (!fx.scored) {
     $("mxBest").textContent = "After printing, score each copy: the best level of each setting shows here.";
@@ -121,7 +121,7 @@ $("mxUse").addEventListener("click", () => {
 
 // ---------- the print ----------
 // The nine copies on the plate, 3 × 3 from the front left, each with its comb in front, as paths for UNB.exportGcode:
-// each copy's own feed (mm/min), flow (its e, against the export's E per mm) and layer height (sliced at it). Returns
+// each copy's own feed (mm/min), flow (its e, against the export's E per mm) and layer thickness (sliced at it). Returns
 // { paths, runs, w, h, seconds, ml } or throws with what's in the way.
 async function mxPlan() {
   if (answer("piecesOn")) throw new Error("this text prints a piece per line: set Lines of text to One piece first");
@@ -146,7 +146,7 @@ async function mxPlan() {
     fNow = flowPct(),
     minFeed = (CFG.printer.minPrintSpeed || 5) * 60,
     slow = $("mxSlow").checked ? layerTimeS() : 0;
-  // each layer height sliced once
+  // each layer thickness sliced once
   const stacks = new Map();
   for (const h of new Set(L.h)) {
     // model.js, layers.js
@@ -164,7 +164,7 @@ async function mxPlan() {
       y0 = oy + Math.floor(i / 3) * ch,
       pos = { x: x0, y: y0 + MX_COMB.room },
       dz = mxZ0(r.h) - g.z, // (the export adds the Print step's first-layer Z to every path)
-      eK = (r.h / hNow) * (r.flow / fNow), // the export's E per mm is for the Print step's layer height and flow
+      eK = (r.h / hNow) * (r.flow / fNow), // the export's E per mm is for the Print step's layer thickness and flow
       feed = r.speed * 60;
     const c = UNB.testComb(x0, y0, r.n, MX_COMB.tooth, MX_COMB.pitch),
       F = UNB.lapFeeds(S, feed, slow, Math.min(feed, minFeed));
@@ -195,7 +195,7 @@ async function mxInfoUI() {
   const my = ++mxTok,
     L = mxLevels();
   $("mxVal").textContent = mxLevelsOK(L) ? "9 copies" : "";
-  // (only while the card is open on the Print step: slicing three layer heights isn't free)
+  // (only while the card is open on the Print step: slicing three layer thicknesses isn't free)
   const card = $("h-matrix").closest("section");
   if (!layersWanted() || !card.offsetParent) return;
   try {
@@ -257,7 +257,7 @@ for (const k of ["S", "F", "H"])
 $("mxSlow").addEventListener("change", mxSoon);
 // (its size, time and chocolate are worked out when the card comes into view: its step opened on the map)
 new ResizeObserver(() => mxSoon()).observe($("h-matrix").closest("section"));
-onPrintSettings(mxSoon); // the printer, chocolate, needle, layer height
+onPrintSettings(mxSoon); // the printer, chocolate, needle, layer thickness
 for (const id of ["gFeed", "gFlow", "gZ", "copyGap"]) $(id).addEventListener("input", mxSoon);
 // (a design opened or undone: its levels and scores, or round the settings when it has none)
 function mxUI() {

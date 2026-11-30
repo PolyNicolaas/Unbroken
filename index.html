@@ -6,15 +6,15 @@
 <title>Unbroken · one continuous line</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,750&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/theme.css?v=v203">
-<link rel="stylesheet" href="css/app.css?v=v203">
+<link rel="stylesheet" href="css/theme.css?v=v204">
+<link rel="stylesheet" href="css/app.css?v=v204">
 <style>[hidden]{display:none!important} body{margin:0}</style>
 </head>
 <body data-state="loading" data-view="art" data-stage="line" data-art="picture" data-copies="one">
 
 <header class="top">
   <h1>Unbroken</h1>
-  <p>One continuous line. <span class="version" id="appVersion" title="Version (CHANGELOG.md)">v203</span></p>
+  <p>One continuous line. <span class="version" id="appVersion" title="Version (CHANGELOG.md)">v204</span></p>
   <label class="design-name" title="The print's name: every file you save or export is named after it (G-code, the saved design, SVG, DXF). Empty: named after the text, pattern or picture, shown here in grey."><span>Name</span><input type="text" id="designName" maxlength="60" spellcheck="false" autocomplete="off" placeholder="Name this print"></label>
 </header>
 
@@ -327,7 +327,7 @@
     <section class="card choc-only" aria-labelledby="h-layers">
       <h2 id="h-layers">Layers <span id="layerInfo"></span></h2>
       <div class="two">
-        <label class="stl-only field" id="layerTotalF" title="How many layers the print has, base layers included: add layers to make it taller. The height follows (layers × layer height)."><span>Layers</span><input type="number" id="layerTotal" min="1" max="500" step="1" value="1"></label>
+        <label class="stl-only field" id="layerTotalF" title="How many layers the print has, base layers included: add layers to make it taller. The height follows (layers × layer thickness)."><span>Layers</span><input type="number" id="layerTotal" min="1" max="500" step="1" value="1"></label>
         <label class="stl-only field" title="How tall the print is, from the plate to the top. The layers follow: the base layers, then as many layers above them as reach this height (whole layers)."><span>Height (mm)</span><input type="number" id="printHeightMM" min="0.05" max="500" step="0.05" value="0.3"></label>
         <label class="field" title="Chocolate needs time to set before the next layer lands on it. Layers that would print faster are slowed down (not below the printer's slowest speed)."><span>Seconds per layer (at least)</span><input type="number" id="layerTime" min="0" max="300" step="1" value="20"></label>
       </div>
@@ -423,11 +423,11 @@
     <section class="card choc-only" aria-labelledby="h-machine">
       <h2 id="h-machine">Machine <span class="hval" id="tuneVal">as the profiles</span></h2>
       <div class="tune tune-list">
-        <label class="field" title="One layer of chocolate. Starts at the chocolate's own (settings.js), else the printer's."><span>Layer height (mm)</span><input type="number" id="layerH" min="0.05" max="3" step="0.05" value="0.3"><small class="from" id="fromLayerH"></small></label>
-        <label class="field" title="Height of the first layer above the plate. Follows the layer height unless you change it."><span>First layer Z (mm)</span><input type="number" id="gZ" min="0.05" max="50" value="0.3" step="any"><small class="from" id="fromZ"></small></label>
+        <label class="field" title="One layer of chocolate. Starts at the chocolate's own (settings.js), else the printer's."><span>Layer thickness (mm)</span><input type="number" id="layerH" min="0.05" max="3" step="0.05" value="0.3"><small class="from" id="fromLayerH"></small></label>
+        <label class="field" title="Height of the first layer above the plate. Follows the layer thickness unless you change it."><span>First layer Z (mm)</span><input type="number" id="gZ" min="0.05" max="50" value="0.3" step="any"><small class="from" id="fromZ"></small></label>
         <label class="field" title="Printing speed along the line, in mm per second. Starts at the chocolate's (settings.js)."><span>Speed (mm/s)</span><input type="number" id="gFeed" min="0.5" max="1000" value="20" step="any"><small class="from" id="fromFeed"></small></label>
-        <label class="field" title="More or less chocolate than the needle and layer height work out: 110% pushes 10% more (a thin or broken line), 90% less (lines that run together). Starts at the chocolate's (settings.js flow), else 100%. The Test print's Flow strips find it."><span>Flow (%)</span><input type="number" id="gFlow" min="50" max="200" value="100" step="1"><small class="from" id="fromFlow"></small></label>
-        <label class="field" title="Plunger per mm of line: line width × layer height ÷ the cartridge's cross-section (settings.js), × the Flow. A wider needle pushes faster."><span>E per mm</span><input type="number" id="gE" value="" step="any" readonly tabindex="-1"><small class="from" id="fromE"></small></label>
+        <label class="field" title="More or less chocolate than the needle and layer thickness work out: 110% pushes 10% more (a thin or broken line), 90% less (lines that run together). Starts at the chocolate's (settings.js flow), else 100%. The Test print's Flow strips find it."><span>Flow (%)</span><input type="number" id="gFlow" min="50" max="200" value="100" step="1"><small class="from" id="fromFlow"></small></label>
+        <label class="field" title="Plunger per mm of line: line width × layer thickness ÷ the cartridge's cross-section (settings.js), × the Flow. A wider needle pushes faster."><span>E per mm</span><input type="number" id="gE" value="" step="any" readonly tabindex="-1"><small class="from" id="fromE"></small></label>
         <label class="field" title="How far a layer may reach past the one below it before Support (Layers card, 3D models) holds it up. Empty: a third of the line width"><span>Overhang per layer (mm)</span><input type="number" id="gOver" min="0.05" max="2" step="0.01" placeholder="auto"><small class="from" id="fromOver"></small></label>
         <label class="field" title="How far the needle rises to travel between copies. Starts at the printer's."><span>Lift (mm)</span><input type="number" id="gLift" min="0.5" max="100" value="5" step="any"><small class="from" id="fromLift"></small></label>
         <label class="field" title="Where a single copy sits on the plate (Center on plate, or drag it in the Plate view)"><span>Position X (mm)</span><input type="number" id="gOx" value="10" step="any"><small class="from" id="fromOx"></small></label>
@@ -439,7 +439,7 @@
       <h2 id="h-test">Test print <span class="hval" id="testVal"></span></h2>
       <div class="two">
         <label class="field" title="The setting that changes from strip to strip; everything else is as set above"><span>Vary</span><select id="testVary">
-          <option value="layerH" selected>Layer height (mm)</option><option value="speed">Speed (mm/s)</option><option value="gap">Gap between lines (mm)</option><option value="flow">Flow (%)</option><option value="firstZ">First layer Z (mm)</option></select></label>
+          <option value="layerH" selected>Layer thickness (mm)</option><option value="speed">Speed (mm/s)</option><option value="gap">Gap between lines (mm)</option><option value="flow">Flow (%)</option><option value="firstZ">First layer Z (mm)</option></select></label>
         <label class="field"><span>Strips</span><input type="number" id="testN" min="2" max="10" step="1" value="5"></label>
       </div>
       <div class="three">
@@ -455,16 +455,16 @@
     </section>
     <section data-feature="matrix" class="card choc-only" aria-labelledby="h-matrix">
       <h2 id="h-matrix">Test matrix <span class="hval" id="mxVal"></span></h2>
-      <p class="hint">Nine copies of this design on one plate, each printed with its own speed, flow and layer height: a Taguchi L9, three levels of each setting in nine prints. Score the copies and the best level of each setting is worked out.</p>
+      <p class="hint">Nine copies of this design on one plate, each printed with its own speed, flow and layer thickness: a Taguchi L9, three levels of each setting in nine prints. Score the copies and the best level of each setting is worked out.</p>
       <table class="mx-levels">
         <thead><tr><th></th><th>Low</th><th>Mid</th><th>High</th></tr></thead>
         <tbody>
           <tr><th scope="row">Speed (mm/s)</th><td><input type="number" id="mxS1" data-stepper="off" min="0.5" max="200" step="any" aria-label="Speed, low (mm/s)"></td><td><input type="number" id="mxS2" data-stepper="off" min="0.5" max="200" step="any" aria-label="Speed, mid (mm/s)"></td><td><input type="number" id="mxS3" data-stepper="off" min="0.5" max="200" step="any" aria-label="Speed, high (mm/s)"></td></tr>
           <tr><th scope="row">Flow (%)</th><td><input type="number" id="mxF1" data-stepper="off" min="50" max="200" step="1" aria-label="Flow, low (%)"></td><td><input type="number" id="mxF2" data-stepper="off" min="50" max="200" step="1" aria-label="Flow, mid (%)"></td><td><input type="number" id="mxF3" data-stepper="off" min="50" max="200" step="1" aria-label="Flow, high (%)"></td></tr>
-          <tr><th scope="row">Layer height (mm)</th><td><input type="number" id="mxH1" data-stepper="off" min="0.05" max="3" step="0.05" aria-label="Layer height, low (mm)"></td><td><input type="number" id="mxH2" data-stepper="off" min="0.05" max="3" step="0.05" aria-label="Layer height, mid (mm)"></td><td><input type="number" id="mxH3" data-stepper="off" min="0.05" max="3" step="0.05" aria-label="Layer height, high (mm)"></td></tr>
+          <tr><th scope="row">Layer thickness (mm)</th><td><input type="number" id="mxH1" data-stepper="off" min="0.05" max="3" step="0.05" aria-label="Layer thickness, low (mm)"></td><td><input type="number" id="mxH2" data-stepper="off" min="0.05" max="3" step="0.05" aria-label="Layer thickness, mid (mm)"></td><td><input type="number" id="mxH3" data-stepper="off" min="0.05" max="3" step="0.05" aria-label="Layer thickness, high (mm)"></td></tr>
         </tbody>
       </table>
-      <div class="inline"><button class="btn mini" type="button" id="mxAround" title="Low, mid and high round the Machine settings: speed ±25%, flow ±10%, layer height ±0.05 mm">Round the settings</button>
+      <div class="inline"><button class="btn mini" type="button" id="mxAround" title="Low, mid and high round the Machine settings: speed ±25%, flow ±10%, layer thickness ±0.05 mm">Round the settings</button>
         <label class="check" title="Off: every copy prints at its own speed, so the speed is what's tested (a small layer then comes round in a few seconds). On: small layers are slowed to the Seconds per layer, as a normal print is, which can leave the speeds all the same."><input type="checkbox" id="mxSlow"> Slow small layers to the seconds per layer</label></div>
       <p class="hint" id="mxInfo"></p>
       <div class="inline"><button class="btn" type="button" id="mxBtn">Export matrix G-code</button></div>
@@ -473,7 +473,7 @@
       <input type="hidden" id="mxScores" value="[]">
       <p class="hint" id="mxBest"></p>
       <div class="inline"><button class="btn mini" type="button" id="mxUse" disabled>Use the best levels</button></div>
-      <p class="hint help">The copies are numbered by the comb printed in front of each (1 to 9 teeth), and print one after another, 1 first, in rows from the front left. Every level of a setting meets every level of the other two once, so the average score of the three copies at a level shows that setting's own effect. Score each copy from 1 (failed) to 5 (perfect) for what matters to you: a whole, even line, a first layer that stuck, sharp facets. A copy's first layer starts one of its own layer heights up, unless First layer Z is set apart from the layer height.</p>
+      <p class="hint help">The copies are numbered by the comb printed in front of each (1 to 9 teeth), and print one after another, 1 first, in rows from the front left. Every level of a setting meets every level of the other two once, so the average score of the three copies at a level shows that setting's own effect. Score each copy from 1 (failed) to 5 (perfect) for what matters to you: a whole, even line, a first layer that stuck, sharp facets. A copy's first layer starts one of its own layer thicknesses up, unless First layer Z is set apart from the layer thickness.</p>
     </section>
     <section class="card choc-only" aria-labelledby="h-profile">
       <h2 id="h-profile">Printer profile <span class="hval">edit in settings.js</span></h2>
@@ -556,11 +556,11 @@
           <label class="field"><span>Letter spacing</span>
             <select id="txtSpacing"><option value="auto" selected>Font default</option><option value="even">Even gaps</option><option value="font">Font's own (joined)</option></select>
           </label>
-          <label class="field"><span>Letter gap (mm)</span><input type="number" id="letterGap" min="0" step="0.1" placeholder="auto" title="Used with even gaps; joined scripts keep the font's own spacing. Empty = 15% of the letter height"></label>
+          <label class="field"><span>Letter gap (mm)</span><input type="number" id="letterGap" min="0" step="0.1" placeholder="auto" title="Used with even gaps; joined scripts keep the font's own spacing. Empty = 15% of the letter size"></label>
         </div>
         <div class="two">
-          <label class="field"><span>Word gap (mm)</span><input type="number" id="wordGap" min="0" step="0.5" placeholder="auto" title="Empty = half the letter height"></label>
-          <label class="field"><span>Line spacing (× height)</span><input type="number" id="lineGap" min="1" step="0.1" value="1.7"></label>
+          <label class="field"><span>Word gap (mm)</span><input type="number" id="wordGap" min="0" step="0.5" placeholder="auto" title="Empty = half the letter size"></label>
+          <label class="field"><span>Line spacing (× letter size)</span><input type="number" id="lineGap" min="1" step="0.1" value="1.7"></label>
         </div>
 
         <div class="seg small" role="radiogroup" aria-label="Alignment">
@@ -572,7 +572,7 @@
           <span class="pgroup-h">Lettering for a printer</span>
           <label class="check" title="The letters of a word are linked along the baseline, like joined handwriting, instead of by the tracer's short hops wherever they fall"><input type="checkbox" id="txtJoin" checked> <span>Join letters along the baseline</span></label>
           <label class="check" title="A stroke end that stops within a stroke's width of another part of its letter would run into it in chocolate anyway: draw it on to meet it, one turn less"><input type="checkbox" id="txtSnap" checked> <span>Close near-misses</span></label>
-          <label class="check" title="The smallest letter height from the letters you typed: the size where none of their holes fills in and no dot runs into its stem. Off: a fixed number of stroke widths per font (settings.js)"><input type="checkbox" id="txtMeasured" checked> <span>Measure the smallest height</span></label>
+          <label class="check" title="The smallest letter size from the letters you typed: the size where none of their holes fills in and no dot runs into its stem. Off: a fixed number of stroke widths per font (settings.js)"><input type="checkbox" id="txtMeasured" checked> <span>Measure the smallest height</span></label>
           <label class="check" title="An i's or j's dot is a piece of its own: the line needs a connector up to it and back, and it's the first thing to run into its stem when letters are small. Dots that make a letter (ü, ё, ї) stay"><input type="checkbox" id="txtNoDots" checked> <span>Leave out i and j dots</span></label>
           <p class="hint" id="letteringHint"></p>
         </div>
@@ -693,7 +693,7 @@
           <div data-part="vtexture" class="row vt-ribs"><div class="lab"><label for="vtCount" id="vtCountLab">Ribs round</label><span class="val" id="vtCountVal"></span></div><input type="range" id="vtCount" min="2" max="60" step="1" value="12"></div>
           <div data-part="vtexture" class="row vt-twist"><div class="lab"><label for="vtTwist" id="vtTwistLab">Twist, bottom to rim</label><span class="val" id="vtTwistVal"></span></div><input type="range" id="vtTwist" min="-360" max="360" step="5" value="0"></div>
           <div data-part="vtexture" class="row vt-rings"><div class="lab"><label for="vtSpacing" id="vtSpacingLab">Rings apart</label><span class="val" id="vtSpacingVal"></span></div><input type="range" id="vtSpacing" min="1" max="20" step="0.5" value="4"></div>
-          <div data-feature="relief" data-part="vtexture" class="row vt-relief" title="How the source's greys become height: Smooth turns them into a slope (photos), Steps into a few flat levels (shaded art, patterns), Shapes makes each dark shape one height with a rounded edge (logos, lettering)"><div class="lab"><span class="name">Height from the source</span><span class="val" id="rlStyleVal"></span></div>
+          <div data-feature="relief" data-part="vtexture" class="row vt-relief" title="How the source's greys become height: Smooth turns them into a slope (photos), Steps into a few flat levels (shaded art, patterns), Shapes makes each dark shape one height with a rounded edge (logos, lettering)"><div class="lab"><span class="name">Raised from</span><span class="val" id="rlStyleVal"></span></div>
             <div class="seg small" role="radiogroup" aria-label="How the greys become height">
               <input type="radio" name="rlStyle" id="rlSmooth" value="smooth" checked><label for="rlSmooth">Smooth</label>
               <input type="radio" name="rlStyle" id="rlSteps" value="steps"><label for="rlSteps">Steps</label>
@@ -966,7 +966,7 @@
     <section class="card design-only" aria-labelledby="h-size">
       <h2 id="h-size">Size</h2>
       <div class="row" id="sizeRow">
-        <div class="lab"><label for="sizeSlider" title="Drag to scale the print, type a width or height, or fit it inside a box. It cannot go below the smallest size that keeps every line the spacing apart; bigger prints keep finer detail from the image. The aspect ratio stays locked.">Width</label><span class="val" id="sizeInfo" title="Width and Height are the print as it comes out: the chocolate's outside edge, square to the plate (the dashed box on the preview, and the Plate card). The line centre is the size of the line itself, without its width; tilted is the smallest box round the print at any angle; ×N is how far above the smallest size."></span></div>
+        <div class="lab"><label for="sizeSlider" title="Drag to scale the print, type a width or depth (a height on a plotter's page), or fit it inside a box. It cannot go below the smallest size that keeps every line the spacing apart; bigger prints keep finer detail from the image. The aspect ratio stays locked.">Width</label><span class="val" id="sizeInfo" title="Width and Height are the print as it comes out: the chocolate's outside edge, square to the plate (the dashed box on the preview, and the Plate card). The line centre is the size of the line itself, without its width; tilted is the smallest box round the print at any angle; ×N is how far above the smallest size."></span></div>
         <div class="size-track">
           <input type="range" id="sizeSlider" min="0" max="1000" value="500" aria-describedby="sizeHint">
           <div class="size-marks" id="sizeMarks" aria-hidden="true"></div>
@@ -974,10 +974,10 @@
       </div>
       <div class="two" id="sizeBoxes">
         <label class="field"><span>Width (mm)</span><input type="number" id="outW" min="1" step="any" value="100"></label>
-        <label class="field"><span>Height (mm)</span><input type="number" id="outH" min="1" step="any"></label>
+        <label class="field"><span id="outHLab" title="Front to back on the plate (Height: up how tall it stands, in Layers)">Depth (mm)</span><input type="number" id="outH" min="1" step="any"></label>
       </div>
       <div class="text-only two" id="capRow">
-        <label class="field" title="Linked to the size: changing one changes the other"><span>Letter height (mm)</span><input type="number" id="capH" min="1" step="0.5" value="15"></label>
+        <label class="field" title="Linked to the size: changing one changes the other"><span>Letter size (mm)</span><input type="number" id="capH" min="1" step="0.5" value="15"></label>
       </div>
       <p class="hint text-only" id="capHint"></p>
       <div class="row" id="fitBoxRow">
@@ -985,7 +985,7 @@
         <div class="inline"><input type="number" id="fitW" min="1" step="any" placeholder="W" aria-label="Box width (mm)"><span>×</span><input type="number" id="fitH" min="1" step="any" placeholder="H" aria-label="Box height (mm)"><span>mm</span><button class="btn" type="button" id="fitBtn">Fit</button><button class="btn" type="button" id="fitPage" title="Made for plotting: fill the Plot step's page inside its margins" hidden>Fit the page</button></div>
       </div>
       <p class="hint warn" id="driftHint" hidden></p>
-      <p class="hint" id="sizeHint">Drag to scale the print, type a width or height, or fit it inside a box. It can't go below the smallest size that keeps every line the spacing apart; bigger prints keep finer detail from the image. Aspect ratio stays locked.</p>
+      <p class="hint" id="sizeHint">Drag to scale the print, type a width or depth (a height on a plotter's page), or fit it inside a box. It can't go below the smallest size that keeps every line the spacing apart; bigger prints keep finer detail from the image. Aspect ratio stays locked.</p>
     </section>
 
     <section class="card design-only" aria-labelledby="h-fit">
@@ -1094,76 +1094,76 @@
 </div>
 
 <!-- the engine, part by part (source/engine/core.js lists them and what each holds; test E25 checks this list) -->
-<script src="00-util.js?v=v203"></script>
-<script src="01-image.js?v=v203"></script>
-<script src="02-lines.js?v=v203"></script>
-<script src="03-text.js?v=v203"></script>
-<script src="04-walk.js?v=v203"></script>
-<script src="05-fill.js?v=v203"></script>
-<script src="06-fourier.js?v=v203"></script>
-<script src="07-measure.js?v=v203"></script>
-<script src="08-shape.js?v=v203"></script>
-<script src="09-plate.js?v=v203"></script>
-<script src="10-export.js?v=v203"></script>
-<script src="11-stages.js?v=v203"></script>
-<script src="12-models.js?v=v203"></script>
-<script src="13-patterns.js?v=v203"></script>
-<script src="14-photo.js?v=v203"></script>
-<script src="15-cutout.js?v=v203"></script>
-<script src="16-molecule.js?v=v203"></script>
-<script src="17-vase.js?v=v203"></script>
-<script src="18-ties.js?v=v203"></script>
-<script src="19-relief.js?v=v203"></script>
-<script src="20-morph.js?v=v203"></script>
-<script src="core.js?v=v203"></script>
-<script src="fonts.js?v=v203"></script>
-<script src="morph-fonts.js?v=v203"></script>
-<script src="settings.js?v=v203"></script>
-<script src="js/state.js?v=v203"></script>
-<script src="js/ui.js?v=v203"></script>
-<script src="js/config.js?v=v203"></script>
-<script src="js/engine-bridge.js?v=v203"></script>
-<script src="js/source.js?v=v203"></script>
-<script src="js/pipeline.js?v=v203"></script>
-<script src="js/preview.js?v=v203"></script>
-<script src="js/tools.js?v=v203"></script>
-<script src="js/art.js?v=v203"></script>
-<script>feature("patterns", "features/patterns/patterns.js?v=v203");</script>
-<script src="js/readouts.js?v=v203"></script>
-<script src="js/controls.js?v=v203"></script>
-<script>feature("levels", "features/levels/levels.js?v=v203");</script>
-<script>feature("cutout", "features/cutout/cutout.js?v=v203");</script>
-<script src="js/export.js?v=v203"></script>
-<script>feature("optimize", "features/optimize/optimize.js?v=v203");</script>
-<script>feature("pieces", "features/pieces/pieces.js?v=v203");</script>
-<script>feature("textline", "features/textline/textline.js?v=v203");</script>
-<script>feature("live", "features/live/live.js?v=v203");</script>
-<script>feature("ties", "features/ties/ties.js?v=v203");</script>
-<script src="js/views.js?v=v203"></script>
-<script src="js/zoom.js?v=v203"></script>
-<script src="js/layers.js?v=v203"></script>
-<script>feature("testprint", "features/testprint/testprint.js?v=v203");</script>
-<script>feature("matrix", "features/matrix/matrix.js?v=v203");</script>
-<script>feature("plotter", "features/plotter/plot.js?v=v203");</script>
-<script src="js/workflow.js?v=v203"></script>
-<script>feature("molecule", "features/molecule/molecule.js?v=v203");</script>
-<script>feature("molecule", "features/molecule/moleditor.js?v=v203");</script>
-<script>feature("patterns", "features/patterns/pathpad.js?v=v203");</script>
-<script>feature("camera", "features/camera/camera.js?v=v203");</script>
-<script src="js/steppers.js?v=v203"></script>
-<script src="js/scroll.js?v=v203"></script>
-<script>feature("model", "features/model/sample-skull.js?v=v203");</script>
-<script>feature("model", "features/model/model.js?v=v203");</script>
-<script>feature("vase", "features/vase/vase.js?v=v203");</script>
-<script>feature("relief", "features/relief/relief.js?v=v203");</script>
-<script>feature("morph", "features/morph/morph.js?v=v203");</script>
-<script src="js/history.js?v=v203"></script>
-<script src="js/map.js?v=v203"></script>
-<script>feature("dims", "features/dims/dims.js?v=v203");</script>
-<script src="js/showall.js?v=v203"></script>
-<script src="js/main.js?v=v203"></script>
-<script src="js/parts.js?v=v203"></script>
-<script src="js/agent.js?v=v203"></script>
+<script src="00-util.js?v=v204"></script>
+<script src="01-image.js?v=v204"></script>
+<script src="02-lines.js?v=v204"></script>
+<script src="03-text.js?v=v204"></script>
+<script src="04-walk.js?v=v204"></script>
+<script src="05-fill.js?v=v204"></script>
+<script src="06-fourier.js?v=v204"></script>
+<script src="07-measure.js?v=v204"></script>
+<script src="08-shape.js?v=v204"></script>
+<script src="09-plate.js?v=v204"></script>
+<script src="10-export.js?v=v204"></script>
+<script src="11-stages.js?v=v204"></script>
+<script src="12-models.js?v=v204"></script>
+<script src="13-patterns.js?v=v204"></script>
+<script src="14-photo.js?v=v204"></script>
+<script src="15-cutout.js?v=v204"></script>
+<script src="16-molecule.js?v=v204"></script>
+<script src="17-vase.js?v=v204"></script>
+<script src="18-ties.js?v=v204"></script>
+<script src="19-relief.js?v=v204"></script>
+<script src="20-morph.js?v=v204"></script>
+<script src="core.js?v=v204"></script>
+<script src="fonts.js?v=v204"></script>
+<script src="morph-fonts.js?v=v204"></script>
+<script src="settings.js?v=v204"></script>
+<script src="js/state.js?v=v204"></script>
+<script src="js/ui.js?v=v204"></script>
+<script src="js/config.js?v=v204"></script>
+<script src="js/engine-bridge.js?v=v204"></script>
+<script src="js/source.js?v=v204"></script>
+<script src="js/pipeline.js?v=v204"></script>
+<script src="js/preview.js?v=v204"></script>
+<script src="js/tools.js?v=v204"></script>
+<script src="js/art.js?v=v204"></script>
+<script>feature("patterns", "features/patterns/patterns.js?v=v204");</script>
+<script src="js/readouts.js?v=v204"></script>
+<script src="js/controls.js?v=v204"></script>
+<script>feature("levels", "features/levels/levels.js?v=v204");</script>
+<script>feature("cutout", "features/cutout/cutout.js?v=v204");</script>
+<script src="js/export.js?v=v204"></script>
+<script>feature("optimize", "features/optimize/optimize.js?v=v204");</script>
+<script>feature("pieces", "features/pieces/pieces.js?v=v204");</script>
+<script>feature("textline", "features/textline/textline.js?v=v204");</script>
+<script>feature("live", "features/live/live.js?v=v204");</script>
+<script>feature("ties", "features/ties/ties.js?v=v204");</script>
+<script src="js/views.js?v=v204"></script>
+<script src="js/zoom.js?v=v204"></script>
+<script src="js/layers.js?v=v204"></script>
+<script>feature("testprint", "features/testprint/testprint.js?v=v204");</script>
+<script>feature("matrix", "features/matrix/matrix.js?v=v204");</script>
+<script>feature("plotter", "features/plotter/plot.js?v=v204");</script>
+<script src="js/workflow.js?v=v204"></script>
+<script>feature("molecule", "features/molecule/molecule.js?v=v204");</script>
+<script>feature("molecule", "features/molecule/moleditor.js?v=v204");</script>
+<script>feature("patterns", "features/patterns/pathpad.js?v=v204");</script>
+<script>feature("camera", "features/camera/camera.js?v=v204");</script>
+<script src="js/steppers.js?v=v204"></script>
+<script src="js/scroll.js?v=v204"></script>
+<script>feature("model", "features/model/sample-skull.js?v=v204");</script>
+<script>feature("model", "features/model/model.js?v=v204");</script>
+<script>feature("vase", "features/vase/vase.js?v=v204");</script>
+<script>feature("relief", "features/relief/relief.js?v=v204");</script>
+<script>feature("morph", "features/morph/morph.js?v=v204");</script>
+<script src="js/history.js?v=v204"></script>
+<script src="js/map.js?v=v204"></script>
+<script>feature("dims", "features/dims/dims.js?v=v204");</script>
+<script src="js/showall.js?v=v204"></script>
+<script src="js/main.js?v=v204"></script>
+<script src="js/parts.js?v=v204"></script>
+<script src="js/agent.js?v=v204"></script>
 
 </body>
 </html>

@@ -6,7 +6,7 @@
 
 // ---------- export ----------
 
-// Plunger (E) per mm of line: the volume of one line (line width = needle inside diameter × layer height) over the
+// Plunger (E) per mm of line: the volume of one line (line width = needle inside diameter × layer thickness) over the
 // cartridge's
 // cross-section, so the plunger speed follows the needle. Shown read-only in Fine-tuning.
 function ePerMM() {
@@ -14,20 +14,20 @@ function ePerMM() {
     h = layerHmm();
   return ((lineWidthMM() * h) / ((Math.PI * d * d) / 4)) * (flowPct() / 100);
 }
-// the Flow box (Fine-tuning): % of the chocolate the needle and layer height work out; an empty or absurd box is 100
+// the Flow box (Fine-tuning): % of the chocolate the needle and layer thickness work out; an empty or absurd box is 100
 const flowPct = () => {
   const v = +$("gFlow").value;
   return $("gFlow").value !== "" && v >= 50 && v <= 200 ? v : 100;
 };
 function showE() {
   $("gE").value = ePerMM().toPrecision(3);
-  $("fromE").textContent = "worked out"; // (line width × layer height ÷ the cartridge, × the Flow)
+  $("fromE").textContent = "worked out"; // (line width × layer thickness ÷ the cartridge, × the Flow)
 }
 onPrintSettings(showE);
 
-// ---------- Fine-tuning: layer height, speed, first-layer Z and lift ----------
-// Each starts from the profiles in settings.js (layer height and speed from the chocolate, lift from the printer; Z
-// follows the layer height) and can be changed for this print; a changed one says what the profile has.
+// ---------- Fine-tuning: layer thickness, speed, first-layer Z and lift ----------
+// Each starts from the profiles in settings.js (layer thickness and speed from the chocolate, lift from the printer; Z
+// follows the layer thickness) and can be changed for this print; a changed one says what the profile has.
 function tuneProfile() {
   const c = chocolateById($("chocolate").value),
     P = CFG.printer,
@@ -35,13 +35,13 @@ function tuneProfile() {
   return {
     layerH: { v: h, from: c.layerHeight ? c.name : P.name },
     gFeed: { v: c.printSpeed || 20, from: c.printSpeed ? c.name : "default" },
-    gZ: { v: +$("layerH").value || h, from: "layer height" },
+    gZ: { v: +$("layerH").value || h, from: "layer thickness" },
     gLift: { v: P.lift, from: P.name },
     gFlow: { v: num(c.flow, 50, 200) ? c.flow : 100, from: num(c.flow, 50, 200) ? c.name : "default" },
   };
 }
 const TUNE_FROM = { layerH: "fromLayerH", gFeed: "fromFeed", gZ: "fromZ", gLift: "fromLift", gFlow: "fromFlow" };
-let tuneH = null; // the layer height last seen: Z follows it while they're equal
+let tuneH = null; // the layer thickness last seen: Z follows it while they're equal
 function tuneUI() {
   const pr = tuneProfile();
   let n = 0;
@@ -60,7 +60,7 @@ function tuneUI() {
 $("layerH").addEventListener("input", () => {
   if (tuneH != null && Math.abs(+$("gZ").value - tuneH) < 1e-6) $("gZ").value = $("layerH").value;
   printSettingsChanged();
-}); // the layer height's own box: Z follows, then everything that depends on it
+}); // the layer thickness's own box: Z follows, then everything that depends on it
 for (const id of ["gFeed", "gZ", "gLift"]) $(id).addEventListener("input", tuneUI);
 $("gFlow").addEventListener("input", () => {
   showE();
@@ -115,7 +115,7 @@ function machineIssues() {
     out.push(`Lift "${$("gLift").value}" → ${fmt(liftMM(), 1)} mm`);
   if (feedMMs() !== +$("gFeed").value || $("gFeed").value === "")
     out.push(`Speed "${$("gFeed").value}" → ${fmt(feedMMs(), 1)} mm/s`);
-  if (layerHmm() !== +$("layerH").value) out.push(`Layer height "${$("layerH").value}" → ${fmt(layerHmm(), 2)} mm`);
+  if (layerHmm() !== +$("layerH").value) out.push(`Layer thickness "${$("layerH").value}" → ${fmt(layerHmm(), 2)} mm`);
   return out;
 }
 function gcodeSettings() {

@@ -267,19 +267,19 @@ function setSource(canvas, label) {
 }
 
 // ---------- text source ----------
-// Text's size: the letter height lays the words out; the width and height boxes (and Fit inside a box) scale the letter
-// height, so the print size leads and the letter height follows. The size slider is for images.
+// Text's size: the letter size lays the words out; the width and height boxes (and Fit inside a box) scale the letter
+// height, so the print size leads and the letter size follows. The size slider is for images.
 function textSizeUI(t) {
   $("sizeRow").hidden = t;
   if (t) {
     $("sizeHint").className = "hint";
     $("sizeHint").textContent =
-      "Type a width or height, or fit it inside a box: the letter height follows (and the other way round).";
+      "Type a size, or fit it inside a box: the letter size follows (and the other way round).";
   }
 }
 let textWant = null; // (scaleText → buildText: the layout's width asked for)
 function scaleText(f) {
-  // the print f times as big: the letter height (and set gaps) with it
+  // the print f times as big: the letter size (and set gaps) with it
   if (!(f > 0) || !st.text) return;
   textWant = st.text.layout ? { w: st.text.layout.width * f, w0: st.text.layout.width, cap0: st.text.cap } : null;
   $("capH").value = +(st.text.cap * f).toFixed(2);
@@ -288,7 +288,7 @@ function scaleText(f) {
   textChanged();
 }
 const textMode = () => $("srcText").checked;
-// letter height ≥ ratio × line width to stay readable (settings.js rules)
+// letter size ≥ ratio × line width to stay readable (settings.js rules)
 const MIN_CAP_RATIO = CFG.rules.minLetterHeight;
 function spacingMM() {
   return st.spacing;
@@ -319,7 +319,7 @@ function letteringHint(lay) {
   if (lay.dots) bits.push(`${lay.dots} dot${lay.dots > 1 ? "s" : ""} left out`);
   el.textContent = bits.length ? bits.join(" · ") : "";
 }
-let textRaisedTo = 0; // the letter height last raised to (one note per new size)
+let textRaisedTo = 0; // the letter size last raised to (one note per new size)
 function buildText() {
   const font = UNB_FONTS[$("font").value],
     lw = spacingMM() || 1,
@@ -331,7 +331,7 @@ function buildText() {
   // Lettering for a printer (the Text card's toggles; a pen plotter draws the letters as the font has them)
   const L = textLettering(),
     text = ($("textIn").value || " ").split("\n").slice(0, MAX_LINES).join("\n");
-  // the smallest letter height: measured from the typed letters (the size where none of their holes fills in and no
+  // the smallest letter size: measured from the typed letters (the size where none of their holes fills in and no
   // dot runs into its stem, each stroke as wide as the printed stroke plus the gap it needs), or a fixed number of
   // stroke widths per font (settings.js rules)
   let minCap = ratio * band,
@@ -370,13 +370,13 @@ function buildText() {
     cap = minCap;
     $("capH").value = +minCap.toFixed(2);
     hint.className = "hint warn";
-    hint.textContent = `At the smallest: ${fmt(minCap, 1)} mm is the smallest readable letter height ${L.measured ? "for these letters" : "in this font"} for a ${what}; ${why}. A smaller letter height, width or height comes back to this.`;
+    hint.textContent = `At the smallest: ${fmt(minCap, 1)} mm is the smallest readable letter size ${L.measured ? "for these letters" : "in this font"} for a ${what}; ${why}. A smaller letter size, width or height comes back to this.`;
     $("sizeHint").className = "hint warn";
     $("sizeHint").textContent =
-      `As small as this lettering goes with this needle (letters ${fmt(minCap, 1)} mm tall): a smaller width or height comes back to this size. A finer needle or a plainer font goes smaller.`;
+      `As small as this lettering goes with this needle (letters ${fmt(minCap, 1)} mm tall): a smaller size comes back to this. A finer needle or a plainer font goes smaller.`;
   } else {
     hint.className = "hint";
-    hint.textContent = `Smallest readable height ${L.measured ? "for these letters" : "in this font"} for a ${what}: ${fmt(minCap, 1)} mm${L.measured && limit ? ` (the ${limit} sets it)` : ""}.`;
+    hint.textContent = `Smallest readable letter size ${L.measured ? "for these letters" : "in this font"} for a ${what}: ${fmt(minCap, 1)} mm${L.measured && limit ? ` (the ${limit} sets it)` : ""}.`;
     textSizeUI(true);
   }
   const mode = $("txtSpacing").value === "auto" ? (font.joined ? "font" : "even") : $("txtSpacing").value;
@@ -401,7 +401,7 @@ function buildText() {
   });
   let lay = layAt(cap);
   // a size typed or fitted (scaleText): the gaps that are set in mm (a line spacing or two) don't grow with the letters,
-  // so the letter height is found again for the width asked for (width = a × letter height + the fixed gaps)
+  // so the letter size is found again for the width asked for (width = a × letter size + the fixed gaps)
   const want = textWant;
   textWant = null;
   if (want && want.cap0 !== cap && lay.width > 0) {

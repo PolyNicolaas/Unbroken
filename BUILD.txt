@@ -1,6 +1,6 @@
-Unbroken · web app build v203
-Built:  2026-11-30T00:34:21.313Z
-Tests:  fast run 68 passed; A94 (new), A08 A12 A35 A60 A81 A84 A86 A87 A89 A90 A92 A93 pass
+Unbroken · web app build v204
+Built:  2026-11-30T03:35:54.404Z
+Tests:  fast run 68 passed; A11 A12 A14 A21 A26 A48 A49 A55 A60 A92 A93 pass
 Check:  opened and traced the sample: 332 terms · error 0.03 mm
 
 Files (sha1, first 12):
@@ -25,7 +25,7 @@ Files (sha1, first 12):
   0e52c6f85462  18-ties.js
   6005b41c00a4  19-relief.js
   30710c1e0ea5  20-morph.js
-  bbc9b54f988b  core.js
+  5b457e958e39  core.js
   ba40e20cb4e8  css/app.css
   67d8e8c2f3e7  css/theme.css
   8ddfb3bb0b15  features/camera/camera.js
@@ -33,8 +33,8 @@ Files (sha1, first 12):
   47d2b745e538  features/dims/dims.js
   c78689907075  features/levels/levels.js
   7a423fe6c786  features/live/live.js
-  86a7dd76f6ff  features/matrix/matrix.js
-  a9f58a0b8214  features/model/model.js
+  47186368b822  features/matrix/matrix.js
+  5ebcec914c8b  features/model/model.js
   ce0678154019  features/model/sample-skull.js
   31931ac2933c  features/molecule/molecule.js
   add9b908520a  features/molecule/moleditor.js
@@ -44,37 +44,37 @@ Files (sha1, first 12):
   0c27cc58beb8  features/patterns/patterns.js
   a5060cf57a98  features/pieces/pieces.js
   fb9a4a693551  features/plotter/plot.js
-  6497332cac73  features/relief/relief.js
-  cd3e7072869b  features/testprint/testprint.js
+  de10f840fddd  features/relief/relief.js
+  585a0a95645f  features/testprint/testprint.js
   8a8e53b52e1d  features/textline/textline.js
   265c82ae5c9b  features/ties/ties.js
   d0c50e11f90e  features/vase/vase.js
   a928a1520059  fonts.js
-  65493aa8cf4d  index.html
+  6e343a7ab8f1  index.html
   a4bbb9fc6216  js/agent.js
   98fdea24c854  js/art.js
-  54bf85afd297  js/config.js
+  3625279ea0cc  js/config.js
   cd18672e90a3  js/controls.js
-  ea4a73a81ade  js/engine-bridge.js
-  f703454f1231  js/export.js
+  1e7aa4c073a6  js/engine-bridge.js
+  e69ca72037b8  js/export.js
   2f25a020bfd2  js/history.js
-  90da347e3cc0  js/layers.js
+  3e79696cc257  js/layers.js
   f0e0c037d497  js/main.js
-  f4c8d18173f3  js/map.js
+  9aaa5ca6671c  js/map.js
   620f87a5cad0  js/parts.js
   36e3a054ba86  js/pipeline.js
   2e48d2a66bf6  js/preview.js
   6da715462e92  js/readouts.js
   01f3cf4a980c  js/scroll.js
   d24e4ba6d814  js/showall.js
-  0dc08462885b  js/source.js
-  ce1c4f2d9d98  js/state.js
+  a15b0d09a806  js/source.js
+  206cac42e03b  js/state.js
   49125f92bd01  js/steppers.js
   0bf9b2f05b44  js/tools.js
   217858df3a5d  js/ui.js
-  1e497ad2bf76  js/views.js
+  065162e14416  js/views.js
   94965d8d695b  js/workflow.js
   cb0c999d9f14  js/zoom.js
   47c5167ec9c2  morph-fonts.js
-  07cdf9fdc097  settings.js
-  99db1631fa72  worker.js
+  040458d4f97d  settings.js
+  2e45d0b7f9ad  worker.js

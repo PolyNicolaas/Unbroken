@@ -17,7 +17,7 @@ on("artKind", () => (st.art.kind === "model" && st.model && reliefIs(st.model.va
 
 // ---------- what the printer can do ----------
 // The lean: each layer may stand out (or step back) over the one below no more than the overhang a bead holds
-// (export.js overhangMM), less a tenth to spare, at the layer height in use (mm out per mm up). The softening along
+// (export.js overhangMM), less a tenth to spare, at the layer thickness in use (mm out per mm up). The softening along
 // each layer: just enough that the line never turns tighter than about two thirds of the bead, which takes more the
 // deeper the relief (with the 0.84 mm needle: 0.65 mm at 1 mm deep, 0.86 at 2, 1.03 at 3; the engine's turn check,
 // vaseTightest, measured 1.1, 0.68 and 0.55 mm turns against the 0.42 mm half bead it asks for). It was 1.3 mm
@@ -29,7 +29,7 @@ on("vaseSending", (V) => {
   V.texture.slope = reliefSlope();
   V.texture.soft = reliefSoft(V.texture.depth || 1);
 });
-// the overhang or the layer height changed (Material, Layers): a relief's lean follows
+// the overhang or the layer thickness changed (Material, Layers): a relief's lean follows
 for (const id of ["gOver", "layerH"])
   $(id).addEventListener("change", () => {
     if (!(st.model && st.model.vase && reliefIs(st.model.vase))) return;

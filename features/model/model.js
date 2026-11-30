@@ -286,7 +286,7 @@ function modelPlate(n, gap, straight) {
 // Every layer of the model: sliced, moved in by half a line width, joined into one loop, filled for the filled base,
 // and fitted with a Fourier series (UNB.modelStack, in the layers engine), then placed on the plate and stacked.
 const modelStacks = new Map(); // key → UNB.modelStack result (mm, model centred)
-// (o: h and z0 to slice at another layer height and first-layer Z than the Print step's, for the Test matrix)
+// (o: h and z0 to slice at another layer thickness and first-layer Z than the Print step's, for the Test matrix)
 async function buildModelLayers(o = {}) {
   const M = st.model,
     lay = plateNow();
