@@ -3,6 +3,16 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v204 · 2026-11-29
+
+- **Height means one thing** (Nicolaas: "I think we are using height multiple ways and it can be confusing"): how tall
+  a print stands, up from the plate: in Layers, the vase and the morph. The other heights are renamed:
+  - Size: Width × **Depth** on a printer's plate (a plotter's page keeps Width × Height); the Fit box W × D.
+  - Text: **Letter size** (was Letter height), Line spacing × letter size.
+  - Machine, chocolate, the test matrix: **Layer thickness** (was Layer height), in labels, hints and messages.
+  - Relief: **Raised from** Smooth · Steps · Shapes (was Height from the source).
+- Tests: A93 checks the words.
+
 ## v203 · 2026-11-29
 
 Leftovers from the last design (Nicolaas: "Check for other bugs like this and let's fix some of them"). A sweep opened

@@ -20,7 +20,7 @@ module.exports = {
       const after = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--choc"));
       if (c.id !== S.defaults.chocolate) checks.push(check(`${c.id}: preview colour changed`, +(after !== before), "==", 1));
     }
-    // E per mm follows the needle: needle × layer height ÷ cartridge area (choc OS: 0.84 mm, 0.3 mm → 0.000457)
+    // E per mm follows the needle: needle × layer thickness ÷ cartridge area (choc OS: 0.84 mm, 0.3 mm → 0.000457)
     const eFor = async (id) => { await page.evaluate((i) => { selectNeedle(i); $("needle").dispatchEvent(new Event("change")); $("layerH").value = "0.3"; $("layerH").dispatchEvent(new Event("input")); }, id); await page.waitForTimeout(100); return +(await page.inputValue("#gE")); };
     const e18 = await eFor("18G"), e14 = await eFor("14G");
     checks.push(check("E per mm, 0.84 mm needle at 0.3 mm layers: off choc OS's 0.000457 by", Math.abs(e18 - 0.000457), "<=", 0.000003), check("a 1.54 mm needle: E ratio off 1.54 ÷ 0.84 by", Math.abs(e14 / e18 - 1.54 / 0.84), "<=", 0.02));

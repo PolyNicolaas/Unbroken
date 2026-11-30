@@ -23,7 +23,7 @@ window.UNB_SETTINGS = {
       // printing
       printSpeed: 20,                 // (used) mm/s along the line; the G-code feed is this × 60 (mm/min)
       needle: "18G",                  // (used) preferred needle, an id from the needle list below; picked with the chocolate
-      // flow: 100,                   // (used) % of the chocolate the needle and layer height work out (Fine-tuning's Flow;
+      // flow: 100,                   // (used) % of the chocolate the needle and layer thickness work out (Fine-tuning's Flow;
                                       // find it with a Flow test print); leave out for 100
       workingTempC: [31, 32],         // tempered working range, °C (min, max)
       notes: "Temper before loading. Keep the cartridge at working temperature; let lines set before moving the plate.",
@@ -87,7 +87,7 @@ window.UNB_SETTINGS = {
       bedDepth: 232,                  // (used) plate size Y, mm
       buildHeight: 160,               // (used) Z travel, mm: the stack must fit under it
       lift: 5,                        // (used) extra Z above everything printed when travelling between copies, mm
-      layerHeight: 0.3,               // (used) layer height, mm, unless the chocolate sets its own (layerHeight on a chocolate)
+      layerHeight: 0.3,               // (used) layer thickness, mm, unless the chocolate sets its own (layerHeight on a chocolate)
       maxPrintSpeed: 50,              // manufacturer's print speed, mm/s
       minLayerTime: 20,               // (used) seconds per layer to start with: quicker layers are slowed down (3D tab)
       minPrintSpeed: 5,               // (used) mm/s: layers are never slowed below this, even if they print quicker
@@ -102,7 +102,7 @@ window.UNB_SETTINGS = {
       // (the tracer's speeds before October 2026) until the faster ones are tried on the printer.
       zTravelSpeed: 60,               // (used) mm/s lifting clear of everything printed before travelling
       zApproachSpeed: 10,             // (used) mm/s lowering onto the plate for the next copy, and the last lift off the print
-      // The cartridge: E per mm of line = needle inside diameter × layer height ÷ the cartridge's cross-section, so the
+      // The cartridge: E per mm of line = needle inside diameter × layer thickness ÷ the cartridge's cross-section, so the
       // plunger speed follows the needle (and another printer's cartridge). 26.5 mm reproduces choc OS's own files
       // (0.84 mm needle, 0.3 mm layers: 0.000457 E/mm). Fine-tune the flow on the printer itself.
       cartridge: "50 cc plastic syringe",   // (shown) what holds the chocolate
@@ -231,15 +231,15 @@ window.UNB_SETTINGS = {
     font: "sans",                     // sans, script, chocolate, dune, pebble, badscript
     letterHeight: 15,                 // mm (raised automatically if too small to read; see rules)
     letterSpacing: "font-default",    // "font-default", "even" or "joined"
-    letterGap: null,                  // mm between letters (null = rules.letterGapShare × letter height)
-    wordGap: null,                    // mm between words (null = rules.wordGapShare × letter height)
-    lineGap: 1.7,                     // line pitch, × letter height
+    letterGap: null,                  // mm between letters (null = rules.letterGapShare × letter size)
+    wordGap: null,                    // mm between words (null = rules.wordGapShare × letter size)
+    lineGap: 1.7,                     // line pitch, × letter size
     align: "center",                  // "left", "center" or "right"
     // Lettering for a printer (Text card; making it for a pen plotter, letters are drawn as the font has them)
     joinLetters: true,                // a word's letters linked along the baseline
     closeNearMisses: true,            // a stroke end almost touching its letter joins it (one turn less)
     leaveOutIJDots: true,             // i and j without their dots (ü's, ё's dots make the letter and stay)
-    measuredHeight: true,             // smallest letter height measured from the typed letters (false: rules.minLetterHeight)
+    measuredHeight: true,             // smallest letter size measured from the typed letters (false: rules.minLetterHeight)
 
     // --- 3D print
     printer: "chocmate2",             // an id from the printer list
@@ -321,13 +321,13 @@ window.UNB_SETTINGS = {
   // (used) Fixed rules the app follows.
   rules: {
     maxTextLines: 12,                 // lines of typed text (each can print as a piece of its own)
-    minLetterHeight: { default: 8, script: 12, badscript: 14 },   // smallest readable letter height, in line widths, per font
+    minLetterHeight: { default: 8, script: 12, badscript: 14 },   // smallest readable letter size, in line widths, per font
     minLetterStrokes: 4,              // with the measured smallest height (defaults.measuredHeight): never below this many stroke widths
-    letterGapShare: 0.15,             // default letter gap, × letter height
+    letterGapShare: 0.15,             // default letter gap, × letter size
     minLetterGap: 1.2,                // letters never closer than this × line width
-    wordGapShare: 0.5,                // default word gap, × letter height
+    wordGapShare: 0.5,                // default word gap, × letter size
     minWordGap: 2,                    // words never closer than this × line width
-    textLaneShare: 0.08,              // a text's connectors run along its baselines, in a band this × letter height either side
+    textLaneShare: 0.08,              // a text's connectors run along its baselines, in a band this × letter size either side
     undoSteps: 100,                   // how many steps Undo remembers
   },
 

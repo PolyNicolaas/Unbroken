@@ -13,8 +13,8 @@ const minDist = (A, B) => { let b = Infinity; for (const p of A) for (const q of
 module.exports = {
   id: "E10", title: "Lettering: height, letters never touching, even spacing",
   guards: "letters printed into each other; uneven or wrong-sized lettering",
-  why: "Typed text is printed with a needle-wide line, so neighbouring letters closer than the line width merge into a blob, and uneven gaps look sloppy. Letter height is what the customer asks for (\"15 mm letters\").",
-  how: "Lays out \"Happy Birthday\" in every bundled font at 15 mm letter height with the app's gap rule (15% of the height, never under 1.2 × a 1 mm line), measures the height of a capital H, and the closest distance between each pair of neighbouring letters within a word in the fonts with separate letters.",
+  why: "Typed text is printed with a needle-wide line, so neighbouring letters closer than the line width merge into a blob, and uneven gaps look sloppy. Letter size is what the customer asks for (\"15 mm letters\").",
+  how: "Lays out \"Happy Birthday\" in every bundled font at 15 mm letter size with the app's gap rule (15% of the height, never under 1.2 × a 1 mm line), measures the height of a capital H, and the closest distance between each pair of neighbouring letters within a word in the fonts with separate letters.",
   pass: "Capital H within 3% of 15 mm in every font; no two neighbouring letters closer than 1.2 mm in any separate-letter font; in those fonts the closest gaps vary by under 35% (coefficient of variation).",
   async run() {
     const checks = [], notes = [];

@@ -23,7 +23,7 @@ function storeKey(name) {
   } catch {}
   return key;
 }
-// Print settings changed: the printer, the chocolate, the needle or line width, or the layer height has just been
+// Print settings changed: the printer, the chocolate, the needle or line width, or the layer thickness has just been
 // applied (or a design restored). What depends on them (E per mm, the Fine-tuning notes, the test print) subscribes
 // here
 // and runs after the change is in place, instead of listening to those controls and relying on listener order.

@@ -55,7 +55,7 @@ module.exports = {
         await A.source(page, "text"); await page.click("label[for=viewDesign]"); await A.idle(page, 800);
         checks.push(check("text: no Tracing step (style, threshold)", +!(await page.$('[data-node="tracing"]')), "==", 1));
         await page.click('[data-node="size"]'); await A.idle(page, 300);
-        checks.push(check("text: letter height and editable size on the Size step", +(await visible(page, "#capH")) + +!(await page.$eval("#outW", (e) => e.readOnly)), "==", 2));
+        checks.push(check("text: letter size and editable size on the Size step", +(await visible(page, "#capH")) + +!(await page.$eval("#outW", (e) => e.readOnly)), "==", 2));
         checks.push(check("text: readout counts the connectors", +/\d+ terms · error [\d.]+ mm · \d+ connectors?/.test(await page.textContent("#chip")), "==", 1));
         checks.push(check("text: readout tip says connectors are always drawn", +/always drawn/i.test(await page.$eval("#chip", (e) => e.title)), "==", 1));
         await A.source(page, "picture"); await A.idle(page, 800);

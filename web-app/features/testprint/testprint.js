@@ -1,6 +1,6 @@
 // Unbroken · web app · testprint.js
 // Test print (Print step): one G-code of numbered strips with one setting stepped from strip to strip (UNB.testStrips),
-// to find the layer height, speed, gap or flow that suits a chocolate; then the best strip's value goes into the
+// to find the layer thickness, speed, gap or flow that suits a chocolate; then the best strip's value goes into the
 // setting.
 // Plain script (not a module) so the app also works opened straight from disk; files share top-level names and load in
 // the order listed in index.html.
@@ -24,7 +24,7 @@ const TEST_KIND = {
     },
   },
   gap: { unit: "mm", digits: 2, range: () => [0, 1] },
-  // (around the Flow set in Fine-tuning; a strip's % is of what the needle and layer height work out)
+  // (around the Flow set in Fine-tuning; a strip's % is of what the needle and layer thickness work out)
   flow: {
     unit: "%",
     digits: 0,
@@ -59,7 +59,7 @@ function testRange() {
   testEdited = false;
   testUI();
 }
-// a setting the range is built round changed (the layer height or speed, e.g. from a new chocolate): the range moves
+// a setting the range is built round changed (the layer thickness or speed, e.g. from a new chocolate): the range moves
 // with it, unless From / To were typed by hand
 function testFollow() {
   const k = $("testVary").value;
@@ -71,7 +71,7 @@ function testPlan() {
     vals = testValues();
   return UNB.testStrips({
     vary,
-    // (a Flow strip's % is of what the needle and layer height work out; the export already pushes the Flow set, so
+    // (a Flow strip's % is of what the needle and layer thickness work out; the export already pushes the Flow set, so
     // the strips are stepped relative to it)
     values: vary === "flow" ? vals.map((v) => (v * 100) / flowPct()) : vals,
     w: lineWidthMM(),
@@ -119,7 +119,7 @@ for (const id of ["testFrom", "testTo"]) $(id).addEventListener("input", () => (
 for (const id of ["testN", "testFrom", "testTo", "testLayers", "lineGapMM", "layerTime"])
   $(id).addEventListener("input", testUI);
 for (const id of ["gFeed", "gFlow", "gZ"]) $(id).addEventListener("input", testFollow);
-onPrintSettings(testFollow); // the printer, chocolate, needle, line width and layer height
+onPrintSettings(testFollow); // the printer, chocolate, needle, line width and layer thickness
 $("testBtn").addEventListener("click", async () => {
   const msg = $("testMsg"),
     t = testPlan(),

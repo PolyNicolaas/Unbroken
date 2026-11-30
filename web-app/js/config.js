@@ -536,14 +536,14 @@ function applyChocolateLook() {
   if (c.printSpeed) bits.push(`prints at ${c.printSpeed} mm/s`);
   $("chocInfo").textContent = bits.join(" · ") + (c.notes ? `. ${c.notes}` : "");
 }
-// picking a chocolate also sets its print speed, layer height and preferred needle (and so the line width)
+// picking a chocolate also sets its print speed, layer thickness and preferred needle (and so the line width)
 function applyChocolatePrinting() {
   const c = chocolateById($("chocolate").value);
   if (c.printSpeed) $("gFeed").value = c.printSpeed;
   if (c.needle) selectNeedle(c.needle);
   // the chocolate's own, else the printer's
   $("layerH").value = num(c.layerHeight, 0.05, 3) ? c.layerHeight : CFG.printer.layerHeight;
-  $("gZ").value = $("layerH").value; // the first layer is one layer height
+  $("gZ").value = $("layerH").value; // the first layer is one layer thickness
   $("gFlow").value = num(c.flow, 50, 200) ? c.flow : 100; // the chocolate's own flow, else as worked out
 }
 
@@ -779,7 +779,7 @@ $("chocolate").addEventListener("change", () => {
   applyChocolatePrinting();
   applyChocolateLook();
   if (!isModel()) layersFromHeight(H);
-  showHeight(); // the height stays; its layer height changes the layer count
+  showHeight(); // the height stays; its layer thickness changes the layer count
   lineChanged();
   render();
   drawPlate();

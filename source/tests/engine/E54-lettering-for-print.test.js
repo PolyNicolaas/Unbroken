@@ -13,7 +13,7 @@ module.exports = {
   guards: "lettering full of connectors, stroke ends that blob into their letter, dots that run into their stems, letters printed too small to read",
   why: "In chocolate every separate piece of a text needs a connector, and every free stroke end a turn. Joining a word's letters along the baseline makes each word one piece, like handwriting; a stroke end that nearly touches its letter (the font meant it to) prints into it anyway, so closing it saves a turn; an i's dot is a piece of its own. The smallest readable height is measured from the typed letters: the size where none of their holes fills in and no dot runs into its stem. None of this may change a letter: an opening the font leaves (э's) stays open.",
   how: "Lays out words in Sans, Pebble and Bad Script with each option, counts pieces and joins, checks the joins sit on the baseline, finds the near-misses Bad Script's letters close and that э stays open, drops i and j dots but keeps ü's, and measures the smallest height for an o, an e and a dotted i.",
-  pass: "Joined, each word is one piece (Sans \"Choco love\": 2, Pebble \"Шоколад ёж\": 2 plus ё's dots) and every join's ends sit in the lowest third of the letters (within 30% of the letter height of the baseline); joining off, more pieces. Bad Script \"dhkqrvxy\" closes near-misses at 12 mm, э closes none at any size; \"jüi\" without i and j dots keeps 2 of its 4 dots (ü's). The measured height: an o is at least 4 stroke widths and at most 8; an i with its dot needs more than without; the measured heights are cached; every font's every basic letter measures in under 45 stroke widths.",
+  pass: "Joined, each word is one piece (Sans \"Choco love\": 2, Pebble \"Шоколад ёж\": 2 plus ё's dots) and every join's ends sit in the lowest third of the letters (within 30% of the letter size of the baseline); joining off, more pieces. Bad Script \"dhkqrvxy\" closes near-misses at 12 mm, э closes none at any size; \"jüi\" without i and j dots keeps 2 of its 4 dots (ü's). The measured height: an o is at least 4 stroke widths and at most 8; an i with its dot needs more than without; the measured heights are cached; every font's every basic letter measures in under 45 stroke widths.",
   async run() {
     const checks = [], notes = [];
     const base = { cap: 15, gap: 2.25, word: 7.5 };
@@ -25,7 +25,7 @@ module.exports = {
       // the joins are the strokes the off layout doesn't have; each end near its line's baseline
       const bl = on.baselines[0].y, joins = on.joinIdx.map((i) => on.strokes[i]);
       const worst = Math.max(...joins.map((st) => Math.max(Math.abs(st[1] - bl), Math.abs(st[3] - bl))));
-      checks.push(check(`${font}: join ends from the baseline (× letter height)`, worst / base.cap, "<=", 0.3, 3));
+      checks.push(check(`${font}: join ends from the baseline (× letter size)`, worst / base.cap, "<=", 0.3, 3));
       notes.push(`${font} "${text}": ${pOff} pieces → ${pOn} joined`);
     }
     // a j joins too (Sans's j stem has no point near the baseline: the join finds where it crosses the band)

@@ -397,6 +397,13 @@ function mapPartsSync(N) {
   document.body.dataset.toolPart = nodePart && nodePart !== "whole" ? "1" : "";
 }
 function mapRender() {
+  // Height is only ever how tall a print stands: a printer's plate size is Width × Depth, a plotter's page Width × Height
+  if ($("outHLab")) {
+    const plot = outputNow() === "plot";
+    $("outHLab").textContent = plot ? "Height (mm)" : "Depth (mm)";
+    $("fitH").placeholder = plot ? "H" : "D";
+    $("fitH").setAttribute("aria-label", plot ? "Box height (mm)" : "Box depth (mm)");
+  }
   if (typeof namePlaceholder === "function") namePlaceholder(); // export.js: a vase becoming a relief renames it too
   const box = $("map"),
     nodes = $("mapNodes");

@@ -25,6 +25,9 @@ module.exports = {
     await A.idle(page, 600);
     o.n = await page.evaluate(() => layerSettings().N + layerSettings().M);
     checks.push(check("Layers 4 gives 4 layers", o.n, "==", 4));
+    // (Height is only how tall it stands: a printer's plate size is Width × Depth; Layer thickness, Letter size)
+    o.words = await page.evaluate(() => [$("outHLab").textContent, $("layerH").closest("label").textContent.trim(), $("capH").closest("label").textContent.trim()]);
+    checks.push(check("one meaning of Height: Depth on the plate, Layer thickness, Letter size", +(o.words[0] === "Depth (mm)" && /^Layer thickness/.test(o.words[1]) && /^Letter size/.test(o.words[2])), "==", 1));
     checks.push(check("no page errors", errors.filter((e) => !/favicon/.test(e)).length, "==", 0));
     await close();
     return { checks, notes: [JSON.stringify(o)] };

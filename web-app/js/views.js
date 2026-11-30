@@ -10,9 +10,9 @@
 // ---------- Print step: plate preview ----------
 // plate size of the printer in use (settings.js), set by applyPrinter
 const BED = { w: CFG.printer.bedWidth, h: CFG.printer.bedDepth };
-// the printer in use: plate, first-layer Z, lift, layer height (unless the chocolate has its own), profile, labels
+// the printer in use: plate, first-layer Z, lift, layer thickness (unless the chocolate has its own), profile, labels
 function applyPrinter(resetFields = true) {
-  // resetFields false: a design being restored keeps its own Z, lift and layer height
+  // resetFields false: a design being restored keeps its own Z, lift and layer thickness
   const P = (CFG.printer = CFG.printers.find((q) => q.id === $("printer").value) || CFG.printers[0]);
   BED.w = P.bedWidth;
   BED.h = P.bedDepth;
@@ -32,7 +32,7 @@ function applyPrinter(resetFields = true) {
   const rows = [
     ["Printer", P.name],
     ["Print area", `${plate}${P.buildHeight ? ` × ${P.buildHeight} mm` : ""}`],
-    ["Layer height", `${P.layerHeight} mm (unless the chocolate has its own; first layer Z follows it)`],
+    ["Layer thickness", `${P.layerHeight} mm (unless the chocolate has its own; first layer Z follows it)`],
     ["Print speed", P.maxPrintSpeed ? `${P.maxPrintSpeed} mm/s (F${P.maxPrintSpeed * 60})` : "–"],
     ["Min. layer time", P.minLayerTime ? `${P.minLayerTime} s` : "–"],
     ["Retraction", P.retraction ? `${P.retraction} mm at ${P.retractSpeed} mm/s, wipe ${P.wipeTime} s` : "none"],
