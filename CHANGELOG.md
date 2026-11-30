@@ -3,6 +3,20 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v203 · 2026-11-29
+
+Leftovers from the last design (Nicolaas: "Check for other bugs like this and let's fix some of them"). A sweep opened
+pairs of examples, round trips through 2D and 2.5D, and Undo across examples, and compared each with the same design
+opened fresh. Found and fixed:
+- **The Skull cup opened as the vase or the morph** when one of them came first: the example kept the model in use.
+  It now loads the skull itself.
+- **An open tool kept the last design's parts** after Undo to a different kind of design (back to a vase with the Art
+  tool open, the vase's whole card showed instead of its Kind). The open tool's parts follow the design after Undo and
+  after an example (`mapPartsSync`).
+- **Text's "made from its strokes" mark stayed** after a model or picture: it now holds only while text is the input.
+- Checked and fine: the 2D ⇄ 2.5D round trips from a picture, the lettering, a pattern and a molecule.
+- Tests: A94.
+
 ## v202 · 2026-11-29
 
 - **Fixed: Layers and Height missing from a 2.5D print** (Nicolaas: "where do I [add] layers on the 2.5d print? … The

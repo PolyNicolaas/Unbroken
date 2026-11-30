@@ -383,6 +383,19 @@ function mapButton(id, rail) {
   }
   return el;
 }
+// the open tool's part of its cards shown, the rest put away. Again whenever the design changes under an open tool
+// (a vase's design node shows its Kind only, a morph's its Kind and more: an example picked with the tool open left
+// the last design's parts showing)
+function mapPartsSync(N) {
+  N = N || (mapOpenId && MAP_NODES[mapOpenId]);
+  if (!N) return;
+  const nodePart = typeof N.part === "function" ? N.part() : N.part;
+  document
+    .querySelectorAll(".panel [data-part]")
+    .forEach((el) => el.classList.toggle("part-off", !!nodePart && !el.dataset.part.split(" ").includes(nodePart)));
+  // (one part of a card: the panel's own title names it, so the card's heading isn't repeated under it)
+  document.body.dataset.toolPart = nodePart && nodePart !== "whole" ? "1" : "";
+}
 function mapRender() {
   if (typeof namePlaceholder === "function") namePlaceholder(); // export.js: a vase becoming a relief renames it too
   const box = $("map"),
@@ -621,12 +634,7 @@ function mapOpen(id) {
   // node: where the model comes from, its size), not for any one of its parts
   // (a node's part can depend on the design: part() — the design's own node for a vase or a morph is its Kind only,
   // its shape being in its own tools)
-  const nodePart = typeof N.part === "function" ? N.part() : N.part;
-  document
-    .querySelectorAll(".panel [data-part]")
-    .forEach((el) => el.classList.toggle("part-off", !!nodePart && !el.dataset.part.split(" ").includes(nodePart)));
-  // (one part of a card: the panel's own title names it, so the card's heading isn't repeated under it)
-  document.body.dataset.toolPart = nodePart && nodePart !== "whole" ? "1" : "";
+  mapPartsSync(N);
   // a node's extra parts (the math, for the Line step) move into the panel after its cards
   for (const ref of N.extra || []) {
     const el = mapFieldOf(ref);

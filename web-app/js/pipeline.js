@@ -232,6 +232,9 @@ async function traceWalk(W, s, engine = PIPE) {
 }
 // nothing to draw (no lines found, the text emptied): every view of the old line is cleared too, so it can't be
 // printed or exported as if it were still the design
+new MutationObserver(() => {
+  if (document.body.dataset.src !== "text" && document.body.dataset.made) document.body.dataset.made = "";
+}).observe(document.body, { attributes: true, attributeFilter: ["data-src"] });
 function lineGone(P = {}, say = "") {
   Object.assign(P, { final: null, plot: null, pfill: null, walk: null, finalVer: (st.finalVer || 0) + 1 });
   Object.assign(st, P);
@@ -262,6 +265,7 @@ async function extract(g, P = Object.create(st), again = false) {
   guard(g);
   // (a text made from its strokes, not traced: the tracing's own settings don't apply, app.css and showall.js)
   document.body.dataset.made = walk && walk.vector && st.text ? "strokes" : "";
+  // (and only while the text is the input: a model or a picture after it has its own rows)
   Object.assign(P, {
     w,
     h,
