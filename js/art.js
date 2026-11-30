@@ -376,6 +376,7 @@ function useExample(key) {
   const e = EXAMPLES.find((x) => x.key === key);
   if (!e) return false;
   e.use();
+  if (typeof mapPartsSync === "function") mapPartsSync(); // map.js: the open tool shows this design's parts
   return true;
 }
 $("esChoose").addEventListener("click", () => $("anyFile").click());

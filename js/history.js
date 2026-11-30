@@ -190,6 +190,7 @@ function syncDesignUI() {
   updateToolLabels();
   ask("designUI"); // a feature's own controls follow the design (the pen plotter's page and pens, the test matrix)
   artUI(); // art.js: the layer list and the chosen layer's cards
+  if (typeof mapPartsSync === "function") mapPartsSync(); // map.js: an open tool shows the restored design's parts
 }
 // Returns a note when part of the design couldn't come back (a 3D model that isn't the one loaded), else "".
 function applyDesign(d, src, imageSource, pics, picMore) {
