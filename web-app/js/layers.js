@@ -138,13 +138,34 @@ function showHeight() {
     step = model ? 0.05 : +S.h.toFixed(3);
   box.step = String(step);
   box.min = String(model ? 0.05 : +(Math.max(1, S.N) * S.h).toFixed(3)); // at least the base, or one layer
+  sizeHeight();
   if (document.activeElement === $("printHeightMM")) return;
   if (model) {
     if (st.model) $("printHeightMM").value = +answer("modelPrintedMM").toFixed(2);
     return;
   }
   $("printHeightMM").value = +(n * S.h).toFixed(3); // (3 decimals: a whole number of layer steps for − and +)
+  sizeHeight();
 }
+// The Size card's Height (Nicolaas, 29 November 2026: the print's whole size in one place, Width × Depth × Height):
+// the same Height as in Layers, mirrored both ways. On a printer, for a line printed in layers or an STL; a vase or a
+// morph has its own Height in its shape, a plotter's page none.
+function sizeHeight() {
+  const H = $("printHeightMM"),
+    z = $("sizeZ"),
+    on = !($("artForPlot") && $("artForPlot").checked) && document.body.dataset.vase !== "1"; // (a plotter: none)
+  $("sizeZRow").hidden = !on;
+  if (!on) return;
+  for (const k of ["min", "max", "step"]) z[k] = H[k];
+  if (document.activeElement !== z) z.value = H.value;
+  const S = layerSettings(),
+    n = S.N + S.M;
+  $("sizeZLayers").textContent = isModel() ? "" : `${n} layer${n === 1 ? "" : "s"} × ${fmt(S.h, 2)} mm`;
+}
+$("sizeZ").addEventListener("change", () => {
+  $("printHeightMM").value = $("sizeZ").value;
+  $("printHeightMM").dispatchEvent(new Event("change", { bubbles: true }));
+});
 function forgetHeightGoal() {
   heightGoal = null;
   lastHeight = null;
@@ -1010,6 +1031,90 @@ function litBeads(c, segs, layerOf, offs) {
     a = b;
   }
 }
+// Whole plate with many copies (Nicolaas: the whole-plate view "is still slow and heavy"; 60 copies of the face, 30
+// layers: 270 000 beads, 1.2–1.4 s a redraw). The copies are the same layers moved on the plate, so one copy's beads
+// are drawn once into a picture and the picture is put down at every copy's place, the back ones first. The picture
+// is kept while the view only pans or the slider's layer stays; a zoom, a new layer or a new look draws it again.
+// A text's pieces: one picture per piece. Returns false (draw every bead) for a few copies or while playing.
+const STAMP_MIN = 4;
+let plateStampCache = null;
+function plateStamp(c, upTo) {
+  const { g, TP, show, zCut, zLow, picked, B } = c,
+    lay = plateNow();
+  if (!lay || !show.wall || !show.fill || upTo < c.all.kind.length) return false;
+  const pl = placements(lay);
+  if (pl.length < STAMP_MIN) return false;
+  const M = g.getTransform(),
+    dev = (x, y, z) => M.transformPoint(new DOMPoint(...TP(x, y, z))),
+    look = [M.a, M.b, M.c, M.d, B, zCut, picked ? zLow : 0, css("--choc"), JSON.stringify(lightNow())].join(" ");
+  const groups = new Map(); // piece → its copies
+  for (const p of pl) {
+    const k = p.piece == null ? -1 : p.piece;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(p);
+  }
+  if (!plateStampCache || plateStampCache.L !== st.layers || plateStampCache.look !== look)
+    plateStampCache = { L: st.layers, look, pics: new Map() };
+  const put = [];
+  for (const [k, ps] of groups) {
+    let pic = plateStampCache.pics.get(k);
+    if (!pic) {
+      const p0 = ps[0],
+        one = printPath([p0]),
+        sg = one.seg,
+        kd = one.kind,
+        segs = [];
+      for (let i = 0; i < kd.length; i++) {
+        const nm = PATH_KINDS[kd[i]],
+          z = sg[6 * i + 5];
+        if ((nm !== "wall" && nm !== "fill") || z > zCut || (picked && z > zLow)) continue;
+        for (let q = 0; q < 6; q++) segs.push(sg[6 * i + q]);
+      }
+      // its box on the screen, a bead's width around it
+      let x0 = Infinity,
+        y0 = Infinity,
+        x1 = -Infinity,
+        y1 = -Infinity;
+      for (let i = 0; i < segs.length; i += 3) {
+        const d = dev(segs[i], segs[i + 1], segs[i + 2]);
+        x0 = Math.min(x0, d.x);
+        y0 = Math.min(y0, d.y);
+        x1 = Math.max(x1, d.x);
+        y1 = Math.max(y1, d.y);
+      }
+      if (!segs.length) {
+        plateStampCache.pics.set(k, (pic = { empty: true }));
+      } else {
+        const m = Math.ceil(B * Math.hypot(M.a, M.b) + 4);
+        x0 = Math.floor(x0 - m);
+        y0 = Math.floor(y0 - m);
+        const cv = document.createElement("canvas");
+        cv.width = Math.max(1, Math.ceil(x1 + m - x0));
+        cv.height = Math.max(1, Math.ceil(y1 + m - y0));
+        const og = cv.getContext("2d");
+        og.setTransform(new DOMMatrix().translate(-x0, -y0).multiply(M));
+        og.lineJoin = og.lineCap = "round";
+        const flat = Float64Array.from(segs),
+          offs = beadOffsets(flat, (j) => Math.round(flat[6 * j + 5] / 0.05));
+        litBeads({ ...c, g: og }, segs, (j) => Math.round(segs[6 * j + 5] / 0.05), offs);
+        const o = dev(p0.x, p0.y, 0);
+        plateStampCache.pics.set(k, (pic = { cv, dx: x0 - o.x, dy: y0 - o.y }));
+      }
+    }
+    if (pic.empty) continue;
+    for (const p of ps) {
+      const o = dev(p.x, p.y, 0);
+      put.push({ pic, x: o.x + pic.dx, y: o.y + pic.dy, back: o.y });
+    }
+  }
+  // the back of the plate first (higher on the screen), so a nearer copy covers what it hides
+  put.sort((a, b) => a.back - b.back);
+  g.save();
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  for (const q of put) g.drawImage(q.pic.cv, Math.round(q.x), Math.round(q.y));
+  g.restore();
+  return true;
+}
 // Whole plate: the plate, then every copy's path as the G-code prints it (beads or lines by kind), the slider's layer
 const plateOffsCache = new WeakMap(); // print path → each segment's offset from the layer below (beadOffsets)
 function drawPlateStack(c) {
@@ -1035,7 +1140,8 @@ function drawPlateStack(c) {
     travel: [css("--muted"), 0.7, [4 * lw, 4 * lw]],
     purge: [css("--warn"), 1, []],
   };
-  if (solid) {
+  // (many copies, still: one copy drawn and stamped at each copy's place, plateStamp; else every bead drawn)
+  if (solid && !(!anim && plateStamp(c, upTo))) {
     // the chocolate as lit beads, layer by layer, each shaded by how it steps from the layer below (worked out once
     // per print path, over its walls and fill)
     let O = plateOffsCache.get(all);

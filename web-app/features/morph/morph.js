@@ -937,6 +937,13 @@ function morphLabels() {
 }
 // what a morph's tools hold that a vase's don't: the twist and the lean are part of the change (Change, not Bottom),
 // and the line drawing of the view isn't the profile's (it stays with all the settings, on the Morph node)
+// (the ends' marks go with the morph: another design leaves none behind)
+new MutationObserver(() => {
+  if (!morphOn() && (document.body.dataset.mdBot || document.body.dataset.mdTop)) {
+    delete document.body.dataset.mdBot;
+    delete document.body.dataset.mdTop;
+  }
+}).observe(document.body, { attributes: true, attributeFilter: ["data-src", "data-vase", "data-tool"] });
 function morphParts() {
   const m = morphOn(),
     moves = [];

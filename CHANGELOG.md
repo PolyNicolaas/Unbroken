@@ -3,6 +3,23 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v205 · 2026-11-29
+
+- **The whole plate, fast** (Nicolaas picked "a faster whole-plate view"): with 4 copies or more, the 3D layers view's
+  Solid draws one copy's beads once, as a picture, and puts it down at every copy's place, the back ones first
+  (`plateStamp`). 60 copies of the face, 30 layers: a redraw 1.2–1.4 s → about 10–40 ms; the picture is kept while
+  the view pans or the layer stays. It looks as before (A95: under 1 % of pixels apart). Playing the drawing still
+  draws every bead.
+- **Height in the Size card** (picked "one Size box with a height"): on a printer the Size card shows Width × Depth ×
+  Height, the print's whole size in one place, its Height the same as in Layers (either one moves the other), with the
+  layers it makes. The Size step's summary reads W × D × H. None on a plotter's page, nor for a vase or a morph (theirs
+  is in their shape).
+- **Leftover-state sweep, finished** (picked "finish the leftover-state sweep"): all 156 pairs of the 13 examples, the
+  plotter ⇄ printer round trip for each, and saving then reopening a design (also across a plotter and a printer):
+  only the morph's two end marks were left behind after another design; now cleared. Everything else came back as
+  opened fresh.
+- Tests: A95, A96.
+
 ## v204 · 2026-11-29
 
 - **Height means one thing** (Nicolaas: "I think we are using height multiple ways and it can be confusing"): how tall

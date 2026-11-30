@@ -976,6 +976,10 @@
         <label class="field"><span>Width (mm)</span><input type="number" id="outW" min="1" step="any" value="100"></label>
         <label class="field"><span id="outHLab" title="Front to back on the plate (Height: up how tall it stands, in Layers)">Depth (mm)</span><input type="number" id="outH" min="1" step="any"></label>
       </div>
+      <div class="two" id="sizeZRow" title="How tall the print stands, from the plate to the top: the layers follow (the same Height as in Layers)">
+        <label class="field"><span>Height (mm)</span><input type="number" id="sizeZ" min="0.05" step="any"></label>
+        <small class="hint" id="sizeZLayers"></small>
+      </div>
       <div class="text-only two" id="capRow">
         <label class="field" title="Linked to the size: changing one changes the other"><span>Letter size (mm)</span><input type="number" id="capH" min="1" step="0.5" value="15"></label>
       </div>
