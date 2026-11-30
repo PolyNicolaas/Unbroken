@@ -186,7 +186,9 @@ const sizeText = () => {
   }
   const w = +$("outW").value,
     h = +$("outH").value;
-  return w > 0 && h > 0 ? `${fmt(w, 1)} × ${fmt(h, 1)} mm` : "";
+  // (on a printer, its height too: Width × Depth × Height)
+  const z = $("sizeZRow") && !$("sizeZRow").hidden ? +$("printHeightMM").value : 0;
+  return w > 0 && h > 0 ? `${fmt(w, 1)} × ${fmt(h, 1)}${z > 0 ? ` × ${fmt(z, 1)}` : ""} mm` : "";
 };
 // the card for a heading id, and a card's header readout (its text minus its title)
 const mapCard = (hid) => $(hid) && $(hid).closest("section.card");
@@ -403,6 +405,7 @@ function mapRender() {
     $("outHLab").textContent = plot ? "Height (mm)" : "Depth (mm)";
     $("fitH").placeholder = plot ? "H" : "D";
     $("fitH").setAttribute("aria-label", plot ? "Box height (mm)" : "Box depth (mm)");
+    if (typeof sizeHeight === "function") sizeHeight(); // layers.js: the Size card's Height, on a printer
   }
   if (typeof namePlaceholder === "function") namePlaceholder(); // export.js: a vase becoming a relief renames it too
   const box = $("map"),
