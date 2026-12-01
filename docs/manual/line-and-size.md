@@ -6,8 +6,8 @@
 (traced; the pen lifts between them). With Trace off, the art plots **as drawn**. A printer always makes one line.
 
 **Spacing.** A chocolate line has width: the **line width** comes from the needle (0.84 mm for the 18G), and the
-**gap between lines** keeps the next line off the chocolate already laid (0.5 mm to start). So lines start at least
-1.34 mm apart, centre to centre, and a stroke's end loops back 2.18 mm wide. The panel's header shows the closest
+**gap between lines** adds room on top of that, to keep the next line off the chocolate already laid (0 to start:
+lines a needle width apart, 0.84 mm centre to centre; raise it if neighbouring lines run together). The panel's header shows the closest
 gap in the line now.
 
 | Setting | Does |
@@ -31,7 +31,7 @@ gap in the line now.
 
 One size everywhere: the print's outside **as printed**, square to the plate.
 
-- The **width slider** has marks: **smallest** (every line still 1.34 mm apart), **medium** and **high** detail,
+- The **width slider** has marks: **smallest** (every line still a line spacing apart), **medium** and **high** detail,
   and the **plate**. A new picture starts at medium detail, and the ready list says "Size picked for you" until you
   type a size.
 - **Width** × **Depth** × **Height** (mm) on a printer; Width × Height on a plotter's page. Height is how tall the

@@ -3,6 +3,29 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v207 · 2026-12-01
+
+- **3D shapes through the agent calls** (Nicolaas: "let's start by building out the app calls", for an agent making a
+  cup 80 mm tall with an interesting shape): `make(what)` taps the 3D menu as a person does ("vase", "morph", "vase
+  from line", "morph from line", "relief", and "2d" / "2.5d" back); `set()` takes 33 vase settings by name (the
+  starting shape or the profile's points, height, the shape from above and at the rim, twist, lean, texture,
+  movement, rim, and `vaseWidthMM` last, scaled until the cup is that wide as printed) and 8 morph settings (two
+  letters, the font, where the change starts and ends, the turn); `status().shape` says what came out; `snapshot()`
+  of a 3D shape is the 3D layers view as printed, with its size. A relief's own rows are still only on screen.
+- **How much a vase holds**, for reference (Nicolaas: a cup that holds 25 mL, "the volume is only for reference"):
+  the vase's hint says "holds about 34 mL" once a base closes the bottom (inside the wall's bead, above the base),
+  and `status().shape.capacityML` gives it to an agent. Without a base the hint says it's open at the bottom.
+- **Options kept and brought back**: `save()` gives the design as data (File → Save design's file) and `load(design)`
+  puts it back, so an agent can hold several options and switch between them.
+- **Features add their own calls**: `addAgentSetting` and `addAgentCall` (state.js), and `on("agentStatus")`, so a
+  feature's settings come and go with it. The manual's Reference lists them with the core's, and E73 holds AGENT.md
+  to every one.
+- **Gap between lines: 0 to start** (was 0.5 mm; Nicolaas): lines start a needle width apart, centre to centre
+  (0.84 mm with the 18G). Raise it in Line → Spacing when neighbouring lines run together.
+- Tests: A97 (a cup and a morph made through the calls). With no gap to start: A01 opens with none; A03 types its
+  0.5 mm; A31 sets 0.5 mm (its checks were measured with it); A25 asks for 30 copies to run past a cartridge (the
+  leaf now starts smaller).
+
 ## v206 · 2026-11-30
 
 - **A manual, in the app** (Nicolaas: "write a manual to use the app that gets updated every time we make changes and

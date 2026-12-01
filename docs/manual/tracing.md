@@ -14,7 +14,7 @@ How a picture becomes the line. These tools show only while the input is a pictu
 | **Light lines on dark** | For white lines on a dark ground |
 
 Centerline on bold letters can look like an outline: each stroke is drawn as two strands one line spacing apart
-(1.34 mm with the 0.84 mm needle), so on strokes 2–3 mm wide they sit near the edges. That is expected.
+(0.84 mm with the 0.84 mm needle and no gap), so on strokes 2–3 mm wide they sit near the edges. That is expected.
 
 **Optimize tracing** (in the Line panel's Fit card) tries tracing settings for you and keeps your size, needle and
 painted areas. It can take a minute. Run it at the final size: its smoothing is in mm, so it no longer fits once the

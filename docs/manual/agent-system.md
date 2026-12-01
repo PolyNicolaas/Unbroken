@@ -63,12 +63,13 @@ A new folder, `agent/`, in the repo:
 |---|---|---|
 | `open_picture` | `open(url)`, or the file chooser for an upload | `status()` |
 | `open_example` | `?example=` | `status()` |
+| `make` | `make(what)`: a vase, a morph, a relief, back to 2D or 2.5D | `status()` |
 | `parts` | `parts({ widthMM })` | the picture's bands and groups, sizes and stroke widths in mm |
 | `select` | `select(box)` | `status()` |
 | `set` | `set({ … })`, every name in the [Reference](reference.md) | `status()`, or the name it refused |
 | `optimize` | `optimize({ keep })` | what changed |
 | `snapshot` | `snapshot({ pxPerMM })` | a picture the agent can look at, at a known scale |
-| `save_option` / `load_option` | the design file (needs `unbroken.save()` / `load()`, below) | the option's name and numbers |
+| `save_option` / `load_option` | `save()` / `load(design)` | the option's name and numbers |
 | `compare` | several options' snapshots at one scale, laid out on one sheet | the sheet as a picture, with each option's size, terms, error, connectors and warnings |
 | `export` | `export(kind, { download: false })` | the file, saved to the session folder and the queue |
 | `status` | `status()` | what's on screen |
@@ -124,13 +125,13 @@ pipeline, layers and export run from plain data in Node. Then a command line (`u
 ## What the app needs for this
 
 From the playbook's list, biggest first:
-1. **Variations side by side**: `unbroken.save()` and `unbroken.load(design)` (the design file as data), so the
-   runner can keep options and switch between them; the comparison sheet is then the runner's.
+1. ~~**Variations side by side**~~: done in v207: `unbroken.save()` and `unbroken.load(design)` (the design file as
+   data), so the runner can keep options and switch between them; the comparison sheet is then the runner's.
 2. **Small parts against the needle**: the picture's smallest letter height and stroke width at the chosen size, in
    the ready list and `status()` ("tagline 4 mm tall: too small for the 0.84 mm needle").
 3. **A starting size for lettering**: start a picture with text where its strokes are wide enough.
-4. **3D through the calls**: `set()` covers pictures and text today; a vase, a morph and a relief are reached only
-   through their controls. Add their settings by name when the agent should make them.
+4. ~~**3D through the calls**~~: done in v207 for vases and morphs: `make("vase")` and the vase's and morph's settings
+   by name, `status().shape`, and a 3D `snapshot()`. Still to do: a relief's own settings (its rows and the inset).
 
 Each comes with its test, like every other call (A69 checks the calls).
 

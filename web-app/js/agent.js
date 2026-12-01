@@ -85,6 +85,12 @@ const AGENT_SETTINGS = [
   ["tiesStandUp", (v) => agentSet("tieStand", v)], // a piece that stands up (a cake topper): ties row to row first
   ["name", (v) => agentSet("designName", v)],
 ];
+// every setting set() knows: the core's, then the features' (addAgentSetting, state.js: a vase's after the line's), the
+// name last
+const agentSettingsAll = () => {
+  const core = AGENT_SETTINGS.filter(([n]) => n !== "name");
+  return [...core, ...AGENT_MORE.settings, ...AGENT_SETTINGS.filter(([n]) => n === "name")];
+};
 // the Complexity slider's position for a term count (controls.js maps it back the same way)
 const agentTermsSlider = (n) =>
   Math.max(0, Math.min(1000, Math.round((1000 * Math.log(Math.max(2, n) / 2)) / Math.log(st.Nmax / 2))));
@@ -141,7 +147,7 @@ function agentParts(o = {}) {
 // the print were laid on paper. A text printed as a piece per line shows its pieces as laid out. For option sheets:
 // two snapshots at the same pxPerMM compare sizes truly.
 function agentSnapshot(o = {}) {
-  if (isModel()) return null;
+  if (isModel()) return agentSnapshot3D(o);
   const ppm = +o.pxPerMM || 8,
     margin = (o.marginMM ?? 2) * ppm,
     lw = lineWidthMM() * ppm,
@@ -200,6 +206,44 @@ function agentSnapshot(o = {}) {
     pxPerMM: ppm,
   };
 }
+
+// A 3D shape seen as the Print step's 3D layers view shows it (solid, as printed), as a PNG data URL. Not to a fixed
+// scale like a line's snapshot: the view fits the shape, so compare shapes by the sizes given with it.
+async function agentSnapshot3D(o = {}) {
+  const was = $("viewChoc").checked ? null : document.querySelector('input[name="view"]:checked');
+  setStage("layers");
+  await agentReady();
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const c = $("view"),
+    s = st.model && st.model.om ? st.model.om.size : null;
+  // (on a plain ground: the view's own is see-through)
+  const g = document.createElement("canvas");
+  g.width = c.width;
+  g.height = c.height;
+  const x = g.getContext("2d");
+  x.fillStyle = o.background || "#f6f4f0";
+  x.fillRect(0, 0, g.width, g.height);
+  x.drawImage(c, 0, 0);
+  const out = {
+    png: g.toDataURL("image/png"),
+    view: "3d",
+    sizeMM: s ? s.map((v) => +v.toFixed(1)) : null, // width, depth, height
+  };
+  if (o.back !== false && was) {
+    was.checked = true;
+    was.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  return out;
+}
+// an STL's (or any model's no feature describes): its name and size
+const agentModelStatus = () =>
+  st.model
+    ? {
+        kind: "model",
+        name: st.model.name || null,
+        sizeMM: st.model.om ? st.model.om.size.map((v) => +v.toFixed(1)) : null,
+      }
+    : null;
 
 // Export a file: "gcode" (the Print step's G-code, zipped), "dxf" (DXF for choc OS) or "svg" (the pen plotter's page).
 // download: false gives the file's contents instead of saving it (G-code as text). A ready list with a red line isn't
@@ -288,6 +332,8 @@ window.unbroken = {
               leftOut: (st.layers.wallChange.skipped || []).length,
             }
           : null,
+      // a 3D shape (a vase, a morph, a relief, an STL): what it is and its size, from the feature that made it
+      shape: isModel() ? answer("agentStatus") || agentModelStatus() : null,
       ready: ready.map((r) => ({ level: r.lvl, text: r.text })),
       lastExport: ($("gcodeMsg").textContent || "").trim() || null,
     };
@@ -312,9 +358,10 @@ window.unbroken = {
   },
   // settings by name (AGENT.md lists them); applied in a sensible order, then waits for the app
   async set(s = {}) {
-    const unknown = Object.keys(s).filter((k) => !AGENT_SETTINGS.some(([n]) => n === k));
+    const all = agentSettingsAll(),
+      unknown = Object.keys(s).filter((k) => !all.some(([n]) => n === k));
     if (unknown.length) throw new Error(`unknown setting${unknown.length > 1 ? "s" : ""}: ${unknown.join(", ")}`);
-    for (const [n, fn] of AGENT_SETTINGS)
+    for (const [n, fn] of all)
       if (n in s) {
         fn(s[n]);
         ask("runNow"); // a change held for a press (features/live) is run: an agent's settings are meant to apply
@@ -348,6 +395,17 @@ window.unbroken = {
     return { ...r, status: await agentReady() };
   },
   export: (kind, o) => agentExport(kind, o),
+  // the design as data: the same as File → Save design's file (keep it to come back to an option)
+  async save() {
+    await agentReady();
+    return designFile();
+  },
+  // a design from save() (or a .unbroken.json file's contents) back on screen; one undoable step, as Open design
+  async load(file) {
+    const ok = await openDesignData(typeof file === "string" ? JSON.parse(file) : file, "the design");
+    if (!ok) return { ok: false, message: ($("toast") && $("toast").textContent) || "the design didn't open" };
+    return agentReady();
+  },
   snapshot: (o) => agentSnapshot(o),
   // which view the Print step shows: "line", "plate", "layers" (or "page" for the plotter)
   async view(v) {
@@ -355,3 +413,5 @@ window.unbroken = {
     return agentReady();
   },
 };
+// the features' own calls (addAgentCall, state.js): make() from the 3D menu, …
+Object.assign(window.unbroken, AGENT_MORE.calls);

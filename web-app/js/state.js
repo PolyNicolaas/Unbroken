@@ -103,6 +103,16 @@ const DESIGN_IDS = [];
 function addSaved(...ids) {
   DESIGN_IDS.push(...ids);
 }
+// What a feature adds to window.unbroken (agent.js, AGENT.md): settings unbroken.set() knows by name, applied after the
+// core's in the order added (apply(v) works the feature's own controls), and calls of its own. Its part of status()
+// answers on("agentStatus").
+const AGENT_MORE = { settings: [], calls: {} };
+function addAgentSetting(name, apply) {
+  AGENT_MORE.settings.push([name, apply]);
+}
+function addAgentCall(name, fn) {
+  AGENT_MORE.calls[name] = fn;
+}
 const joined = {}; // moment → the functions given for it
 function on(moment, fn) {
   (joined[moment] ||= []).push(fn);

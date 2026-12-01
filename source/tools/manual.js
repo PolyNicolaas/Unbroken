@@ -34,6 +34,15 @@ function agentSettings() {
     const note = (chunk.match(/^(?!\s*\/\/).*?\/\/ ?(.*)$/m) || [])[1] || "";
     out.push({ name: m[1], controls, note: note.trim() });
   });
+  // the features' (addAgentSetting("name", apply); // note), applied after the core's, the name last
+  const name = out.findIndex((x) => x.name === "name"),
+    more = [];
+  for (const f of walk(path.join(ROOT, "web-app/features")).filter((f) => f.endsWith(".js")))
+    for (const m of fs.readFileSync(f, "utf8").matchAll(/^addAgentSetting\("(\w+)",([\s\S]*?)\);(?: \/\/ (.*))?$/gm)) {
+      const controls = [...new Set([...m[2].matchAll(/"(\w+)"/g)].map((c) => c[1]).filter((c) => PAGE_IDS.has(c)))];
+      more.push({ name: m[1], controls, note: (m[3] || "").trim() + ` (${path.basename(path.dirname(f))})` });
+    }
+  out.splice(name < 0 ? out.length : name, 0, ...more);
   return out;
 }
 // the calls on window.unbroken
@@ -41,7 +50,10 @@ function agentCalls() {
   const s = read("web-app/js/agent.js"),
     a = s.indexOf("window.unbroken = {"),
     body = s.slice(a, s.indexOf("\n};", a));
-  return [...body.matchAll(/^  (?:async )?(\w+)(?:\(|:)/gm)].map((m) => m[1]);
+  const more = walk(path.join(ROOT, "web-app/features"))
+    .filter((f) => f.endsWith(".js"))
+    .flatMap((f) => [...fs.readFileSync(f, "utf8").matchAll(/addAgentCall\("(\w+)"/g)].map((m) => m[1]));
+  return [...body.matchAll(/^  (?:async )?(\w+)(?:\(|:)/gm)].map((m) => m[1]).concat(more);
 }
 // the examples: addExample(order, "key", "Name", "what", …)
 function examples() {

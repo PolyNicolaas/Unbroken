@@ -22,6 +22,9 @@ A profile turned round, written lap by lap (nothing is sliced).
 | **Movement** | What the needle does as it goes round: a wave, a zigzag or loops; their size and count; shift each layer (straight columns to spirals); a lattice; the strength up the wall |
 | **Rim** | Plain, flared, rolled (a doubled wall at the top) or scalloped |
 
+The hint under the profile says how wide the vase is and, with a base (Layers), how much it holds in mL (inside the
+wall, above the base), for reference. Without a base it's open at the bottom.
+
 Every lap has to sit on the one below, so a big shift or lean needs a small size: the hints and the ready list check
 it. A small vase's layers can be too quick to set; the Layers panel says how to fix that (bigger, more copies, a
 base).

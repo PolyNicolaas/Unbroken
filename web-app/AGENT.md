@@ -37,8 +37,11 @@ Prefer them to clicking: they don't depend on the layout and don't break when a 
 | `await select(box \| null)` | Traces only that part (`[x0, y0, x1, y1]`, fractions), or the whole picture again. A new selection starts at the app's size: set the width after. |
 | `await set({ … })` | Settings by name, applied in this order, each settled before the next: `madeFor` ("printer" / "plotter"), `input`, `text`, `font`, `needle`, `chocolate` (by value or part of the name: "0.84", "Dark"), `style` ("centerline" / "outline"), `threshold` (−60 … 60), `smoothing` (the slider, 0 … 30), `ignoreSpecks` (0 … 200), `fillNarrowGaps` (an outline for a printer: gaps narrower than the needle can draw filled before tracing; on), `dropFarAway` (0 … 40), `looseEnds`, `cornersMM`, `crossings`, `allowOverlaps`, `lineGapMM`, `widthMM`, `pieces` (a picture: true for a G-code file a part), `splitMM`, `heightMM`, `letterHeightMM`, `fitInside` ([w, h]), `terms` (a number or "auto"), `copies`, `printHeightMM`, a base (`baseLayers`, `baseDensity` %, `basePattern` "lines" / "rings", `baseCover` "outline" / "inside", `baseTurn`), ties (`ties` true / false, `tieMaxMM` 2 … 20, `tieEveryMM` 4 … 40, `tiesInsideLetters` true / false, `tiesStandUp` true / false: a cake topper, ties row to row first), `name`. An unknown name is refused. Answers `status()`. |
 | `await optimize({ keep = true })` | Optimize tracing at the size now. Answers `{ ok, kept, changed: { sens: { from, to }, … }, message, status }`; `keep: false` shows what it would change and puts the settings back. Run it after the last size change. |
-| `snapshot({ pxPerMM = 8 })` | The printed line from above at a fixed scale, as `{ png (data URL), widthMM, heightMM }`. Snapshots at the same `pxPerMM` compare truly: use them for option sheets. |
+| `snapshot({ pxPerMM = 8 })` | The printed line from above at a fixed scale, as `{ png (data URL), widthMM, heightMM }`. Snapshots at the same `pxPerMM` compare truly: use them for option sheets. A 3D shape: `await snapshot()` answers the 3D layers view as printed (solid), `{ png, view: "3d", sizeMM: [width, depth, height] }`, fitted to the view (not to a fixed scale: compare by `sizeMM`). |
 | `await export(kind, { download = true, anyway })` | `"gcode"`, `"dxf"` (for choc OS) or `"svg"` (the plotter's page). `download: false` answers the file's text instead (a picture in pieces: `files`, a `{ name, text }` each). A red line in the ready list stops a G-code export unless `anyway: true`: answers `{ ok: false, notReady }`. |
+| `await make(what)` | A 3D shape, from the 3D menu as a person taps it: `"vase"` or `"morph"` (new), `"vase from line"` or `"morph from line"` (the traced line becomes the shape from above, or a morph's bottom), `"relief"` (the picture, text or pattern in use stands out from an upright wall). `"2d"` or `"2.5d"`: back from 3D (to the line you had, or a drawing of the view). Answers `status()`, or `{ ok: false, message }` when it isn't offered now. Then set the shape by name (3D shapes, below). |
+| `await save()` | The design as data: the same as File → Save design's file. Keep one per option to come back to it. |
+| `await load(design)` | A design from `save()` (or a `.unbroken.json` file's contents) back on screen, as Open design (one undoable step). Answers `status()`. |
 | `await view(v)` | What the big view shows: `"line"`, `"plate"`, `"layers"`, `"page"`. |
 | `status()` | What's on screen (below). |
 | `await whenReady(ms)` | Waits for ready (or empty), answers `status()`. |
@@ -56,6 +59,8 @@ Prefer them to clicking: they don't depend on the layout and don't break when a 
   line: { widthMM, spacingMM, needle },
   layers,                                            // the Print step's layers readout, or null
   ties: { count, addedMMPerLayer, leftOut } | null,  // ties on: how many, line added, how many left out
+  shape: { kind: "vase" | "morph" | "relief" | "model", sizeMM: [w, d, h], heightMM, capacityML, profile, plan, top,
+           twist, lean, texture, move, rim, hint, morph: { bottom, top, check } } | null,   // a 3D shape, its settings
   ready: [{ level: "ok" | "warn" | "bad", text }],   // the Print step's ready list
   lastExport,                                        // "Exported … · …" for the design on screen, else null
 }
@@ -66,6 +71,44 @@ Prefer them to clicking: they don't depend on the layout and don't break when a 
   spacing from the line. It reads the picture with the trace's own threshold, so a part too light for the threshold
   doesn't count: compare `parts()` with a `snapshot()` to see what's missing.
 - **pickedByApp**: the app sets the size of a new picture to its medium-detail mark. It's null once a size is typed.
+
+## 3D shapes
+
+After `make("vase")` (or `"morph"`), `set()` takes the shape's settings by name, after the line's and before the name.
+Every vase setting works on a morph too (a morph is a vase whose top differs). The order they apply in is the order
+below; `vaseWidthMM` last, so the width holds whatever the shape, texture and rim do to it. A setting for a shape that
+isn't the design is refused (`the design isn't a vase: make("vase") first`), and so is a kind the control doesn't
+have (it lists the ones it has).
+
+| Setting | Sets |
+|---|---|
+| `vaseShape` | The profile to start from: `"cylinder"`, `"bulb"`, `"tulip"`, `"footed"`, `"bowl"` |
+| `vaseProfile` | The profile itself: `[[t, radius mm], …]`, t from 0 (the plate) to 1 (the rim) |
+| `vaseHeightMM` | 2 … 500 |
+| `vasePlan`, `vaseSides`, `vaseDepth`, `vaseRound`, `vaseFrontToBackMM` | The shape from above: `"circle"`, `"polygon"`, `"star"`, `"flower"`, `"flat"` (a plaque), `"drawing"` (a vase from a line); its sides or petals (2 … 24), depth and rounding (%), a plaque's front to back (mm) |
+| `vaseTop`, `vaseTopSides`, `vaseTopDepth`, `vaseTopRound` | Another shape at the rim (`"same"` for none): the wall blends into it |
+| `vaseTwist` | Degrees the shape turns from the bottom to the rim, −360 … 360 |
+| `vaseLeanMM`, `vaseLeanDir`, `vaseLeanCurve` | How far the rim moves sideways (0 … 20), which way (degrees), `"straight"`, `"curve"` or `"bow"` |
+| `vaseTexture`, `vaseTextureCount`, `vaseTextureTwist`, `vaseTextureSpacingMM`, `vaseTextureDepthMM`, `vaseTextureDir` | The wall's surface: `"none"`, `"ribs"`, `"rings"`, `"grid"`, `"weave"`, `"diamond"`; ribs round, their twist (a weave needs one), rings apart, depth (0.2 … 6 mm), `"out"`, `"in"` or `"both"` |
+| `vaseMove`, `vaseMoveSizeMM`, `vaseMoveCount`, `vaseMoveShift`, `vaseMoveLattice` | The needle's movement: `"none"`, `"wave"`, `"zigzag"`, `"loops"`; size (0.1 … 4 mm), how many round, the shift each layer (%: columns to spirals), a lattice (layers each way) |
+| `vaseRim`, `vaseRimSizeMM`, `vaseRimHeightMM`, `vaseRimCount` | `"plain"`, `"flare"`, `"rolled"`, `"scallop"`; how far out (or a scallop's rise), how far down, scallops round |
+| `vaseWidthMM` | The width as printed: the profile scaled to it |
+| `morphLetters` | A morph from one letter (or number) into another: `["A", "B"]` (the bottom, then the top) |
+| `morphFont`, `morphSolid` | The letters' font (`"chocolate"`, `"desert"`, `"grand"`), solid letters |
+| `morphFrom`, `morphTo`, `morphMatch`, `morphAutoTurn`, `morphTurn` | Where the change starts and ends (% of the height), how the ends pair up (`"corners"`, `"evenly"`), the top's turn: found (auto) or given (degrees) |
+
+`status().shape` says what came out: the size as printed, how much it holds (`capacityML`, for reference: inside
+the wall, above the base; null with no base, when it's open at the bottom), the settings as the shape has them, the vase's hint (how
+wide it is, what doesn't print) and a morph's check. A relief's own settings (its rows, the inset's taps) are still
+only on screen; the vase's work on its wall.
+
+```js
+await unbroken.make("vase");
+await unbroken.set({ vaseShape: "tulip", vaseHeightMM: 80, vasePlan: "flower", vaseSides: 7, vaseTwist: 90,
+                     vaseTexture: "ribs", vaseRim: "flare", vaseWidthMM: 60 });
+const { png, sizeMM } = await unbroken.snapshot();         // the cup, as printed
+const option1 = await unbroken.save();                     // keep it; load(option1) brings it back
+```
 
 ## The controls behind the calls
 

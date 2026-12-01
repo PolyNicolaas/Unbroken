@@ -327,3 +327,38 @@ for (const id of ["layerCount", "pageHint"]) if ($(id)) new MutationObserver(dim
 // (and fresh whenever it's about to be read)
 dimsBar.addEventListener("pointerenter", dimsTell);
 dimsBar.addEventListener("focusin", dimsTell);
+
+// ---------- for an agent: make(what) (window.unbroken.make, AGENT.md) ----------
+// The 3D menu's choices, worked as a person taps them: "vase", "morph" (new), "vase from line", "morph from line",
+// "relief" (from the picture, text or pattern in use); "2d", "2.5d" (back from 3D: to the line you had, or a drawing of
+// the view when there was none). Answers status() once the app is ready, or what's missing.
+async function dimsAgentMake(what) {
+  const w = String(what).toLowerCase().replace(/\s+/g, " ").trim(),
+    flat = { "2d": "2d", plotter: "2d", "2.5d": "2.5d", layers: "2.5d" }[w];
+  const tap = (sel) => {
+    const b = document.querySelector(sel);
+    if (!b) return false;
+    b.click();
+    return true;
+  };
+  if (flat) {
+    tap(`.dims-chip[data-dim="${flat}"]`);
+    await new Promise((r) => setTimeout(r, 50));
+    // (from 3D it asks: your line back, else a drawing of the view)
+    if (dimsMenuEl && !tap('.dims-menu [data-item="back"]')) tap('.dims-menu [data-item="draw-view"]');
+    return window.unbroken.whenReady();
+  }
+  const item = { vase: "vase", "new vase": "vase", morph: "morph", "new morph": "morph", "vase from line": "vase-line", "morph from line": "morph-line", relief: "relief" }[w];
+  if (!item) throw new Error('make: "vase", "morph", "vase from line", "morph from line", "relief", "2d" or "2.5d"');
+  if (!(dimsMenuEl && dimsMenuEl.dataset.for === "3d")) tap('.dims-chip[data-dim="3d"]');
+  await new Promise((r) => setTimeout(r, 50));
+  if (!tap(`.dims-menu [data-item="${item}"]`)) {
+    dimsMenu(false);
+    return { ok: false, message: `"${what}" isn't offered now${/line|relief/.test(item) ? " (it needs a picture, text or pattern in use)" : ""}` };
+  }
+  // (a vase or morph from a line waits for the line; the new model then builds)
+  for (let i = 0; i < 300 && !(st.art.kind === "model" && st.model && st.model.vase); i++) await new Promise((r) => setTimeout(r, 200));
+  await new Promise((r) => setTimeout(r, 300));
+  return window.unbroken.whenReady();
+}
+addAgentCall("make", dimsAgentMake);
