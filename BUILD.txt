@@ -1,5 +1,5 @@
-Unbroken · web app build v208
-Built:  2026-12-01T17:52:00.319Z
+Unbroken · web app build v209
+Built:  2026-12-01T18:02:58.971Z
 Tests:  untested (--no-tests)
 Check:  opened and traced the sample: 332 terms · error 0.02 mm
 
@@ -25,7 +25,7 @@ Files (sha1, first 12):
   0e52c6f85462  18-ties.js
   6005b41c00a4  19-relief.js
   30710c1e0ea5  20-morph.js
-  a275638a2f4f  core.js
+  febcd52ca682  core.js
   99b9089b0568  css/app.css
   67d8e8c2f3e7  css/theme.css
   8ddfb3bb0b15  features/camera/camera.js
@@ -51,12 +51,12 @@ Files (sha1, first 12):
   265c82ae5c9b  features/ties/ties.js
   1085bd7cf4dd  features/vase/vase.js
   a928a1520059  fonts.js
-  13fa770a156b  index.html
-  d38f2822dfad  js/agent.js
+  03eeafff2565  index.html
+  bc27fd282287  js/agent.js
   98fdea24c854  js/art.js
   3625279ea0cc  js/config.js
   cd18672e90a3  js/controls.js
-  7097e96e29d9  js/engine-bridge.js
+  91e86c87de85  js/engine-bridge.js
   e69ca72037b8  js/export.js
   9857d074995c  js/history.js
   0fd0983d79e7  js/layers.js
@@ -76,8 +76,11 @@ Files (sha1, first 12):
   065162e14416  js/views.js
   94965d8d695b  js/workflow.js
   cb0c999d9f14  js/zoom.js
-  ddba344e4e92  manual/MANUAL.md
-  5e4088e0b176  manual/manual.js
+  f085692460bc  llms.txt
+  4222dc1fa01e  manual/AGENT-PLAYBOOK.md
+  ce55691856df  manual/AGENT.md
+  d7c623783cd2  manual/MANUAL.md
+  7a4f0f46a758  manual/manual.js
   47c5167ec9c2  morph-fonts.js
   eca977a825f7  settings.js
-  3315fd43c8ad  worker.js
+  2dc77f5d5cb4  worker.js

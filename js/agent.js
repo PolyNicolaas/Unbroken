@@ -296,7 +296,20 @@ async function agentExport(kind = "gcode", o = {}) {
   return { ok: /^Exported/.test(t), message: t };
 }
 
+// where an agent starts (llms.txt, written by source/tools/manual.js): the playbook, the calls, the manual
+const AGENT_GUIDE = {
+  start: "llms.txt",
+  playbook: "manual/AGENT-PLAYBOOK.md",
+  calls: "manual/AGENT.md",
+  manual: "manual/MANUAL.md",
+  note: "Read the playbook before making anything for a person. Never send a file to a printer: export it for them to check.",
+};
 window.unbroken = {
+  // where to read how to use the app: links beside this page (the playbook first)
+  guide() {
+    const abs = (f) => new URL(f, location.href).href;
+    return { ...Object.fromEntries(Object.entries(AGENT_GUIDE).map(([k, v]) => [k, k === "note" ? v : abs(v)])) };
+  },
   // what's on screen, as data
   status() {
     const e = st.err,
@@ -304,6 +317,7 @@ window.unbroken = {
       lifted = answer("lineLifts"),
       ready = st.final || isModel() ? readyItems() : [];
     return {
+      guide: "window.unbroken.guide(): the agent playbook and calls",
       state: document.body.dataset.state,
       waiting: +(document.body.dataset.waiting || 0), // changes held for ▶ Update (Live off)
       version: $("appVersion").textContent,
@@ -438,3 +452,5 @@ window.unbroken = {
 };
 // the features' own calls (addAgentCall, state.js): make() from the 3D menu, …
 Object.assign(window.unbroken, AGENT_MORE.calls);
+// (an agent driving the page in a browser often reads the console: say where the guide is)
+console.info("Unbroken: AI agents, start with window.unbroken.guide() (llms.txt: the agent playbook and the calls).");

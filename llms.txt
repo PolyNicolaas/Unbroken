@@ -1,0 +1,15 @@
+# Unbroken · v209
+
+> Unbroken turns a picture, text, a pattern or a 3D shape into one continuous line and writes the G-code for a
+> chocolate printer (the choc mate 2) or an SVG for a pen plotter. An agent can drive it without the screen through
+> `window.unbroken` in the page. Never send a file to a printer: export it for the person to check.
+
+If you are an AI agent asked to make something with this app, read these first, in this order:
+
+- [The agent playbook](manual/AGENT-PLAYBOOK.md): how to work with a person, from the request to the file (ask
+  little, make options, show them as printed, refine, deliver)
+- [The agent calls](manual/AGENT.md): every call on `window.unbroken` and every setting `set()` knows
+- [The whole manual](manual/MANUAL.md): every tool on the screen, the reference lists and what's new
+
+In the page: `await window.unbroken.whenReady()`, then `window.unbroken.guide()` gives these links and
+`window.unbroken.status()` what's on screen.
