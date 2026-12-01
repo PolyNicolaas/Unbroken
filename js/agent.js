@@ -147,7 +147,7 @@ function agentParts(o = {}) {
 // the print were laid on paper. A text printed as a piece per line shows its pieces as laid out. For option sheets:
 // two snapshots at the same pxPerMM compare sizes truly.
 function agentSnapshot(o = {}) {
-  if (isModel()) return agentSnapshot3D(o);
+  if (isModel() || o.view === "3d") return agentSnapshot3D(o);
   const ppm = +o.pxPerMM || 8,
     margin = (o.marginMM ?? 2) * ppm,
     lw = lineWidthMM() * ppm,
@@ -207,15 +207,34 @@ function agentSnapshot(o = {}) {
   };
 }
 
-// A 3D shape seen as the Print step's 3D layers view shows it (solid, as printed), as a PNG data URL. Not to a fixed
+// A 3D shape (or a flat print with view: "3d") seen as the Print step's 3D layers view shows it (solid, as printed: each line a lit bead of chocolate,
+// once the layers are built), as a PNG data URL. Not to a fixed
 // scale like a line's snapshot: the view fits the shape, so compare shapes by the sizes given with it.
 async function agentSnapshot3D(o = {}) {
   const was = $("viewChoc").checked ? null : document.querySelector('input[name="view"]:checked');
   setStage("layers");
   await agentReady();
+  // (the solid beads come once the layers are built: until then the view shows the shape's lines)
+  for (let i = 0; i < 600 && readyItems().some((r) => /still being worked out/i.test(r.text)); i++)
+    await new Promise((r) => setTimeout(r, 100));
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-  const c = $("view"),
-    s = st.model && st.model.om ? st.model.om.size : null;
+  // the angle: turn (degrees about the vertical) and tilt (0 side on, 90 straight down). A flat print (a picture or
+  // text in layers) starts at a slight angle, so its depth shows (Nicolaas, 1 December 2026); a 3D shape at the view's
+  // own. Solid, and not From above, while it's taken; all put back after.
+  const flat = !isModel(),
+    keep = { az: stackTurn.az, el: stackTurn.el, above: $("pvAbove").checked, solid: $("pvSolid").checked },
+    deg = Math.PI / 180;
+  stackTurn.az = o.turn != null ? +o.turn * deg : flat ? 0 : STACK_TURN0.az;
+  stackTurn.el = o.tilt != null ? Math.max(0, Math.min(90, +o.tilt)) * deg : flat ? 65 * deg : STACK_TURN0.el;
+  $("pvAbove").checked = o.tilt >= 90;
+  $("pvSolid").checked = true;
+  if (typeof drawStack === "function") drawStack();
+  const c = $("stackView"), // (the 3D layers view's own canvas, over the line's)
+    s = st.model && st.model.om
+      ? st.model.om.size
+      : st.final
+        ? [printedW(st.outW), printedH(st.outW), +$("printHeightMM").value || 0]
+        : null;
   // (on a plain ground: the view's own is see-through)
   const g = document.createElement("canvas");
   g.width = c.width;
@@ -229,6 +248,10 @@ async function agentSnapshot3D(o = {}) {
     view: "3d",
     sizeMM: s ? s.map((v) => +v.toFixed(1)) : null, // width, depth, height
   };
+  Object.assign(stackTurn, { az: keep.az, el: keep.el });
+  $("pvAbove").checked = keep.above;
+  $("pvSolid").checked = keep.solid;
+  drawStack();
   if (o.back !== false && was) {
     was.checked = true;
     was.dispatchEvent(new Event("change", { bubbles: true }));

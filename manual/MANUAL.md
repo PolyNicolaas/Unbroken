@@ -1,4 +1,4 @@
-# The Unbroken manual · v207
+# The Unbroken manual · v208
 
 Built by `source/tools/manual.js` from `docs/manual/` (don't edit this file). The same manual is in the app (the **?** button).
 
@@ -581,7 +581,7 @@ Prefer them to clicking: they don't depend on the layout and don't break when a 
 | `await select(box \| null)` | Traces only that part (`[x0, y0, x1, y1]`, fractions), or the whole picture again. A new selection starts at the app's size: set the width after. |
 | `await set({ … })` | Settings by name, applied in this order, each settled before the next: `madeFor` ("printer" / "plotter"), `input`, `text`, `font`, `needle`, `chocolate` (by value or part of the name: "0.84", "Dark"), `style` ("centerline" / "outline"), `threshold` (−60 … 60), `smoothing` (the slider, 0 … 30), `ignoreSpecks` (0 … 200), `fillNarrowGaps` (an outline for a printer: gaps narrower than the needle can draw filled before tracing; on), `dropFarAway` (0 … 40), `looseEnds`, `cornersMM`, `crossings`, `allowOverlaps`, `lineGapMM`, `widthMM`, `pieces` (a picture: true for a G-code file a part), `splitMM`, `heightMM`, `letterHeightMM`, `fitInside` ([w, h]), `terms` (a number or "auto"), `copies`, `printHeightMM`, a base (`baseLayers`, `baseDensity` %, `basePattern` "lines" / "rings", `baseCover` "outline" / "inside", `baseTurn`), ties (`ties` true / false, `tieMaxMM` 2 … 20, `tieEveryMM` 4 … 40, `tiesInsideLetters` true / false, `tiesStandUp` true / false: a cake topper, ties row to row first), `name`. An unknown name is refused. Answers `status()`. |
 | `await optimize({ keep = true })` | Optimize tracing at the size now. Answers `{ ok, kept, changed: { sens: { from, to }, … }, message, status }`; `keep: false` shows what it would change and puts the settings back. Run it after the last size change. |
-| `snapshot({ pxPerMM = 8 })` | The printed line from above at a fixed scale, as `{ png (data URL), widthMM, heightMM }`. Snapshots at the same `pxPerMM` compare truly: use them for option sheets. A 3D shape: `await snapshot()` answers the 3D layers view as printed (solid), `{ png, view: "3d", sizeMM: [width, depth, height] }`, fitted to the view (not to a fixed scale: compare by `sizeMM`). |
+| `snapshot({ pxPerMM = 8 })` | The printed line from above at a fixed scale, as `{ png (data URL), widthMM, heightMM }`. Snapshots at the same `pxPerMM` compare truly: use them for option sheets. `await snapshot({ view: "3d", turn, tilt })`: the print at a slight angle, solid, so its depth shows (a flat print: show it from above and like this; `turn` and `tilt` in degrees, tilt 0 side on, 90 straight down; a flat print starts at 0 and 65). A 3D shape: `await snapshot()` answers the 3D layers view as printed (solid: each line a lit bead of chocolate, once the layers are built; show people this, not the line work), `{ png, view: "3d", sizeMM: [width, depth, height] }`, fitted to the view (not to a fixed scale: compare by `sizeMM`). |
 | `await export(kind, { download = true, anyway })` | `"gcode"`, `"dxf"` (for choc OS) or `"svg"` (the plotter's page). `download: false` answers the file's text instead (a picture in pieces: `files`, a `{ name, text }` each). A red line in the ready list stops a G-code export unless `anyway: true`: answers `{ ok: false, notReady }`. |
 | `await make(what)` | A 3D shape, from the 3D menu as a person taps it: `"vase"` or `"morph"` (new), `"vase from line"` or `"morph from line"` (the traced line becomes the shape from above, or a morph's bottom), `"relief"` (the picture, text or pattern in use stands out from an upright wall). `"2d"` or `"2.5d"`: back from 3D (to the line you had, or a drawing of the view). Answers `status()`, or `{ ok: false, message }` when it isn't offered now. Then set the shape by name (3D shapes, below). |
 | `await save()` | The design as data: the same as File → Save design's file. Keep one per option to come back to it. |
@@ -755,6 +755,9 @@ uses are in `web-app/AGENT.md`; the first trial is in `AGENT-TRIAL.md`.
 - Options should differ in kind, not in one setting.
 
 #### 4 · Show them side by side
+- Show what will be printed, not the line work: people judge the chocolate (Nicolaas, 1 December 2026). A 3D shape:
+  `await unbroken.snapshot()`, the solid view as printed; a flat print: from above (the line at the needle's width) and
+  at a slight angle, solid, so its depth shows (`snapshot({ view: "3d" })`; Nicolaas, 1 December 2026).
 - One sheet: every option **at the same scale, as printed, from above** (`unbroken.snapshot()` at one `pxPerMM`), with its size,
   terms, error, connectors and ready-list warnings, and one plain line on what's good and bad about it.
 - End with a recommendation and why, and ask which to refine.
@@ -1148,6 +1151,17 @@ Each can be switched off in `settings.js` (`features`) or tried off with `?off=`
 
 The newest versions, from CHANGELOG.md (written by `source/tools/manual.js`).
 
+### v208 · 2026-12-01
+
+- **A 3D snapshot shows the print as it will look** (Nicolaas: "the presented images are the printed ones, not the
+  line work, as the other ones are closer to real"): `snapshot()` of a vase, morph or model read the line view's
+  canvas, under the 3D layers view's own, so it came back as thin lines. It now waits for the layers and reads the
+  solid view: each line a lit bead of chocolate. The playbook says to show options as printed.
+- **A flat print at an angle** (Nicolaas: "for things like this it should also show the prints at a slight angle to
+  show depth"): `snapshot({ view: "3d" })` shows a picture or text in layers solid, tilted 65° (from the front, a
+  little above), so a cake topper's height shows; `turn` and `tilt` set the angle. The view is put back after.
+  Tests: A69 takes one, A97 checks a 3D snapshot is solid.
+
 ### v207 · 2026-12-01
 
 - **3D shapes through the agent calls** (Nicolaas: "let's start by building out the app calls", for an agent making a
@@ -1251,15 +1265,6 @@ opened fresh. Found and fixed:
 - **The drawing pad is clear** (Nicolaas: "make it have a transparent background, it currently looks white"): no white
   sheet, the grid shows through, the ink in the page's own colour (light in dark mode).
 - Tests: A92; A81 closes the menu with Esc.
-
-### v200 · 2026-11-29
-
-- **Live or on a press** (Nicolaas: "a toggle for rendering in real time or only on a button press … for more complex
-  shapes"): a Live switch beside Trace. Off, a change to the settings waits; the orange ▶ Update shows how many are
-  waiting and works them all out in one run, from the earliest stage any of them needs. A new picture, text or example
-  and the app's own follow-ups still run at once; an agent's `unbroken.set()` applies at once. Kept on this device.
-  Its own module (features/live, `?off=live`); the core only asks `hold` before a change runs and says `launch`.
-- Tests: A91; A61 scores live 3.
 
 <a id="about"></a>
 
