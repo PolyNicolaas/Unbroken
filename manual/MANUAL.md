@@ -1,4 +1,4 @@
-# The Unbroken manual · v206
+# The Unbroken manual · v207
 
 Built by `source/tools/manual.js` from `docs/manual/` (don't edit this file). The same manual is in the app (the **?** button).
 
@@ -223,7 +223,7 @@ How a picture becomes the line. These tools show only while the input is a pictu
 | **Light lines on dark** | For white lines on a dark ground |
 
 Centerline on bold letters can look like an outline: each stroke is drawn as two strands one line spacing apart
-(1.34 mm with the 0.84 mm needle), so on strokes 2–3 mm wide they sit near the edges. That is expected.
+(0.84 mm with the 0.84 mm needle and no gap), so on strokes 2–3 mm wide they sit near the edges. That is expected.
 
 **Optimize tracing** (in the Line panel's Fit card) tries tracing settings for you and keeps your size, needle and
 painted areas. It can take a minute. Run it at the final size: its smoothing is in mm, so it no longer fits once the
@@ -268,8 +268,8 @@ Painted areas and erasing are saved with the design.
 (traced; the pen lifts between them). With Trace off, the art plots **as drawn**. A printer always makes one line.
 
 **Spacing.** A chocolate line has width: the **line width** comes from the needle (0.84 mm for the 18G), and the
-**gap between lines** keeps the next line off the chocolate already laid (0.5 mm to start). So lines start at least
-1.34 mm apart, centre to centre, and a stroke's end loops back 2.18 mm wide. The panel's header shows the closest
+**gap between lines** adds room on top of that, to keep the next line off the chocolate already laid (0 to start:
+lines a needle width apart, 0.84 mm centre to centre; raise it if neighbouring lines run together). The panel's header shows the closest
 gap in the line now.
 
 | Setting | Does |
@@ -293,7 +293,7 @@ gap in the line now.
 
 One size everywhere: the print's outside **as printed**, square to the plate.
 
-- The **width slider** has marks: **smallest** (every line still 1.34 mm apart), **medium** and **high** detail,
+- The **width slider** has marks: **smallest** (every line still a line spacing apart), **medium** and **high** detail,
   and the **plate**. A new picture starts at medium detail, and the ready list says "Size picked for you" until you
   type a size.
 - **Width** × **Depth** × **Height** (mm) on a printer; Width × Height on a plotter's page. Height is how tall the
@@ -433,6 +433,9 @@ A profile turned round, written lap by lap (nothing is sliced).
 | **Texture** | The wall's surface: ribs, rings, grid, weave, diamond, or a relief |
 | **Movement** | What the needle does as it goes round: a wave, a zigzag or loops; their size and count; shift each layer (straight columns to spirals); a lattice; the strength up the wall |
 | **Rim** | Plain, flared, rolled (a doubled wall at the top) or scalloped |
+
+The hint under the profile says how wide the vase is and, with a base (Layers), how much it holds in mL (inside the
+wall, above the base), for reference. Without a base it's open at the bottom.
 
 Every lap has to sit on the one below, so a big shift or lean needs a small size: the hints and the ready list check
 it. A small vase's layers can be too quick to set; the Layers panel says how to fix that (bigger, more copies, a
@@ -578,8 +581,11 @@ Prefer them to clicking: they don't depend on the layout and don't break when a 
 | `await select(box \| null)` | Traces only that part (`[x0, y0, x1, y1]`, fractions), or the whole picture again. A new selection starts at the app's size: set the width after. |
 | `await set({ … })` | Settings by name, applied in this order, each settled before the next: `madeFor` ("printer" / "plotter"), `input`, `text`, `font`, `needle`, `chocolate` (by value or part of the name: "0.84", "Dark"), `style` ("centerline" / "outline"), `threshold` (−60 … 60), `smoothing` (the slider, 0 … 30), `ignoreSpecks` (0 … 200), `fillNarrowGaps` (an outline for a printer: gaps narrower than the needle can draw filled before tracing; on), `dropFarAway` (0 … 40), `looseEnds`, `cornersMM`, `crossings`, `allowOverlaps`, `lineGapMM`, `widthMM`, `pieces` (a picture: true for a G-code file a part), `splitMM`, `heightMM`, `letterHeightMM`, `fitInside` ([w, h]), `terms` (a number or "auto"), `copies`, `printHeightMM`, a base (`baseLayers`, `baseDensity` %, `basePattern` "lines" / "rings", `baseCover` "outline" / "inside", `baseTurn`), ties (`ties` true / false, `tieMaxMM` 2 … 20, `tieEveryMM` 4 … 40, `tiesInsideLetters` true / false, `tiesStandUp` true / false: a cake topper, ties row to row first), `name`. An unknown name is refused. Answers `status()`. |
 | `await optimize({ keep = true })` | Optimize tracing at the size now. Answers `{ ok, kept, changed: { sens: { from, to }, … }, message, status }`; `keep: false` shows what it would change and puts the settings back. Run it after the last size change. |
-| `snapshot({ pxPerMM = 8 })` | The printed line from above at a fixed scale, as `{ png (data URL), widthMM, heightMM }`. Snapshots at the same `pxPerMM` compare truly: use them for option sheets. |
+| `snapshot({ pxPerMM = 8 })` | The printed line from above at a fixed scale, as `{ png (data URL), widthMM, heightMM }`. Snapshots at the same `pxPerMM` compare truly: use them for option sheets. A 3D shape: `await snapshot()` answers the 3D layers view as printed (solid), `{ png, view: "3d", sizeMM: [width, depth, height] }`, fitted to the view (not to a fixed scale: compare by `sizeMM`). |
 | `await export(kind, { download = true, anyway })` | `"gcode"`, `"dxf"` (for choc OS) or `"svg"` (the plotter's page). `download: false` answers the file's text instead (a picture in pieces: `files`, a `{ name, text }` each). A red line in the ready list stops a G-code export unless `anyway: true`: answers `{ ok: false, notReady }`. |
+| `await make(what)` | A 3D shape, from the 3D menu as a person taps it: `"vase"` or `"morph"` (new), `"vase from line"` or `"morph from line"` (the traced line becomes the shape from above, or a morph's bottom), `"relief"` (the picture, text or pattern in use stands out from an upright wall). `"2d"` or `"2.5d"`: back from 3D (to the line you had, or a drawing of the view). Answers `status()`, or `{ ok: false, message }` when it isn't offered now. Then set the shape by name (3D shapes, below). |
+| `await save()` | The design as data: the same as File → Save design's file. Keep one per option to come back to it. |
+| `await load(design)` | A design from `save()` (or a `.unbroken.json` file's contents) back on screen, as Open design (one undoable step). Answers `status()`. |
 | `await view(v)` | What the big view shows: `"line"`, `"plate"`, `"layers"`, `"page"`. |
 | `status()` | What's on screen (below). |
 | `await whenReady(ms)` | Waits for ready (or empty), answers `status()`. |
@@ -597,6 +603,8 @@ Prefer them to clicking: they don't depend on the layout and don't break when a 
   line: { widthMM, spacingMM, needle },
   layers,                                            // the Print step's layers readout, or null
   ties: { count, addedMMPerLayer, leftOut } | null,  // ties on: how many, line added, how many left out
+  shape: { kind: "vase" | "morph" | "relief" | "model", sizeMM: [w, d, h], heightMM, capacityML, profile, plan, top,
+           twist, lean, texture, move, rim, hint, morph: { bottom, top, check } } | null,   // a 3D shape, its settings
   ready: [{ level: "ok" | "warn" | "bad", text }],   // the Print step's ready list
   lastExport,                                        // "Exported … · …" for the design on screen, else null
 }
@@ -607,6 +615,44 @@ Prefer them to clicking: they don't depend on the layout and don't break when a 
   spacing from the line. It reads the picture with the trace's own threshold, so a part too light for the threshold
   doesn't count: compare `parts()` with a `snapshot()` to see what's missing.
 - **pickedByApp**: the app sets the size of a new picture to its medium-detail mark. It's null once a size is typed.
+
+### 3D shapes
+
+After `make("vase")` (or `"morph"`), `set()` takes the shape's settings by name, after the line's and before the name.
+Every vase setting works on a morph too (a morph is a vase whose top differs). The order they apply in is the order
+below; `vaseWidthMM` last, so the width holds whatever the shape, texture and rim do to it. A setting for a shape that
+isn't the design is refused (`the design isn't a vase: make("vase") first`), and so is a kind the control doesn't
+have (it lists the ones it has).
+
+| Setting | Sets |
+|---|---|
+| `vaseShape` | The profile to start from: `"cylinder"`, `"bulb"`, `"tulip"`, `"footed"`, `"bowl"` |
+| `vaseProfile` | The profile itself: `[[t, radius mm], …]`, t from 0 (the plate) to 1 (the rim) |
+| `vaseHeightMM` | 2 … 500 |
+| `vasePlan`, `vaseSides`, `vaseDepth`, `vaseRound`, `vaseFrontToBackMM` | The shape from above: `"circle"`, `"polygon"`, `"star"`, `"flower"`, `"flat"` (a plaque), `"drawing"` (a vase from a line); its sides or petals (2 … 24), depth and rounding (%), a plaque's front to back (mm) |
+| `vaseTop`, `vaseTopSides`, `vaseTopDepth`, `vaseTopRound` | Another shape at the rim (`"same"` for none): the wall blends into it |
+| `vaseTwist` | Degrees the shape turns from the bottom to the rim, −360 … 360 |
+| `vaseLeanMM`, `vaseLeanDir`, `vaseLeanCurve` | How far the rim moves sideways (0 … 20), which way (degrees), `"straight"`, `"curve"` or `"bow"` |
+| `vaseTexture`, `vaseTextureCount`, `vaseTextureTwist`, `vaseTextureSpacingMM`, `vaseTextureDepthMM`, `vaseTextureDir` | The wall's surface: `"none"`, `"ribs"`, `"rings"`, `"grid"`, `"weave"`, `"diamond"`; ribs round, their twist (a weave needs one), rings apart, depth (0.2 … 6 mm), `"out"`, `"in"` or `"both"` |
+| `vaseMove`, `vaseMoveSizeMM`, `vaseMoveCount`, `vaseMoveShift`, `vaseMoveLattice` | The needle's movement: `"none"`, `"wave"`, `"zigzag"`, `"loops"`; size (0.1 … 4 mm), how many round, the shift each layer (%: columns to spirals), a lattice (layers each way) |
+| `vaseRim`, `vaseRimSizeMM`, `vaseRimHeightMM`, `vaseRimCount` | `"plain"`, `"flare"`, `"rolled"`, `"scallop"`; how far out (or a scallop's rise), how far down, scallops round |
+| `vaseWidthMM` | The width as printed: the profile scaled to it |
+| `morphLetters` | A morph from one letter (or number) into another: `["A", "B"]` (the bottom, then the top) |
+| `morphFont`, `morphSolid` | The letters' font (`"chocolate"`, `"desert"`, `"grand"`), solid letters |
+| `morphFrom`, `morphTo`, `morphMatch`, `morphAutoTurn`, `morphTurn` | Where the change starts and ends (% of the height), how the ends pair up (`"corners"`, `"evenly"`), the top's turn: found (auto) or given (degrees) |
+
+`status().shape` says what came out: the size as printed, how much it holds (`capacityML`, for reference: inside
+the wall, above the base; null with no base, when it's open at the bottom), the settings as the shape has them, the vase's hint (how
+wide it is, what doesn't print) and a morph's check. A relief's own settings (its rows, the inset's taps) are still
+only on screen; the vase's work on its wall.
+
+```js
+await unbroken.make("vase");
+await unbroken.set({ vaseShape: "tulip", vaseHeightMM: 80, vasePlan: "flower", vaseSides: 7, vaseTwist: 90,
+                     vaseTexture: "ribs", vaseRim: "flare", vaseWidthMM: 60 });
+const { png, sizeMM } = await unbroken.snapshot();         // the cup, as printed
+const option1 = await unbroken.save();                     // keep it; load(option1) brings it back
+```
 
 ### The controls behind the calls
 
@@ -835,12 +881,13 @@ A new folder, `agent/`, in the repo:
 |---|---|---|
 | `open_picture` | `open(url)`, or the file chooser for an upload | `status()` |
 | `open_example` | `?example=` | `status()` |
+| `make` | `make(what)`: a vase, a morph, a relief, back to 2D or 2.5D | `status()` |
 | `parts` | `parts({ widthMM })` | the picture's bands and groups, sizes and stroke widths in mm |
 | `select` | `select(box)` | `status()` |
 | `set` | `set({ … })`, every name in the [Reference](#reference) | `status()`, or the name it refused |
 | `optimize` | `optimize({ keep })` | what changed |
 | `snapshot` | `snapshot({ pxPerMM })` | a picture the agent can look at, at a known scale |
-| `save_option` / `load_option` | the design file (needs `unbroken.save()` / `load()`, below) | the option's name and numbers |
+| `save_option` / `load_option` | `save()` / `load(design)` | the option's name and numbers |
 | `compare` | several options' snapshots at one scale, laid out on one sheet | the sheet as a picture, with each option's size, terms, error, connectors and warnings |
 | `export` | `export(kind, { download: false })` | the file, saved to the session folder and the queue |
 | `status` | `status()` | what's on screen |
@@ -896,13 +943,13 @@ pipeline, layers and export run from plain data in Node. Then a command line (`u
 ### What the app needs for this
 
 From the playbook's list, biggest first:
-1. **Variations side by side**: `unbroken.save()` and `unbroken.load(design)` (the design file as data), so the
-   runner can keep options and switch between them; the comparison sheet is then the runner's.
+1. ~~**Variations side by side**~~: done in v207: `unbroken.save()` and `unbroken.load(design)` (the design file as
+   data), so the runner can keep options and switch between them; the comparison sheet is then the runner's.
 2. **Small parts against the needle**: the picture's smallest letter height and stroke width at the chosen size, in
    the ready list and `status()` ("tagline 4 mm tall: too small for the 0.84 mm needle").
 3. **A starting size for lettering**: start a picture with text where its strokes are wide enough.
-4. **3D through the calls**: `set()` covers pictures and text today; a vase, a morph and a relief are reached only
-   through their controls. Add their settings by name when the agent should make them.
+4. ~~**3D through the calls**~~: done in v207 for vases and morphs: `make("vase")` and the vase's and morph's settings
+   by name, `status().shape`, and a 3D `snapshot()`. Still to do: a relief's own settings (its rows and the inset).
 
 Each comes with its test, like every other call (A69 checks the calls).
 
@@ -970,11 +1017,51 @@ Applied in this order, each settled before the next. How each is used: [Driving 
 | `tieEveryMM` | `#tieEvery` | ties at least … apart, 4 … 40 |
 | `tiesInsideLetters` | `#tieInside` | ties across a letter's own notch or opening too |
 | `tiesStandUp` | `#tieStand` | a piece that stands up (a cake topper): ties row to row first |
+| `morphLetters` | – |  (morph) |
+| `morphFont` | – |  (morph) |
+| `morphSolid` | `#moSolid` | solid letters (filled) or open (morph) |
+| `morphFrom` | `#moFrom` | where the change starts, % of the height: 0 … 80 (morph) |
+| `morphTo` | `#moTo` | where it ends, %: 20 … 100 (morph) |
+| `morphMatch` | `#moEven` `#moCorners` | how the ends pair up: corners or evenly (morph) |
+| `morphAutoTurn` | `#moAuto` | find the smallest turn of the top that prints (morph) |
+| `morphTurn` | `#moTurn` | the top's turn, degrees −180 … 180 (with morphAutoTurn off) (morph) |
+| `vaseShape` | – | the profile to start from: cylinder, bulb, tulip, footed, bowl (vase) |
+| `vaseProfile` | – | [[t, radius mm], …]: t 0 (the plate) … 1 (the rim) (vase) |
+| `vaseHeightMM` | `#vaseH` | 2 … 500 (vase) |
+| `vasePlan` | – | from above: circle, polygon, star, flower, flat, drawing (vase) |
+| `vaseSides` | `#vpSides` | sides, points or petals: 2 … 24 (vase) |
+| `vaseDepth` | `#vpDepth` | a star's or flower's depth, % 0 … 90 (vase) |
+| `vaseRound` | `#vpRound` | corners rounded, % 0 … 100 (vase) |
+| `vaseFrontToBackMM` | `#vpThick` | a flat vase (a plaque): 10 … 40 (vase) |
+| `vaseTop` | – | the shape at the rim: same, circle, polygon, star, flower (vase) |
+| `vaseTopSides` | `#vrSides` | 2 … 24 (vase) |
+| `vaseTopDepth` | `#vrDepth` | % 0 … 90 (vase) |
+| `vaseTopRound` | `#vrRound` | % 0 … 100 (vase) |
+| `vaseTwist` | `#vaseTwist` | degrees the shape turns, bottom to rim: −360 … 360 (vase) |
+| `vaseLeanMM` | `#vlSize` | how far the rim moves sideways: 0 … 20 (vase) |
+| `vaseLeanDir` | `#vlDir` | which way, degrees 0 … 355 (vase) |
+| `vaseLeanCurve` | – | straight, curve (more towards the rim), bow (vase) |
+| `vaseTexture` | – | none, ribs, rings, grid, weave, diamond (vase) |
+| `vaseTextureCount` | `#vtCount` | ribs round: 2 … 60 (vase) |
+| `vaseTextureTwist` | `#vtTwist` | the ribs' turn, bottom to rim: −360 … 360 (a weave needs one) (vase) |
+| `vaseTextureSpacingMM` | `#vtSpacing` | rings apart: 1 … 20 (vase) |
+| `vaseTextureDepthMM` | `#vtDepth` | 0.2 … 6 (vase) |
+| `vaseTextureDir` | `#vtDirIn` `#vtDirBoth` `#vtDirOut` | out, in, both (vase) |
+| `vaseMove` | – | the needle's movement: none, wave, zigzag, loops (vase) |
+| `vaseMoveSizeMM` | `#vmSize` | 0.1 … 4 (vase) |
+| `vaseMoveCount` | `#vmCount` | how many round: 2 … 120 (vase) |
+| `vaseMoveShift` | `#vmShift` | shift each layer, % of one: −50 … 50 (columns to spirals) (vase) |
+| `vaseMoveLattice` | `#vmFlip` | a lattice: layers each way, 0 (off) … 10 (vase) |
+| `vaseRim` | – | plain, flare, rolled, scallop (vase) |
+| `vaseRimSizeMM` | `#vrimSize` | a flare's reach, a scallop's rise: 0.5 … 10 (vase) |
+| `vaseRimHeightMM` | `#vrimHeight` | how far down the rim goes: 1 … 30 (vase) |
+| `vaseRimCount` | `#vrimCount` | scallops round: 3 … 24 (vase) |
+| `vaseWidthMM` | – | the width as printed (after the shape, texture and rim): the profile scaled to it (vase) |
 | `name` | `#designName` |  |
 
 ### Calls: `window.unbroken`
 
-`status` · `whenReady` · `open` · `set` · `select` · `parts` · `optimize` · `export` · `snapshot` · `view`
+`status` · `whenReady` · `open` · `set` · `select` · `parts` · `optimize` · `export` · `save` · `load` · `snapshot` · `view` · `make`
 
 ### Examples
 
@@ -1060,6 +1147,29 @@ Each can be switched off in `settings.js` (`features`) or tried off with `?off=`
 ## What's new
 
 The newest versions, from CHANGELOG.md (written by `source/tools/manual.js`).
+
+### v207 · 2026-12-01
+
+- **3D shapes through the agent calls** (Nicolaas: "let's start by building out the app calls", for an agent making a
+  cup 80 mm tall with an interesting shape): `make(what)` taps the 3D menu as a person does ("vase", "morph", "vase
+  from line", "morph from line", "relief", and "2d" / "2.5d" back); `set()` takes 33 vase settings by name (the
+  starting shape or the profile's points, height, the shape from above and at the rim, twist, lean, texture,
+  movement, rim, and `vaseWidthMM` last, scaled until the cup is that wide as printed) and 8 morph settings (two
+  letters, the font, where the change starts and ends, the turn); `status().shape` says what came out; `snapshot()`
+  of a 3D shape is the 3D layers view as printed, with its size. A relief's own rows are still only on screen.
+- **How much a vase holds**, for reference (Nicolaas: a cup that holds 25 mL, "the volume is only for reference"):
+  the vase's hint says "holds about 34 mL" once a base closes the bottom (inside the wall's bead, above the base),
+  and `status().shape.capacityML` gives it to an agent. Without a base the hint says it's open at the bottom.
+- **Options kept and brought back**: `save()` gives the design as data (File → Save design's file) and `load(design)`
+  puts it back, so an agent can hold several options and switch between them.
+- **Features add their own calls**: `addAgentSetting` and `addAgentCall` (state.js), and `on("agentStatus")`, so a
+  feature's settings come and go with it. The manual's Reference lists them with the core's, and E73 holds AGENT.md
+  to every one.
+- **Gap between lines: 0 to start** (was 0.5 mm; Nicolaas): lines start a needle width apart, centre to centre
+  (0.84 mm with the 18G). Raise it in Line → Spacing when neighbouring lines run together.
+- Tests: A97 (a cup and a morph made through the calls). With no gap to start: A01 opens with none; A03 types its
+  0.5 mm; A31 sets 0.5 mm (its checks were measured with it); A25 asks for 30 copies to run past a cartridge (the
+  leaf now starts smaller).
 
 ### v206 · 2026-11-30
 
@@ -1150,34 +1260,6 @@ opened fresh. Found and fixed:
   and the app's own follow-ups still run at once; an agent's `unbroken.set()` applies at once. Kept on this device.
   Its own module (features/live, `?off=live`); the core only asks `hold` before a change runs and says `launch`.
 - Tests: A91; A61 scores live 3.
-
-### v199 · 2026-11-29
-
-A clean-up pass (Nicolaas: "make the engine more efficient and keep it as modular as possible … more robust, remove
-unused code and clean it up").
-
-- **Faster text line**: each join between letters is worked out in the box round its two pieces, and joins and slits
-  are stamped straight into the grid instead of a distance transform of the whole grid each. Happy Birthday on two
-  lines: 3.7 s → 1.7 s; one line: 1.5 s → 1.0 s.
-- **The engine keeps its recent answers** (worker.js): the same trace, prep, size marks, sweep, text line or vector line
-  asked again (an example opening traced its picture four or five times over) is answered from the last 8, by a
-  fingerprint of the call.
-- **Morph letters at least 17 mm** (MORPH_MIN_CAP; was 14): a sweep of every character found some that didn't make at
-  14 (I J O S U 8 in Chocolate; C D I N S U 0 in Desert). A letter that comes out as two outlines at one grid (Desert's
-  8 at 17 mm, Grand's D at 18) is tried again a little finer and coarser: every character in all three letterings now
-  makes from 16 mm up. **Desert text** has its own smallest height (18.5 mm, the same letters at text size): below it a
-  Desert text fell back to being traced from a picture.
-- **Text made from its strokes hides the tracing's own settings** (Path, Loose ends, Stroke ends, Crossings, Optimize
-  tracing): they don't apply when nothing is traced; with All settings on they show greyed, saying so.
-- **Removed**: the morph's predrawn shapes (UNB.morphShape, MORPH_SHAPES, the vase's naming of them; dropped from the
-  app on 28 November), two unused names (dimsSay, LINE_SUB), CSS for classes nothing uses (.construction, .panel-tools,
-  .vhead, .mo-grid, .dims-sep), the abandoned big-morph trial scripts and their logs (source/bench/morph-trial/big),
-  and the morph trial logs.
-- **Fixed: the app could stay on "working" for good** after a change made while the number of terms was still being
-  picked (e.g. text after a relief from a photo): the finished run left the busy mark for the sweep, and a sweep whose
-  pick was no longer wanted never cleared it. The sweep now clears it whenever nothing else is queued.
-- Every module still switches off cleanly (A61: all 17 at the top level).
-- Tests: E72 (every morph character at 17 mm, Desert text at its smallest height, the text line's speed); A85 (17 mm).
 
 <a id="about"></a>
 

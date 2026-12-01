@@ -335,8 +335,9 @@ function sourceImageURL(c) {
   const png = c.toDataURL("image/png");
   return png.length < 4e6 ? png : c.toDataURL("image/jpeg", 0.92);
 }
-async function saveDesign() {
-  if (!st.source) return;
+// the design file's contents (File → Save design, and window.unbroken.save()); null with nothing to save
+function designFile() {
+  if (!st.source) return null;
   if (recTimer) record();
   const d = designState(),
     imgCanvas = st.text ? st.imageSource && st.imageSource.canvas : st.source,
@@ -351,6 +352,11 @@ async function saveDesign() {
     imageLabel: st.text ? (st.imageSource && st.imageSource.label) || null : st.srcLabel,
     artImage,
   };
+  return file;
+}
+async function saveDesign() {
+  const file = designFile();
+  if (!file) return;
   const name = `${designSlug(40)}.unbroken.json`,
     data = JSON.stringify(file);
   try {
@@ -379,8 +385,17 @@ function loadImageURL(url) {
 }
 async function openDesign(f) {
   if (!f) return;
+  let file;
   try {
-    const file = JSON.parse(await f.text());
+    file = JSON.parse(await f.text());
+  } catch (e) {
+    return toast(`Couldn't open ${f.name}: ${e.message}`, true);
+  }
+  return openDesignData(file, f.name);
+}
+// a design file's contents on screen (Open design…, and window.unbroken.load()): true when it opened
+async function openDesignData(file, fname) {
+  try {
     if (!file || file.app !== DESIGN_APP || !file.design || !file.design.v)
       throw new Error("this isn't an Unbroken design file");
     // checked before anything changes, so a file that can't open leaves the design as it was
@@ -418,9 +433,11 @@ async function openDesign(f) {
       pics
     );
     record(); // opening is one undoable step
-    toast(note ? `Opened ${f.name} · ${note}` : `Opened ${f.name}`, !!note);
+    toast(note ? `Opened ${fname} · ${note}` : `Opened ${fname}`, !!note);
+    return true;
   } catch (e) {
-    toast(`Couldn't open ${f.name}: ${e.message}`, true);
+    toast(`Couldn't open ${fname}: ${e.message}`, true);
+    return false;
   }
 }
 $("saveDesign").addEventListener("click", saveDesign);

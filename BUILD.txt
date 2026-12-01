@@ -1,7 +1,7 @@
-Unbroken · web app build v206
-Built:  2026-11-30T17:36:33.160Z
+Unbroken · web app build v207
+Built:  2026-12-01T17:33:11.308Z
 Tests:  untested (--no-tests)
-Check:  opened and traced the sample: 332 terms · error 0.03 mm
+Check:  opened and traced the sample: 332 terms · error 0.02 mm
 
 Files (sha1, first 12):
   5870f0ac0b43  00-util.js
@@ -25,12 +25,12 @@ Files (sha1, first 12):
   0e52c6f85462  18-ties.js
   6005b41c00a4  19-relief.js
   30710c1e0ea5  20-morph.js
-  cbc24fb5c8c0  core.js
+  ef122b5785f4  core.js
   99b9089b0568  css/app.css
   67d8e8c2f3e7  css/theme.css
   8ddfb3bb0b15  features/camera/camera.js
   91b174b409e5  features/cutout/cutout.js
-  47d2b745e538  features/dims/dims.js
+  13bccd64849c  features/dims/dims.js
   3226391929b3  features/help/help.js
   c78689907075  features/levels/levels.js
   7a423fe6c786  features/live/live.js
@@ -39,7 +39,7 @@ Files (sha1, first 12):
   ce0678154019  features/model/sample-skull.js
   31931ac2933c  features/molecule/molecule.js
   add9b908520a  features/molecule/moleditor.js
-  4fe5d2de6744  features/morph/morph.js
+  e58b185c2a4b  features/morph/morph.js
   993de1d0b4b7  features/optimize/optimize.js
   035f0cc17156  features/patterns/pathpad.js
   0c27cc58beb8  features/patterns/patterns.js
@@ -49,16 +49,16 @@ Files (sha1, first 12):
   585a0a95645f  features/testprint/testprint.js
   8a8e53b52e1d  features/textline/textline.js
   265c82ae5c9b  features/ties/ties.js
-  d0c50e11f90e  features/vase/vase.js
+  1085bd7cf4dd  features/vase/vase.js
   a928a1520059  fonts.js
-  261a3ae2cc5f  index.html
-  a4bbb9fc6216  js/agent.js
+  d2023358151e  index.html
+  c7774e65c39e  js/agent.js
   98fdea24c854  js/art.js
   3625279ea0cc  js/config.js
   cd18672e90a3  js/controls.js
-  e40e6a9d7d05  js/engine-bridge.js
+  1e532c30d212  js/engine-bridge.js
   e69ca72037b8  js/export.js
-  2f25a020bfd2  js/history.js
+  9857d074995c  js/history.js
   0fd0983d79e7  js/layers.js
   f0e0c037d497  js/main.js
   530a0487861f  js/map.js
@@ -69,15 +69,15 @@ Files (sha1, first 12):
   01f3cf4a980c  js/scroll.js
   d24e4ba6d814  js/showall.js
   a15b0d09a806  js/source.js
-  206cac42e03b  js/state.js
+  e2837c22ce09  js/state.js
   49125f92bd01  js/steppers.js
   0bf9b2f05b44  js/tools.js
   217858df3a5d  js/ui.js
   065162e14416  js/views.js
   94965d8d695b  js/workflow.js
   cb0c999d9f14  js/zoom.js
-  b485a09af50d  manual/MANUAL.md
-  3cb370ee60e0  manual/manual.js
+  310a8afb0d1f  manual/MANUAL.md
+  269d912c72c2  manual/manual.js
   47c5167ec9c2  morph-fonts.js
-  56c197a84837  settings.js
-  446559836223  worker.js
+  eca977a825f7  settings.js
+  2a50a15aa0a7  worker.js

@@ -1017,3 +1017,28 @@ on("ready", (L, add) => {
       "h-model"
     );
 });
+
+// ---------- for an agent: the morph's settings by name (window.unbroken.set, AGENT.md) ----------
+// The vase's settings (vaseHeightMM, vaseTwist, a texture, …) work on a morph too: a morph is a vase whose top differs.
+function morphAgentOn() {
+  if (!(st.model && st.model.vase && (st.model.vase.pad || st.model.vase.planTop))) throw new Error('the design isn\'t a morph: make("morph") first');
+}
+const morphAgentVal = (id) => (v) => (morphAgentOn(), agentSet(id, v));
+addAgentSetting("morphLetters", (v) => {
+  const [a, b] = Array.isArray(v) ? v : String(v).split(/\s*(?:→|->|,|\s)\s*/);
+  if (!a || !b) throw new Error('morphLetters: two letters, ["A", "B"] (the bottom, then the top)');
+  morphLetters(String(a).toUpperCase(), String(b).toUpperCase());
+}); // a letter (or number) at the bottom into another at the top: ["A", "B"]
+addAgentSetting("morphFont", (v) => {
+  morphAgentOn();
+  const r = [...document.querySelectorAll('input[name="moFont"]')].find((r) => r.id.toLowerCase() === "mofont-" + String(v).toLowerCase());
+  if (!r) throw new Error(`morphFont: one of ${[...document.querySelectorAll('input[name="moFont"]')].map((r) => r.id.slice(7)).join(", ")}`);
+  agentSet(r.id, true);
+}); // the letters' font: chocolate, desert, grand
+addAgentSetting("morphSolid", morphAgentVal("moSolid")); // solid letters (filled) or open
+addAgentSetting("morphFrom", morphAgentVal("moFrom")); // where the change starts, % of the height: 0 … 80
+addAgentSetting("morphTo", morphAgentVal("moTo")); // where it ends, %: 20 … 100
+addAgentSetting("morphMatch", (v) => (morphAgentOn(), agentSet(/even/i.test(v) ? "moEven" : "moCorners", true))); // how the ends pair up: corners or evenly
+addAgentSetting("morphAutoTurn", morphAgentVal("moAuto")); // find the smallest turn of the top that prints
+addAgentSetting("morphTurn", morphAgentVal("moTurn")); // the top's turn, degrees −180 … 180 (with morphAutoTurn off)
+on("agentShape", (V) => (V.pad || V.planTop ? { morph: { bottom: V.pad && V.pad.bottom ? V.pad.bottom.text || V.pad.bottom.mode : null, top: V.pad && V.pad.top ? V.pad.top.text || V.pad.top.mode : null, check: ($("moChip") && $("moChip").textContent.trim()) || null } } : null));

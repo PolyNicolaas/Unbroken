@@ -6,15 +6,15 @@
 <title>Unbroken · one continuous line</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,750&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/theme.css?v=v206">
-<link rel="stylesheet" href="css/app.css?v=v206">
+<link rel="stylesheet" href="css/theme.css?v=v207">
+<link rel="stylesheet" href="css/app.css?v=v207">
 <style>[hidden]{display:none!important} body{margin:0}</style>
 </head>
 <body data-state="loading" data-view="art" data-stage="line" data-art="picture" data-copies="one">
 
 <header class="top">
   <h1>Unbroken</h1>
-  <p>One continuous line. <span class="version" id="appVersion" title="Version (CHANGELOG.md)">v206</span></p>
+  <p>One continuous line. <span class="version" id="appVersion" title="Version (CHANGELOG.md)">v207</span></p>
   <label class="design-name" title="The print's name: every file you save or export is named after it (G-code, the saved design, SVG, DXF). Empty: named after the text, pattern or picture, shown here in grey."><span>Name</span><input type="text" id="designName" maxlength="60" spellcheck="false" autocomplete="off" placeholder="Name this print"></label>
   <button data-feature="help" type="button" class="help-btn" id="helpBtn" aria-expanded="false" aria-controls="helpBox" title="The manual (?): opens at the page for the tool you have open">?</button>
 </header>
@@ -906,7 +906,7 @@
         <div class="lab"><span class="name" title="Centre to centre = line width + gap. Strokes the line goes out and back along print as a narrow loop. Pick the needle on the Print step. The size stays as it is (the Size card's marks move) unless lines this far apart no longer fit; then it grows to the new smallest.">Spacing</span><span class="val" id="gapVal"></span></div>
         <div class="two">
           <label class="field" title="The printed line's width: the needle's inside diameter (pick the needle on the Print step), or your pen"><span>Line width (mm)</span><input type="number" id="lineW" min="0.05" max="5" step="0.01" value="0.84"></label>
-          <label class="field"><span>Gap between lines (mm)</span><input type="number" id="lineGapMM" min="0" step="0.05" value="0.5"></label>
+          <label class="field"><span>Gap between lines (mm)</span><input type="number" id="lineGapMM" min="0" step="0.05" value="0"></label>
         </div>
         <p class="hint" id="spacingHint"></p>
         <p class="hint help" data-anchor="lineGapMM">The gap is the space left between neighbouring beads, edge to edge. The line keeps its parts at least line width + gap apart, centre to centre, everywhere: the doubled strands of a stroke, the loops at stroke ends, and the smallest size the print can shrink to (it grows rather than letting lines overlap). Only where strokes meet at a junction may they touch, so they join. For chocolate, the line width is the needle and the flow is set for a bead exactly that wide and one layer tall, so a gap of 0 puts beads side by side, just touching, without overlapping. A little gap (0.5 mm to start) leaves room for chocolate that spreads before it sets: raise it if beads merge, lower it if you want them to touch. Base and Infill at 100% density work the same way (rows one line width apart). For a pen drawing, the line width is the pen and the gap is only how much white you want between strokes.</p>
@@ -1099,77 +1099,77 @@
 </div>
 
 <!-- the engine, part by part (source/engine/core.js lists them and what each holds; test E25 checks this list) -->
-<script src="00-util.js?v=v206"></script>
-<script src="01-image.js?v=v206"></script>
-<script src="02-lines.js?v=v206"></script>
-<script src="03-text.js?v=v206"></script>
-<script src="04-walk.js?v=v206"></script>
-<script src="05-fill.js?v=v206"></script>
-<script src="06-fourier.js?v=v206"></script>
-<script src="07-measure.js?v=v206"></script>
-<script src="08-shape.js?v=v206"></script>
-<script src="09-plate.js?v=v206"></script>
-<script src="10-export.js?v=v206"></script>
-<script src="11-stages.js?v=v206"></script>
-<script src="12-models.js?v=v206"></script>
-<script src="13-patterns.js?v=v206"></script>
-<script src="14-photo.js?v=v206"></script>
-<script src="15-cutout.js?v=v206"></script>
-<script src="16-molecule.js?v=v206"></script>
-<script src="17-vase.js?v=v206"></script>
-<script src="18-ties.js?v=v206"></script>
-<script src="19-relief.js?v=v206"></script>
-<script src="20-morph.js?v=v206"></script>
-<script src="core.js?v=v206"></script>
-<script src="fonts.js?v=v206"></script>
-<script src="morph-fonts.js?v=v206"></script>
-<script src="settings.js?v=v206"></script>
-<script src="js/state.js?v=v206"></script>
-<script src="js/ui.js?v=v206"></script>
-<script src="js/config.js?v=v206"></script>
-<script src="js/engine-bridge.js?v=v206"></script>
-<script src="js/source.js?v=v206"></script>
-<script src="js/pipeline.js?v=v206"></script>
-<script src="js/preview.js?v=v206"></script>
-<script src="js/tools.js?v=v206"></script>
-<script src="js/art.js?v=v206"></script>
-<script>feature("patterns", "features/patterns/patterns.js?v=v206");</script>
-<script src="js/readouts.js?v=v206"></script>
-<script src="js/controls.js?v=v206"></script>
-<script>feature("levels", "features/levels/levels.js?v=v206");</script>
-<script>feature("cutout", "features/cutout/cutout.js?v=v206");</script>
-<script src="js/export.js?v=v206"></script>
-<script>feature("optimize", "features/optimize/optimize.js?v=v206");</script>
-<script>feature("pieces", "features/pieces/pieces.js?v=v206");</script>
-<script>feature("textline", "features/textline/textline.js?v=v206");</script>
-<script>feature("live", "features/live/live.js?v=v206");</script>
-<script>feature("ties", "features/ties/ties.js?v=v206");</script>
-<script src="js/views.js?v=v206"></script>
-<script src="js/zoom.js?v=v206"></script>
-<script src="js/layers.js?v=v206"></script>
-<script>feature("testprint", "features/testprint/testprint.js?v=v206");</script>
-<script>feature("matrix", "features/matrix/matrix.js?v=v206");</script>
-<script>feature("plotter", "features/plotter/plot.js?v=v206");</script>
-<script src="js/workflow.js?v=v206"></script>
-<script>feature("molecule", "features/molecule/molecule.js?v=v206");</script>
-<script>feature("molecule", "features/molecule/moleditor.js?v=v206");</script>
-<script>feature("patterns", "features/patterns/pathpad.js?v=v206");</script>
-<script>feature("camera", "features/camera/camera.js?v=v206");</script>
-<script src="js/steppers.js?v=v206"></script>
-<script src="js/scroll.js?v=v206"></script>
-<script>feature("model", "features/model/sample-skull.js?v=v206");</script>
-<script>feature("model", "features/model/model.js?v=v206");</script>
-<script>feature("vase", "features/vase/vase.js?v=v206");</script>
-<script>feature("relief", "features/relief/relief.js?v=v206");</script>
-<script>feature("morph", "features/morph/morph.js?v=v206");</script>
-<script src="js/history.js?v=v206"></script>
-<script src="js/map.js?v=v206"></script>
-<script>feature("dims", "features/dims/dims.js?v=v206");</script>
-<script>feature("help", "features/help/help.js?v=v206");</script>
-<script src="js/showall.js?v=v206"></script>
-<script src="js/main.js?v=v206"></script>
-<script src="js/parts.js?v=v206"></script>
-<script src="js/agent.js?v=v206"></script>
+<script src="00-util.js?v=v207"></script>
+<script src="01-image.js?v=v207"></script>
+<script src="02-lines.js?v=v207"></script>
+<script src="03-text.js?v=v207"></script>
+<script src="04-walk.js?v=v207"></script>
+<script src="05-fill.js?v=v207"></script>
+<script src="06-fourier.js?v=v207"></script>
+<script src="07-measure.js?v=v207"></script>
+<script src="08-shape.js?v=v207"></script>
+<script src="09-plate.js?v=v207"></script>
+<script src="10-export.js?v=v207"></script>
+<script src="11-stages.js?v=v207"></script>
+<script src="12-models.js?v=v207"></script>
+<script src="13-patterns.js?v=v207"></script>
+<script src="14-photo.js?v=v207"></script>
+<script src="15-cutout.js?v=v207"></script>
+<script src="16-molecule.js?v=v207"></script>
+<script src="17-vase.js?v=v207"></script>
+<script src="18-ties.js?v=v207"></script>
+<script src="19-relief.js?v=v207"></script>
+<script src="20-morph.js?v=v207"></script>
+<script src="core.js?v=v207"></script>
+<script src="fonts.js?v=v207"></script>
+<script src="morph-fonts.js?v=v207"></script>
+<script src="settings.js?v=v207"></script>
+<script src="js/state.js?v=v207"></script>
+<script src="js/ui.js?v=v207"></script>
+<script src="js/config.js?v=v207"></script>
+<script src="js/engine-bridge.js?v=v207"></script>
+<script src="js/source.js?v=v207"></script>
+<script src="js/pipeline.js?v=v207"></script>
+<script src="js/preview.js?v=v207"></script>
+<script src="js/tools.js?v=v207"></script>
+<script src="js/art.js?v=v207"></script>
+<script>feature("patterns", "features/patterns/patterns.js?v=v207");</script>
+<script src="js/readouts.js?v=v207"></script>
+<script src="js/controls.js?v=v207"></script>
+<script>feature("levels", "features/levels/levels.js?v=v207");</script>
+<script>feature("cutout", "features/cutout/cutout.js?v=v207");</script>
+<script src="js/export.js?v=v207"></script>
+<script>feature("optimize", "features/optimize/optimize.js?v=v207");</script>
+<script>feature("pieces", "features/pieces/pieces.js?v=v207");</script>
+<script>feature("textline", "features/textline/textline.js?v=v207");</script>
+<script>feature("live", "features/live/live.js?v=v207");</script>
+<script>feature("ties", "features/ties/ties.js?v=v207");</script>
+<script src="js/views.js?v=v207"></script>
+<script src="js/zoom.js?v=v207"></script>
+<script src="js/layers.js?v=v207"></script>
+<script>feature("testprint", "features/testprint/testprint.js?v=v207");</script>
+<script>feature("matrix", "features/matrix/matrix.js?v=v207");</script>
+<script>feature("plotter", "features/plotter/plot.js?v=v207");</script>
+<script src="js/workflow.js?v=v207"></script>
+<script>feature("molecule", "features/molecule/molecule.js?v=v207");</script>
+<script>feature("molecule", "features/molecule/moleditor.js?v=v207");</script>
+<script>feature("patterns", "features/patterns/pathpad.js?v=v207");</script>
+<script>feature("camera", "features/camera/camera.js?v=v207");</script>
+<script src="js/steppers.js?v=v207"></script>
+<script src="js/scroll.js?v=v207"></script>
+<script>feature("model", "features/model/sample-skull.js?v=v207");</script>
+<script>feature("model", "features/model/model.js?v=v207");</script>
+<script>feature("vase", "features/vase/vase.js?v=v207");</script>
+<script>feature("relief", "features/relief/relief.js?v=v207");</script>
+<script>feature("morph", "features/morph/morph.js?v=v207");</script>
+<script src="js/history.js?v=v207"></script>
+<script src="js/map.js?v=v207"></script>
+<script>feature("dims", "features/dims/dims.js?v=v207");</script>
+<script>feature("help", "features/help/help.js?v=v207");</script>
+<script src="js/showall.js?v=v207"></script>
+<script src="js/main.js?v=v207"></script>
+<script src="js/parts.js?v=v207"></script>
+<script src="js/agent.js?v=v207"></script>
 
 </body>
 </html>

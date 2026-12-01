@@ -225,7 +225,7 @@ window.UNB_SETTINGS = {
     size: "medium",                   // where the size slider starts: "smallest", "medium" or "high" (its detail marks), or a width in mm
     needle: "18G",                    // the needle on the 3D tab; it sets the line width (wins over the chocolate's needle)
     // lineWidth: 0.84,               // mm: a line width that isn't a needle's (wins over the needle)
-    gapBetweenLines: 0.5,             // mm edge to edge; line spacing = line width + gap
+    gapBetweenLines: 0,               // mm edge to edge; line spacing = line width + gap (0: lines a needle width apart, centre to centre)
 
     // --- Text source
     text: "Happy Birthday",           // up to rules.maxTextLines lines; use \n for a new line
