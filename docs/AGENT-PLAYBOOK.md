@@ -52,6 +52,9 @@ uses are in `web-app/AGENT.md`; the first trial is in `AGENT-TRIAL.md`.
 - Options should differ in kind, not in one setting.
 
 ### 4 · Show them side by side
+- Show what will be printed, not the line work: people judge the chocolate (Nicolaas, 1 December 2026). A 3D shape:
+  `await unbroken.snapshot()`, the solid view as printed; a flat print: from above (the line at the needle's width) and
+  at a slight angle, solid, so its depth shows (`snapshot({ view: "3d" })`; Nicolaas, 1 December 2026).
 - One sheet: every option **at the same scale, as printed, from above** (`unbroken.snapshot()` at one `pxPerMM`), with its size,
   terms, error, connectors and ready-list warnings, and one plain line on what's good and bad about it.
 - End with a recommendation and why, and ask which to refine.

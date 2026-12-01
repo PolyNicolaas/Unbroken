@@ -3,6 +3,17 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v208 · 2026-12-01
+
+- **A 3D snapshot shows the print as it will look** (Nicolaas: "the presented images are the printed ones, not the
+  line work, as the other ones are closer to real"): `snapshot()` of a vase, morph or model read the line view's
+  canvas, under the 3D layers view's own, so it came back as thin lines. It now waits for the layers and reads the
+  solid view: each line a lit bead of chocolate. The playbook says to show options as printed.
+- **A flat print at an angle** (Nicolaas: "for things like this it should also show the prints at a slight angle to
+  show depth"): `snapshot({ view: "3d" })` shows a picture or text in layers solid, tilted 65° (from the front, a
+  little above), so a cake topper's height shows; `turn` and `tilt` set the angle. The view is put back after.
+  Tests: A69 takes one, A97 checks a 3D snapshot is solid.
+
 ## v207 · 2026-12-01
 
 - **3D shapes through the agent calls** (Nicolaas: "let's start by building out the app calls", for an agent making a

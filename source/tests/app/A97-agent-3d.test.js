@@ -6,7 +6,7 @@ module.exports = {
   guards: "web-app/features/dims/dims.js make(), features/vase/vase.js and features/morph/morph.js addAgentSetting, js/agent.js status().shape, the 3D snapshot, save() and load(); AGENT.md's 3D shapes",
   why: "Nicolaas (1 December 2026) asked for the app calls an agent needs to make a cup (80 mm tall, an interesting shape) without the screen: the 3D shapes were only reached through their controls, and options couldn't be kept and brought back.",
   how: "Opens the app empty; make(\"vase\"); set() a tulip, 80 mm tall, a 7-petal flower from above, a 90° twist, ribs, a flared rim and 60 mm wide; reads status().shape; with no base, then 4 base layers, reads its capacity; takes a 3D snapshot; save(); sets the twist to 0; load() the saved one; asks for a texture that doesn't exist; make(\"morph\") with morphLetters U to N; exports its G-code as text.",
-  pass: "make gives a vase; the settings come out in status().shape (80 mm tall, a flower of 7, twist 90, ribs, a flare) and the width is 60 mm as printed (±0.5); with no base there's no capacity and the hint says it's open at the bottom, with a base it holds 60–200 mL and the hint says so; the snapshot is a PNG with the same size; load() brings the 90° twist back; a texture that doesn't exist is refused, naming the ones there are; the morph is a morph from U to N; its G-code exports; no page errors.",
+  pass: "make gives a vase; the settings come out in status().shape (80 mm tall, a flower of 7, twist 90, ribs, a flare) and the width is 60 mm as printed (±0.5); with no base there's no capacity and the hint says it's open at the bottom, with a base it holds 60–200 mL and the hint says so; the snapshot is a PNG with the same size, solid chocolate (more than 15% of it dark, not thin lines); load() brings the 90° twist back; a texture that doesn't exist is refused, naming the ones there are; the morph is a morph from U to N; its G-code exports; no page errors.",
   async run(ctx) {
     const checks = [],
       o = {};
@@ -36,9 +36,23 @@ module.exports = {
     );
     o.snap = await U(async () => {
       const r = await window.unbroken.snapshot();
-      return { png: /^data:image\/png;base64,/.test(r.png) && r.png.length > 5000, size: r.sizeMM, view: r.view };
+      // (as printed: solid chocolate, not thin lines on the ground: many dark pixels)
+      const im = new Image();
+      await new Promise((ok) => ((im.onload = ok), (im.src = r.png)));
+      const c = document.createElement("canvas");
+      c.width = im.width;
+      c.height = im.height;
+      const g = c.getContext("2d");
+      g.drawImage(im, 0, 0);
+      const D = g.getImageData(0, 0, c.width, c.height).data;
+      let dark = 0;
+      for (let i = 0; i < D.length; i += 4) if (D[i] < 110 && D[i + 1] < 80) dark++;
+      return { png: /^data:image\/png;base64,/.test(r.png) && r.png.length > 5000, size: r.sizeMM, view: r.view, solid: +(dark / (c.width * c.height)).toFixed(3) };
     });
-    checks.push(check("a 3D snapshot: a PNG, its size as the shape's", +(o.snap.png && o.snap.view === "3d" && o.snap.size[2] === s.sizeMM[2]), "==", 1));
+    checks.push(
+      check("a 3D snapshot: a PNG, its size as the shape's", +(o.snap.png && o.snap.view === "3d" && o.snap.size[2] === s.sizeMM[2]), "==", 1),
+      check("… as printed: solid chocolate (share of the picture dark)", o.snap.solid, ">", 0.15)
+    );
     o.back = await U(async () => {
       const d = await window.unbroken.save();
       await window.unbroken.set({ vaseTwist: 0 });
