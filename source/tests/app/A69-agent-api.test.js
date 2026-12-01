@@ -3,7 +3,7 @@ module.exports = {
   id: "A69", title: "The agent API: open, parts, select, set, snapshot, optimize and export through window.unbroken",
   guards: "an agent having to reach into the app's own functions (applySel, artUse, firing input events by hand) to do what a person does with clicks, or a call that answers before the app has finished",
   why: "The two logo trials (24 November 2026, docs/AGENT-PLAYBOOK.md) drove the app by calling its internals: picking a part with applySel and measured boxes, firing input events on sliders, screenshotting the Plate view for option sheets at different zooms. window.unbroken (agent.js) gives those as calls that work through the same controls a person uses and answer with plain data.",
-  how: "Opens the app empty and calls unbroken.open() with the test logo (a mark over a word). Reads unbroken.parts() at 90 mm; selects the first part with unbroken.select(), sets its width with unbroken.set(), takes unbroken.snapshot() at 8 px per mm, and one at an angle ({ view: '3d' }); runs unbroken.optimize({ keep: false }); exports G-code with unbroken.export('gcode', { download: false }); goes back to the whole picture with unbroken.select(null); and tries an unknown setting.",
+  how: "Opens the app empty and calls unbroken.open() with the test logo (a mark over a word). Reads unbroken.parts() at 90 mm; selects the first part with unbroken.select(), sets its width with unbroken.set(), takes unbroken.snapshot() at 8 px per mm, and one at an angle ({ view: '3d' }); runs unbroken.optimize({ keep: false }); exports G-code with unbroken.export('gcode', { download: false }); goes back to the whole picture with unbroken.select(null); reads guide() and fetches its links; and tries an unknown setting.",
   pass: "open() answers ready with a trace; parts() finds 2 parts (the mark, and the word with its dot), the word 90 mm wide with strokes 1.5–4 mm; select() traces the mark alone (fewer connectors than the whole); set() makes it the width asked; the snapshot is as wide as the printed line (the line plus the needle) at 8 px per mm; optimize() says what it would change and puts the settings back; export() gives G-code text with a G1 move and the file name; select(null) traces the whole picture again; an unknown setting is refused by name; no page errors.",
   async run(ctx) {
     const src = ctx.server.url + "/source/tests/lib/fixtures/mark-and-word.svg";
@@ -26,6 +26,10 @@ module.exports = {
       const tilt0 = $("pvAbove").checked;
       const s3 = await U.snapshot({ view: "3d" });
       o.snap3d = { view: s3.view, png: s3.png.slice(0, 22), size: s3.sizeMM, above: $("pvAbove").checked === tilt0 };
+      // (where an agent starts: the guide's links are files beside the page, and the playbook is one)
+      const G = U.guide();
+      const got = async (u) => { try { const r = await fetch(u); return r.ok ? (await r.text()).length : 0; } catch { return 0; } };
+      o.guide = { start: await got(G.start), playbook: await got(G.playbook), calls: await got(G.calls), named: /guide/.test(U.status().guide || "") };
       const sensBefore = $("sens").value, blurBefore = $("blur").value;
       const opt = await U.optimize({ keep: false });
       o.opt = { ok: opt.ok, kept: opt.kept, changedKeys: Object.keys(opt.changed || {}), back: $("sens").value === sensBefore && $("blur").value === blurBefore };
@@ -54,6 +58,7 @@ module.exports = {
         check("snapshot(): as wide as the printed line (mm off)", Math.abs(r.snap.w - r.snap.line), "<", 0.3),
         check("snapshot(): a PNG", +(r.snap.png === "data:image/png;base64,"), "==", 1),
         check("snapshot({ view: \"3d\" }): the print at an angle, a PNG with its width, depth and height; the view put back", +(r.snap3d.view === "3d" && r.snap3d.png === "data:image/png;base64," && r.snap3d.size && r.snap3d.size.length === 3 && r.snap3d.above), "==", 1),
+        check("guide(): llms.txt, the playbook and the calls are there beside the page, and status() names guide()", +(r.guide.start > 200 && r.guide.playbook > 2000 && r.guide.calls > 2000 && r.guide.named), "==", 1),
         check("optimize(): answered", +r.opt.ok, "==", 1),
         check("optimize({ keep: false }): settings put back", +(r.opt.back && !r.opt.kept), "==", 1),
         check("export(): G-code text with moves", +(r.ex.ok && r.ex.g1), "==", 1),

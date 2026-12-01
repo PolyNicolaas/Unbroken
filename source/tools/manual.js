@@ -3,6 +3,8 @@
 // Builds the manual (docs/manual/, listed in docs/manual/manual.json) into the two files the app and agents read:
 //   web-app/manual/manual.js   window.UNB_MANUAL: the pages for the Help panel (a script, so it loads from disk too)
 //   web-app/manual/MANUAL.md   the whole manual in one markdown file (for agents, and anyone reading it in one go)
+//   web-app/llms.txt           where an agent pointed at the app starts: the playbook, the calls, the manual
+//   web-app/manual/AGENT-PLAYBOOK.md, AGENT.md   the playbook and the calls as files of their own (copies)
 // Two pages are written here from the code, never by hand: the Reference (the settings unbroken.set() knows, the
 // calls, the examples, the features, the rail tools) and What's new (the newest CHANGELOG.md entries).
 //   node source/tools/manual.js           build the files
@@ -201,7 +203,25 @@ function build() {
   all += pages.map((p) => `- [${p.title}](#${p.id})`).join("\n") + "\n";
   // each page's headings one level down, under its own anchor
   for (const p of pages) all += `\n<a id="${p.id}"></a>\n\n` + headingsDown(p.md);
-  return { js, md: all, problems, pages };
+  // for agents pointed at the app: llms.txt (the convention for a site's guide to language models) at the app's root,
+  // and the playbook and the calls as files of their own beside the manual
+  const llms = `# Unbroken · ${version}
+
+> Unbroken turns a picture, text, a pattern or a 3D shape into one continuous line and writes the G-code for a
+> chocolate printer (the choc mate 2) or an SVG for a pen plotter. An agent can drive it without the screen through
+> \`window.unbroken\` in the page. Never send a file to a printer: export it for the person to check.
+
+If you are an AI agent asked to make something with this app, read these first, in this order:
+
+- [The agent playbook](manual/AGENT-PLAYBOOK.md): how to work with a person, from the request to the file (ask
+  little, make options, show them as printed, refine, deliver)
+- [The agent calls](manual/AGENT.md): every call on \`window.unbroken\` and every setting \`set()\` knows
+- [The whole manual](manual/MANUAL.md): every tool on the screen, the reference lists and what's new
+
+In the page: \`await window.unbroken.whenReady()\`, then \`window.unbroken.guide()\` gives these links and
+\`window.unbroken.status()\` what's on screen.
+`;
+  return { js, md: all, problems, pages, llms, agentFiles: { "AGENT-PLAYBOOK.md": read("docs/AGENT-PLAYBOOK.md"), "AGENT.md": read("web-app/AGENT.md").replace(/\(\.\.\/docs\/AGENT-PLAYBOOK\.md\)/g, "(AGENT-PLAYBOOK.md)") } };
 }
 
 // every heading one level down (# → ##), leaving code blocks as they are
@@ -219,9 +239,10 @@ function headingsDown(md) {
 function check() {
   const b = build(),
     stale = [];
-  for (const [f, text] of [["manual.js", b.js], ["MANUAL.md", b.md]]) {
-    const p = path.join(OUT, f);
-    if (!fs.existsSync(p) || fs.readFileSync(p, "utf8") !== text) stale.push(`web-app/manual/${f}`);
+  const files = [["manual/manual.js", b.js], ["manual/MANUAL.md", b.md], ["llms.txt", b.llms], ...Object.entries(b.agentFiles).map(([f, t]) => ["manual/" + f, t])];
+  for (const [f, text] of files) {
+    const p = path.join(ROOT, "web-app", f);
+    if (!fs.existsSync(p) || fs.readFileSync(p, "utf8") !== text) stale.push(`web-app/${f}`);
   }
   return { problems: b.problems, stale, pages: b.pages.length };
 }
@@ -240,6 +261,8 @@ if (require.main === module) {
   fs.mkdirSync(OUT, { recursive: true });
   fs.writeFileSync(path.join(OUT, "manual.js"), b.js);
   fs.writeFileSync(path.join(OUT, "MANUAL.md"), b.md);
+  fs.writeFileSync(path.join(ROOT, "web-app/llms.txt"), b.llms);
+  for (const [f, t] of Object.entries(b.agentFiles)) fs.writeFileSync(path.join(OUT, f), t);
   console.log(`Manual built: ${b.pages.length} pages → web-app/manual/manual.js, MANUAL.md`);
   for (const p of b.problems) console.log("  · " + p);
   if (b.problems.length) process.exitCode = 1;

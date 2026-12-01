@@ -13,8 +13,9 @@ person in the app's Help panel (the **?** at the top right), anyone reading it o
 - Two pages are written by the build from the code, never by hand: the [Reference](reference.md) (the settings
   `set()` knows, the calls, the examples, the features and the rail tools) and [What's new](whats-new.md) (the latest
   entries of CHANGELOG.md).
-- `node source/tools/manual.js` builds `web-app/manual/manual.js` (what the Help panel reads) and
-  `web-app/manual/MANUAL.md` (the whole manual in one file). `node web-app/build.js` builds it too, before the tests.
+- `node source/tools/manual.js` builds `web-app/manual/manual.js` (what the Help panel reads),
+  `web-app/manual/MANUAL.md` (the whole manual in one file), copies of the playbook and the calls
+  (`web-app/manual/AGENT-PLAYBOOK.md`, `AGENT.md`), and `web-app/llms.txt`, where an agent pointed at the app starts. `node web-app/build.js` builds it too, before the tests.
 
 ## How it stays current
 

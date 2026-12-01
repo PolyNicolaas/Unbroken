@@ -3,6 +3,18 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v209 · 2026-12-01
+
+- **Agents find the playbook from the app** (Nicolaas: "make it easy for agents to find the playbook when they are
+  pointed to the app"): `llms.txt` beside the app (the usual place an AI looks on a site) points to the agent
+  playbook, the calls and the manual, each a plain markdown file (`manual/AGENT-PLAYBOOK.md`, `manual/AGENT.md`,
+  `manual/MANUAL.md`). The page's head links it (a description, `rel="help"`, `rel="alternate"` and a comment), the
+  console says it on load, and `window.unbroken.guide()` gives the links; `status()` names it. All built by
+  `source/tools/manual.js` and held current by E73; A69 reads guide() and fetches its links.
+- **The agent playbook rewritten** for clear instructions: six rules, an eight-step loop (ask little, pick the kind of
+  piece, read the picture, make options, show them as printed, refine, judge, deliver), a table of kinds of piece
+  with their settings, what each warning means, and two worked requests (the Gateway topper, the 25 mL cup).
+
 ## v208 · 2026-12-01
 
 - **A 3D snapshot shows the print as it will look** (Nicolaas: "the presented images are the printed ones, not the

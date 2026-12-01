@@ -1,4 +1,4 @@
-# The Unbroken manual · v208
+# The Unbroken manual · v209
 
 Built by `source/tools/manual.js` from `docs/manual/` (don't edit this file). The same manual is in the app (the **?** button).
 
@@ -66,6 +66,9 @@ Nothing is sent to the printer from the app: you export the file, check it, and 
 | [Keeping this manual](#about) | How the manual is made and kept up to date |
 
 The **?** button at the top right opens this manual inside the app, at the page for the tool you have open.
+
+**For AI agents:** start at `llms.txt` beside the app (or `window.unbroken.guide()` in the page): it points to the
+agent playbook (how to work with a person) and the calls, as plain markdown files.
 
 <a id="screen"></a>
 
@@ -588,6 +591,7 @@ Prefer them to clicking: they don't depend on the layout and don't break when a 
 | `await load(design)` | A design from `save()` (or a `.unbroken.json` file's contents) back on screen, as Open design (one undoable step). Answers `status()`. |
 | `await view(v)` | What the big view shows: `"line"`, `"plate"`, `"layers"`, `"page"`. |
 | `status()` | What's on screen (below). |
+| `guide()` | Where to read how to use the app: `{ start, playbook, calls, manual, note }`, links beside the page. An agent pointed at the app starts at `llms.txt` (the same links); the page's head and the console say so too. |
 | `await whenReady(ms)` | Waits for ready (or empty), answers `status()`. |
 
 ### Read what's on screen
@@ -703,118 +707,190 @@ Never send a file to a printer: export only, for the person to check (decided 17
 
 ## How an agent works with a person
 
-How an agent takes a picture to a print with Unbroken, written from two trials on the live site: the Polimeks logo
-(a mark over a bold word) and the +Jakarta logo (a word with a small "+" and a tagline). The controls and calls it
-uses are in `web-app/AGENT.md`; the first trial is in `AGENT-TRIAL.md`.
+How an agent takes someone's request ("a cake topper of this logo", "a small cup that holds 25 mL") to a file that
+prints, using Unbroken through `window.unbroken` without the screen. The calls are in `web-app/AGENT.md`; this page
+says how to use them with a person. Written from the trials: the Polimeks and +Jakarta logos (23–24 November), the
+Gateway City Big Band topper and the 25 mL cups (1 December). The first trial is in `AGENT-TRIAL.md`.
 
-### How the agent works
+### The rules
 
-#### 1 · Ask only what a preview can't show
-- **Printer or pen plotter**, and **a rough size or box** if there is one (and copies, if it matters).
-- **Several pieces, or one large decorative piece?** The two are made differently (Nicolaas, 24 November 2026):
-  - **Several pieces** (a set in a box, a logo's parts, names): each piece small. The smaller pieces print best at
-    about **10 mm tall** (each piece's height). Split the picture into parts (`parts()`), every piece at the same scale, each
-    its own G-code.
-  - **One large decorative piece**: one continuous line, as big as the detail needs (strokes wide enough for the
-    needle, step 2), with small text dropped or folded in. Its separate parts (letters, rows, an arch) are held
-    together only by the trace's few single-strand connectors, too weak for a tall print: offer **ties**
-    (`set({ ties: true })`, struts across the gaps, the full wall height, no base; Nicolaas's pick for the Gateway
-    City Big Band logo, 24 November 2026) or a base under it, and show them side by side. A single cartridge (50 ml)
-    still sets the height: about 10–15 mm for a 150 × 210 mm logo in Outline.
-  - **Ask what it's for.** A large piece is often a **cake topper**: printed flat, then stood on edge with its legs
-    in the cake. Then the print's height is the topper's thickness (6–10 mm is plenty), and the weight runs down
-    through it to the legs: the ties that matter join each row to the one below and the legs to the letters. Ties
-    across a letter's own notch (a W's V, an E's arms) don't; Nicolaas took those away on the Gateway logo, and the
-    app leaves them out now. Set `tiesStandUp: true`; then show the ties (the card's drawing, or a snapshot) and let
-    the person tap away or add the rest: no rule matched all of his picks.
-  When the person hasn't said, the options in step 3 show both.
-- Everything else is shown as options, not asked (decided 23 November 2026: people don't know what they want until
-  they see it).
+1. **Never send anything to a printer.** Export the file; the person checks and prints it (decided 17 October 2026).
+2. **Options before questions.** People don't know what they want until they see it (decided 23 November 2026). Ask
+   only what a picture can't show (step 1), then make options.
+3. **Show what will be printed, not the line work.** People judge the chocolate (Nicolaas, 1 December 2026).
+4. **Compare like with like.** Every option on one sheet, at the same scale, with its numbers.
+5. **Say what hasn't been checked.** Nothing an agent makes has been printed yet; every size rule below comes from
+   screen previews. Say so when you deliver.
+6. **Keep every option.** `save()` each one, so you can go back to it with `load()` when the person picks.
 
-#### 2 · Load the picture and read it before tracing
-- Open it from its link (`?src=`, the link box) or the file. Wait on `window.unbroken.whenReady()`.
-- **Find its parts** with `unbroken.parts()`: the bands (a mark, a word, a tagline) and the groups side by side
-  within them, each with its size and stroke width in mm.
-- **Measure what's small**: at a candidate width, how tall is each line of text and how wide are the strokes, in mm?
-  Compare with the needle. With the 0.84 mm needle the line spacing is 1.34 mm and a stroke prints as a loop 2.18 mm
-  wide, so:
-  - letters under about 10 mm tall, or strokes under about 2.5 mm, wobble or blob (Polimeks at 64 mm, the "+");
-  - small text (the tagline, about 4 mm) can't be traced at any reasonable size: plan to drop it, or retype it as its
-    own piece (the Text card's smallest readable height is the guide: 12.8 mm lowercase, 18.7 mm capitals in Sans);
-  - treat these numbers as a starting rule, to be checked against real prints.
-- **Don't take the app's picked size for lettering.** It picked 51–79 mm for both logos; both needed about 90 mm or
-  more.
+### The loop
 
-#### 3 · Make 3–4 distinct options
-- **Whole picture, one line**, at a size where its letters work.
-- **Larger, after Optimize tracing**, run **at the final size** (Optimize's smoothing is in mm and stops fitting
-  when the size changes afterwards).
-- **Pieces**: the parts split at their gaps, every piece at the picture's own scale, each its own G-code
-  (docs/PICTURE-PIECES.md). In the trials the mark alone traced far better (Polimeks' ring came through whole).
-- **Simplified**: small text dropped, or retyped as its own piece.
-- Options should differ in kind, not in one setting.
+#### 1 · Ask two things, and what it's for
 
-#### 4 · Show them side by side
-- Show what will be printed, not the line work: people judge the chocolate (Nicolaas, 1 December 2026). A 3D shape:
-  `await unbroken.snapshot()`, the solid view as printed; a flat print: from above (the line at the needle's width) and
-  at a slight angle, solid, so its depth shows (`snapshot({ view: "3d" })`; Nicolaas, 1 December 2026).
-- One sheet: every option **at the same scale, as printed, from above** (`unbroken.snapshot()` at one `pxPerMM`), with its size,
-  terms, error, connectors and ready-list warnings, and one plain line on what's good and bad about it.
-- End with a recommendation and why, and ask which to refine.
+- **Printer or pen plotter.** Assume the printer (the choc mate 2, 0.84 mm needle) when the person talks about
+  chocolate.
+- **A rough size**, if they have one, and **how many**.
+- **What it's for**, when that changes how it's made: a cake topper stands up; a set goes in a box; a cup holds
+  something.
 
-#### 5 · Refine in plain words
-- Turn the person's words into controls (the table in AGENT.md): "bigger", "keep the ring", "clean up the text",
-  "fewer lines between the letters", "make 12".
-- Show the new version next to the last one. A few variants per round at most.
-- When nothing works, say so and say why (e.g. "the strokes are 2.5 mm, too narrow for two strands"), with the next
-  thing to try (bigger, a finer needle, retype).
+Don't ask about style, thickness, ties, texture or tracing settings: show them as options.
 
-#### 6 · Judge it honestly
-- An all-green ready list isn't enough: look at the as-printed view and read every letter.
-- Watch the connectors count and the coverage line (how much of the picture the line misses).
-- Things that made it worse in the trials: Round corners at 1.8 mm (letters melted into a scribble); Optimize's extra
-  smoothing carried to a bigger size; the Outline style on bold logos (the P's bowl got lost, 24 connectors).
+#### 2 · Pick the kind of piece
 
-#### 7 · Deliver
-- Name the file (design and size, e.g. `jakarta-140mm`), export the G-code (and DXF or plotter SVG if asked), and say
-  what hasn't been checked: no file from the trials has been printed yet.
-- Never send to the printer (decided 17 October 2026): the person checks and prints.
+| The request | Make it as | How |
+|---|---|---|
+| A logo or picture, flat, as one piece | One line traced from the picture, built up in layers (2.5D) | `open()` or the file, `set({ … })` |
+| A set of small pieces (a logo's mark and word, names for a box) | Picture pieces: split at the gaps, every piece at the picture's own scale, a G-code file each | `set({ pieces: true, splitMM })` |
+| One large decorative piece, often a **cake topper** | One line, printed flat, stood on edge; **ties** hold the rows together | `set({ ties: true, tiesStandUp: true, printHeightMM: 8 })` |
+| A cup, a vase, a bowl | A vase: a profile turned round, one spiralling line | `make("vase")`, then the vase's settings |
+| A letter that becomes another, or a shape into a letter | A morph | `make("morph")`, `set({ morphLetters: ["A", "B"] })` |
+| A picture standing out from a wall | A relief | `make("relief")` (its own settings are still on screen only) |
+
+#### 3 · Read the picture before tracing (flat prints)
+
+- Open it: `await unbroken.open(url)`, or the file input. Every call waits until the app is ready.
+- `unbroken.parts({ widthMM })` gives its parts: the bands (a mark, a word, a tagline), the groups side by side in
+  each, their sizes and their **stroke width** in mm at that width.
+- Hold the small parts against the needle. The line is the needle's width (0.84 mm) and the lines sit a line spacing
+  apart (0.84 mm since v207, when the gap went to 0; 1.34 mm in the November trials, with a 0.5 mm gap):
+  - letters under about **10 mm** tall, or strokes under about **2.5 mm**, wobbled or blobbed in the trials;
+  - small text (a 4 mm tagline) can't be traced at a sensible size: drop it, or retype it as its own piece (the Text
+    card says the smallest readable height for each font);
+  - these numbers were measured with the old gap: with no gap, smaller lettering may work. Check against a print.
+- **Don't take the app's picked size for lettering.** It picked 51–79 mm for the November logos; both needed about
+  90 mm or more. The Gateway logo read well at 110 mm wide.
+
+#### 4 · Make 3–4 options that differ in kind
+
+Different in kind, not in one setting: a size that works and a larger one, outline and centerline, one piece and
+pieces, plain and textured. Some starting points:
+
+- **Flat logo**: Outline at a size where the letters work · larger, after `optimize()` run at the final size (its
+  smoothing is in mm, so it no longer fits once the size changes) · pieces · simplified (small text dropped).
+  Try both styles: Outline read best on the Gateway logo, while Centerline collapsed its T, E and W; on Polimeks
+  Outline lost the P's bowl.
+- **Cake topper**: Outline, 8 mm thick (`printHeightMM`; 6–10 mm is plenty), `ties: true, tiesStandUp: true`, at two
+  sizes. The legs go into the cake: on the Gateway logo the arch's two legs, about 35 mm long at 110 mm wide.
+- **Cup or vase**: one plain (a tulip or footed profile), one shaped from above (a flower or star, with a twist), one
+  with a texture, one with a moving wall (a wave or zigzag) or a shaped rim. Set the height, then `vaseWidthMM` last.
+  For a cup that holds something, add a base (`baseLayers: 4, baseDensity: 100, basePattern: "spiral"`) and read
+  `status().shape.capacityML`; it's for reference only (Nicolaas: "the volume is only for reference"): say it, don't
+  aim for it unless asked.
+- Name each option (`set({ name: "gateway-topper-110mm" })`) and `save()` it.
+
+#### 5 · Show them side by side, as printed
+
+- **A flat print, from above**: `snapshot({ pxPerMM })` at one scale for all options: the line at the needle's
+  width, as it lies on the plate.
+- **A flat print, at a slight angle**: `await snapshot({ view: "3d" })`: solid, from the front and a little above
+  (65°), so the thickness and the ties show. Scale these to the same mm per pixel yourself: the view fits the print,
+  and `sizeMM` gives width, depth and height.
+- **A 3D shape**: `await snapshot()`: the solid view as printed. Scale by `sizeMM` as above.
+- One sheet, every option with: its size (width × depth × height), the time and chocolate (`status().layers`),
+  ties, the capacity for a cup, and its warnings from `status().ready` in plain words. One line on what's good and
+  bad about each.
+- End with **your recommendation and why**, then ask which to refine.
+
+#### 6 · Refine in plain words
+
+- Turn the person's words into settings: "bigger" (`widthMM`, `vaseWidthMM`), "thicker" (`printHeightMM`), "more
+  twist" (`vaseTwist`), "a flared rim" (`vaseRim`), "clean up the letters" (`optimize()` at the size), "fewer lines
+  between the letters" (`looseEnds`, or pieces), "make 12" (`copies`). AGENT.md has every name.
+- Show the new version next to the last one, the same way as step 5. A few variants a round at most.
+- When nothing works, say so and why ("the strokes are 2.5 mm, too narrow for two strands"), and the next thing to
+  try (bigger, another style, a finer needle, retyping the text).
+
+#### 7 · Judge it honestly
+
+An all-green ready list isn't enough. Look at the pictures and read every letter. Then check:
+
+- **Connectors** (`status().trace.connectors`): where the line jumps between parts. Many, and some show as stray
+  strokes inside letters (57 on the Gateway topper: a few inside the G and BAND's A).
+- **Layer time**: "N layers can't take 20 s even at the slowest speed" means those layers may not set before the
+  next lands. A lap needs to be at least about **100 mm** long (about 32 mm across for a cup) to take 20 s at the
+  choc mate 2's slowest 5 mm/s. The narrow foot of a small cup always trips this. **More copies don't help**:
+  copies print one at a time, each finished before the next. Say it, and suggest a wider piece or a test print.
+- **Overhang**: "the wall steps out … (a bead holds 0.28)" means a layer stands out further than the one below can
+  hold. A texture near a narrow foot did this (the woven cup): less depth, or none there.
+- **Tight turns**: "turns as tight as …" means the chocolate rounds them off: the wall will look softer than drawn.
+- **Coverage**: the share of the picture the line misses (in the ready list from 8%).
+- **What made it worse in the trials**: Round corners at 1.8 mm (letters melted into a scribble); Optimize's
+  smoothing carried to a bigger size; Centerline on bold, tightly set letters.
+
+#### 8 · Deliver
+
+- Export with `export("gcode", { download: false })` and hand over the file (named after the design, the needle and
+  the copies: `gateway-topper-110mm_084_1x.gcode`). DXF for choc OS or the plotter's SVG if asked.
+- Give the saved design too, so it can be opened in the app and changed.
+- Say what hasn't been checked, what to look at in the 3D layers view before printing, and the weak spots (on the
+  topper: the arch's top held only by ties).
+
+### Two worked requests
+
+**"A cake topper of this logo that can stand on the cake"** (the Gateway City Big Band logo, 1 December 2026):
+
+```js
+await unbroken.open(url);                       // or the file input
+await unbroken.set({ madeFor: "printer", style: "outline", widthMM: 110, printHeightMM: 8,
+                     ties: true, tiesStandUp: true, name: "gateway-topper-110mm" });
+const above = unbroken.snapshot({ pxPerMM: 6 });          // from above
+const angle = await unbroken.snapshot({ view: "3d" });    // at an angle, solid
+const option = await unbroken.save();
+// … the same at 140 mm, and in centerline; one sheet; recommend; refine; export
+```
+
+Result: Outline at 110 × 155 × 8 mm read best (19 ties, about 60 min, 19 ml); 140 mm had smoother curves but ties
+across letters; Centerline lost letters.
+
+**"A small cup on a foot, with a solid bottom, that holds 25 mL"** (1 December 2026):
+
+```js
+await unbroken.make("vase");
+await unbroken.set({ vaseShape: "footed", vasePlan: "flower", vaseSides: 6, vaseTwist: 60, vaseHeightMM: 36,
+                     baseLayers: 4, baseDensity: 100, basePattern: "spiral", vaseWidthMM: 40 });
+const { shape } = unbroken.status();            // shape.capacityML: about 25
+const pic = await unbroken.snapshot();          // solid, as printed
+```
+
+Result: four cups about 38–40 mm wide hold 25 mL; all trip the layer-time check at the foot (step 7), which the
+person has to know before printing.
 
 ### Fixes to the app
 
-#### Already done (v156–v158)
-Picture from a link and viewBox-only SVGs; `body[data-state]`, `whenReady()` (waits for a linked picture),
-`status()`; ready-list lines for the picked size, far-away parts, coverage and drift; Line to picture; labelled
-sizes; Optimize at the top of the Fit card, busy and cleared from the click; From above; clearer chosen options; stale
-export messages; the "as printed" label; ready-list wrapping.
+#### Done
+- v156–v158: a picture from a link; `body[data-state]`, `whenReady()`, `status()`; ready-list lines for the picked
+  size, far-away parts, coverage and drift; Line to picture; From above; clearer labels and messages.
+- v159: the agent calls (`open`, `parts`, `select`, `set`, `optimize`, `export`, `view`) and `snapshot()`.
+- v161: picture pieces (docs/PICTURE-PIECES.md).
+- v206: the manual, with the agent's pages, in one file for agents (`web-app/manual/MANUAL.md`).
+- v207: 3D shapes through the calls (`make()`, the vase's and morph's settings, `status().shape`); `save()` and
+  `load()` for keeping options; a vase's capacity.
+- v208: snapshots as printed: a 3D shape solid, a flat print at an angle.
 
 #### Next, biggest first
-1. **Picture pieces** (docs/PICTURE-PIECES.md): split at gaps (Join within slider) or drawn; one scale; a G-code
-   file per piece. The agent did this by hand with Select area and measured scales.
-2. **Variations side by side**: keep several versions of a design (settings, size, pieces) with their numbers, and a
-   sheet comparing them at one scale. The agent built these sheets from screenshots.
-3. **Small parts, before tracing**: measure the picture's smallest letter height and stroke width in mm at the
-   chosen size and say it against the needle ("tagline 4 mm tall: too small for the 0.84 mm needle; drop it, retype
-   it, or make the print 3× bigger"), in the ready list and `status()`.
-4. **A starting size for lettering**: for a picture with text, start where the strokes are wide enough for the needle
-   (fix 3's measure), not at medium detail.
-5. ~~**An agent API instead of poking internals**~~: done in v159 (`open`, `parts`, `select`, `set`, `optimize`,
-   `export`, `view`; web-app/AGENT.md).
-6. ~~**A picture of the result**~~: done in v159 (`unbroken.snapshot({ pxPerMM })`).
+1. **A pause for quick layers**: an option in the G-code to wait until a layer has had its 20 s, so small cups and
+   feet can print.
+2. **Small parts, before tracing**: measure the picture's smallest letter height and stroke width at the chosen size
+   against the needle, in the ready list and `status()` ("tagline 4 mm tall: too small for the 0.84 mm needle").
+3. **A starting size for lettering**: start a picture with text where its strokes are wide enough (fix 2's measure),
+   not at medium detail.
+4. **An option sheet in the app**: several saved options drawn side by side at one scale, from above and at an
+   angle. The agent builds these sheets itself today.
+5. **A relief's settings by name**: its rows and the inset's taps, so an agent can make one without the screen.
 
 #### Smaller
-7. **Optimize and size**: offer size as something to try; when the size changes after optimizing, say the smoothing
-   was picked for the old size and offer to run it again.
-8. **Round corners**: limit or warn when the radius is large next to the letters (1.8 mm wrecked 10 mm letters).
-9. **Text**: the Sans font has no İ (Polimeks' dotted I came out as a "?" shape); Auto left a retyped word at 448
-   terms where more looked needed: check.
-10. **status() on the Design step**: "Layers still being worked out" reads as a warning there; report layers pending
-    separately.
-11. **Plate view at a fixed scale** (an option), so two designs can be compared by eye.
+6. **Optimize and size**: when the size changes after optimizing, say the smoothing was picked for the old size and
+   offer to run it again.
+7. **Round corners**: warn when the radius is large next to the letters (1.8 mm wrecked 10 mm letters).
+8. **Text**: the Sans font has no İ (Polimeks' dotted I came out as a "?").
+9. **status() on the Design step**: "Layers still being worked out" reads as a warning there; report the layers
+   pending separately.
 
 ### Open questions
-- The size rules in step 2 come from screen previews, not prints. A test print of lettering at 8, 10, 13 and 16 mm
-  letter height (the test-print matrix) would set them.
+
+- Every size rule here comes from screen previews. A test print of lettering at 8, 10, 13 and 16 mm letter height
+  (the test-print matrix), now with no gap, would set them.
+- How strong is an 8 mm topper standing on its legs, and how deep do the legs need to go?
 - Is a finer needle available for the choc mate 2? It would change every size rule above.
 
 <a id="agent-system"></a>
@@ -1064,7 +1140,7 @@ Applied in this order, each settled before the next. How each is used: [Driving 
 
 ### Calls: `window.unbroken`
 
-`status` · `whenReady` · `open` · `set` · `select` · `parts` · `optimize` · `export` · `save` · `load` · `snapshot` · `view` · `make`
+`guide` · `status` · `whenReady` · `open` · `set` · `select` · `parts` · `optimize` · `export` · `save` · `load` · `snapshot` · `view` · `make`
 
 ### Examples
 
@@ -1150,6 +1226,18 @@ Each can be switched off in `settings.js` (`features`) or tried off with `?off=`
 ## What's new
 
 The newest versions, from CHANGELOG.md (written by `source/tools/manual.js`).
+
+### v209 · 2026-12-01
+
+- **Agents find the playbook from the app** (Nicolaas: "make it easy for agents to find the playbook when they are
+  pointed to the app"): `llms.txt` beside the app (the usual place an AI looks on a site) points to the agent
+  playbook, the calls and the manual, each a plain markdown file (`manual/AGENT-PLAYBOOK.md`, `manual/AGENT.md`,
+  `manual/MANUAL.md`). The page's head links it (a description, `rel="help"`, `rel="alternate"` and a comment), the
+  console says it on load, and `window.unbroken.guide()` gives the links; `status()` names it. All built by
+  `source/tools/manual.js` and held current by E73; A69 reads guide() and fetches its links.
+- **The agent playbook rewritten** for clear instructions: six rules, an eight-step loop (ask little, pick the kind of
+  piece, read the picture, make options, show them as printed, refine, judge, deliver), a table of kinds of piece
+  with their settings, what each warning means, and two worked requests (the Gateway topper, the 25 mL cup).
 
 ### v208 · 2026-12-01
 
@@ -1256,16 +1344,6 @@ opened fresh. Found and fixed:
   the model is the input, and Height and time is shown again whenever the input changes.
 - Tests: A93.
 
-### v201 · 2026-11-29
-
-- **Examples and Input as small menus** (Nicolaas: "the input and examples menus are huge let's make them more
-  consistent with the 3d menu"): each opens beside the rail, level with its button, like the 3D menu: small headings,
-  tiles of an icon and a word or two, what each is in its tooltip. Every example has an icon (a feature's example
-  brings its own: `addExample(…, icon)`); Open… and Start over sit under Yours. A tap outside or Esc closes them.
-- **The drawing pad is clear** (Nicolaas: "make it have a transparent background, it currently looks white"): no white
-  sheet, the grid shows through, the ink in the page's own colour (light in dark mode).
-- Tests: A92; A81 closes the menu with Esc.
-
 <a id="about"></a>
 
 ## Keeping this manual
@@ -1283,8 +1361,9 @@ person in the app's Help panel (the **?** at the top right), anyone reading it o
 - Two pages are written by the build from the code, never by hand: the [Reference](#reference) (the settings
   `set()` knows, the calls, the examples, the features and the rail tools) and [What's new](#whats-new) (the latest
   entries of CHANGELOG.md).
-- `node source/tools/manual.js` builds `web-app/manual/manual.js` (what the Help panel reads) and
-  `web-app/manual/MANUAL.md` (the whole manual in one file). `node web-app/build.js` builds it too, before the tests.
+- `node source/tools/manual.js` builds `web-app/manual/manual.js` (what the Help panel reads),
+  `web-app/manual/MANUAL.md` (the whole manual in one file), copies of the playbook and the calls
+  (`web-app/manual/AGENT-PLAYBOOK.md`, `AGENT.md`), and `web-app/llms.txt`, where an agent pointed at the app starts. `node web-app/build.js` builds it too, before the tests.
 
 ### How it stays current
 

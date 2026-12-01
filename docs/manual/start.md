@@ -41,3 +41,6 @@ Nothing is sent to the printer from the app: you export the file, check it, and 
 | [Keeping this manual](about.md) | How the manual is made and kept up to date |
 
 The **?** button at the top right opens this manual inside the app, at the page for the tool you have open.
+
+**For AI agents:** start at `llms.txt` beside the app (or `window.unbroken.guide()` in the page): it points to the
+agent playbook (how to work with a person) and the calls, as plain markdown files.

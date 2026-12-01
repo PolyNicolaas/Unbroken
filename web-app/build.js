@@ -76,6 +76,7 @@ const fail = (msg) => {
       )
   );
   copy(path.join(APP, "settings.js"), path.join(TMP, "settings.js"));
+  if (fs.existsSync(path.join(APP, "llms.txt"))) copy(path.join(APP, "llms.txt"), path.join(TMP, "llms.txt")); // (for agents: manual.js writes it)
   for (const dir of ["css", "js", "manual"])
     for (const f of fs.readdirSync(path.join(APP, dir)))
       copy(path.join(APP, dir, f), path.join(TMP, dir, f), dir === "js");

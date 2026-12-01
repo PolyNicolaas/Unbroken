@@ -44,6 +44,7 @@ Prefer them to clicking: they don't depend on the layout and don't break when a 
 | `await load(design)` | A design from `save()` (or a `.unbroken.json` file's contents) back on screen, as Open design (one undoable step). Answers `status()`. |
 | `await view(v)` | What the big view shows: `"line"`, `"plate"`, `"layers"`, `"page"`. |
 | `status()` | What's on screen (below). |
+| `guide()` | Where to read how to use the app: `{ start, playbook, calls, manual, note }`, links beside the page. An agent pointed at the app starts at `llms.txt` (the same links); the page's head and the console say so too. |
 | `await whenReady(ms)` | Waits for ready (or empty), answers `status()`. |
 
 ## Read what's on screen
