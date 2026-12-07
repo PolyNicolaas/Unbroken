@@ -57,7 +57,8 @@ function baseUI() {
   $("wallLayers").min = baseCount() ? 0 : 1;
   infillUI();
 }
-// Height leads: the height typed (heightGoal, mm) stays put while the base layers or the layer thickness change, and the
+// Height leads: the height typed (heightGoal, mm) stays put while the base layers or the layer thickness change, and
+// the
 // layers above the base follow (whole layers). null: take it from the layers as they are (after a restore or settings).
 // lastHeight: the drawing's height as last shown (never a 3D model's, which is the model's own and lives in st.model)
 let heightGoal = null,
@@ -114,7 +115,8 @@ $("layerH").addEventListener(
   },
   true
 );
-// Height (mm): the chocolate from the plate to its top = layers × layer thickness (base layers + the layers above them).
+// Height (mm): the chocolate from the plate to its top = layers × layer thickness (base layers + the layers above
+// them).
 // Typing a height sets the layers above the base (whole layers, so the height shown snaps to the nearest reachable).
 // a switch between a model and a drawing changes what Height and time shows (a drawing's Layers count, or none)
 new MutationObserver(() => showHeight()).observe(document.body, { attributes: true, attributeFilter: ["data-src"] });
@@ -495,7 +497,9 @@ function layerReadout() {
   // too short: said in a line, with the one change that fixes it here (the most seconds every layer can take at the
   // slowest speed); bigger, more copies or a filled base are the other ways, said under it
   const vMin = CFG.printer.minPrintSpeed || 5,
-    shortest = Math.min(...all.flatMap((Q) => Q.stack.laps.filter((q) => q.kind !== "wall-finish" && q.length > 0).map((q) => q.length))),
+    shortest = Math.min(
+      ...all.flatMap((Q) => Q.stack.laps.filter((q) => q.kind !== "wall-finish" && q.length > 0).map((q) => q.length))
+    ),
     canTake = Number.isFinite(shortest) ? Math.floor(shortest / vMin) : 0;
   layerFixUI(lf.short && canTake >= 1 && canTake < need ? canTake : 0);
   const timing = lf.short
@@ -551,7 +555,9 @@ function layerReadout() {
         : "";
     if (L.vase) {
       how.textContent =
-        (lf.short ? `To take ${need} s: make it bigger, print more copies at once (Plate) or add a filled base. ` : "") +
+        (lf.short
+          ? `To take ${need} s: make it bigger, print more copies at once (Plate) or add a filled base. `
+          : "") +
         `The vase's path is written lap by lap from its profile, texture and movement (no slicing): the profile is the middle of the bead${S.N ? `; the first ${S.N} layer${S.N === 1 ? " is" : "s are"} filled at ${dens}% for the base` : "; no base, so the bottom is open"}. The layers spiral up with no seam; the top is open.` +
         noSpiral;
       return;
@@ -568,7 +574,8 @@ function layerReadout() {
   }
   const h = $("layerHint");
   h.className = lf.short ? "hint warn" : "hint";
-  h.textContent = timing.trim() + (lf.short ? ` Make it bigger, print more copies at once (Plate) or add a filled base.` : "");
+  h.textContent =
+    timing.trim() + (lf.short ? ` Make it bigger, print more copies at once (Plate) or add a filled base.` : "");
   h.hidden = !timing;
   $("layerHow").hidden = true;
   $("layerCount").title =

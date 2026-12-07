@@ -277,7 +277,8 @@ async function extract(g, P = Object.create(st), again = false) {
     resUsed: st.text ? 0 : s.res,
     fillUsed: st.text ? 0 : W.fill,
   });
-  if (!walk) return lineGone(P, answer("noLinesAdvice", false) || "No lines found — lower the threshold or the speck filter");
+  if (!walk)
+    return lineGone(P, answer("noLinesAdvice", false) || "No lines found — lower the threshold or the speck filter");
   const b = walk.bbox;
   P.bw = Math.max(1, b.maxX - b.minX);
   P.bh = Math.max(1, b.maxY - b.minY);
@@ -912,7 +913,10 @@ function finalizeReadout() {
   // just over)
   // (the boxes show the size as printed; this says what else could be meant, and how far above the smallest)
   const mb = st.mbox,
-    tilted = mb && Math.abs(mb.angle) >= 0.5 ? ` · tilted ${fmt(mb.w * sc, 1)} × ${fmt(mb.h * sc, 1)} at ${fmt(Math.abs(mb.angle), 0)}°` : "";
+    tilted =
+      mb && Math.abs(mb.angle) >= 0.5
+        ? ` · tilted ${fmt(mb.w * sc, 1)} × ${fmt(mb.h * sc, 1)} at ${fmt(Math.abs(mb.angle), 0)}°`
+        : "";
   // (short, on one line: how far above the smallest first; the tilted box only on hover)
   const info = $("sizeInfo");
   info.textContent =

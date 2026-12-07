@@ -18,7 +18,7 @@ function lineSig(f) {
   if (!f || !f.re) return "";
   let a = 0,
     b = 0;
-  for (let i = 0; i < f.re.length; i++) (a += f.re[i]), (b += f.im[i]);
+  for (let i = 0; i < f.re.length; i++) ((a += f.re[i]), (b += f.im[i]));
   return `${f.re.length}:${Math.round(a)}:${Math.round(b)}`;
 }
 function tieEdits() {
@@ -182,11 +182,12 @@ function tieTap(e) {
       dj = r_;
     list.forEach((p, i) => {
       const d = Math.hypot(p[0] - m[0], p[1] - m[1]);
-      if (d < dj) (dj = d), (j = i);
+      if (d < dj) ((dj = d), (j = i));
     });
     return j;
   };
-  if (!best) E.add.push([x, y]); // a gap: add a tie there
+  if (!best)
+    E.add.push([x, y]); // a gap: add a tie there
   else if (best.kind === "tie") {
     // a tie a tap added: forget that tap; one the rules put there: take it away
     const a = best.tapped ? nearest(E.add, mid(best.q), mm4 + reach) : -1;

@@ -85,14 +85,21 @@ function helpHTML(md) {
           .map((c) => helpInline(helpEsc(c.trim().replace(/\\\|/g, "|"))));
       const body = rows.filter((r, k) => k !== 1 || !/^[\s|:-]+$/.test(r));
       out.push(
-        "<div class=\"manual-table\"><table><thead><tr>" +
+        '<div class="manual-table"><table><thead><tr>' +
           cells(body[0])
             .map((c) => `<th>${c}</th>`)
             .join("") +
           "</tr></thead><tbody>" +
           body
             .slice(1)
-            .map((r) => "<tr>" + cells(r).map((c) => `<td>${c}</td>`).join("") + "</tr>")
+            .map(
+              (r) =>
+                "<tr>" +
+                cells(r)
+                  .map((c) => `<td>${c}</td>`)
+                  .join("") +
+                "</tr>"
+            )
             .join("") +
           "</tbody></table></div>"
       );
@@ -120,7 +127,16 @@ function helpHTML(md) {
     } else if (/^<a id="[\w-]+"><\/a>$/.test(l.trim()) || !l.trim()) i++;
     else {
       const p = [];
-      for (; i < lines.length && lines[i].trim() && !/^(```|#{1,4} )/.test(lines[i]) && !isTable(lines[i]) && !isList(lines[i]); i++) p.push(lines[i].trim());
+      for (
+        ;
+        i < lines.length &&
+        lines[i].trim() &&
+        !/^(```|#{1,4} )/.test(lines[i]) &&
+        !isTable(lines[i]) &&
+        !isList(lines[i]);
+        i++
+      )
+        p.push(lines[i].trim());
       out.push(`<p>${helpInline(helpEsc(p.join(" ")))}</p>`);
     }
   }
@@ -155,14 +171,15 @@ function helpPageForTool() {
 function helpNav(find) {
   const q = (find || "").trim().toLowerCase();
   const hits = (p) => (q ? p.md.toLowerCase().split(q).length - 1 : 0);
-  $("helpNav").innerHTML = helpPages
-    .map((p) => ({ p, n: hits(p) }))
-    .filter((x) => !q || x.n)
-    .map(
-      ({ p, n }) =>
-        `<button type="button" data-page="${p.id}" class="${p.id === helpAt ? "on" : ""}">${helpEsc(p.title)}${q ? ` <small>${n}</small>` : ""}</button>`
-    )
-    .join("") || `<p class="hint">Nothing found for “${helpEsc(q)}”.</p>`;
+  $("helpNav").innerHTML =
+    helpPages
+      .map((p) => ({ p, n: hits(p) }))
+      .filter((x) => !q || x.n)
+      .map(
+        ({ p, n }) =>
+          `<button type="button" data-page="${p.id}" class="${p.id === helpAt ? "on" : ""}">${helpEsc(p.title)}${q ? ` <small>${n}</small>` : ""}</button>`
+      )
+      .join("") || `<p class="hint">Nothing found for “${helpEsc(q)}”.</p>`;
 }
 function helpShow(id) {
   const p = helpPages.find((p) => p.id === id) || helpPages[0];
@@ -176,7 +193,7 @@ function helpShow(id) {
     const walker = document.createTreeWalker(page, NodeFilter.SHOW_TEXT),
       found = [],
       low = q.toLowerCase();
-    for (let n; (n = walker.nextNode()); ) if (n.nodeValue.toLowerCase().includes(low)) found.push(n);
+    for (let n; (n = walker.nextNode());) if (n.nodeValue.toLowerCase().includes(low)) found.push(n);
     for (const n of found) {
       const f = document.createDocumentFragment();
       let s = n.nodeValue,
@@ -251,7 +268,9 @@ document.addEventListener(
       } else helpClose();
       return;
     }
-    const typing = /^(input|textarea|select)$/i.test((e.target && e.target.tagName) || "") || (e.target && e.target.isContentEditable);
+    const typing =
+      /^(input|textarea|select)$/i.test((e.target && e.target.tagName) || "") ||
+      (e.target && e.target.isContentEditable);
     if (e.key === "?" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
       helpIsOpen() ? helpClose() : helpOpen();

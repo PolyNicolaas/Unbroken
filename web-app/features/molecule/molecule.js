@@ -554,7 +554,16 @@ if ($("molPieces"))
     readyUI();
   });
 
-addExample(100, "theobromine", "Theobromine", "a molecule: chocolate's own", () => moleculeExample("theobromine"), false, "", "molecule");
+addExample(
+  100,
+  "theobromine",
+  "Theobromine",
+  "a molecule: chocolate's own",
+  () => moleculeExample("theobromine"),
+  false,
+  "",
+  "molecule"
+);
 addSaved("molPieces"); // (the Plate card's Molecule: saved with the design)
 
 // ---------- the molecule as the art in use (the Art step, art.js) ----------
