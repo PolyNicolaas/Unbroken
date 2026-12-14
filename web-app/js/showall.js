@@ -10,11 +10,17 @@
 const SHOW_ALL_KEY = storeKey("show-all");
 // [what the setting is marked with, why it doesn't apply to this design (empty: it does)]; b is document.body.dataset
 const NA_RULES = [
-  [".img-only", (b) => (b.src === "text" ? "For pictures, not text" : b.src === "model" ? "For pictures, not 3D models" : "")],
+  [
+    ".img-only",
+    (b) => (b.src === "text" ? "For pictures, not text" : b.src === "model" ? "For pictures, not 3D models" : ""),
+  ],
   [".text-only", (b) => (b.src !== "text" ? "Only for text" : "")],
   [".model-only", (b) => (b.src !== "model" ? "Only for 3D models" : "")],
   [".vase-only", (b) => (b.vase !== "1" ? "Only for vases and reliefs" : "")],
-  [".stl-only", (b) => (b.vase === "1" ? "Only for STL models: a vase or relief is built from its profile, not sliced" : "")],
+  [
+    ".stl-only",
+    (b) => (b.vase === "1" ? "Only for STL models: a vase or relief is built from its profile, not sliced" : ""),
+  ],
   [
     '#pathRow, #looseRow, #cornerRow, .card[aria-labelledby="h-size"], .card[aria-labelledby="h-fit"]',
     (b) => (b.src === "model" ? "Not for 3D models" : ""),
@@ -31,7 +37,11 @@ function showAllMark() {
   const on = document.body.classList.contains("show-all"),
     b = document.body.dataset;
   document.querySelectorAll(".panel :is(" + NA_PARTS + ")").forEach((el) => {
-    const why = on ? NA_RULES.filter(([sel]) => el.matches(sel)).map(([, f]) => f(b)).find(Boolean) || "" : "";
+    const why = on
+      ? NA_RULES.filter(([sel]) => el.matches(sel))
+          .map(([, f]) => f(b))
+          .find(Boolean) || ""
+      : "";
     el.classList.toggle("na", !!why);
     el.inert = !!why; // greyed: no tapping or tabbing into it
     let note = [...el.children].find((c) => c.classList.contains("na-why"));
@@ -61,7 +71,10 @@ function showAllSet(on) {
 }
 $("showAll").addEventListener("change", () => showAllSet($("showAll").checked));
 // what applies follows what's being made: a picture, text, a 3D model, a vase
-new MutationObserver(showAllMark).observe(document.body, { attributes: true, attributeFilter: ["data-src", "data-vase", "data-made"] });
+new MutationObserver(showAllMark).observe(document.body, {
+  attributes: true,
+  attributeFilter: ["data-src", "data-vase", "data-made"],
+});
 {
   let on = false;
   try {

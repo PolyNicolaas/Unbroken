@@ -9,7 +9,9 @@
 
 // the strokes' ribbons need room: neighbouring letters' strokes at least two spacings apart (one ribbon, one gap)
 // the text's letters are made from their strokes (source.js shows them thin and sharp, no picture to trace)
-on("textVector", (font) => (font && (!font.hairline || font.outlined) && !st.sel && !(st.erase && st.erase.length) ? true : null));
+on("textVector", (font) =>
+  font && (!font.hairline || font.outlined) && !st.sel && !(st.erase && st.erase.length) ? true : null
+);
 on("textGap", (font) => (!font || !font.hairline ? 2.1 : font.outlined ? 1.6 : 0) * spacingMM());
 // the core's tracing asks for the line (pipeline.js; pieces.js for one line of a text): a promise of the walk, or null
 on("textWalk", (W, engine, li) => (textLineUse() ? textLineWalk(W, engine, li) : null));
@@ -17,7 +19,9 @@ on("textWalk", (W, engine, li) => (textLineUse() ? textLineWalk(W, engine, li) :
 // traced as before), nothing erased or selected (those need the picture: traced as before)
 function textLineUse() {
   const font = UNB_FONTS[$("font").value] || {};
-  return !!st.text && textForPrinter() && (!font.hairline || font.outlined) && !st.sel && !(st.erase && st.erase.length);
+  return (
+    !!st.text && textForPrinter() && (!font.hairline || font.outlined) && !st.sel && !(st.erase && st.erase.length)
+  );
 }
 const textLineCache = new Map();
 // The line for the whole text (li null) or one of its lines (li: the index into st.text.lines, inked lines in order),
@@ -29,22 +33,46 @@ async function textLineWalk(W, engine, li = null) {
     d = spacingMM(),
     inked = [...new Set(lay.lineOf)].sort((a, b) => a - b),
     which = li == null ? null : inked[li];
-  const key = JSON.stringify([$("font").value, lay.strokes.length, lay.width, lay.height, T.cap, d, which, lay.strokes[0] && lay.strokes[0].slice(0, 4), lay.strokes.length && lay.strokes[lay.strokes.length - 1].slice(-4)]);
+  const key = JSON.stringify([
+    $("font").value,
+    lay.strokes.length,
+    lay.width,
+    lay.height,
+    T.cap,
+    d,
+    which,
+    lay.strokes[0] && lay.strokes[0].slice(0, 4),
+    lay.strokes.length && lay.strokes[lay.strokes.length - 1].slice(-4),
+  ]);
   let R = textLineCache.get(key);
   if (R === undefined) {
     let L = lay;
     if (which != null) {
       const keep = lay.strokes.map((_, k) => lay.lineOf[k] === which);
-      L = { ...lay, strokes: lay.strokes.filter((_, k) => keep[k]), lineOf: lay.lineOf.filter((_, k) => keep[k]), baselines: [lay.baselines[which]] };
+      L = {
+        ...lay,
+        strokes: lay.strokes.filter((_, k) => keep[k]),
+        lineOf: lay.lineOf.filter((_, k) => keep[k]),
+        baselines: [lay.baselines[which]],
+      };
     }
     // (a font whose letters are outlines, the Chocolate lettering or Desert: filled and outlined as a morph's letters
     // are, opened the font's own ways)
     const font = UNB_FONTS[$("font").value] || {},
       chars = (which == null ? T.lineNames || [] : [(T.lineNames || [])[li] || ""]).join("").replace(/\s/g, "");
     const opt = font.outlined
-      ? { d, cap: T.cap, outline: true, font: { label: font.label, family: font.family, glyphs: font.glyphs }, text: chars }
+      ? {
+          d,
+          cap: T.cap,
+          outline: true,
+          font: { label: font.label, family: font.family, glyphs: font.glyphs },
+          text: chars,
+        }
       : { d, cap: T.cap, smooth: true, open: 90 };
-    R = await engine.call("textOutline", [{ strokes: L.strokes, lineOf: L.lineOf, baselines: L.baselines, width: lay.width, height: lay.height }, opt]);
+    R = await engine.call("textOutline", [
+      { strokes: L.strokes, lineOf: L.lineOf, baselines: L.baselines, width: lay.width, height: lay.height },
+      opt,
+    ]);
     if (R && R.loops !== 1) R = null; // (not one line: the trace takes over)
     textLineCache.set(key, R);
     if (textLineCache.size > 12) textLineCache.delete(textLineCache.keys().next().value);
@@ -66,7 +94,9 @@ async function textLineWalk(W, engine, li = null) {
   if (W2 && R.bars && R.bars.length) {
     const toW = (x, y) => [((x + m) * p - sx) * kx, ((y + m) * p - sy) * ky],
       // (a join shorter than two spacings mends a letter cut through by its opening: part of the letter)
-      segs = R.bars.filter(([x0, y0, x1, y1]) => Math.hypot(x1 - x0, y1 - y0) > 2 * spacingMM()).map(([x0, y0, x1, y1]) => [...toW(x0, y0), ...toW(x1, y1)]),
+      segs = R.bars
+        .filter(([x0, y0, x1, y1]) => Math.hypot(x1 - x0, y1 - y0) > 2 * spacingMM())
+        .map(([x0, y0, x1, y1]) => [...toW(x0, y0), ...toW(x1, y1)]),
       reach = 0.75 * spacingMM() * p * kx;
     for (let i = 0; i < W2.px.length; i++) {
       const x = W2.px[i],

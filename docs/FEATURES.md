@@ -9,12 +9,12 @@ work on one, its folder, its marked parts of the page and its tests are everythi
 
 | Feature | What it is | Scripts | Lines | Parts of the page | Tests |
 |---|---|---|---|---|---|
-| **plotter** | made for a pen plotter: the Plot step, pens, fills, SVG | `plot.js` | 1064 | 6 | E22, A15, A16, A32 |
+| **plotter** | made for a pen plotter: the Plot step, pens, fills, SVG | `plot.js` | 1077 | 6 | E22, A15, A16, A32 |
 | **model** | a 3D model (STL) sliced into layers | `model.js`, `sample-skull.js` | 845 | 9 | E23, E30, E50, A17, A28 |
-| **vase** | Make a vase (needs model) | `vase.js` | 913 | 2 | E57, E59, E62, A59, A62, A66, A93 |
-| **relief** | a picture, text or pattern standing out from a wall (needs vase) | `relief.js` | 636 | 14 | E65, E66, E67, A72, A77 |
-| **morph** | a vase whose shape changes into another up the wall: a letter, a drawing (needs vase) | `morph.js` | 1020 | 14 | E68, E70, E71, A85, A87 |
-| **dims** | 2D · 2.5D · 3D in the header in place of "For": what it is decides the tools shown | `dims.js` | 330 | 0 | A83 |
+| **vase** | Make a vase (needs model) | `vase.js` | 1057 | 2 | E57, E59, E62, A59, A62, A66, A93 |
+| **relief** | a picture, text or pattern standing out from a wall (needs vase) | `relief.js` | 638 | 14 | E65, E66, E67, A72, A77 |
+| **morph** | a vase whose shape changes into another up the wall: a letter, a drawing (needs vase) | `morph.js` | 1045 | 14 | E68, E70, E71, A85, A87 |
+| **dims** | 2D · 2.5D · 3D in the header in place of "For": what it is decides the tools shown | `dims.js` | 365 | 0 | A83 |
 | **patterns** | the pattern styles (labyrinth, spirograph, wave portrait …) | `pathpad.js`, `patterns.js` | 592 | 4 | E33, A31 |
 | **molecule** | a molecule drawn from its name | `molecule.js`, `moleditor.js` | 939 | 5 | E39, E40, E44, A40, A45, A50 |
 | **pieces** | a text printed as a piece per line | `pieces.js` | 446 | 1 | E31, A29, A70 |
@@ -24,9 +24,9 @@ work on one, its folder, its marked parts of the page and its tests are everythi
 | **optimize** | Optimize and the starting points | `optimize.js` | 294 | 2 | A08 |
 | **testprint** | the test print | `testprint.js` | 169 | 1 | A25, A48 |
 | **matrix** | the test matrix | `matrix.js` | 277 | 1 | E46, A49 |
-| **ties** | ties: more connectors across the gaps between parts, for a large print | `ties.js` | 273 | 1 | E63, A71 |
+| **ties** | ties: more connectors across the gaps between parts, for a large print | `ties.js` | 274 | 1 | E63, A71 |
 | **live** | the Live switch: off, changes wait for ▶ Update | `live.js` | 53 | 2 | A91 |
-| **help** | the manual in the app: the ? button (docs/manual/, built by source/tools/manual.js) | `help.js` | 269 | 1 | E73 |
+| **help** | the manual in the app: the ? button (docs/manual/, built by source/tools/manual.js) | `help.js` | 286 | 1 | E73 |
 
 ## How each one joins the app
 
@@ -55,8 +55,8 @@ Make a vase (needs model) Needs: model.
 
 - examples: wavyvase
 - steps and chips of the map: vprofile, vshape, vtexture, vmove, vrim
-- moments it answers: ready, modelSave, modelRestoring, modelSized
-- moments it announces: vaseSending, vaseShown, vaseLabelled, vaseReshape
+- moments it answers: ready, modelSave, modelRestoring, modelSized, agentStatus
+- moments it announces: vaseSending, vaseShown, vaseLabelled, vaseReshape, agentShape
 
 ### relief
 
@@ -70,7 +70,7 @@ a picture, text or pattern standing out from a wall (needs vase) Needs: vase, mo
 a vase whose shape changes into another up the wall: a letter, a drawing (needs vase) Needs: vase, model.
 
 - steps and chips of the map: mbottom, mtop, msize, mchange
-- moments it answers: artKind, vaseName, vaseSending, vaseShown, vaseLabelled, ready
+- moments it answers: artKind, vaseName, vaseSending, vaseShown, vaseLabelled, ready, agentShape
 
 ### dims
 

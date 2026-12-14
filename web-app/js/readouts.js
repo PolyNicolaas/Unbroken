@@ -66,9 +66,15 @@ function renderMath() {
   // each axis's series a term to a row (narrow enough for the Math panel): x(t) = offset, then + a cos(2π·k t + φ), …
   const row = (l, r) => `<mtr><mtd columnalign="right">${l}</mtd><mtd columnalign="left">${r}</mtd></mtr>`;
   const line = (v, list) => {
-    let m = row(`<mrow><mi>${v}</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo></mrow>`, mrow(off(v), 2));
+    let m = row(
+      `<mrow><mi>${v}</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo></mrow>`,
+      mrow(off(v), 2)
+    );
     for (const e of list.slice(0, 3))
-      m += row("", `<mrow><mo>+</mo>${mrow(e.amp * sc, 2)}<mo>cos</mo><mo stretchy="false">(</mo><mn>2</mn><mi>π</mi><mo>·</mo><mn>${e.k}</mn><mi>t</mi><mo>${e.phase < 0 ? "−" : "+"}</mo>${mrow(e.phase, 2)}<mo stretchy="false">)</mo></mrow>`);
+      m += row(
+        "",
+        `<mrow><mo>+</mo>${mrow(e.amp * sc, 2)}<mo>cos</mo><mo stretchy="false">(</mo><mn>2</mn><mi>π</mi><mo>·</mo><mn>${e.k}</mn><mi>t</mi><mo>${e.phase < 0 ? "−" : "+"}</mo>${mrow(e.phase, 2)}<mo stretchy="false">)</mo></mrow>`
+      );
     return m + (list.length > 3 ? row("", `<mrow><mo>+</mo><mi>⋯</mi></mrow>`) : "");
   };
   const m = `<math display="block"><mtable columnalign="right left">${line("x", E.xs)}${line("y", E.ys)}${row(`<mrow><mi>z</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo></mrow>`, "<mn>0</mn>")}</mtable></math>`;
@@ -102,6 +108,7 @@ function renderMath() {
 
 function setChip(t, model) {
   if (!model && isModel()) return;
-  if (!model && document.body.dataset.empty === "1") t = "Nothing yet: pick a picture, text, a pattern or a 3D model (the rail on the left)"; // (art.js emptyUI)
+  if (!model && document.body.dataset.empty === "1")
+    t = "Nothing yet: pick a picture, text, a pattern or a 3D model (the rail on the left)"; // (art.js emptyUI)
   $("chip").textContent = t;
 } // a model's readout is model.js's

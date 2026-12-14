@@ -54,11 +54,14 @@ const AGENT_SETTINGS = [
   ["widthMM", (v) => (st.text ? scaleText(+v / st.outW) : setSize(+v, true))],
   ["pieces", (v) => agentSet("picPieces", v === true || /piece/i.test(v) ? "pieces" : "one")], // a picture: a file a piece
   ["splitMM", (v) => agentSet("picSplit", v)], // a picture in pieces: split at gaps of (mm)
-  ["heightMM", (v) => {
-    const W = st.bh ? (+v * st.bw) / st.bh : +v;
-    if (st.text) scaleText(W / st.outW);
-    else setSize(W, true);
-  }],
+  [
+    "heightMM",
+    (v) => {
+      const W = st.bh ? (+v * st.bw) / st.bh : +v;
+      if (st.text) scaleText(W / st.outW);
+      else setSize(W, true);
+    },
+  ],
   ["letterHeightMM", (v) => agentSet("capH", v)],
   [
     "fitInside",
@@ -230,11 +233,12 @@ async function agentSnapshot3D(o = {}) {
   $("pvSolid").checked = true;
   if (typeof drawStack === "function") drawStack();
   const c = $("stackView"), // (the 3D layers view's own canvas, over the line's)
-    s = st.model && st.model.om
-      ? st.model.om.size
-      : st.final
-        ? [printedW(st.outW), printedH(st.outW), +$("printHeightMM").value || 0]
-        : null;
+    s =
+      st.model && st.model.om
+        ? st.model.om.size
+        : st.final
+          ? [printedW(st.outW), printedH(st.outW), +$("printHeightMM").value || 0]
+          : null;
   // (on a plain ground: the view's own is see-through)
   const g = document.createElement("canvas");
   g.width = c.width;
