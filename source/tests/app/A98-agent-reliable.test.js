@@ -58,6 +58,8 @@ module.exports = {
       // a box the text can't come down to (its readable letters are bigger): said, not silent
       const fi = await U.set({ fitInside: [30, 30] });
       o.fitAdjusted = !!(fi.adjusted || []).find((a) => a.name === "fitInside");
+      o.textLines = { start: t.textLines, set: (await U.set({ text: "Hi\nthere", textLines: "each" })).textLines };
+      await U.set({ textLines: "in-place", text: "Hi" });
       const m = await U.set({ molecule: "caffeine" });
       o.molecule = { input: m.input, traced: !!m.trace };
       // a starting point (settings.js starts): its settings, and what to aim for
@@ -88,6 +90,7 @@ module.exports = {
       check("export with anyway: refused for an agent (not-allowed)", +(r.anyway === "not-allowed"), "==", 1),
       check("snapshot(): awaited", +r.snapAwaited, "==", 1),
       check("3 mm letters: reported adjusted, to (mm)", r.adjusted, ">", 3),
+      check("textLines: the start is a piece per line in place, and set() changes it", +(r.textLines.start === "in-place" && r.textLines.set === "each"), "==", 1),
       check("fitInside smaller than the text's readable letters allow: reported adjusted", +r.fitAdjusted, "==", 1),
       check("set({ molecule: \"caffeine\" }): the molecule, traced", +(r.molecule.input === "molecule" && r.molecule.traced), "==", 1),
       check("start(\"molecule-topper\"): centerline on the 16G, 25 mm tall, and says to aim for 120 mm", +(/1\.19/.test(r.start.needle || "") && r.start.style === "centerline" && Math.abs((r.start.height || 0) - 25) < 0.5 && r.start.id === "molecule-topper" && r.start.aim), "==", 1),

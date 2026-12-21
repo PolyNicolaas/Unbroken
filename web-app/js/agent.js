@@ -96,6 +96,9 @@ const AGENT_SETTINGS = [
   ["input", (v) => artUse(v), agentOneOf("picture", "text", "pattern", "molecule", "model")],
   ["text", (v) => agentSet("textIn", v), agentText],
   ["font", (v) => agentPick("font", v), agentPickable("font")],
+  // a text of several lines: a piece for each line kept where it was typed ("in-place", the start: docs/RULES.md rule
+  // 4), a piece for each line packed ("each"), or one piece with the lines joined ("one")
+  ["textLines", (v) => agentSet("textPieces", v === "in-place" ? "place" : v), (v) => (["in-place", "each", "one"].includes(v) ? null : 'one of: "in-place", "each", "one"')],
   ["needle", (v) => agentPick("needle", v), agentPickable("needle")],
   ["chocolate", (v) => agentPick("chocolate", v), agentPickable("chocolate")],
   ["style", (v) => agentSet(/outline|edge/i.test(v) ? "modeOutline" : "modeCenter", true), agentOneOf("center", "outline", "edge")],
@@ -169,59 +172,7 @@ const agentSettingsAll = () => {
 const agentTermsSlider = (n) =>
   Math.max(0, Math.min(1000, Math.round((1000 * Math.log(Math.max(2, n) / 2)) / Math.log(st.Nmax / 2))));
 
-// The picture's parts: the ink's separate shapes (8-connected), grouped into bands and the groups side by side within
-// them (below), each with its box and its size in mm when the whole picture's ink is widthMM wide (default: the size
-// now, without a selection).
-// strokeMM is the parts' typical stroke width (twice the ink's area over its outline), the number to hold against the
-// needle: strokes under about two line spacings wobble or blob when traced (docs/AGENT-PLAYBOOK.md).
-function agentParts(o = {}) {
-  const src = st.source;
-  if (!src || !src.getContext) return { ok: false, error: { code: "no-picture", message: "no picture" }, parts: [] };
-  const k = Math.min(1, 900 / Math.max(src.width, src.height)),
-    w = Math.max(1, Math.round(src.width * k)),
-    h = Math.max(1, Math.round(src.height * k)),
-    c = document.createElement("canvas");
-  c.width = w;
-  c.height = h;
-  const g = c.getContext("2d");
-  g.drawImage(src, 0, 0, w, h);
-  // ink as the trace sees it: the picture's own split between ink and paper (Otsu), moved by the Threshold slider
-  // (source/engine/02-lines.js, UNB.centerline)
-  const d = g.getImageData(0, 0, w, h).data,
-    light = $("invert") && $("invert").checked,
-    grey = new Uint8Array(w * h),
-    ink = new Uint8Array(w * h);
-  for (let i = 0; i < w * h; i++) {
-    const v = (d[4 * i] + d[4 * i + 1] + d[4 * i + 2]) / 3;
-    grey[i] = light ? 255 - v : v;
-  }
-  const thr = UNB.otsu(grey) + (+$("sens").value || 0);
-  for (let i = 0; i < w * h; i++) ink[i] = grey[i] < thr;
-  const P = inkParts(ink, w, h, {
-    widthMM: +o.widthMM || (st.sel ? null : st.outW) || null,
-    bandGapMM: o.bandGapMM,
-    sideGapMM: o.sideGapMM,
-  });
-  if (!P) return { ok: false, error: { code: "no-ink", message: "no ink found" }, parts: [] };
-  const { mmPerPx, big, groups } = P,
-    widthMM = mmPerPx ? +((P.all.x1 - P.all.x0 + 1) * mmPerPx).toFixed(1) : null;
-  const mm = (px) => (mmPerPx ? +(px * mmPerPx).toFixed(1) : null);
-  const parts = groups.map((G) => ({
-    box: [G.x0 / w, G.y0 / h, (G.x1 + 1) / w, (G.y1 + 1) / h].map((v) => +v.toFixed(4)), // fractions of the picture
-    widthMM: mm(G.x1 - G.x0 + 1),
-    heightMM: mm(G.y1 - G.y0 + 1),
-    strokeMM: mm((2 * G.area) / Math.max(1, G.edge)),
-    shapes: G.shapes,
-    share: +(G.area / big.reduce((s, C) => s + C.area, 0)).toFixed(3), // of all the ink
-  }));
-  return {
-    ok: true,
-    widthMM,
-    bandGapMM: mmPerPx ? +o.bandGapMM || 1 : null,
-    sideGapMM: mmPerPx ? +o.sideGapMM || "a fifth of each band's height, at least 4" : null,
-    parts,
-  };
-}
+// (the picture's parts: parts.js pictureParts)
 
 // The printed line seen from above, drawn at a fixed scale (pxPerMM), as a PNG data URL: what a person would see if
 // the print were laid on paper. A text printed as a piece per line shows its pieces as laid out. For option sheets:
@@ -499,6 +450,8 @@ window.unbroken = {
       source: st.srcLabel || null,
       selection: st.sel ? true : false,
       name: $("designName").value.trim() || null,
+      // a text: how its lines print ("in-place": a piece for each line, as typed; "each": packed; "one": joined)
+      textLines: st.text && $("textPieces") ? { place: "in-place", each: "each", one: "one" }[$("textPieces").value] || null : null,
       trace: st.final
         ? {
             style: $("modeOutline").checked ? "outline" : "centerline",
@@ -600,7 +553,7 @@ window.unbroken = {
   }),
   parts: agentQueued(async (o) => {
     await agentReady();
-    return agentParts(o);
+    return pictureParts(o);
   }),
   // Optimize tracing; keep: false puts the settings back after seeing what it would change
   optimize: agentQueued(async (o = {}) => {

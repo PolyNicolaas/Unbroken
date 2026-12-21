@@ -379,6 +379,7 @@ addReadyCheck("coverage", "warn", "The line misses part of the picture's dark pa
 addReadyCheck("drift", "warn", "Part of the line is pushed off the drawing to keep the lines a needle apart.", "Make it bigger.");
 addReadyCheck("lines-close", "warn", "Lines come closer than the needle wants: they may run together.", "Make it bigger, or a finer needle.");
 addReadyCheck("line-crosses", "warn", "The line crosses itself: two strands land on each other there.", "Crossings: remove all (Line), or Allow overlaps if it's meant to.");
+addReadyCheck("small-lettering", "warn", "Part of the picture is smaller than the needle prints well: under 12 needle widths tall, or (in Outline) strokes under 3 (10 mm and 2.5 mm on the 0.84 mm needle).", "Bigger, a finer needle, Outline, or drop or retype the small text.");
 addReadyCheck("lines-apart", "ok", "Every line is kept a needle apart.", "");
 addReadyCheck("plate", "ok", "Every copy (or piece) fits the plate.", "");
 addReadyCheck("copies-dont-fit", "warn", "Not every copy fits one plate: they need more than one plate.", "Print the plate more than once, or fewer copies.");
@@ -441,6 +442,16 @@ function readyItems() {
         "h-fit",
         "coverage",
         { share: +cv.share.toFixed(3) }
+      );
+    // lettering against the needle, before anyone prints it (parts.js letteringCheck)
+    const lc = typeof letteringCheck === "function" ? letteringCheck() : null;
+    if (lc)
+      add(
+        "warn",
+        `${lc.parts === 1 ? "A part" : `${lc.parts} parts`} of the picture as small as ${fmt(lc.heightMM, 1)} mm tall, strokes as thin as ${fmt(lc.strokeMM, 1)} mm: the ${fmt(lineWidthMM(), 2)} mm needle wants about ${fmt(lc.minHeightMM, 0)} mm and ${fmt(lc.minStrokeMM, 1)} mm (bigger, or Outline)`,
+        "h-size",
+        "small-lettering",
+        lc
       );
     const drift = (st.problems && st.problems.driftShare) || 0;
     if (drift >= 0.025)
