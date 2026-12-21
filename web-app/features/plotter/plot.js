@@ -193,31 +193,35 @@ document.querySelectorAll('input[name="plotFrom"]').forEach((r) =>
   })
 );
 function plotSoon(delay = 150) {
-  later("plot", async () => {
-    if (!plotWanted()) return;
-    if (plotFromArt()) return drawPage();
-    if (isModel()) {
-      $("plotInfo").textContent = "3D model";
-      $("pageHint").className = "hint";
-      $("pageHint").textContent =
-        "To plot a model, use Draw this view in Trace: it makes a line drawing of the model from the preview's angle and traces it, and the Plot step plots that.";
-      return;
-    }
-    if (!st.walk || !st.final) return;
-    const my = ++plotTok;
-    $("plotInfo").textContent = st.plot ? "working…" : "working… (the first time takes a few seconds)";
-    try {
-      const L = await penLine();
-      if (my !== plotTok) return;
-      st.plot = L;
-      drawPage();
-      fillsSoon(0);
-    } catch (e) {
-      if (e === CANCELLED) return;
-      console.error(e);
-      if (my === plotTok) $("plotInfo").textContent = "couldn't make the pen line";
-    }
-  }, delay);
+  later(
+    "plot",
+    async () => {
+      if (!plotWanted()) return;
+      if (plotFromArt()) return drawPage();
+      if (isModel()) {
+        $("plotInfo").textContent = "3D model";
+        $("pageHint").className = "hint";
+        $("pageHint").textContent =
+          "To plot a model, use Draw this view in Trace: it makes a line drawing of the model from the preview's angle and traces it, and the Plot step plots that.";
+        return;
+      }
+      if (!st.walk || !st.final) return;
+      const my = ++plotTok;
+      $("plotInfo").textContent = st.plot ? "working…" : "working… (the first time takes a few seconds)";
+      try {
+        const L = await penLine();
+        if (my !== plotTok) return;
+        st.plot = L;
+        drawPage();
+        fillsSoon(0);
+      } catch (e) {
+        if (e === CANCELLED) return;
+        console.error(e);
+        if (my === plotTok) $("plotInfo").textContent = "couldn't make the pen line";
+      }
+    },
+    delay
+  );
 }
 
 // ---------- fill pens ----------
@@ -351,19 +355,23 @@ async function computeFills() {
   return { line: L, key, res, bb };
 }
 function fillsSoon(delay = 120) {
-  later("fills", async () => {
-    if (!plotWanted() || !st.plot) return;
-    const my = ++fillTok;
-    try {
-      const F = await computeFills();
-      if (my !== fillTok || !F) return;
-      st.pfill = F;
-      drawPage();
-    } catch (e) {
-      if (e === CANCELLED) return;
-      console.error(e);
-    }
-  }, delay);
+  later(
+    "fills",
+    async () => {
+      if (!plotWanted() || !st.plot) return;
+      const my = ++fillTok;
+      try {
+        const F = await computeFills();
+        if (my !== fillTok || !F) return;
+        st.pfill = F;
+        drawPage();
+      } catch (e) {
+        if (e === CANCELLED) return;
+        console.error(e);
+      }
+    },
+    delay
+  );
 }
 // the area under a point of the drawing (mm, its own top-left), as the engine finds it: -1 outside or none
 function areaAtMM(X, Y) {
@@ -899,10 +907,14 @@ function pageFitW() {
   return Math.max(5, Math.min(P.w - 2 * mg, ((P.h - 2 * mg) * st.bw) / st.bh));
 }
 function fitPageSoon() {
-  later("pageFit", () => {
-    const W = pageFitW();
-    if (W && st.walk && Math.abs(W - st.outW) / W > 0.003) setSize(W, false);
-  }, 300);
+  later(
+    "pageFit",
+    () => {
+      const W = pageFitW();
+      if (W && st.walk && Math.abs(W - st.outW) / W > 0.003) setSize(W, false);
+    },
+    300
+  );
 }
 for (const id of ["paper", "paperOrient", "paperMargin", "paperW", "paperH"])
   $(id).addEventListener(id === "paper" || id === "paperOrient" ? "change" : "input", fitPageSoon);
@@ -974,7 +986,14 @@ renderPens();
 shapesUI();
 
 // on the map: made for a pen plotter, the line ends in Plot (no Material step), with Export over it and Fills under
-addOutput("plot", { name: "A pen plotter", icon: "plotter", radio: "artForPlot", step: "plot", up: ["pexport"], down: ["fills"] });
+addOutput("plot", {
+  name: "A pen plotter",
+  icon: "plotter",
+  radio: "artForPlot",
+  step: "plot",
+  up: ["pexport"],
+  down: ["fills"],
+});
 addMapNode("plot", {
   icon: "plotter",
   cap: "Plot",
@@ -982,7 +1001,13 @@ addMapNode("plot", {
   cards: ["h-plot"],
   val: () => (mapNothing() ? "nothing yet" : mapCardVal("h-plot") || "the page"),
 });
-addMapNode("fills", { cap: "Fills", step: "plot", cards: ["h-fills"], val: () => "", off: () => $("card-h-fills").hidden });
+addMapNode("fills", {
+  cap: "Fills",
+  step: "plot",
+  cards: ["h-fills"],
+  val: () => "",
+  off: () => $("card-h-fills").hidden,
+});
 addMapNode("pexport", { icon: "export", cap: "Export", step: "plot", cards: ["h-pexport"], val: () => "" });
 
 // with a design: its controls are saved, the fill pens kept, and the page follows a design that was restored

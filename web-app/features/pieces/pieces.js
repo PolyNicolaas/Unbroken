@@ -262,19 +262,22 @@ function piecesSoon() {
   later(
     "pieces",
     async () => {
-    if (!piecesOn() || piecesNow()) return;
-    try {
-      const P = await tracePieces();
-      if (P.key !== piecesKeyNow()) return piecesSoon(); // the text changed meanwhile: trace the new one
-      st.pieces = P;
-      pieceMenuUI();
-      drawPlate();
-      drawMini();
-      readyUI();
-    } catch (e) {
-      if (e !== CANCELLED) console.error(e);
-    }
-  }, 0, true);
+      if (!piecesOn() || piecesNow()) return;
+      try {
+        const P = await tracePieces();
+        if (P.key !== piecesKeyNow()) return piecesSoon(); // the text changed meanwhile: trace the new one
+        st.pieces = P;
+        pieceMenuUI();
+        drawPlate();
+        drawMini();
+        readyUI();
+      } catch (e) {
+        if (e !== CANCELLED) console.error(e);
+      }
+    },
+    0,
+    true
+  );
 }
 
 // The plate: every piece turned and packed (UNB.plateLayoutPieces), copies = sets of pieces. null while the pieces are

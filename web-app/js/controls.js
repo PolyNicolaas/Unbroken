@@ -204,7 +204,11 @@ async function originalOf(f) {
     const b = new Uint8Array(await f.arrayBuffer());
     let bin = "";
     for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
-    return { name: f.name || "picture", type: f.type || "application/octet-stream", dataURL: `data:${f.type || "application/octet-stream"};base64,${btoa(bin)}` };
+    return {
+      name: f.name || "picture",
+      type: f.type || "application/octet-stream",
+      dataURL: `data:${f.type || "application/octet-stream"};base64,${btoa(bin)}`,
+    };
   } catch {
     return null;
   }

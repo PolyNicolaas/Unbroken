@@ -212,7 +212,14 @@ function applyDesign(d, src, imageSource, pics, picMore) {
     }
     // controls added after a design was saved come back as the app was before them (v131: lettering for a printer
     // off; v136: no name; v164: narrow gaps not filled), not as they happen to be now; an undo step always has them all
-    const BEFORE = { designName: "", txtJoin: false, txtSnap: false, txtNoDots: false, txtMeasured: false, fillNarrow: false };
+    const BEFORE = {
+      designName: "",
+      txtJoin: false,
+      txtSnap: false,
+      txtNoDots: false,
+      txtMeasured: false,
+      fillNarrow: false,
+    };
     const saved = { ...BEFORE, ...(d.v || {}) };
     for (let [id, val] of Object.entries(saved)) {
       const el = $(id);
@@ -356,7 +363,12 @@ function stepLabel(id) {
   const l = document.querySelector(`label[for="${id}"]`),
     span = el.closest("label") && el.closest("label").querySelector("span");
   // (a label's own words, not the hint inside it: "Outline", not "Outline double line along edges")
-  const own = (x) => [...x.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(" ").trim() || x.textContent;
+  const own = (x) =>
+    [...x.childNodes]
+      .filter((n) => n.nodeType === 3)
+      .map((n) => n.textContent)
+      .join(" ")
+      .trim() || x.textContent;
   const t = (l && own(l)) || (span && span.textContent) || el.getAttribute("aria-label") || el.title || id;
   return t.replace(/\s+/g, " ").trim().slice(0, 60);
 }
@@ -390,7 +402,10 @@ function designSteps() {
     out = opened ? [...stepsBefore] : [];
   const first = hist[j0].d;
   if (!opened)
-    out.push({ text: `Started from ${first.s.srcLabel || (first.v.textIn ? `the text ${JSON.stringify(first.v.textIn)}` : "the app's start")}`, changes: [] });
+    out.push({
+      text: `Started from ${first.s.srcLabel || (first.v.textIn ? `the text ${JSON.stringify(first.v.textIn)}` : "the app's start")}`,
+      changes: [],
+    });
   for (let i = (opened ? hist.indexOf(stepsBeforeAt) : j0) + 1; i <= hi; i++) {
     const a = hist[i - 1].d,
       b = hist[i].d,
@@ -405,9 +420,15 @@ function designSteps() {
       }
       changes.push({ id, label: stepLabel(id), from: stepValue(id, a.v[id]), to: stepValue(id, b.v[id]) });
     }
-    if (a.s.srcLabel !== b.s.srcLabel) changes.push({ id: "source", label: "Picture", from: a.s.srcLabel, to: b.s.srcLabel });
+    if (a.s.srcLabel !== b.s.srcLabel)
+      changes.push({ id: "source", label: "Picture", from: a.s.srcLabel, to: b.s.srcLabel });
     if (Math.abs((a.s.outW || 0) - (b.s.outW || 0)) > 0.05)
-      changes.push({ id: "outW", label: "Size (the line's width)", from: `${fmt(a.s.outW, 1)} mm`, to: `${fmt(b.s.outW, 1)} mm` });
+      changes.push({
+        id: "outW",
+        label: "Size (the line's width)",
+        from: `${fmt(a.s.outW, 1)} mm`,
+        to: `${fmt(b.s.outW, 1)} mm`,
+      });
     if (!changes.length) continue;
     const say = (c) => (c.to === "chosen" ? c.label : `${c.label}: ${c.from} → ${c.to}`);
     out.push({ text: changes.map(say).join("; "), changes });

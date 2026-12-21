@@ -4,7 +4,7 @@ A recurring clean-up, so the code and the docs don't go stale or bloated between
 It runs every Monday morning as a scheduled task, and can be run by hand any time ("tidy up Unbroken"). It follows
 DESIGN.md's principles: build for the uses we have, one copy of each idea, delete rather than hide.
 
-Last tidied: 10 November 2026 (v145): the app split into a core and twelve features (DESIGN.md, Modules).
+Last tidied: 21 December 2026 (v221): formatting, DESIGN.md's counts and engine range, the web-app README's file table, FEATURES.md, the test catalogue.
 
 ## 1 · Look
 

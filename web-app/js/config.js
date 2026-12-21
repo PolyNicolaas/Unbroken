@@ -95,7 +95,8 @@ const BUILTIN = {
   },
   rules: {
     maxTextLines: 12,
-    minLetterHeight: { default: 8, script: 12, badscript: 14 }, // (Script and Bad Script crowd below these: Nicolaas, 28 November 2026)
+    // (Script and Bad Script crowd below these: Nicolaas, 28 November 2026)
+    minLetterHeight: { default: 8, script: 12, badscript: 14 },
     minLetterStrokes: 4,
     letterGapShare: 0.15,
     minLetterGap: 1.2,
@@ -129,7 +130,8 @@ const MAP = {
 const num = (v, lo, hi) => typeof v === "number" && Number.isFinite(v) && v >= lo && v <= hi;
 const hexColor = (v) => typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v);
 
-// printer fields an entry can leave out (an older settings.js, or a new printer kept short): the built-in value, without a note
+// printer fields an entry can leave out (an older settings.js, or a new printer kept short): the built-in value,
+// without a note
 const OPTIONAL_PRINTER = [
   "lift",
   "layerHeight",
@@ -153,7 +155,8 @@ const CFG = (() => {
     notes = [];
   if (!raw || typeof raw !== "object") {
     // the built-in settings: one printer, with the built-in needles as its nozzles
-    const b = structuredClone(BUILTIN), { needles, ...rest } = b;
+    const b = structuredClone(BUILTIN),
+      { needles, ...rest } = b;
     b.printers[0] = { ...b.printers[0], nozzles: needles, nozzleName: "Needle", defaultNozzle: null };
     const out = Object.assign(rest, {
       printer: b.printers[0],
@@ -173,8 +176,12 @@ const CFG = (() => {
   // ("#2e9e4f": the hub's), colorName and gauge.
   const nozzleList = (list, what) =>
     (Array.isArray(list) ? list : []).filter((n, i) => {
-      const ok = n && typeof n.id === "string" && num(n.insideDiameter, 0.05, 10) && (n.color == null || hexColor(n.color));
-      if (!ok) notes.push(`${what} ${i + 1} skipped: it needs an id and an insideDiameter in mm (and a colour like "#2e9e4f", if any)`);
+      const ok =
+        n && typeof n.id === "string" && num(n.insideDiameter, 0.05, 10) && (n.color == null || hexColor(n.color));
+      if (!ok)
+        notes.push(
+          `${what} ${i + 1} skipped: it needs an id and an insideDiameter in mm (and a colour like "#2e9e4f", if any)`
+        );
       return ok;
     });
   out.sharedNozzles = nozzleList(raw.needles, "needle");
@@ -309,7 +316,8 @@ const CFG = (() => {
       num(b.widthMM, 1, 2000) &&
       num(b.depthMM, 1, 2000) &&
       (b.heightMM == null || num(b.heightMM, 1, 2000));
-    if (!ok) notes.push(`box ${i + 1} skipped: it needs an id, a name, and widthMM and depthMM in mm (heightMM if any)`);
+    if (!ok)
+      notes.push(`box ${i + 1} skipped: it needs an id, a name, and widthMM and depthMM in mm (heightMM if any)`);
     return ok;
   });
   // the nozzles on offer: the printer in use's

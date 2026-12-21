@@ -69,8 +69,10 @@ zoomUI(); // zoom.js: the buttons for the view that opens
 // a
 // second, so the short pauses between one job and the next don't read as done. The corner label is a live region, so
 // its readout is announced when it changes.
-const APP_ENGINES = () => [PIPE, AUX, OPT, LAY, ...ask("engines")]; // (a feature's own engine: the photo's, the cut-out's)
-const appWorking = () => busyReasons.size > 0 || laterTimers.size > 0 || !!pendingFn || !!coverJob || APP_ENGINES().some((e) => e.busy);
+// (a feature's own engine: the photo's, the cut-out's)
+const APP_ENGINES = () => [PIPE, AUX, OPT, LAY, ...ask("engines")];
+const appWorking = () =>
+  busyReasons.size > 0 || laterTimers.size > 0 || !!pendingFn || !!coverJob || APP_ENGINES().some((e) => e.busy);
 function appStateTick() {
   if (st.final && !appWorking()) coverageNow(); // export.js: how much of the picture the new line reaches
   appCalm = appWorking() ? 0 : appCalm + 1;
