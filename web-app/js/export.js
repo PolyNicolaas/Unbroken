@@ -370,6 +370,21 @@ let readyOverride = false;
 // a printer with Trace off: there's no line to print (st.final is the last trace's, not the art's now)
 const printTraceOff = () => !isModel() && !artForPlot() && ["drawn", "none"].includes(lineModeNow());
 const TRACE_OFF_PRINT = "Trace is off: turn it on to print.";
+// Melt and Molds' box (the owners, 20 December 2026; docs/RULES.md): a piece up to 125 × 125 mm fits a nice box. A
+// bigger one is fine but needs extra handling, so the ready list says so (a note, never a red line). Either way round.
+const BOX_MM = [125, 125];
+function boxFit() {
+  const s = isModel()
+    ? st.model && st.model.om && st.model.om.size
+    : st.final
+      ? [printedW(st.outW), printedH(st.outW)]
+      : null;
+  if (!s) return null;
+  const long = Math.max(s[0], s[1]),
+    short = Math.min(s[0], s[1]),
+    fits = long <= Math.max(...BOX_MM) + 0.05 && short <= Math.min(...BOX_MM) + 0.05;
+  return { fits, footprintMM: [+s[0].toFixed(1), +s[1].toFixed(1)], boxMM: BOX_MM };
+}
 function readyItems() {
   const out = [],
     add = (lvl, text, card) => out.push({ lvl, text, card });
@@ -450,6 +465,13 @@ function readyItems() {
         "h-plate"
       );
   }
+  const bx = !artForPlot() && boxFit();
+  if (bx && !bx.fits)
+    add(
+      "warn",
+      `${fmt(bx.footprintMM[0], 0)} × ${fmt(bx.footprintMM[1], 0)} mm: bigger than the ${BOX_MM[0]} × ${BOX_MM[1]} mm box, so it needs extra handling`,
+      "h-size"
+    );
   const mi = machineIssues();
   if (mi.length)
     add("warn", `Fine-tuning box${mi.length > 1 ? "es" : ""} out of range, using: ${mi.join(", ")}`, "h-machine");

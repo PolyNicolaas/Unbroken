@@ -12,8 +12,9 @@
 // kept
 // per drawing, so moving between tabs doesn't redo them.
 const layerLinesCache = new WeakMap(); // walk → Map(key → { final, filled, skipped, tooFine }, working px)
-let layerTok = 0,
-  layerTimer = null;
+let layerTok = 0;
+// the last layers readout as numbers (layerReadout), for window.unbroken.status().layers
+let layerFacts = null;
 // The layers engine (LAY) also makes the 2D page's pen line and Draw this view. A newer layers run cancels the layer
 // jobs (a filled layer's line, a model's slicing) of the run before it when what it asks for has changed, so nudging a
 // big model's height five times doesn't queue five full slices; an export waiting on the layers is never cancelled.
@@ -356,8 +357,7 @@ async function designLayers(D, xf, h) {
 }
 // recompute (debounced) and show: readout, warnings, preview
 function layersSoon(delay = 250) {
-  clearTimeout(layerTimer);
-  layerTimer = setTimeout(async () => {
+  later("layers", async () => {
     if (!layersWanted() || (!st.final && !isModel())) return;
     const my = ++layerTok,
       sig = layerSigNow();
@@ -510,6 +510,14 @@ function layerReadout() {
   readyUI();
   // (a third of the line width)
   $("fromOver").textContent = `default ${fmt(Math.round((lineWidthMM() / 3) * 100) / 100, 2)}`;
+  layerFacts = {
+    count: layers,
+    heightMM: +tall.toFixed(2),
+    lengthM: +(len / 1000).toFixed(2),
+    minutes: +mins.toFixed(1),
+    tooShort: lf.short || 0, // layers too short to take their seconds even at the slowest speed
+    slowed: slowed || 0,
+  };
   $("layerInfo").textContent =
     `${layers} layer${layers === 1 ? "" : "s"} · ${fmt(tall, 1)} mm · ${L.pieces ? `${all.length} lines: ` : ""}${fmt(len / 1000, len < 10000 ? 2 : 1)} m · ~${fmt(mins, mins < 10 ? 1 : 0)} min`;
   const F = L.fillInfo,

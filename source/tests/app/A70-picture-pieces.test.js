@@ -15,7 +15,7 @@ module.exports = {
       await U.view("plate");
       o.start = $("picPieces").value;
       o.fieldShown = !$("picPiecesField").hidden;
-      o.parts = U.parts({ widthMM: 90 }).parts.map((p) => p.widthMM);
+      o.parts = (await U.parts({ widthMM: 90 })).parts.map((p) => p.widthMM);
       const s = await U.set({ pieces: true });
       o.pieces = (s.pieces || []).map((p) => p.widthMM);
       o.plate = $("plateHint").textContent;

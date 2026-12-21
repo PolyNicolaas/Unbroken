@@ -1,0 +1,45 @@
+# Rules and guidelines
+
+The one place for the rules of how Unbroken's work is made for people: by an agent, or by us at the app. Every other
+page (the agent playbook, the agent calls, the agent system) points here instead of keeping its own copy. When a rule
+changes, change it here, with the date and who decided it, and nowhere else.
+
+**Rules** are always followed. **Guidelines** are how we work best; break one only with a reason, and say it.
+**Words** says what we mean by a few words people use.
+
+## Rules
+
+1. **Never send anything to a printer.** Export the file; a person checks it and prints it. (17 October 2026)
+2. **Pieces up to 125 × 125 mm fit a nice box.** Larger pieces need extra handling, so they're a conversation with
+   the owners of Melt and Molds. A soft limit: bigger is allowed, but say so when you show it. The app's ready list
+   notes a piece over the box and `status().box` says whether it fits (`BOX_MM` in `web-app/js/export.js`).
+   (The owners, 20 December 2026)
+3. **Words and molecules use their own generators.** When someone wants words (a name, a message, a date), type them
+   into the Text source (`set({ input: "text", text })`) rather than tracing a picture of the lettering: its
+   single-line fonts give better results. A molecule goes through the Molecule source (`set({ molecule: "caffeine" })`),
+   not a picture of the structure. Trace a picture only when the lettering or drawing is itself the design, such as
+   a logo's own type. (The owners, 20 December 2026)
+4. **Say what hasn't been checked.** Nothing an agent makes has been printed yet, and the size rules in the playbook
+   come from screen previews. Say so when you deliver. (1 December 2026)
+
+## Guidelines
+
+1. **Options before questions.** People don't know what they want until they see it. Ask only what a picture can't
+   show (printer or plotter, a rough size, how many, what it's for), then make options. (23 November 2026)
+2. **Show what will be printed, not the line work.** People judge the chocolate. (Nicolaas, 1 December 2026)
+3. **Compare like with like.** Every option on one sheet, at the same scale, with its numbers.
+4. **Keep every option.** `save()` each one, so you can go back to it with `load()` when the person picks.
+5. **Recommend one.** End every set of options with the one you'd pick and why.
+
+## Words
+
+- **Cake topper**: a centerpiece. The outline built up tall in layers, printed upright and set on the cake as it
+  comes off the plate. Not solid, no ties. About 25 mm tall, on a larger needle (14G or 16G). (Nicolaas,
+  3 December 2026)
+- **A box**: Melt and Molds' box, 5 × 5 in and 2 in deep. A piece up to 125 × 125 mm fits it (rule 2).
+
+## Changing a rule
+
+Edit this page: the rule, then the date and who decided it in brackets. If the app checks the rule (the box size is
+`BOX_MM`), change the code in the same change, and say so in CHANGELOG.md. `node source/tools/manual.js` copies this
+page beside the app (`manual/RULES.md`), where `llms.txt` and `window.unbroken.guide()` point agents first.

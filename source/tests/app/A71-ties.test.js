@@ -10,7 +10,7 @@ module.exports = {
     const { page, errors, close } = await A.open(ctx, { clean: true, art: true });
     const r = await page.evaluate(async (src) => {
       const U = window.unbroken, o = {};
-      const metres = (s) => +((s.layers || "").match(/([\d.]+) m\b/) || [0, 0])[1];
+      const metres = (s) => (s.layers ? s.layers.lengthM : 0);
       await U.open(src);
       await U.set({ style: "outline", widthMM: 120 });
       await U.view("layers");

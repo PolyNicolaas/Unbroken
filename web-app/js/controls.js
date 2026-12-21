@@ -78,6 +78,7 @@ function schedule(fn) {
   if (!pendingFn || ORDER.indexOf(fn) < ORDER.indexOf(pendingFn)) pendingFn = fn;
   clearTimeout(pending);
   setBusy(true);
+  appStir(); // ui.js
   pending = setTimeout(() => launch(pendingFn), 90);
 }
 

@@ -104,11 +104,13 @@ function addSaved(...ids) {
   DESIGN_IDS.push(...ids);
 }
 // What a feature adds to window.unbroken (agent.js, AGENT.md): settings unbroken.set() knows by name, applied after the
-// core's in the order added (apply(v) works the feature's own controls), and calls of its own. Its part of status()
-// answers on("agentStatus").
+// core's in the order added (apply(v) works the feature's own controls, and may be async), and calls of its own. Its
+// part of status() answers on("agentStatus"). o: { check (v → null, or what the value should be: checked before
+// anything changes), read (() → what the app has after, to report a value it changed), early (applied with what the
+// design is, before the needle, the trace and the size: a molecule) }.
 const AGENT_MORE = { settings: [], calls: {} };
-function addAgentSetting(name, apply) {
-  AGENT_MORE.settings.push([name, apply]);
+function addAgentSetting(name, apply, o = {}) {
+  AGENT_MORE.settings.push([name, apply, o.check, o.read, o]);
 }
 function addAgentCall(name, fn) {
   AGENT_MORE.calls[name] = fn;

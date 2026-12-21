@@ -14,7 +14,6 @@
 // the automatic term count. Set only here.
 st.pieces = null;
 let piecesJob = null, // { key, promise } while a set of pieces is being traced
-  piecesTimer = null,
   pieceVer = 0;
 
 // A picture printed in pieces (Plate card, Picture: Pieces; docs/PICTURE-PIECES.md): its parts (parts.js inkParts:
@@ -260,9 +259,9 @@ async function tracePieces() {
 }
 // trace the pieces when they're wanted and out of date, then show them (plate, mini-map, layers)
 function piecesSoon() {
-  if (piecesTimer) return;
-  piecesTimer = setTimeout(async () => {
-    piecesTimer = null;
+  later(
+    "pieces",
+    async () => {
     if (!piecesOn() || piecesNow()) return;
     try {
       const P = await tracePieces();
@@ -275,7 +274,7 @@ function piecesSoon() {
     } catch (e) {
       if (e !== CANCELLED) console.error(e);
     }
-  }, 0);
+  }, 0, true);
 }
 
 // The plate: every piece turned and packed (UNB.plateLayoutPieces), copies = sets of pieces. null while the pieces are

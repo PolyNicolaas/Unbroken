@@ -4,7 +4,7 @@
 //   web-app/manual/manual.js   window.UNB_MANUAL: the pages for the Help panel (a script, so it loads from disk too)
 //   web-app/manual/MANUAL.md   the whole manual in one markdown file (for agents, and anyone reading it in one go)
 //   web-app/llms.txt           where an agent pointed at the app starts: the playbook, the calls, the manual
-//   web-app/manual/AGENT-PLAYBOOK.md, AGENT.md   the playbook and the calls as files of their own (copies)
+//   web-app/manual/RULES.md, AGENT-PLAYBOOK.md, AGENT.md   the rules, the playbook and the calls as files of their own
 // Two pages are written here from the code, never by hand: the Reference (the settings unbroken.set() knows, the
 // calls, the examples, the features, the rail tools) and What's new (the newest CHANGELOG.md entries).
 //   node source/tools/manual.js           build the files
@@ -213,6 +213,8 @@ function build() {
 
 If you are an AI agent asked to make something with this app, read these first, in this order:
 
+- [Rules and guidelines](manual/RULES.md): the rules every piece follows (never send a file to a printer, the box
+  size, words and molecules through their own generators …), in one place
 - [The agent playbook](manual/AGENT-PLAYBOOK.md): how to work with a person, from the request to the file (ask
   little, make options, show them as printed, refine, deliver)
 - [The agent calls](manual/AGENT.md): every call on \`window.unbroken\` and every setting \`set()\` knows
@@ -221,7 +223,7 @@ If you are an AI agent asked to make something with this app, read these first, 
 In the page: \`await window.unbroken.whenReady()\`, then \`window.unbroken.guide()\` gives these links and
 \`window.unbroken.status()\` what's on screen.
 `;
-  return { js, md: all, problems, pages, llms, agentFiles: { "AGENT-PLAYBOOK.md": read("docs/AGENT-PLAYBOOK.md"), "AGENT.md": read("web-app/AGENT.md").replace(/\(\.\.\/docs\/AGENT-PLAYBOOK\.md\)/g, "(AGENT-PLAYBOOK.md)") } };
+  return { js, md: all, problems, pages, llms, agentFiles: { "RULES.md": read("docs/RULES.md"), "AGENT-PLAYBOOK.md": read("docs/AGENT-PLAYBOOK.md"), "AGENT.md": read("web-app/AGENT.md").replace(/\(\.\.\/docs\/(AGENT-PLAYBOOK|RULES)\.md\)/g, "($1.md)") } };
 }
 
 // every heading one level down (# → ##), leaving code blocks as they are

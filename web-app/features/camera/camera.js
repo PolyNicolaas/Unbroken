@@ -401,15 +401,13 @@ function photoUI() {
     { drawing: "a drawing", print: "printed art", object: "an object", none: "as taken" }[ph.kind] +
     (ph.corners ? ", straightened" : "");
 }
-let photoTimer = null;
 function photoEdited(change) {
   const p = st.art.picture;
   if (!p || !p.photo) return;
   const photo = { ...(photoPending && photoPending.raw === p.photo.raw ? photoPending : p.photo), ...change };
   photoPending = photo; // the card shows it at once; the cleaned picture follows
   photoUI();
-  clearTimeout(photoTimer);
-  photoTimer = setTimeout(() => photoMake(photo), 150);
+  later("photo", () => photoMake(photo), 150);
 }
 document.querySelectorAll('input[name="photoKind"]').forEach((r) =>
   r.addEventListener("change", () => {

@@ -31,8 +31,7 @@ const PAPER = {
 const PEN_COLORS = ["#111111", "#d1342f", "#2f6fd1", "#2a9d58", "#e0a422", "#8e44ad", "#e86fa0", "#1f9aa8"];
 const MAX_PENS = 8; // the drawing's pen + 7 fill pens
 const penCache = new WeakMap(); // walk → Map(key → pen line, mm)
-let plotTok = 0,
-  plotTimer = null;
+let plotTok = 0;
 st.plot = null; // { x, y (mm, y down, from its own top-left), W, H, open }
 
 function paperSize() {
@@ -194,8 +193,7 @@ document.querySelectorAll('input[name="plotFrom"]').forEach((r) =>
   })
 );
 function plotSoon(delay = 150) {
-  clearTimeout(plotTimer);
-  plotTimer = setTimeout(async () => {
+  later("plot", async () => {
     if (!plotWanted()) return;
     if (plotFromArt()) return drawPage();
     if (isModel()) {
@@ -261,7 +259,6 @@ function defaultPenFill() {
 st.penFill = defaultPenFill();
 st.pfill = null; // { key, res (UNB.penFills), bb: per area [x0, y0, x1, y1] grid box }
 let fillTok = 0,
-  fillTimer = null,
   hoverArea = -1;
 
 function fillArgs(L) {
@@ -354,8 +351,7 @@ async function computeFills() {
   return { line: L, key, res, bb };
 }
 function fillsSoon(delay = 120) {
-  clearTimeout(fillTimer);
-  fillTimer = setTimeout(async () => {
+  later("fills", async () => {
     if (!plotWanted() || !st.plot) return;
     const my = ++fillTok;
     try {
@@ -902,10 +898,8 @@ function pageFitW() {
     mg = Math.max(0, +$("paperMargin").value || 0);
   return Math.max(5, Math.min(P.w - 2 * mg, ((P.h - 2 * mg) * st.bw) / st.bh));
 }
-let pageFitTimer = null;
 function fitPageSoon() {
-  clearTimeout(pageFitTimer);
-  pageFitTimer = setTimeout(() => {
+  later("pageFit", () => {
     const W = pageFitW();
     if (W && st.walk && Math.abs(W - st.outW) / W > 0.003) setSize(W, false);
   }, 300);

@@ -127,6 +127,7 @@ function makeEngine(name) {
         const id = ++seq,
           c = { fn, args, res, rej, prog };
         calls.set(id, c);
+        appStir(); // ui.js: the app is working from now
         if (workersOK === false) {
           runHere(id, c);
           return;

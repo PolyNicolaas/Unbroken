@@ -19,9 +19,9 @@
 const MORPH_TURNS_HINT = "no turn, then 20°, 45°, 90° and 180°";
 // its own background engine: the shared ones' jobs are cancelled when the trace or the step changes
 const MORPH_ENG = makeEngine("morph");
+on("engines", () => MORPH_ENG); // main.js: busy while a morph is checked
 let morphRes = null, // the last check: { key, r (UNB.morphCheck's answer) }
-  morphRun = 0,
-  morphTimer = 0;
+  morphRun = 0;
 const morphD = () => Math.max(lineWidthMM(), spacingMM() || 0);
 // a hint's class set, keeping the rail's part-off (a tool showing one part of a card hides the rest with it)
 const hintClass = (el, cls) => {
@@ -691,14 +691,13 @@ function morphKey(V) {
   ]);
 }
 function morphCheckSoon() {
-  clearTimeout(morphTimer);
   // (the last verdict was for the design before this change: not shown as if it were for this one)
   if (st.model && st.model.vase && st.model.vase.planTop) {
     $("moMsg").textContent = "Checking the morph…";
     hintClass($("moMsg"), "hint");
     morphChip("busy", "Checking…");
   }
-  morphTimer = setTimeout(morphCheckNow, 600);
+  later("morphCheck", morphCheckNow, 600);
 }
 async function morphCheckNow() {
   const V = st.model && st.model.vase;
