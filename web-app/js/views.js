@@ -106,7 +106,8 @@ function plateNow() {
   if (pieces) return pieces;
   const d = designMM();
   if (!d) return null;
-  const key = [st.finalVer, d.k, n, gap, straight, lineWidthMM(), BED.w, BED.h].join("|");
+  const fill = $("fillPlate") && $("fillPlate").checked,
+    key = [st.finalVer, d.k, n, gap, straight, lineWidthMM(), BED.w, BED.h, fill].join("|");
   if (plateCache && plateCache.key === key) return plateCache.lay;
   const m = st.final.re.length,
     x = new Float64Array(m),
@@ -116,15 +117,27 @@ function plateNow() {
     y[i] = (d.b.y1 - st.final.im[i]) * d.k;
   }
   const ang = st.mbox ? st.mbox.angle : 0;
-  const lay = UNB.plateLayout(x, y, {
-    bedW: BED.w,
-    bedH: BED.h,
-    copies: n,
-    gap,
-    pad: 0.5 * lineWidthMM(),
-    straight,
-    extraAngles: [ang, -ang],
-  });
+  const layout = (copies) =>
+    UNB.plateLayout(x, y, {
+      bedW: BED.w,
+      bedH: BED.h,
+      copies,
+      gap,
+      pad: 0.5 * lineWidthMM(),
+      straight,
+      extraAngles: [ang, -ang],
+    });
+  let lay = layout(fill ? 200 : n);
+  // Fill the plate: as many copies as fit (Nicolaas, 20 December 2026)
+  if (fill && lay.fits) lay = { ...layout(lay.fits), filled: true };
+  // More copies than a plate takes: shared evenly over the plates they need (12 copies, 10 a plate: two plates of 6,
+  // one file printed twice), and the plate holds one plate's share. lay.asked and lay.plates say so (the ready list's
+  // copies-dont-fit note, the Plate card).
+  else if (!fill && n > 1 && lay.fits && lay.fits < n) {
+    const plates = Math.ceil(n / lay.fits),
+      per = Math.ceil(n / plates);
+    lay = { ...layout(per), asked: n, plates };
+  }
   plateCache = { key, lay };
   return lay;
 }
@@ -349,9 +362,10 @@ function drawPlate() {
         ? `Off the plate at this position.${rot} Use Center on plate.`
         : `Too big for the plate even rotated: the footprint is ${fmt(lay.w, 1)} × ${fmt(lay.h, 1)} mm. Make the design smaller.`;
   else
-    $("plateHint").textContent =
-      lay.fits >= lay.copies
-        ? `${lay.copies} copies fit, ${fmt(+$("copyGap").value || 0, 1)} mm apart (room for ${lay.capacity}).${rot}`
+    $("plateHint").textContent = lay.asked
+      ? `${lay.asked} copies need ${lay.plates} plates: ${lay.copies} on this one, ${fmt(+$("copyGap").value || 0, 1)} mm apart. Print the file ${lay.plates} times${lay.copies * lay.plates > lay.asked ? ` (${lay.copies * lay.plates - lay.asked} spare)` : ""}.${rot}`
+      : lay.fits >= lay.copies
+        ? `${lay.copies} copies ${lay.filled ? "fill the plate" : "fit"}, ${fmt(+$("copyGap").value || 0, 1)} mm apart (room for ${lay.capacity}).${rot}`
         : `Only ${lay.fits} of ${lay.copies} copies fit at ${fmt(+$("copyGap").value || 0, 1)} mm spacing.${rot} Lower the copies or spacing, or make the design smaller.`;
   layersSoon(); // layers.js: the stack follows the design and the plate
 }
@@ -450,6 +464,15 @@ for (const id of ["copies", "copyGap"])
     drawPlate();
     drawMini();
   });
+// Fill the plate: as many copies as fit; Copies waits while it's on
+$("fillPlate").addEventListener("change", () => {
+  $("copies").disabled = $("fillPlate").checked;
+  drawPlate();
+  drawMini();
+  cartridgeUI();
+  readyUI();
+  recordSoon();
+});
 $("plateRot").addEventListener("change", () => {
   drawPlate();
   drawMini();

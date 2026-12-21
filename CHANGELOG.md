@@ -3,6 +3,15 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v220 · 2026-12-20
+
+- **Copies over more than one plate** (item 6): more copies than a plate takes are shared evenly over the plates they
+  need (12 copies, 10 a plate: two plates of 6, one file printed twice). The plate holds one plate's share; the Plate
+  card and the ready list's `copies-dont-fit` note say how many plates and how many on each (`{ asked, plates,
+  perPlate }`). For a picture or text printed as pieces, and a 3D shape, it's as before (a plate's worth).
+- **Fill the plate** (the Plate card; `set({ fillPlate: true })`): as many copies as fit at the spacing; Copies waits
+  while it's on. Saved with the design.
+
 ## v219 · 2026-12-20
 
 - **An option sheet built in** (item 4): `compare([{ design, label }, …])` draws the saved options on one picture

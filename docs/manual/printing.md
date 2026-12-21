@@ -24,7 +24,10 @@ G-code itself), then print it yourself.
 ## Plate
 
 - **Keep the size within the build plate**, the plate's size, and whether it fits.
-- **Copies**, the **spacing** between them, and **Rotation** (Auto, to fit, or straight only). Copies print one at a
+- **Copies**, the **spacing** between them, and **Rotation** (Auto, to fit, or straight only). More copies than a
+  plate takes are shared evenly over the plates they need (12 copies, 10 a plate: two plates of 6): the file holds
+  one plate, and the card and the ready list say how many times to print it. **Fill the plate** prints as many
+  copies as fit. Copies print one at a
   time: each is finished before the next.
 - **Pieces**: a text's lines as a piece for each line (in place, or packed) or one piece with the lines joined; a
   molecule in one piece or with its bonds and labels apart; a picture as **one line** or **pieces, a file each**,

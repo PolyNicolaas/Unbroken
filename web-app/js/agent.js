@@ -140,6 +140,7 @@ const AGENT_SETTINGS = [
   ],
   ["terms", (v) => (v === "auto" ? $("auto").click() : agentSet("terms", agentTermsSlider(+v))), (v) => (v === "auto" || (Number.isInteger(v) && v >= 2) ? null : 'a whole number from 2, or "auto"'), () => st.N],
   ["copies", (v) => agentSet("copies", v), agentNum("copies"), agentVal("copies")],
+  ["fillPlate", (v) => agentSet("fillPlate", v), agentBool], // as many copies as fit the plate
   ["printHeightMM", (v) => agentSet("printHeightMM", v), agentNum("printHeightMM"), agentVal("printHeightMM")],
   // a base under the walls (Layers: Base)
   ["baseLayers", (v) => agentSet("baseLayers", v), agentNum("baseLayers"), agentVal("baseLayers")], // 0: none
