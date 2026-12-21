@@ -3,6 +3,14 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v218 · 2026-12-20
+
+- **The 3D snapshot shows one copy, facing front** (item 5): `snapshot({ view: "3d" })` takes One copy whatever the
+  Whole plate switch says (and puts it back), so options packed differently on the plate no longer come out turned on
+  a sheet. A flat print faces front at 65°: it came out upside down before (turned 0, it looked from behind the
+  plate; checked by eye). A print 15 mm or taller, a cake topper, is shown from the side and a little above (25°), as
+  it will stand on the cake. `turn` and `tilt` still set the angle.
+
 ## v217 · 2026-12-20
 
 - **Lettering against the needle, before printing** (item 9): the ready list notes a picture's part that's smaller

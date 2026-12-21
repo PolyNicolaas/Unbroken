@@ -1,4 +1,4 @@
-# The Unbroken manual · v217
+# The Unbroken manual · v218
 
 Built by `source/tools/manual.js` from `docs/manual/` (don't edit this file). The same manual is in the app (the **?** button).
 
@@ -931,8 +931,9 @@ pieces, plain and textured. Keep at least one inside the box (`status().box.fits
 
 - **A flat print, from above**: `await snapshot({ pxPerMM })` at one scale for all options: the line at the needle's
   width, as it lies on the plate.
-- **A flat print, at a slight angle**: `await snapshot({ view: "3d" })`: solid, from the front and a little above
-  (65°), so the thickness and the ties show. Scale these to the same mm per pixel yourself: the view fits the print,
+- **A flat print, at a slight angle**: `await snapshot({ view: "3d" })`: one copy, solid, from the front and a little
+  above (65°), so the thickness and the ties show; a cake topper (15 mm or taller) from the side at 25°, as it will
+  stand on the cake. Scale these to the same mm per pixel yourself: the view fits the print,
   and `sizeMM` gives width, depth and height.
 - **A 3D shape**: `await snapshot()`: the solid view as printed. Scale by `sizeMM` as above.
 - One sheet, every option with: its size (width × depth × height) and whether it fits the box, the time and
@@ -1453,6 +1454,14 @@ Each line of the ready list has a code; `status().ready` gives it with the line'
 
 The newest versions, from CHANGELOG.md (written by `source/tools/manual.js`).
 
+### v218 · 2026-12-20
+
+- **The 3D snapshot shows one copy, facing front** (item 5): `snapshot({ view: "3d" })` takes One copy whatever the
+  Whole plate switch says (and puts it back), so options packed differently on the plate no longer come out turned on
+  a sheet. A flat print faces front at 65°: it came out upside down before (turned 0, it looked from behind the
+  plate; checked by eye). A print 15 mm or taller, a cake topper, is shown from the side and a little above (25°), as
+  it will stand on the cake. `turn` and `tilt` still set the angle.
+
 ### v217 · 2026-12-20
 
 - **Lettering against the needle, before printing** (item 9): the ready list notes a picture's part that's smaller
@@ -1548,35 +1557,6 @@ From the walk-through of what helps agents (claude/agent-improvements-plan.md, i
   can't take them, and tries Sans and Script for words. Fixed on the way: `set({ fitInside })` says in `adjusted`
   when the print can't come down inside the box (a text's readable letters), and `status().layers.chocolateML` is one
   copy for pieces too (it was the whole plate).
-
-### v210 · 2026-12-20
-
-- **Rules and guidelines in one place** (Nicolaas: "a section specifically for rules and guidelines, that way we have
-  one thing to update"): `docs/RULES.md`, a page of the manual and a file beside the app (`manual/RULES.md`). The
-  playbook, the calls and the agent system point to it; `llms.txt` and `guide()` (now with `rules`) list it first.
-  New rules from the owners of Melt and Molds: **pieces up to 125 × 125 mm fit a nice box** (larger ones need extra
-  handling: a soft limit), and **words and molecules go through their own generators**, not a traced picture.
-- **The box in the app**: `status().box` says whether the print fits (`BOX_MM` in `js/export.js`), and the ready list
-  notes a piece bigger than the box (a note, never a red line).
-- **Ready means done.** A change waited a moment before its work started (150–600 ms: the layers, the picture, the
-  text, the pieces, the plotter's page, a morph's check, a photo), and the app said ready in that gap, so an agent
-  could read the old layers as the new ones; a short job between two checks could pass unseen too. Those waits now
-  go through `later()` (`js/ui.js`) and count as working, and any work starting turns `body[data-state]` to working at
-  once (`appStir()`). The morph's own engine and a molecule's lookup count as working too.
-- **The agent calls, cleaner and safer** (`js/agent.js`):
-  - calls run one at a time, in the order made;
-  - `set()` checks every name and value before changing anything (a value out of its control's range or not one of
-    its options is refused with what it wants), refuses two sizes at once (`widthMM`, `heightMM`, `fitInside`,
-    `letterHeightMM`), and answers `adjusted`: each number the app changed from what was asked;
-  - every call is awaited, and answers `ok`, or `ok: false` with `error: { code, message }`; a call made wrongly
-    throws an Error with a `code`. **Breaking:** `parts()` and `snapshot()` now answer a promise; `status().layers` is
-    an object of numbers (the readout's words are its `text`); `open()`'s failure is `{ ok: false, error }`;
-  - `set({ molecule: "caffeine" })`: a molecule by name, example or SMILES (features can add an early setting:
-    `addAgentSetting(name, apply, { check, read, early })`);
-  - the 3D snapshot always puts the view, its angle and the step back, and waits for the layers themselves rather
-    than a line of the ready list;
-  - `parts()` reads the ink with the trace's own threshold; `status().lastExport` covers the plotter's SVG too.
-- Test A98 (each of these; the ready check fails with the fix taken out); A69 awaits `parts()` and `snapshot()`.
 
 <a id="about"></a>
 
