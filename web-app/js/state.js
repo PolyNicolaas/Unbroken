@@ -109,6 +109,15 @@ function addSaved(...ids) {
 // anything changes), read (() → what the app has after, to report a value it changed), early (applied with what the
 // design is, before the needle, the trace and the size: a molecule) }.
 const AGENT_MORE = { settings: [], calls: {} };
+// The ready list's checks (export.js readyItems, and a feature's on("ready") / on("readyDesign")): each line has a
+// code an agent reads (status().ready) instead of its words, so the words can change. Every code is registered here
+// with its level ("bad" stops a G-code export, "warn" is a note, "ok" is fine; "warn/bad" when it can be either),
+// what it means and the usual fix: the manual's table of checks is built from these calls (source/tools/manual.js),
+// one call to a line, in plain double quotes. A line added with a code that isn't registered says so in the console.
+const READY_CHECKS = {};
+function addReadyCheck(code, level, what, fix) {
+  READY_CHECKS[code] = { level, what, fix };
+}
 function addAgentSetting(name, apply, o = {}) {
   AGENT_MORE.settings.push([name, apply, o.check, o.read, o]);
 }

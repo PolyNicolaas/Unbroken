@@ -43,6 +43,7 @@ function boxFit() {
   };
 }
 on("boxFit", boxFit);
+addReadyCheck("box", "warn", "The print fits none of the boxes in settings.js: a bigger piece needs extra handling.", "Smaller, to fit a box, or agree it with the owners (docs/RULES.md).");
 // the ready list (export.js readyItems): a note when the print fits no box
 on("readyDesign", (add) => {
   const f = boxFit();
@@ -56,6 +57,8 @@ on("readyDesign", (add) => {
     CFG.boxes.length === 1
       ? `${size}: bigger than the ${biggest.name} (${room}), so it needs extra handling`
       : `${size}: fits none of the ${CFG.boxes.length} boxes (the biggest, ${biggest.name}, is ${room}), so it needs extra handling`,
-    "h-size"
+    "h-size",
+    "box",
+    { sizeMM: f.sizeMM, biggest: biggest.id }
   );
 });

@@ -121,6 +121,14 @@ function referencePage(pagesByTool) {
   for (const e of E) md += `| \`${e.key}\` | ${e.name} | ${cell(e.what)} | ${e.dim} |\n`;
   md += "\n## Features\n\nEach can be switched off in `settings.js` (`features`) or tried off with `?off=` and its name.\n\n| Feature | On | What it is |\n|---|---|---|\n";
   for (const f of F) md += `| \`${f.name}\` | ${f.on ? "yes" : "no"} | ${cell(f.what)} |\n`;
+  // the ready list's checks: every addReadyCheck("code", "level", "what", "fix") in the app's code (state.js)
+  const checks = [];
+  for (const f of [...walk(path.join(ROOT, "web-app/js")), ...walk(path.join(ROOT, "web-app/features"))].filter((f) => f.endsWith(".js")))
+    for (const m of fs.readFileSync(f, "utf8").matchAll(/^addReadyCheck\("([\w-]+)", "([\w/]+)", "((?:[^"\\]|\\.)*)", "((?:[^"\\]|\\.)*)"\);/gm))
+      checks.push({ code: m[1], level: m[2], what: m[3], fix: m[4], file: path.relative(ROOT, f) });
+  const LV = { ok: "ok", warn: "note", bad: "**red**" };
+  md += "\n## The ready list's checks\n\nEach line of the ready list has a code; `status().ready` gives it with the line's words and numbers. A **red** line stops a G-code export (an agent never exports past one: [Rules and guidelines](rules.md)); a note doesn't.\n\n| Code | Level | What it means | Usual fix |\n|---|---|---|---|\n";
+  md += checks.map((c) => `| \`${c.code}\` | ${c.level.split("/").map((l) => LV[l] || l).join(" or ")} | ${c.what} | ${c.fix || ""} |`).join("\n") + "\n";
   md += "\n## Tools on the rail\n\n| Tool | Id | From | Explained in |\n|---|---|---|---|\n";
   for (const t of T) {
     const p = pagesByTool[t.id];

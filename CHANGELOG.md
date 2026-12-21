@@ -3,6 +3,23 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v214 · 2026-12-20
+
+From the walk-through of what helps agents (claude/agent-improvements-plan.md, item 3):
+- **Every line of the ready list has a code** and its numbers: `status().ready` is `[{ level, code, text, data }]`,
+  so an agent reads `copies-dont-fit` with `{ fit, asked, plates }`, not the words. Every code is registered with
+  `addReadyCheck(code, level, what, fix)` (state.js; the core's in export.js, the features' beside their own checks),
+  and a line without a registered code says so in the console. 34 checks.
+- **The manual's Reference lists every check**: its code, level, what it means and the usual fix, built from those
+  calls by `source/tools/manual.js`.
+- **Levels** (Nicolaas, 20 December 2026): not every copy (or piece) fitting one plate is now a **note**, not a red
+  line: it says how many plates they need, and the file has a plate's worth. **A line that crosses itself** is a note
+  too. One copy too big for the plate stays red.
+- **An agent never exports past a red line** (RULES.md rule 1): `export()` with `anyway` is refused (`not-allowed`),
+  and `notReady` gives each red line's code.
+- Tests: A98 (every line coded; 60 copies are a note with the plates and export; `anyway` refused); A97 exports its
+  morph without `anyway`.
+
 ## v213 · 2026-12-20
 
 - **Copies start 15 mm apart** on the plate (was 5 mm; Nicolaas, 20 December 2026): `settings.js` defaults

@@ -9,7 +9,10 @@ changes, change it here, with the date and who decided it, and nowhere else.
 
 ## Rules
 
-1. **Never send anything to a printer.** Export the file; a person checks it and prints it. (17 October 2026)
+1. **Never send anything to a printer.** Export the file; a person checks it and prints it. (17 October 2026) An
+   agent never exports past a red line in the ready list: it fixes it, or tells the person why it can't be fixed.
+   The red lines and notes, with their codes and usual fixes, are listed in the manual's Reference (The ready list's
+   checks). (20 December 2026)
 2. **Pieces should fit one of our boxes.** Today that's the 5 × 5 in box: pieces up to 125 × 125 mm fit it. Larger
    pieces need extra handling, so they're a conversation with the owners of Melt and Molds. A soft limit: bigger is
    allowed, but say so when you show it. The boxes are a list in `web-app/settings.js` (`boxes`, the room inside

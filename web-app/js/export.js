@@ -370,27 +370,58 @@ let readyOverride = false;
 // a printer with Trace off: there's no line to print (st.final is the last trace's, not the art's now)
 const printTraceOff = () => !isModel() && !artForPlot() && ["drawn", "none"].includes(lineModeNow());
 const TRACE_OFF_PRINT = "Trace is off: turn it on to print.";
+addReadyCheck("trace-off", "bad", "Trace is off, so there's no line to print.", "Turn Trace on.");
+addReadyCheck("nothing-traced", "bad", "Nothing has been traced yet.", "Open a picture, type a text, or pick an example.");
+addReadyCheck("traced", "ok", "The line is traced: its terms and its error.", "");
+addReadyCheck("size-picked", "ok", "The app picked the size (its medium-detail mark).", "Type a size: for lettering the app's pick is usually too small.");
+addReadyCheck("far-parts", "warn", "Small parts far from the rest of the picture were left out.", "Lower Drop far-away parts (Tracing) to keep them.");
+addReadyCheck("coverage", "warn", "The line misses part of the picture's dark parts: thin or light parts may be missing.", "Optimize tracing (Line, Fit), a higher threshold, or a bigger size.");
+addReadyCheck("drift", "warn", "Part of the line is pushed off the drawing to keep the lines a needle apart.", "Make it bigger.");
+addReadyCheck("lines-close", "warn", "Lines come closer than the needle wants: they may run together.", "Make it bigger, or a finer needle.");
+addReadyCheck("line-crosses", "warn", "The line crosses itself: two strands land on each other there.", "Crossings: remove all (Line), or Allow overlaps if it's meant to.");
+addReadyCheck("lines-apart", "ok", "Every line is kept a needle apart.", "");
+addReadyCheck("plate", "ok", "Every copy (or piece) fits the plate.", "");
+addReadyCheck("copies-dont-fit", "warn", "Not every copy fits one plate: they need more than one plate.", "Print the plate more than once, or fewer copies.");
+addReadyCheck("pieces-dont-fit", "warn", "Not every piece fits one plate: they need more than one plate.", "Print the plate more than once, or fewer copies.");
+addReadyCheck("too-big-for-plate", "bad", "One copy is too big for the plate, or sits off it.", "Make it smaller, or Center on plate.");
+addReadyCheck("machine-range", "warn", "A Fine-tuning box is out of range; the app uses the nearest allowed value.", "Change the box (Machine).");
+addReadyCheck("layers-pending", "warn", "The layers are still being worked out.", "Wait: whenReady() does.");
+addReadyCheck("too-tall", "bad", "Taller than the printer can reach.", "Fewer layers, or a lower height.");
+addReadyCheck("layer-time", "warn", "Some layers are too short to take their seconds to set, even at the slowest speed.", "A wider piece, a base, or a test print first.");
+addReadyCheck("layer-time-ok", "ok", "Every layer takes long enough to set.", "");
+addReadyCheck("cartridge", "ok", "Everything on the plate fits one cartridge.", "");
+addReadyCheck("cartridges", "warn", "The copies need more than one cartridge.", "Fewer copies, or refill between them.");
+addReadyCheck("cartridge-one-copy", "bad", "One copy needs more chocolate than a cartridge holds.", "Smaller, fewer layers, or centerline in place of outline.");
+// the ready list's lines: { lvl, text, card (the setting's card), code (READY_CHECKS), data (its numbers) }
 function readyItems() {
   const out = [],
-    add = (lvl, text, card) => out.push({ lvl, text, card });
+    add = (lvl, text, card, code, data) => {
+      if (!READY_CHECKS[code]) console.error(`ready list: "${text}" has no registered code (${code})`);
+      out.push({ lvl, text, card, code, data: data || null });
+    };
   if (printTraceOff()) {
-    add("bad", TRACE_OFF_PRINT, "h-fit");
+    add("bad", TRACE_OFF_PRINT, "h-fit", "trace-off");
     return out;
   }
   if (isModel() ? !st.model : !st.final) {
-    add("bad", "Nothing traced yet", "h-src");
+    add("bad", "Nothing traced yet", "h-src", "nothing-traced");
     return out;
   }
   if (!isModel()) {
     const sc = scale(),
       d = st.spacing,
       gap = st.gap * sc;
-    add("ok", `Traced: ${st.N} terms, error ${fmt(st.err ? st.err.score * sc : 0)} mm`, "h-fit");
+    add("ok", `Traced: ${st.N} terms, error ${fmt(st.err ? st.err.score * sc : 0)} mm`, "h-fit", "traced", {
+      terms: st.N,
+      errorMM: +(st.err ? st.err.score * sc : 0).toFixed(3),
+    });
     if (sizePicked && Math.abs(sizePicked.widthMM - st.outW) < 0.2)
       add(
         "ok",
         `Size picked for you: ${sizePicked.mark}, ${fmt(printedW(sizePicked.widthMM), 1)} mm wide (change it under Size)`,
-        "h-size"
+        "h-size",
+        "size-picked",
+        { widthMM: +printedW(sizePicked.widthMM).toFixed(1) }
       );
     // what the trace left out of the picture
     const far = st.walk && st.walk.dropped;
@@ -398,71 +429,97 @@ function readyItems() {
       add(
         "warn",
         `${far} far-away part${far === 1 ? "" : "s"} of the picture left out (Drop far-away parts, under Tracing)`,
-        "h-trace"
+        "h-trace",
+        "far-parts",
+        { parts: far }
       );
     const cv = coverageNow();
     if (cv && cv.share >= COVER_WARN)
       add(
         "warn",
         `About ${fmt(100 * cv.share, 0)}% of the picture's dark parts are more than ${fmt(st.spacing, 1)} mm from the line: thin or light parts may be missing. Try Optimize tracing (Line, Fit)`,
-        "h-fit"
+        "h-fit",
+        "coverage",
+        { share: +cv.share.toFixed(3) }
       );
     const drift = (st.problems && st.problems.driftShare) || 0;
     if (drift >= 0.025)
       add(
         "warn",
         `${fmt(100 * drift, 0)}% of the line is pushed off the drawing to keep the spacing (bigger keeps it)`,
-        "h-size"
+        "h-size",
+        "drift",
+        { share: +drift.toFixed(3) }
       );
     if (d > 0 && Number.isFinite(st.gap) && gap < d * 0.8)
+      // (a line that crosses itself is a note, not a red line: Nicolaas, 20 December 2026)
       add(
-        st.gap < 0.05 ? "bad" : "warn",
+        "warn",
         st.gap < 0.05
           ? "The line crosses itself"
           : `Lines as close as ${fmt(gap, 2)} mm (the needle wants ${fmt(d, 2)})`,
-        "h-line"
+        "h-line",
+        st.gap < 0.05 ? "line-crosses" : "lines-close",
+        st.gap < 0.05 ? null : { closestMM: +gap.toFixed(2), wantMM: +d.toFixed(2) }
       );
-    else add("ok", `Lines kept apart for the ${fmt(lineWidthMM(), 2)} mm needle`, "h-line");
+    else add("ok", `Lines kept apart for the ${fmt(lineWidthMM(), 2)} mm needle`, "h-line", "lines-apart");
   }
   const lay = plateNow();
   if (lay) {
     const pl = placements(lay),
       ok = plateFits(lay, pl);
+    // Not every copy fitting one plate is a note, not a red line: the plate can be printed again (Nicolaas,
+    // 20 December 2026). One copy that doesn't fit at all stays red.
+    const plates = (fit, n) => Math.ceil(n / Math.max(1, fit));
     if (lay.pieces)
       // a text printed as a piece per line
+      ok
+        ? add(
+            "ok",
+            `${pl.length} pieces on the plate, ${answer("piecesApart") ? "a G-code file for each part of the picture" : st.text ? "one for each line" : "one for each part"}`,
+            "h-plate",
+            "plate",
+            { onPlate: pl.length }
+          )
+        : lay.fits
+          ? add(
+              "warn",
+              `Only ${lay.fits} of ${lay.copies} pieces fit a plate: they need ${plates(lay.fits, lay.copies)} plates`,
+              "h-plate",
+              "pieces-dont-fit",
+              { fit: lay.fits, asked: lay.copies, plates: plates(lay.fits, lay.copies) }
+            )
+          : add("bad", "Too big for the plate", "h-plate", "too-big-for-plate");
+    else if (ok)
+      add("ok", `${pl.length} cop${pl.length === 1 ? "y" : "ies"} on the plate`, "h-plate", "plate", {
+        onPlate: pl.length,
+      });
+    else if (lay.fits && lay.copies > 1)
       add(
-        ok ? "ok" : "bad",
-        ok
-          ? `${pl.length} pieces on the plate, ${answer("piecesApart") ? "a G-code file for each part of the picture" : st.text ? "one for each line" : "one for each part"}`
-          : `Only ${lay.fits} of ${lay.copies} pieces fit`,
-        "h-plate"
+        "warn",
+        `Only ${lay.fits} of ${lay.copies} copies fit a plate: they need ${plates(lay.fits, lay.copies)} plates (the file has ${lay.fits})`,
+        "h-plate",
+        "copies-dont-fit",
+        { fit: lay.fits, asked: lay.copies, plates: plates(lay.fits, lay.copies) }
       );
-    else
-      add(
-        ok ? "ok" : "bad",
-        ok
-          ? `${pl.length} cop${pl.length === 1 ? "y" : "ies"} on the plate`
-          : lay.fits
-            ? lay.copies > 1
-              ? `Only ${lay.fits} of ${lay.copies} copies fit`
-              : "Off the plate"
-            : "Too big for the plate",
-        "h-plate"
-      );
+    else add("bad", lay.fits ? "Off the plate" : "Too big for the plate", "h-plate", "too-big-for-plate");
   }
   ask("readyDesign", add); // what a feature checks about the design itself (features/boxes: which box it fits)
   const mi = machineIssues();
   if (mi.length)
-    add("warn", `Fine-tuning box${mi.length > 1 ? "es" : ""} out of range, using: ${mi.join(", ")}`, "h-machine");
+    add("warn", `Fine-tuning box${mi.length > 1 ? "es" : ""} out of range, using: ${mi.join(", ")}`, "h-machine", "machine-range");
   const L = st.layers;
   if (!L) {
-    add("warn", "Layers still being worked out", "h-layers");
+    add("warn", "Layers still being worked out", "h-layers", "layers-pending");
     return out;
   }
   const tall = L.S.h + L.stack.height,
     P = CFG.printer;
   if (P.buildHeight && tall > P.buildHeight)
-    add("bad", `${fmt(tall, 1)} mm tall: more than the printer's ${P.buildHeight} mm`, "h-layers");
+    add("bad", `${fmt(tall, 1)} mm tall: more than the printer's ${P.buildHeight} mm`, "h-layers", "too-tall", {
+      heightMM: +tall.toFixed(1),
+      maxMM: P.buildHeight,
+    });
   // (a text's pieces: the piece with the most layers too short to set)
   const lf = (L.pieces || [L])
       .map((Q) => stackFeeds(Q.stack))
@@ -472,9 +529,11 @@ function readyItems() {
     add(
       "warn",
       `${lf.short} layer${lf.short === 1 ? "" : "s"} can't take ${need} s even at the slowest speed`,
-      "h-layers"
+      "h-layers",
+      "layer-time",
+      { layers: lf.short, seconds: need }
     );
-  else add("ok", `Every layer takes at least ${need} s to set`, "h-layers");
+  else add("ok", `Every layer takes at least ${need} s to set`, "h-layers", "layer-time-ok", { seconds: need });
   ask("ready", L, add); // what a feature checks about its own layers (a vase's laps, a model's overhangs)
   const c = cartridgeUse();
   if (c)
@@ -487,7 +546,9 @@ function readyItems() {
           : c.pieces
             ? "The first piece needs more than a cartridge"
             : "One copy needs more than a cartridge",
-      c.fit && !c.ok ? "h-plate" : "h-layers"
+      c.fit && !c.ok ? "h-plate" : "h-layers",
+      c.ok ? "cartridge" : c.fit ? "cartridges" : "cartridge-one-copy",
+      { totalML: +c.total.toFixed(1), cartridgeML: +c.V.toFixed(0), fit: c.fit, of: c.n }
     );
   return out;
 }

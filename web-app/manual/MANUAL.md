@@ -1,4 +1,4 @@
-# The Unbroken manual · v213
+# The Unbroken manual · v214
 
 Built by `source/tools/manual.js` from `docs/manual/` (don't edit this file). The same manual is in the app (the **?** button).
 
@@ -561,7 +561,10 @@ changes, change it here, with the date and who decided it, and nowhere else.
 
 ### Rules
 
-1. **Never send anything to a printer.** Export the file; a person checks it and prints it. (17 October 2026)
+1. **Never send anything to a printer.** Export the file; a person checks it and prints it. (17 October 2026) An
+   agent never exports past a red line in the ready list: it fixes it, or tells the person why it can't be fixed.
+   The red lines and notes, with their codes and usual fixes, are listed in the manual's Reference (The ready list's
+   checks). (20 December 2026)
 2. **Pieces should fit one of our boxes.** Today that's the 5 × 5 in box: pieces up to 125 × 125 mm fit it. Larger
    pieces need extra handling, so they're a conversation with the owners of Melt and Molds. A soft limit: bigger is
    allowed, but say so when you show it. The boxes are a list in `web-app/settings.js` (`boxes`, the room inside
@@ -661,10 +664,10 @@ How every call answers (since v210):
 - **Always awaited.** Every call answers a promise (`parts()` and `snapshot()` too, since v210).
 - **ok, or why not.** The answer has `ok: true`, or `ok: false` with `error: { code, message }` when the app
   couldn't do it: `open-failed` (the picture didn't load), `not-ready` (red lines in the ready list, with
-  `notReady`), `export-failed`, `load-failed`, `no-layers`, `nothing-traced`, `no-picture`, `no-ink`, `off`.
+  `notReady`; an agent can't export past them), `export-failed`, `load-failed`, `no-layers`, `nothing-traced`, `no-picture`, `no-ink`, `off`.
 - **A call made wrongly throws**, with `error.code`, before anything changes: `unknown-setting`, `bad-value` (a
   value out of range or not one of the options; the message says what it wants), `conflict` (two sizes at once),
-  `timeout` (whenReady).
+  `not-allowed` (`export` with `anyway`), `timeout` (whenReady).
 - **Ready means done.** `body[data-state]` turns `working` the moment a change is made, also while the app waits
   before starting a job (a debounce), and `ready` only once everything has finished and been quiet for half a second.
 
@@ -676,7 +679,7 @@ How every call answers (since v210):
 | `await set({ … })` | Settings by name, applied in this order, each settled before the next: `madeFor` ("printer" / "plotter"), `input`, `text`, `font`, `needle`, `chocolate` (by value or part of the name: "0.84", "Dark"), `style` ("centerline" / "outline"), `threshold` (−60 … 60), `smoothing` (the slider, 0 … 30), `ignoreSpecks` (0 … 200), `fillNarrowGaps` (an outline for a printer: gaps narrower than the needle can draw filled before tracing; on), `dropFarAway` (0 … 40), `looseEnds`, `cornersMM`, `crossings`, `allowOverlaps`, `lineGapMM`, `widthMM`, `pieces` (a picture: true for a G-code file a part), `splitMM`, `heightMM`, `letterHeightMM`, `fitInside` ([w, h]), `terms` (a number or "auto"), `copies`, `printHeightMM`, a base (`baseLayers`, `baseDensity` %, `basePattern` "lines" / "rings", `baseCover` "outline" / "inside", `baseTurn`), ties (`ties` true / false, `tieMaxMM` 2 … 20, `tieEveryMM` 4 … 40, `tiesInsideLetters` true / false, `tiesStandUp` true / false: a cake topper, ties row to row first), `name`. A feature's settings follow (3D shapes, below); `molecule` (a name, one of the examples, or a SMILES, looked up as typed into the Molecule card) comes with what the design is, before the needle. Every name and value is checked first, so a mistake changes nothing: an unknown name (`unknown-setting`), a value out of its control's range or not one of its options (`bad-value`), or more than one of `widthMM`, `heightMM`, `fitInside` and `letterHeightMM` (`conflict`: give one, the other follows). Answers `status()` with `adjusted`: each number the app changed from what was asked, `{ name, asked, got }` (a letter height raised to the smallest readable, a size grown to keep the lines apart). |
 | `await optimize({ keep = true })` | Optimize tracing at the size now. Answers `{ ok, kept, changed: { sens: { from, to }, … }, message, status }`; `keep: false` shows what it would change and puts the settings back. Run it after the last size change. |
 | `await snapshot({ pxPerMM = 8 })` | The printed line from above at a fixed scale, as `{ png (data URL), widthMM, heightMM }`. Snapshots at the same `pxPerMM` compare truly: use them for option sheets. `await snapshot({ view: "3d", turn, tilt })`: the print at a slight angle, solid, so its depth shows (a flat print: show it from above and like this; `turn` and `tilt` in degrees, tilt 0 side on, 90 straight down; a flat print starts at 0 and 65). A 3D shape: `await snapshot()` answers the 3D layers view as printed (solid: each line a lit bead of chocolate, once the layers are built; show people this, not the line work), `{ png, view: "3d", sizeMM: [width, depth, height] }`, fitted to the view (not to a fixed scale: compare by `sizeMM`). |
-| `await export(kind, { download = true, anyway })` | `"gcode"`, `"dxf"` (for choc OS) or `"svg"` (the plotter's page). `download: false` answers the file's text instead (a picture in pieces: `files`, a `{ name, text }` each). A red line in the ready list stops a G-code export unless `anyway: true`: answers `{ ok: false, notReady }`. |
+| `await export(kind, { download = true, anyway })` | `"gcode"`, `"dxf"` (for choc OS) or `"svg"` (the plotter's page). `download: false` answers the file's text instead (a picture in pieces: `files`, a `{ name, text }` each). A red line in the ready list stops a G-code export: answers `{ ok: false, error, notReady: [{ code, text, data }] }`. An agent never exports past one (`anyway` is refused, `not-allowed`): fix it, or tell the person why it can't be. |
 | `await make(what)` | A 3D shape, from the 3D menu as a person taps it: `"vase"` or `"morph"` (new), `"vase from line"` or `"morph from line"` (the traced line becomes the shape from above, or a morph's bottom), `"relief"` (the picture, text or pattern in use stands out from an upright wall). `"2d"` or `"2.5d"`: back from 3D (to the line you had, or a drawing of the view). Answers `status()`, or `{ ok: false, message }` when it isn't offered now. Then set the shape by name (3D shapes, below). |
 | `await save()` | The design as data: the same as File → Save design's file. Keep one per option to come back to it. |
 | `await load(design)` | A design from `save()` (or a `.unbroken.json` file's contents) back on screen, as Open design (one undoable step). Answers `status()`. |
@@ -703,7 +706,8 @@ How every call answers (since v210):
   ties: { count, addedMMPerLayer, leftOut } | null,  // ties on: how many, line added, how many left out
   shape: { kind: "vase" | "morph" | "relief" | "model", sizeMM: [w, d, h], heightMM, capacityML, profile, plan, top,
            twist, lean, texture, move, rim, hint, morph: { bottom, top, check } } | null,   // a 3D shape, its settings
-  ready: [{ level: "ok" | "warn" | "bad", text }],   // the Print step's ready list
+  ready: [{ level: "ok" | "warn" | "bad", code, text, data }],   // the Print step's ready list: read the code
+                                                     // (the Reference lists them), not the words; data: its numbers
   lastExport,                                        // "Exported … · …" (G-code, DXF or SVG) for the design on screen
 }
 ```
@@ -1335,6 +1339,47 @@ Each can be switched off in `settings.js` (`features`) or tried off with `?off=`
 | `help` | yes | the manual in the app: the ? button (docs/manual/, built by source/tools/manual.js) |
 | `textline` | yes | (not in settings.js: on) |
 
+### The ready list's checks
+
+Each line of the ready list has a code; `status().ready` gives it with the line's words and numbers. A **red** line stops a G-code export (an agent never exports past one: [Rules and guidelines](#rules)); a note doesn't.
+
+| Code | Level | What it means | Usual fix |
+|---|---|---|---|
+| `trace-off` | **red** | Trace is off, so there's no line to print. | Turn Trace on. |
+| `nothing-traced` | **red** | Nothing has been traced yet. | Open a picture, type a text, or pick an example. |
+| `traced` | ok | The line is traced: its terms and its error. |  |
+| `size-picked` | ok | The app picked the size (its medium-detail mark). | Type a size: for lettering the app's pick is usually too small. |
+| `far-parts` | note | Small parts far from the rest of the picture were left out. | Lower Drop far-away parts (Tracing) to keep them. |
+| `coverage` | note | The line misses part of the picture's dark parts: thin or light parts may be missing. | Optimize tracing (Line, Fit), a higher threshold, or a bigger size. |
+| `drift` | note | Part of the line is pushed off the drawing to keep the lines a needle apart. | Make it bigger. |
+| `lines-close` | note | Lines come closer than the needle wants: they may run together. | Make it bigger, or a finer needle. |
+| `line-crosses` | note | The line crosses itself: two strands land on each other there. | Crossings: remove all (Line), or Allow overlaps if it's meant to. |
+| `lines-apart` | ok | Every line is kept a needle apart. |  |
+| `plate` | ok | Every copy (or piece) fits the plate. |  |
+| `copies-dont-fit` | note | Not every copy fits one plate: they need more than one plate. | Print the plate more than once, or fewer copies. |
+| `pieces-dont-fit` | note | Not every piece fits one plate: they need more than one plate. | Print the plate more than once, or fewer copies. |
+| `too-big-for-plate` | **red** | One copy is too big for the plate, or sits off it. | Make it smaller, or Center on plate. |
+| `machine-range` | note | A Fine-tuning box is out of range; the app uses the nearest allowed value. | Change the box (Machine). |
+| `layers-pending` | note | The layers are still being worked out. | Wait: whenReady() does. |
+| `too-tall` | **red** | Taller than the printer can reach. | Fewer layers, or a lower height. |
+| `layer-time` | note | Some layers are too short to take their seconds to set, even at the slowest speed. | A wider piece, a base, or a test print first. |
+| `layer-time-ok` | ok | Every layer takes long enough to set. |  |
+| `cartridge` | ok | Everything on the plate fits one cartridge. |  |
+| `cartridges` | note | The copies need more than one cartridge. | Fewer copies, or refill between them. |
+| `cartridge-one-copy` | **red** | One copy needs more chocolate than a cartridge holds. | Smaller, fewer layers, or centerline in place of outline. |
+| `box` | note | The print fits none of the boxes in settings.js: a bigger piece needs extra handling. | Smaller, to fit a box, or agree it with the owners (docs/RULES.md). |
+| `support` | ok | Support is built into the line for the layers that need it. |  |
+| `overhang` | note | A layer of the model stands out further than the one below can hold. | Turn on Support. |
+| `overhang-ok` | ok | No layer stands out past what a bead can hold. |  |
+| `overhang-in` | note | A layer steps in over the empty inside of a hollow model. | Support: Slope. |
+| `morph` | ok or note or **red** | The morph check's verdict: whether the change from the bottom to the top prints. | What Change says: taller, a bigger letter, or another turn. |
+| `morph-close` | note | Two parts of a morph's lap come closer than the line spacing. | Taller, or a bigger letter. |
+| `vase-steps-out` | note | A lap of the wall stands out further than the one below can hold. | A gentler profile there, a smaller movement or less shift. |
+| `vase-steps-in` | note | A lap of the wall steps in over the empty inside. | A gentler profile there, a smaller movement or less shift. |
+| `vase-laps-ok` | ok | Every lap sits on the one below. |  |
+| `lattice` | ok or note | A lattice's layers bridge gaps between crossings; long ones may sag. | More movements round shorten them. |
+| `tight-turns` | note | Turns tighter than the bead can follow: the chocolate rounds them off. | Fewer or smaller movements. |
+
 ### Tools on the rail
 
 | Tool | Id | From | Explained in |
@@ -1373,6 +1418,23 @@ Each can be switched off in `settings.js` (`features`) or tried off with `?off=`
 ## What's new
 
 The newest versions, from CHANGELOG.md (written by `source/tools/manual.js`).
+
+### v214 · 2026-12-20
+
+From the walk-through of what helps agents (claude/agent-improvements-plan.md, item 3):
+- **Every line of the ready list has a code** and its numbers: `status().ready` is `[{ level, code, text, data }]`,
+  so an agent reads `copies-dont-fit` with `{ fit, asked, plates }`, not the words. Every code is registered with
+  `addReadyCheck(code, level, what, fix)` (state.js; the core's in export.js, the features' beside their own checks),
+  and a line without a registered code says so in the console. 34 checks.
+- **The manual's Reference lists every check**: its code, level, what it means and the usual fix, built from those
+  calls by `source/tools/manual.js`.
+- **Levels** (Nicolaas, 20 December 2026): not every copy (or piece) fitting one plate is now a **note**, not a red
+  line: it says how many plates they need, and the file has a plate's worth. **A line that crosses itself** is a note
+  too. One copy too big for the plate stays red.
+- **An agent never exports past a red line** (RULES.md rule 1): `export()` with `anyway` is refused (`not-allowed`),
+  and `notReady` gives each red line's code.
+- Tests: A98 (every line coded; 60 copies are a note with the plates and export; `anyway` refused); A97 exports its
+  morph without `anyway`.
 
 ### v213 · 2026-12-20
 
@@ -1484,28 +1546,6 @@ The newest versions, from CHANGELOG.md (written by `source/tools/manual.js`).
 - Tests: A97 (a cup and a morph made through the calls). With no gap to start: A01 opens with none; A03 types its
   0.5 mm; A31 sets 0.5 mm (its checks were measured with it); A25 asks for 30 copies to run past a cartridge (the
   leaf now starts smaller).
-
-### v206 · 2026-11-30
-
-- **A manual, in the app** (Nicolaas: "write a manual to use the app that gets updated every time we make changes and
-  can be accessed from the app"): the **?** at the top right (or the ? key) opens it beside the picture, at the page for
-  the tool that's open; search finds a word across every page. 16 pages: start here, the screen, inputs, tracing, the
-  line and its size, material, printing, 3D shapes, pen plotting, files, the agent pages, a reference and what's new.
-  `?help=page` opens it from the address. A feature (`help`): `?off=help` takes it away.
-- **Written once, read three ways**: the pages are markdown in `docs/manual/` (`manual.json` lists them and the tools
-  each explains); `node source/tools/manual.js` builds `web-app/manual/manual.js` for the app and
-  `web-app/manual/MANUAL.md`, the whole manual in one file for an agent. AGENT.md and the agent playbook are pages of it
-  as they are. The **Reference** (the settings `set()` knows, the calls, the examples, the features, the rail's tools)
-  and **What's new** (the newest entries here) are written from the code, never by hand.
-- **Kept current by the build**: test E73 fails when a setting, call, rail tool, feature or example has no place in
-  the manual, a link between pages goes nowhere, or the built files are behind; `build.js` builds the manual first.
-- **The agent system, planned** (manual: The agent system): the runner (Unbroken in a headless browser behind an MCP
-  server, its tools built from the Reference), the agent for Nicolaas first, then hosted with a review queue, the
-  storefront later, and the browser-free core last; what the app still needs for it.
-- Tests: E73; A61 has the help feature. Two tests brought up to date with v203–v205 (both failed on v205 too): A59
-  opens the Profile tool before dragging the profile, and picks Spiral again on the skull cup (a new example starts
-  from its own settings), where a pair of base layers that pinches in two gets rings; A75 reads the Size header as
-  width × depth, then the height.
 
 <a id="about"></a>
 

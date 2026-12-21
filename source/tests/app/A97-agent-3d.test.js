@@ -73,7 +73,7 @@ module.exports = {
     o.morph = await U(async () => {
       await window.unbroken.make("morph");
       const r = await window.unbroken.set({ morphLetters: ["U", "N"], vaseHeightMM: 30 });
-      const e = await window.unbroken.export("gcode", { download: false, anyway: true });
+      const e = await window.unbroken.export("gcode", { download: false });
       return { kind: r.shape && r.shape.kind, m: r.shape && r.shape.morph, ok: e.ok, len: e.text ? e.text.length : 0, name: e.name };
     });
     checks.push(

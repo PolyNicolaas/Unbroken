@@ -4,7 +4,7 @@ module.exports = {
   guards: "web-app/js/agent.js (the queue, set()'s checks, status().layers, the answers' shapes), features/boxes (status().box from settings.js boxes), js/ui.js later() and main.js (body[data-state]), features/molecule addAgentSetting",
   why: "Reviewed 20 December 2026: a change waited a moment (a debounce of 150–600 ms) before its work started, and the app said ready in that gap, so an agent could read the old layers as the new; two calls could run over each other; a bad value half-way through set() left the first half applied; widthMM and heightMM together let the last quietly win; a molecule could only be picked by typing into its card. An agent acting on any of these makes the wrong file without knowing.",
   how: "Opens the test logo. On the Print step, changes the print height the way a person does (an input event) and at once waits with whenReady(), then reads status().layers.heightMM. Calls set() with widthMM and heightMM together, then with copies and an out-of-range threshold; starts two set() calls without waiting and records the order they finish; sets 60 mm and 200 mm wide and reads status().box and the ready list; asks for 3 mm letters on a text; sets molecule: \"caffeine\"; opens a link that isn't one, and one that doesn't load.",
-  pass: "whenReady() after the change answers the new height (to 0.05 mm) with whole layers as numbers (count, minutes); the two sizes are refused with code conflict and the size is unchanged; the bad threshold is refused with code bad-value and the copies are unchanged; the two calls finish in the order made and the last value stays; 60 mm fits settings.js's Box 5 × 5 in (named) with no box line in the ready list, 200 mm doesn't and the ready list says so as a note (not red), and with a 250 mm box added to the list it fits that one; the letters come back adjusted, higher than 3 mm, and a 30 mm box the text can't come down to is reported adjusted too; the molecule is the design's input and traced; snapshot() is awaited; a bad link is refused (bad-value) and one that doesn't load answers ok: false with a code; no page errors.",
+  pass: "whenReady() after the change answers the new height (to 0.05 mm) with whole layers as numbers (count, minutes); the two sizes are refused with code conflict and the size is unchanged; the bad threshold is refused with code bad-value and the copies are unchanged; the two calls finish in the order made and the last value stays; 60 mm fits settings.js's Box 5 × 5 in (named) with no box line in the ready list, 200 mm doesn't and the ready list says so as a note (not red), and with a 250 mm box added to the list it fits that one; the letters come back adjusted, higher than 3 mm, and a 30 mm box the text can't come down to is reported adjusted too; the molecule is the design's input and traced; snapshot() is awaited; every ready line has a registered code; 60 copies are a note saying how many plates (no red line) and export; export with anyway is refused (not-allowed); a bad link is refused (bad-value) and one that doesn't load answers ok: false with a code; no page errors.",
   slow: true,
   async run(ctx) {
     const src = ctx.server.url + "/source/tests/lib/fixtures/mark-and-word.svg";
@@ -43,6 +43,14 @@ module.exports = {
       const sBig = U.status();
       o.boxBig = { fits: sBig.box && sBig.box.fits, id: sBig.box && sBig.box.box && sBig.box.box.id };
       CFG.boxes.pop();
+      // codes on every line; copies that don't fit one plate are a note with how many plates, and still export;
+      // an agent can't export past a red line
+      const many = await U.set({ copies: 60 });
+      const cf = many.ready.find((x) => x.code === "copies-dont-fit");
+      o.copies = { level: cf && cf.level, plates: cf && cf.data && cf.data.plates, noRed: !many.ready.some((x) => x.level === "bad"), allCoded: many.ready.every((x) => x.code && READY_CHECKS[x.code]) };
+      o.copies.exported = (await U.export("gcode", { download: false })).ok;
+      o.anyway = await code(() => U.export("gcode", { download: false, anyway: true }));
+      await U.set({ copies: 1 });
       o.snapAwaited = U.snapshot() instanceof Promise;
       const t = await U.set({ input: "text", text: "Hi", letterHeightMM: 3 });
       const adj = (t.adjusted || []).find((a) => a.name === "letterHeightMM");
@@ -69,6 +77,9 @@ module.exports = {
       check("60 mm: fits the box (named from settings.js), no box line", +(r.box60.fits === true && r.box60.name === "Box 5 × 5 in" && !r.box60.line), "==", 1),
       check("200 mm: doesn't fit, a note (not red) in the ready list", +(r.box200.fits === false && r.box200.level === "warn"), "==", 1),
       check("a bigger box added to the list: 200 mm fits it, and it's the one named", +(r.boxBig.fits === true && r.boxBig.id === "big"), "==", 1),
+      check("every ready line has a registered code", +r.copies.allCoded, "==", 1),
+      check("60 copies: a note (copies-dont-fit) saying how many plates, no red line, and it exports", +(r.copies.level === "warn" && r.copies.plates > 1 && r.copies.noRed && r.copies.exported), "==", 1),
+      check("export with anyway: refused for an agent (not-allowed)", +(r.anyway === "not-allowed"), "==", 1),
       check("snapshot(): awaited", +r.snapAwaited, "==", 1),
       check("3 mm letters: reported adjusted, to (mm)", r.adjusted, ">", 3),
       check("fitInside smaller than the text's readable letters allow: reported adjusted", +r.fitAdjusted, "==", 1),
