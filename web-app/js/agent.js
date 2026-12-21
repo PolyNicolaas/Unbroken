@@ -96,9 +96,6 @@ const AGENT_SETTINGS = [
   ["input", (v) => artUse(v), agentOneOf("picture", "text", "pattern", "molecule", "model")],
   ["text", (v) => agentSet("textIn", v), agentText],
   ["font", (v) => agentPick("font", v), agentPickable("font")],
-  // a text of several lines: a piece for each line kept where it was typed ("in-place", the start: docs/RULES.md rule
-  // 4), a piece for each line packed ("each"), or one piece with the lines joined ("one")
-  ["textLines", (v) => agentSet("textPieces", v === "in-place" ? "place" : v), (v) => (["in-place", "each", "one"].includes(v) ? null : 'one of: "in-place", "each", "one"')],
   ["needle", (v) => agentPick("needle", v), agentPickable("needle")],
   ["chocolate", (v) => agentPick("chocolate", v), agentPickable("chocolate")],
   ["style", (v) => agentSet(/outline|edge/i.test(v) ? "modeOutline" : "modeCenter", true), agentOneOf("center", "outline", "edge")],
@@ -462,8 +459,6 @@ window.unbroken = {
       source: st.srcLabel || null,
       selection: st.sel ? true : false,
       name: $("designName").value.trim() || null,
-      // a text: how its lines print ("in-place": a piece for each line, as typed; "each": packed; "one": joined)
-      textLines: st.text && $("textPieces") ? { place: "in-place", each: "each", one: "one" }[$("textPieces").value] || null : null,
       trace: st.final
         ? {
             style: $("modeOutline").checked ? "outline" : "centerline",
@@ -514,6 +509,8 @@ window.unbroken = {
       // each line with its code (READY_CHECKS, state.js; the manual's table of checks) and its numbers: read the code,
       // not the words, which may change
       ready: ready.map((r) => ({ level: r.lvl, code: r.code || null, text: r.text, data: r.data || null })),
+      // what a feature adds of its own (on("agentStatusMore"): a text's pieces say how its lines print)
+      ...Object.assign({}, ...ask("agentStatusMore").filter(Boolean)),
       // the last file exported for the design on screen: G-code or DXF (Print), or the plotter's SVG
       lastExport: ($("gcodeMsg").textContent || "").trim() || ($("exportMsg").textContent || "").trim() || null,
     };

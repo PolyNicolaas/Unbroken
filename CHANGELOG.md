@@ -43,7 +43,8 @@ the page's title (it shows "dev" when the page runs from the source folder). Add
   the picture's parts at the size now (`parts.js` letteringCheck; `pictureParts`, moved from agent.js, is what
   `parts()` answers), and kept until the picture, size, threshold or needle changes.
 - **Text pieces by name**: `set({ textLines: "in-place" | "each" | "one" })`, and `status().textLines` says how a
-  text's lines print (rule 4: a piece for each line, in place, is the start).
+  text's lines print (rule 4: a piece for each line, in place, is the start). Kept in the pieces feature (`addAgentSetting`, and a new
+  `on("agentStatusMore")` for a feature's own part of `status()`), so the core names no feature (E58).
 - Tests: A69 (the mark at 20 mm gets the note), A98 (textLines).
 
 ## v216 · 2026-12-20

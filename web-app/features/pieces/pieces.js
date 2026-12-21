@@ -442,3 +442,15 @@ function piecePlateText(lay, pl, ok) {
 }
 on("piecePlateText", piecePlateText);
 on("pieceShown", pieceShown); // the piece One copy shows
+
+// ---------- for an agent (window.unbroken, AGENT.md) ----------
+// set({ textLines }): a text of several lines as a piece for each line kept where it was typed ("in-place", the
+// start: docs/RULES.md rule 4), a piece for each line packed ("each"), or one piece with the lines joined ("one");
+// status().textLines says which (null for anything but a text)
+const PIECES_LINES = { place: "in-place", each: "each", one: "one" };
+const piecesLinesCheck = (v) => (["in-place", "each", "one"].includes(v) ? null : 'one of: "in-place", "each", "one"');
+async function piecesLinesSet(v) {
+  agentSet("textPieces", v === "in-place" ? "place" : v);
+}
+addAgentSetting("textLines", piecesLinesSet, { check: piecesLinesCheck, early: true }); // a text's lines: "in-place", "each" or "one"
+on("agentStatusMore", () => ({ textLines: st.text ? PIECES_LINES[$("textPieces").value] || null : null }));

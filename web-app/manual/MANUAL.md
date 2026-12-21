@@ -1259,7 +1259,6 @@ Applied in this order, each settled before the next. How each is used: [Driving 
 | `input` | – |  |
 | `text` | `#textIn` |  |
 | `font` | `#font` |  |
-| `textLines` | `#textPieces` |  |
 | `needle` | `#needle` |  |
 | `chocolate` | `#chocolate` |  |
 | `style` | `#modeOutline` `#modeCenter` |  |
@@ -1302,6 +1301,7 @@ Applied in this order, each settled before the next. How each is used: [Driving 
 | `morphMatch` | `#moEven` `#moCorners` | how the ends pair up: corners or evenly (morph) |
 | `morphAutoTurn` | `#moAuto` | find the smallest turn of the top that prints (morph) |
 | `morphTurn` | `#moTurn` | the top's turn, degrees −180 … 180 (with morphAutoTurn off) (morph) |
+| `textLines` | – | a text's lines: "in-place", "each" or "one" (pieces) |
 | `vaseShape` | – | the profile to start from: cylinder, bulb, tulip, footed, bowl (vase) |
 | `vaseProfile` | – | [[t, radius mm], …]: t 0 (the plate) … 1 (the rim) (vase) |
 | `vaseHeightMM` | `#vaseH` | 2 … 500 (vase) |
@@ -1508,7 +1508,8 @@ The newest versions, from CHANGELOG.md (written by `source/tools/manual.js`).
   the picture's parts at the size now (`parts.js` letteringCheck; `pictureParts`, moved from agent.js, is what
   `parts()` answers), and kept until the picture, size, threshold or needle changes.
 - **Text pieces by name**: `set({ textLines: "in-place" | "each" | "one" })`, and `status().textLines` says how a
-  text's lines print (rule 4: a piece for each line, in place, is the start).
+  text's lines print (rule 4: a piece for each line, in place, is the start). Kept in the pieces feature (`addAgentSetting`, and a new
+  `on("agentStatusMore")` for a feature's own part of `status()`), so the core names no feature (E58).
 - Tests: A69 (the mark at 20 mm gets the note), A98 (textLines).
 
 ### v216 · 2026-12-20
