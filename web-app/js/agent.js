@@ -244,8 +244,11 @@ function agentSnapshot(o = {}) {
 // shapes by the sizes given with it. The view, its angle and the step are put back afterwards, whatever happens.
 async function agentSnapshot3D(o = {}) {
   const was = $("viewChoc").checked ? null : document.querySelector('input[name="view"]:checked'),
-    keep = { az: stackTurn.az, el: stackTurn.el, above: $("pvAbove").checked, solid: $("pvSolid").checked };
+    keep = { az: stackTurn.az, el: stackTurn.el, above: $("pvAbove").checked, solid: $("pvSolid").checked, plate: wholePlate };
   try {
+    // one copy, facing front, whatever way the plate packs the copies (zoom.js wholePlate: One copy / Whole plate), so
+    // every option on a sheet faces the same way
+    wholePlate = false;
     setStage("layers");
     await agentReady();
     // (the solid beads come once the layers are built: agentReady waits for the layers job, this for its result)
@@ -253,12 +256,17 @@ async function agentSnapshot3D(o = {}) {
     if (!st.layers) return agentFail("no-layers", "the layers couldn't be built");
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     // the angle: turn (degrees about the vertical) and tilt (0 side on, 90 straight down). A flat print (a picture or
-    // text in layers) starts at a slight angle, so its depth shows (Nicolaas, 1 December 2026); a 3D shape at the
-    // view's own.
+    // text in layers) starts at a slight angle, so its depth shows (Nicolaas, 1 December 2026: 65°, kept 20 December);
+    // one 15 mm or taller (a cake topper, as it will stand on the cake) lower, from the side and a little above (25°),
+    // so its height reads; a 3D shape at the view's own.
     const flat = !isModel(),
+      tall = flat && (+$("printHeightMM").value || 0) >= 15,
       deg = Math.PI / 180;
-    stackTurn.az = o.turn != null ? +o.turn * deg : flat ? 0 : STACK_TURN0.az;
-    stackTurn.el = o.tilt != null ? Math.max(0, Math.min(90, +o.tilt)) * deg : flat ? 65 * deg : STACK_TURN0.el;
+    // (the turn that faces the print's front, checked by eye on 20 December 2026: 180° from above at 65°, where 0 showed
+    // it upside down; 0 from the side at 25°)
+    stackTurn.az = o.turn != null ? +o.turn * deg : tall ? 0 : flat ? Math.PI : STACK_TURN0.az;
+    stackTurn.el =
+      o.tilt != null ? Math.max(0, Math.min(90, +o.tilt)) * deg : tall ? 25 * deg : flat ? 65 * deg : STACK_TURN0.el;
     $("pvAbove").checked = o.tilt >= 90;
     $("pvSolid").checked = true;
     drawStack();
@@ -284,6 +292,7 @@ async function agentSnapshot3D(o = {}) {
       sizeMM: s ? s.map((v) => +v.toFixed(1)) : null, // width, depth, height
     };
   } finally {
+    wholePlate = keep.plate;
     Object.assign(stackTurn, { az: keep.az, el: keep.el });
     $("pvAbove").checked = keep.above;
     $("pvSolid").checked = keep.solid;

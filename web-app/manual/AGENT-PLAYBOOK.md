@@ -98,8 +98,9 @@ pieces, plain and textured. Keep at least one inside the box (`status().box.fits
 
 - **A flat print, from above**: `await snapshot({ pxPerMM })` at one scale for all options: the line at the needle's
   width, as it lies on the plate.
-- **A flat print, at a slight angle**: `await snapshot({ view: "3d" })`: solid, from the front and a little above
-  (65°), so the thickness and the ties show. Scale these to the same mm per pixel yourself: the view fits the print,
+- **A flat print, at a slight angle**: `await snapshot({ view: "3d" })`: one copy, solid, from the front and a little
+  above (65°), so the thickness and the ties show; a cake topper (15 mm or taller) from the side at 25°, as it will
+  stand on the cake. Scale these to the same mm per pixel yourself: the view fits the print,
   and `sizeMM` gives width, depth and height.
 - **A 3D shape**: `await snapshot()`: the solid view as printed. Scale by `sizeMM` as above.
 - One sheet, every option with: its size (width × depth × height) and whether it fits the box, the time and
