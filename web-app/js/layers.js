@@ -476,7 +476,6 @@ function layerFixUI(sec) {
 function layerReadout() {
   const L = st.layers,
     S = L.S,
-    laps = L.stack.laps,
     feed = feedMMs();
   // a text's pieces: metres and minutes for all of them, one of each line
   const all = L.pieces || [L],
@@ -685,7 +684,7 @@ function drawStack() {
     }
   const solid = show.solid,
     P = stackProjection(cv, dpr, S, n, all, solid, box),
-    { TP, zx, pad, k } = P;
+    { zx, pad, k } = P;
   const lw = Math.max(0.6, 0.9 * dpr) / zoomOn(g, "layers", cv).z; // zoom.js
   g.lineJoin = g.lineCap = "round";
   // Solid (as printed): each line a chocolate bead the needle's width, at true height (litBeads)

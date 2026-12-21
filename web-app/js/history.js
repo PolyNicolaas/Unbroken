@@ -178,7 +178,7 @@ function syncDesignUI() {
   document.body.dataset.art = st.art.kind;
   textSizeUI(t);
   if (!t) syncSizeUI();
-  if ($("fillPlate")) $("copies").disabled = $("fillPlate").checked; // (Fill the plate: Copies waits)
+  if ($("fillPlate")) $("copies").disabled = fillPlateOn(); // (Fill the plate: Copies waits)
   lineUI();
   showSize();
   infillUI();

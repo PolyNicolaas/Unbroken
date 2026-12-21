@@ -3,6 +3,20 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v222 · 2026-12-21
+
+A review of everything since v209 (Nicolaas: "look through everything and see if we have missed any big bugs … keep
+our code clean, keep the modules well organized and make sure we not accidentally bloated the app"):
+- **The lettering check no longer slows the size slider**: it measured the picture again at every size, while
+  dragging too. The parts are found at a fixed 100 mm, so they're now measured once a picture (and threshold) and only
+  scaled for the size, needle and style.
+- **An agent's calls stay with the design they made**: a new picture or text after an agent's work, by a person or
+  an agent, starts them again, so they no longer showed up in the next design's steps. A99 checks it.
+- **Fill the plate with a print in pieces** no longer greys out Copies (pieces aren't filled).
+- Dead code: unused variables in readouts.js, layers.js, config.js and the engine (08-shape, 09-plate, 13-patterns,
+  20-morph). A lint of every script in load order finds no undefined names and no unused top-level functions.
+- Size: the app's code (without the manual and fonts) is 1.56 MB, 3.6% more than v209, mostly the agent calls.
+
 ## v221 · 2026-12-20
 
 - **The agent trials as standing challenges** (item 7): `source/challenges/agent/trials.js` makes the three requests

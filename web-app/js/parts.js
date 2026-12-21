@@ -186,22 +186,21 @@ function pictureParts(o = {}) {
 // parts at the size now, the smallest that's under either. The strokes count only for Outline, which runs two strands
 // inside each stroke; Centerline draws a thin stroke as one strand out and back, so a line drawing's thin lines are
 // what it's for. Only a picture, for a printer, at a size (no selection).
-// null when nothing is too small, else { heightMM, strokeMM, minHeightMM, minStrokeMM, parts }. Kept until the
-// picture, the size, the threshold or the needle changes.
-let letteringCache = { key: null, v: null };
+// null when nothing is too small, else { heightMM, strokeMM, minHeightMM, minStrokeMM, parts }. The parts are found
+// at a fixed 100 mm and scaled (the gaps that split bands are in mm, so at a small size a mark and its word would
+// merge into one band, and the band's height isn't a letter's): so they're measured once a picture (and threshold),
+// and a new size, needle or style only scales them, which keeps dragging the size slider quick.
+let letteringParts = { key: null, parts: null };
 function letteringCheck() {
   if (artForPlot() || isModel() || !st.final || st.sel || !st.art || st.art.kind !== "picture" || !st.source) return null;
   const w = lineWidthMM(),
-    key = [st.source.__id, st.outW.toFixed(1), $("sens").value, $("invert") && $("invert").checked, w, $("modeOutline").checked].join("|");
-  if (letteringCache.key === key) return letteringCache.v;
-  // (the parts found at a fixed 100 mm, then scaled: the gaps that split bands are in mm, so at a small size a mark
-  // and its word would merge into one band, and the band's height isn't a letter's)
-  const P = pictureParts({ widthMM: 100 }),
-    k = st.outW / 100,
+    key = [st.source.__id, $("sens").value, $("invert") && $("invert").checked].join("|");
+  if (letteringParts.key !== key) letteringParts = { key, parts: pictureParts({ widthMM: 100 }).parts || [] };
+  const k = st.outW / 100,
     minH = 12 * w,
     minS = 3 * w,
     outline = $("modeOutline").checked,
-    parts = (P.parts || []).map((g) => ({ ...g, heightMM: g.heightMM * k, strokeMM: g.strokeMM * k })),
+    parts = letteringParts.parts.map((g) => ({ ...g, heightMM: g.heightMM * k, strokeMM: g.strokeMM * k })),
     small = parts.filter(
       (g) => g.share >= 0.02 && g.heightMM != null && (g.heightMM < minH || (outline && g.strokeMM < minS))
     );
@@ -214,6 +213,5 @@ function letteringCheck() {
         parts: small.length,
       }
     : null;
-  letteringCache = { key, v };
   return v;
 }

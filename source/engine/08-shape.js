@@ -262,8 +262,7 @@
       passes = opt.passes || 60;
     const allow = opt.allow || null; // (x, y) → true where a crossing is allowed to stay
     const re = Float64Array.from(re0),
-      im = Float64Array.from(im0),
-      S = re.length;
+      im = Float64Array.from(im0);
     // per-sample arrays (e.g. connector flags) that move with the points
     const carry = (opt.carry || []).map((a) => a.slice());
     const before = UNB.findCrossings(re, im, closed).length;

@@ -465,8 +465,10 @@ for (const id of ["copies", "copyGap"])
     drawMini();
   });
 // Fill the plate: as many copies as fit; Copies waits while it's on
+// (a print in pieces packs its own way and isn't filled: Copies stays)
+const fillPlateOn = () => $("fillPlate").checked && !(heard("piecesOn") && answer("piecesOn"));
 $("fillPlate").addEventListener("change", () => {
-  $("copies").disabled = $("fillPlate").checked;
+  $("copies").disabled = fillPlateOn();
   drawPlate();
   drawMini();
   cartridgeUI();

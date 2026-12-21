@@ -590,7 +590,6 @@ for (const q of CFG.printers) {
 // and named; a missing one is left at the default in index.html.
 (() => {
   const d = (CFG.raw && CFG.raw.defaults) || {},
-    p = CFG.printer,
     notes = CFG.problems;
   // (a control of a feature that's off isn't on the page: its default is skipped)
   const set = (id, v) => {

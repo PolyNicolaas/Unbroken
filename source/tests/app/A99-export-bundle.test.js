@@ -32,6 +32,14 @@ module.exports = {
       const w0 = U.status().size.widthMM;
       const re = await U.replay(d, { needle: "0.84" });
       o.replay = { needle: re.line.needle, width: re.size.widthMM, w0 };
+      // a person's new design after the agent's (the picture's calls: open, set, replay): switching to text on screen
+      // starts a new design, and the agent's calls don't come with it
+      const before = (await U.export("gcode", { download: false })).bundle.files.find((f) => /-steps\.md$/.test(f.name)).text;
+      o.callsBefore = /## Calls/.test(before);
+      document.querySelector("label[for=srcText]").click();
+      await U.whenReady();
+      const fresh = await U.export("dxf", { download: false });
+      o.callsKept = /## Calls/.test(fresh.bundle.files.find((f) => /-steps\.md$/.test(f.name)).text);
       // a text: its original is the text itself
       await U.set({ input: "text", text: "Anna" });
       const dx = await U.export("dxf", { download: false });
@@ -47,6 +55,7 @@ module.exports = {
       check("an agent's export answers the same bundle", +(r.bundle.some((n) => /\.gcode$/.test(n)) && r.bundle.some((n) => /\.unbroken\.json$/.test(n)) && r.bundle.some((n) => /^original-/.test(n)) && r.bundle.some((n) => /-steps\.md$/.test(n))), "==", 1),
       check("… its steps show the set() call as code", +r.stepsCode, "==", 1),
       check("replay(design, { needle }): that needle, at the design's size (mm off)", +(/0\.84/.test(r.replay.needle || "") && Math.abs(r.replay.width - r.replay.w0) < 0.5), "==", 1),
+      check("a person's new design after the agent's: its steps hold none of the agent's calls (they did before)", +(r.callsBefore && !r.callsKept), "==", 1),
       check("a text's export: original.txt holds the text", +(r.text === "Anna"), "==", 1),
       check("page errors", errors.length, "==", 0),
     ];
