@@ -13,10 +13,10 @@ module.exports = {
     const app = await page.evaluate(() => ({ e: +$("gE").value, feed: +$("gFeed").value * 60, z: +$("gZ").value, lift: +$("gLift").value, need: +$("layerTime").value,
       slow: (CFG.printer.minPrintSpeed || 5) * 60, laps: st.layers.stack.laps.length, bed: [CFG.printer.bedWidth, CFG.printer.bedDepth], height: +$("printHeightMM").value }));
     const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#gcodeBtn")]);
-    const text = execSync(`unzip -p "${await dl.path()}"`, { maxBuffer: 1 << 28 }).toString(), G = readGcode(text), M = G.moves;
+    const text = execSync(`unzip -p "${await dl.path()}" "*.gcode"`, { maxBuffer: 1 << 28 }).toString(), G = readGcode(text), M = G.moves;
     const lines = text.split(/\r?\n/), at = (re) => lines.findIndex((l) => re.test(l));
     // the file name: design, needle (3 digits) and copies, e.g. leaf_084_2x-gcode.zip, the same inside the zip
-    const want = await page.evaluate(() => `${designSlug()}_${needleTag()}_2x`), inner = execSync(`unzip -Z1 "${await dl.path()}"`).toString().trim();
+    const want = await page.evaluate(() => `${designSlug()}_${needleTag()}_2x`), inner = execSync(`unzip -Z1 "${await dl.path()}" "*.gcode"`).toString().trim();
     checks.push(check(`file named design_needle_copies (${dl.suggestedFilename()})`, +(dl.suggestedFilename() === `${want}-gcode.zip` && inner === `${want}.gcode` && /^[a-z0-9-]+_\d{3}_2x$/.test(want)), "==", 1));
     // start: the printer's lines with the purge line, then mm / absolute XYZ / absolute E, all before the first copy
     const purge = M.filter((m) => m.section === "start" && m.de > 0 && m.xy > 0).length, firstCopy = at(/^; copy 1 of/);

@@ -653,6 +653,57 @@ function readyUI() {
   $("readyVal").className = "hval " + (bad ? "bad" : warn ? "warn" : "ok");
   return items;
 }
+// ---------- every export keeps what made it (Nicolaas, 20 December 2026) ----------
+// "When you export … capture 1) the gcode, 2) the original images or text or design, 3) the instructions that made
+// the gcode, that way we can always go back and fix or update something instead of having to start over."
+// Every export (G-code, DXF for choc OS, the plotter's SVG, a model's view) is one zip: the file(s) first, then the
+// design (.unbroken.json: every setting, the original and the steps, so it opens in the app as it was), the original
+// as it came in (the picture file, or the text or molecule), and the steps as a readable file.
+const dataURLBytes = (u) => Uint8Array.from(atob(String(u).split(",")[1] || ""), (c) => c.charCodeAt(0));
+function exportBundle(f, items) {
+  const main = f.files ? f.files : [{ name: f.text ? f.inner : f.name, text: f.text != null ? f.text : f.data }],
+    design = designFile(),
+    slug = designSlug(),
+    files = [...main];
+  if (design) files.push({ name: `${slug}.unbroken.json`, text: JSON.stringify(design) });
+  const o = design && design.original,
+    M = st.art && st.art.kind === "molecule" && st.art.molecule,
+    origText = st.text
+      ? $("textIn").value
+      : M
+        ? `${M.name || "molecule"}\nSMILES: ${M.smiles || ""}\n`
+        : null;
+  if (o) files.push({ name: "original-" + o.name.replace(/[^\w. -]+/g, "_"), data: dataURLBytes(o.dataURL), dataURL: o.dataURL });
+  else if (origText != null) files.push({ name: "original.txt", text: origText });
+  files.push({ name: `${slug}-steps.md`, text: stepsMarkdown(design, f, main, files, items || []) });
+  const name = /\.zip$/i.test(f.name) ? f.name : f.name.replace(/\.[a-z0-9]+$/i, "") + ".zip";
+  return { name, files };
+}
+// the steps as a person (or an agent) reads them: what's in the zip, the original, each step, an agent's calls as
+// code, the ready list at export, and how to change something
+function stepsMarkdown(design, f, main, files, items) {
+  const name = $("designName").value.trim() || designSlug(),
+    steps = design ? design.steps.list : designSteps(),
+    calls = design ? design.steps.calls : typeof agentCallsNow === "function" ? agentCallsNow() : [],
+    json = files.find((x) => /\.unbroken\.json$/.test(x.name)),
+    orig = files.find((x) => /^original/.test(x.name));
+  let md = `# How ${name} was made\n\nExported ${new Date().toISOString().slice(0, 16).replace("T", " ")} from Unbroken ${$("appVersion").textContent}: ${f.info || ""}.\n\n## In this zip\n\n`;
+  md += main.map((m) => `- \`${m.name}\`: the file to ${/\.svg$/.test(m.name) ? "plot" : "print"}`).join("\n") + "\n";
+  if (json) md += `- \`${json.name}\`: the design, every setting: open it in Unbroken (File → Open design…) to change it and export again\n`;
+  if (orig) md += `- \`${orig.name}\`: ${orig.data ? "the picture exactly as it came in" : "the text or molecule it was made from"}\n`;
+  md += "- this file: the steps that made it\n\n## Steps\n\n";
+  md += steps.length ? steps.map((x, i) => `${i + 1}. ${x.text}`).join("\n") + "\n" : "(none kept)\n";
+  if (calls.length) {
+    md += "\n## Calls (made by an agent)\n\n```js\n";
+    md += calls.map((c) => `await unbroken.${c.call}(${(c.args || []).map((a) => JSON.stringify(a)).join(", ")});`).join("\n");
+    md += "\n```\n";
+  }
+  const notes = items.filter((r) => r.lvl !== "ok");
+  md += "\n## The ready list at export\n\n";
+  md += notes.length ? notes.map((r) => `- ${r.lvl === "bad" ? "**red**" : "note"}: ${r.text} (\`${r.code}\`)`).join("\n") + "\n" : "All green.\n";
+  md += `\n## To change something\n\nIn the app: File → Open design… with \`${json ? json.name : "the design"}\`, change it, and export again. An agent: \`await unbroken.replay(design, { needle: "1.19" })\` (the design file's contents, and the change).\n`;
+  return md;
+}
 async function exportAs(fmtName, msg) {
   if (fmtName === "viewsvg" && !st.model) {
     setStatus(msg, "bad", "Load a model first.");
@@ -692,7 +743,9 @@ async function exportAs(fmtName, msg) {
     setStatus(msg, "bad", `Export failed: ${(e && e.message) || "unknown error"}`);
     return;
   }
-  const data = f.files ? UNB.zip(f.files) : f.text ? UNB.zip(f.inner, f.text) : f.data;
+  const B = exportBundle(f, readyItems()),
+    data = UNB.zip(B.files);
+  f = { ...f, name: B.name };
   try {
     await saveFile(f.name, data);
     setStatus(msg, "ok", `Exported ${f.name} · ${f.info}`);

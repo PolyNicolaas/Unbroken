@@ -56,7 +56,7 @@ module.exports = {
     checks.push(check("two greys filled (strokes in the smaller fill)", fl.length === 2 ? Math.min(...fl) : 0, ">", 10));
     await F.page.click("label[for=viewDesign]"); await A.idle(F.page, 800); await A.out(F.page); await A.idle(F.page, 1500);
     const [dl] = await Promise.all([F.page.waitForEvent("download"), F.page.click("#exportBtn")]);
-    const svg = fs.readFileSync(await dl.path(), "utf8");
+    const svg = A.svgOf(await dl.path());
     checks.push(check("the SVG: the strokes and each filled grey on its own layer", (svg.match(/inkscape:groupmode="layer"/g) || []).length, "==", 3), check("… the page says so", +/2 filled greys/.test(await F.page.textContent("#pageHint")), "==", 1));
     checks.push(check("page errors", errors.length + F.errors.length + ph.errors.length, "==", 0));
     await F.close();

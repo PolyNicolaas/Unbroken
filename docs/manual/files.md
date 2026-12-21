@@ -8,6 +8,20 @@
 - **File ▾ → Open design…**, or drop the file on the page, restores it exactly.
 - **File ▾ → Start over** (tap twice) clears the design and every setting, as the app first opens. Save first.
 - Undo and redo step through the same design state, up to 100 steps.
+- A design also keeps **what made it**: the picture file exactly as it came in (a logo's own SVG, a photo's own
+  JPEG), and **the steps**: each change made on screen, and an agent's calls.
+
+## Every export keeps what made it
+
+Every export (G-code, DXF for choc OS, the plotter's SVG, a model's view) is **one zip** with:
+
+1. **the file** to print or plot;
+2. **the design** (`.unbroken.json`): every setting, the original and the steps. Open it (File ▾ → Open design…) to
+   change something and export again, instead of starting over;
+3. **the original**: the picture file as it came in (`original-…`), or the text or molecule (`original.txt`);
+4. **the steps** (`…-steps.md`): what was done, in plain words, an agent's calls as code, and the ready list at export.
+
+Steps older than the undo history (100) aren't kept; the design still holds every setting.
 
 ## Names
 

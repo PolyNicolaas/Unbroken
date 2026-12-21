@@ -31,7 +31,7 @@ module.exports = {
     }, src);
     // the zip as saved
     const [dl] = await Promise.all([page.waitForEvent("download"), page.evaluate(() => window.unbroken.export("gcode"))]);
-    const zip = fs.readFileSync(await dl.path()).toString("latin1"), inZip = (zip.match(/PK\x01\x02/g) || []).length;
+    const zip = fs.readFileSync(await dl.path()).toString("latin1"), inZip = require("child_process").execSync(`unzip -Z1 "${await dl.path()}"`).toString().split("\n").filter((n) => /\.gcode$/.test(n)).length;
     const one = await page.evaluate(async () => {
       await window.unbroken.set({ pieces: false, copies: 1 });
       const ex = await window.unbroken.export("gcode", { download: false });

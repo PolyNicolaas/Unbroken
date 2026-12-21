@@ -21,7 +21,7 @@ module.exports = {
     checks.push(check("the vase's block filled: its pen starts with its colour", pen, "==", hex));
     await page.click("label[for=viewDesign]"); await A.idle(page, 1500); await A.out(page); await A.idle(page, 2000);
     const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#exportBtn")]);
-    const svg = fs.readFileSync(await dl.path(), "utf8");
+    const svg = A.svgOf(await dl.path());
     checks.push(check("… the SVG draws a layer in it", +svg.toLowerCase().includes(`stroke="${hex}"`), "==", 1));
     const [df] = await Promise.all([page.waitForEvent("download"), page.click("#fileMenu summary").then(() => page.click("#saveDesign"))]);
     const file = await df.path();

@@ -1,4 +1,4 @@
-# The Unbroken manual · v214
+# The Unbroken manual · v215
 
 Built by `source/tools/manual.js` from `docs/manual/` (don't edit this file). The same manual is in the app (the **?** button).
 
@@ -365,7 +365,8 @@ the size (and whether the app picked it); lines kept apart for the needle; copie
 long enough to set; how much of a cartridge it uses; far-away parts left out; how much of the picture the line
 misses; the line pushed off the drawing. A line names the tool that fixes it, and that tool carries a dot.
 
-- **Export G-code**: one file for every copy on the plate, named after the print (the name, the needle and the
+- **Export G-code**: one file for every copy on the plate, in a zip with the design, the original and the steps
+  ([Files and settings](#files)), named after the print (the name, the needle and the
   copies: `leaf_084_1x`), zipped. A red line in the ready list asks before exporting.
 - **Boxes**: the ready list notes a print that fits none of the boxes in `settings.js` (Melt and Molds' 5 × 5 in box
   to start: 125 × 125 mm inside, 50 mm deep). It's a note, not a red line: a bigger piece still exports, but it needs
@@ -507,6 +508,20 @@ Play drawing on the page shows the pen drawing it, then its fills.
 - **File ▾ → Open design…**, or drop the file on the page, restores it exactly.
 - **File ▾ → Start over** (tap twice) clears the design and every setting, as the app first opens. Save first.
 - Undo and redo step through the same design state, up to 100 steps.
+- A design also keeps **what made it**: the picture file exactly as it came in (a logo's own SVG, a photo's own
+  JPEG), and **the steps**: each change made on screen, and an agent's calls.
+
+### Every export keeps what made it
+
+Every export (G-code, DXF for choc OS, the plotter's SVG, a model's view) is **one zip** with:
+
+1. **the file** to print or plot;
+2. **the design** (`.unbroken.json`): every setting, the original and the steps. Open it (File ▾ → Open design…) to
+   change something and export again, instead of starting over;
+3. **the original**: the picture file as it came in (`original-…`), or the text or molecule (`original.txt`);
+4. **the steps** (`…-steps.md`): what was done, in plain words, an agent's calls as code, and the ready list at export.
+
+Steps older than the undo history (100) aren't kept; the design still holds every setting.
 
 ### Names
 
@@ -679,10 +694,11 @@ How every call answers (since v210):
 | `await set({ … })` | Settings by name, applied in this order, each settled before the next: `madeFor` ("printer" / "plotter"), `input`, `text`, `font`, `needle`, `chocolate` (by value or part of the name: "0.84", "Dark"), `style` ("centerline" / "outline"), `threshold` (−60 … 60), `smoothing` (the slider, 0 … 30), `ignoreSpecks` (0 … 200), `fillNarrowGaps` (an outline for a printer: gaps narrower than the needle can draw filled before tracing; on), `dropFarAway` (0 … 40), `looseEnds`, `cornersMM`, `crossings`, `allowOverlaps`, `lineGapMM`, `widthMM`, `pieces` (a picture: true for a G-code file a part), `splitMM`, `heightMM`, `letterHeightMM`, `fitInside` ([w, h]), `terms` (a number or "auto"), `copies`, `printHeightMM`, a base (`baseLayers`, `baseDensity` %, `basePattern` "lines" / "rings", `baseCover` "outline" / "inside", `baseTurn`), ties (`ties` true / false, `tieMaxMM` 2 … 20, `tieEveryMM` 4 … 40, `tiesInsideLetters` true / false, `tiesStandUp` true / false: a cake topper, ties row to row first), `name`. A feature's settings follow (3D shapes, below); `molecule` (a name, one of the examples, or a SMILES, looked up as typed into the Molecule card) comes with what the design is, before the needle. Every name and value is checked first, so a mistake changes nothing: an unknown name (`unknown-setting`), a value out of its control's range or not one of its options (`bad-value`), or more than one of `widthMM`, `heightMM`, `fitInside` and `letterHeightMM` (`conflict`: give one, the other follows). Answers `status()` with `adjusted`: each number the app changed from what was asked, `{ name, asked, got }` (a letter height raised to the smallest readable, a size grown to keep the lines apart). |
 | `await optimize({ keep = true })` | Optimize tracing at the size now. Answers `{ ok, kept, changed: { sens: { from, to }, … }, message, status }`; `keep: false` shows what it would change and puts the settings back. Run it after the last size change. |
 | `await snapshot({ pxPerMM = 8 })` | The printed line from above at a fixed scale, as `{ png (data URL), widthMM, heightMM }`. Snapshots at the same `pxPerMM` compare truly: use them for option sheets. `await snapshot({ view: "3d", turn, tilt })`: the print at a slight angle, solid, so its depth shows (a flat print: show it from above and like this; `turn` and `tilt` in degrees, tilt 0 side on, 90 straight down; a flat print starts at 0 and 65). A 3D shape: `await snapshot()` answers the 3D layers view as printed (solid: each line a lit bead of chocolate, once the layers are built; show people this, not the line work), `{ png, view: "3d", sizeMM: [width, depth, height] }`, fitted to the view (not to a fixed scale: compare by `sizeMM`). |
-| `await export(kind, { download = true, anyway })` | `"gcode"`, `"dxf"` (for choc OS) or `"svg"` (the plotter's page). `download: false` answers the file's text instead (a picture in pieces: `files`, a `{ name, text }` each). A red line in the ready list stops a G-code export: answers `{ ok: false, error, notReady: [{ code, text, data }] }`. An agent never exports past one (`anyway` is refused, `not-allowed`): fix it, or tell the person why it can't be. |
+| `await export(kind, { download = true, anyway })` | `"gcode"`, `"dxf"` (for choc OS) or `"svg"` (the plotter's page). `download: false` answers the file's text instead (a picture in pieces: `files`, a `{ name, text }` each), and `bundle`: the zip a person gets, `{ name, files }`: the file(s), the design (`.unbroken.json`), the original (a picture as `dataURL`, or `original.txt`) and the steps (`…-steps.md`, with this session's calls as code). A red line in the ready list stops a G-code export: answers `{ ok: false, error, notReady: [{ code, text, data }] }`. An agent never exports past one (`anyway` is refused, `not-allowed`): fix it, or tell the person why it can't be. |
 | `await make(what)` | A 3D shape, from the 3D menu as a person taps it: `"vase"` or `"morph"` (new), `"vase from line"` or `"morph from line"` (the traced line becomes the shape from above, or a morph's bottom), `"relief"` (the picture, text or pattern in use stands out from an upright wall). `"2d"` or `"2.5d"`: back from 3D (to the line you had, or a drawing of the view). Answers `status()`, or `{ ok: false, message }` when it isn't offered now. Then set the shape by name (3D shapes, below). |
 | `await save()` | The design as data: the same as File → Save design's file. Keep one per option to come back to it. |
 | `await load(design)` | A design from `save()` (or a `.unbroken.json` file's contents) back on screen, as Open design (one undoable step). Answers `status()`. |
+| `await replay(design, changes)` | The design made again with a change: the design (from `save()`, or the `.unbroken.json` in an export's zip) back on screen, then the change set as `set()` takes it: `replay(design, { needle: "1.19" })`. Starts from the design's own settings, so only the change differs. Answers `status()` with `adjusted`. |
 | `await view(v)` | What the big view shows: `"line"`, `"plate"`, `"layers"`, `"page"`. |
 | `status()` | What's on screen (below). |
 | `guide()` | Where to read how to use the app: `{ start, rules, playbook, calls, manual, note }`, links beside the page. An agent pointed at the app starts at `llms.txt` (the same links); the page's head and the console say so too. |
@@ -1290,7 +1306,7 @@ Applied in this order, each settled before the next. How each is used: [Driving 
 
 ### Calls: `window.unbroken`
 
-`guide` · `status` · `whenReady` · `open` · `set` · `select` · `parts` · `optimize` · `export` · `save` · `load` · `snapshot` · `view` · `make`
+`guide` · `status` · `whenReady` · `open` · `set` · `select` · `parts` · `optimize` · `export` · `save` · `load` · `replay` · `snapshot` · `view` · `make`
 
 ### Examples
 
@@ -1419,6 +1435,25 @@ Each line of the ready list has a code; `status().ready` gives it with the line'
 
 The newest versions, from CHANGELOG.md (written by `source/tools/manual.js`).
 
+### v215 · 2026-12-20
+
+- **Every export keeps what made it** (Nicolaas: "capture 1) the gcode, 2) the original images or text or design, 3)
+  the instructions that made the gcode, that way we can always go back and fix or update something instead of having
+  to start over"). Every export, from the app or an agent, of every kind (G-code, DXF for choc OS, the plotter's SVG,
+  a model's view), is one zip: the file first, then the design (`.unbroken.json`), the original, and the steps
+  (`…-steps.md`). `export.js` exportBundle and stepsMarkdown.
+- **The original as it came in**: a picture keeps its file byte for byte (`controls.js` originalOf; a logo's SVG, a
+  photo's JPEG, up to 25 MB), with the design and in the zip; a text or a molecule goes in as `original.txt`. A saved
+  design keeps it too (before, only a redrawn PNG or JPEG copy).
+- **The steps**: each undo step since the picture (or text) came in, as what it changed ("Needle: 18G → 16G"), from
+  `history.js` designSteps; an opened design brings its own steps with it. An agent's calls that change the design are
+  kept in order (`agent.js`), and written as code in the steps file.
+- **`replay(design, changes)`**: a design made again with a change, from the design's own settings.
+- The plotter's SVG and a model's view now download as a zip too (the SVG inside it). The engine's `UNB.zip` takes
+  binary files.
+- Tests: A99 (the bundle from the app and from an agent, the SVG byte for byte, the steps, replay, a text's
+  original); the tests that read an export take the file from the zip by name.
+
 ### v214 · 2026-12-20
 
 From the walk-through of what helps agents (claude/agent-improvements-plan.md, item 3):
@@ -1523,29 +1558,6 @@ From the walk-through of what helps agents (claude/agent-improvements-plan.md, i
   show depth"): `snapshot({ view: "3d" })` shows a picture or text in layers solid, tilted 65° (from the front, a
   little above), so a cake topper's height shows; `turn` and `tilt` set the angle. The view is put back after.
   Tests: A69 takes one, A97 checks a 3D snapshot is solid.
-
-### v207 · 2026-12-01
-
-- **3D shapes through the agent calls** (Nicolaas: "let's start by building out the app calls", for an agent making a
-  cup 80 mm tall with an interesting shape): `make(what)` taps the 3D menu as a person does ("vase", "morph", "vase
-  from line", "morph from line", "relief", and "2d" / "2.5d" back); `set()` takes 33 vase settings by name (the
-  starting shape or the profile's points, height, the shape from above and at the rim, twist, lean, texture,
-  movement, rim, and `vaseWidthMM` last, scaled until the cup is that wide as printed) and 8 morph settings (two
-  letters, the font, where the change starts and ends, the turn); `status().shape` says what came out; `snapshot()`
-  of a 3D shape is the 3D layers view as printed, with its size. A relief's own rows are still only on screen.
-- **How much a vase holds**, for reference (Nicolaas: a cup that holds 25 mL, "the volume is only for reference"):
-  the vase's hint says "holds about 34 mL" once a base closes the bottom (inside the wall's bead, above the base),
-  and `status().shape.capacityML` gives it to an agent. Without a base the hint says it's open at the bottom.
-- **Options kept and brought back**: `save()` gives the design as data (File → Save design's file) and `load(design)`
-  puts it back, so an agent can hold several options and switch between them.
-- **Features add their own calls**: `addAgentSetting` and `addAgentCall` (state.js), and `on("agentStatus")`, so a
-  feature's settings come and go with it. The manual's Reference lists them with the core's, and E73 holds AGENT.md
-  to every one.
-- **Gap between lines: 0 to start** (was 0.5 mm; Nicolaas): lines start a needle width apart, centre to centre
-  (0.84 mm with the 18G). Raise it in Line → Spacing when neighbouring lines run together.
-- Tests: A97 (a cup and a morph made through the calls). With no gap to start: A01 opens with none; A03 types its
-  0.5 mm; A31 sets 0.5 mm (its checks were measured with it); A25 asks for 30 copies to run past a cartridge (the
-  leaf now starts smaller).
 
 <a id="about"></a>
 
