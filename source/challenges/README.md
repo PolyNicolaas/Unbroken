@@ -16,3 +16,17 @@ the ready list, a readout that doesn't match its `expect`, or a G-code rule brok
 **Workflow:** run the challenges with every version, read the report and the pictures (not only the summary), and add
 new jobs aimed at what just changed (`jobs.js`: what it pushes on, in `why`). Old jobs stay, so each run is also a
 regression check. Drawings live in `art/` as SVG; models are made by `models.js` (STLs aren't kept).
+
+## The agent trials
+
+`agent/trials.js` makes three requests through `window.unbroken` the way an agent does, following docs/RULES.md (the
+bakery logo, "Happy 40th Maria", a caffeine cake topper; docs/AGENT-TRIAL-2.md), draws each one's option sheet with
+`compare()`, and compares every option with `agent/baseline.json`. It flags only a real difference: a size or the
+chocolate off by more than 5%, a note added or gone, a red line, a failed export.
+
+    node source/challenges/agent/trials.js           run and compare (exit 1 when something is flagged)
+    node source/challenges/agent/trials.js --save    run and keep it as the new baseline
+
+Run it on request, when something an agent uses changes (decided 20 December 2026), and read the sheets as well as
+the table. Save a new baseline only when a difference is meant.
+

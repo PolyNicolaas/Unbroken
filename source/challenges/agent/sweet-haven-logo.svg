@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <rect width="400" height="300" fill="#fff"/>
+  <!-- a cupcake mark -->
+  <g fill="none" stroke="#000" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M150 140 L165 200 L235 200 L250 140 Z"/>
+    <path d="M175 145 L182 195 M200 145 L200 195 M225 145 L218 195"/>
+    <path d="M140 140 C135 110 165 95 180 105 C185 80 215 80 220 105 C235 95 265 110 260 140 Z"/>
+    <circle cx="200" cy="72" r="9"/>
+  </g>
+  <text x="200" y="262" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="46" letter-spacing="3">SWEET HAVEN</text>
+</svg>

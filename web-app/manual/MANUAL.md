@@ -1,4 +1,4 @@
-# The Unbroken manual · v220
+# The Unbroken manual · v221
 
 Built by `source/tools/manual.js` from `docs/manual/` (don't edit this file). The same manual is in the app (the **?** button).
 
@@ -1459,6 +1459,14 @@ Each line of the ready list has a code; `status().ready` gives it with the line'
 
 The newest versions, from CHANGELOG.md (written by `source/tools/manual.js`).
 
+### v221 · 2026-12-20
+
+- **The agent trials as standing challenges** (item 7): `source/challenges/agent/trials.js` makes the three requests
+  of trial 2 through the calls (`start()`, `set()`, `compare()`), writes a report with each option sheet, and compares
+  with `agent/baseline.json`, flagging only a real difference (size or chocolate off by more than 5%, a note added or
+  gone, a red line, a failed export). Run on request; `--save` keeps a new baseline. The bakery logo is in
+  `agent/sweet-haven-logo.svg` (made up for the trials).
+
 ### v220 · 2026-12-20
 
 - **Copies over more than one plate** (item 6): more copies than a plate takes are shared evenly over the plates they
@@ -1542,12 +1550,6 @@ From the walk-through of what helps agents (claude/agent-improvements-plan.md, i
   and `notReady` gives each red line's code.
 - Tests: A98 (every line coded; 60 copies are a note with the plates and export; `anyway` refused); A97 exports its
   morph without `anyway`.
-
-### v213 · 2026-12-20
-
-- **Copies start 15 mm apart** on the plate (was 5 mm; Nicolaas, 20 December 2026): `settings.js` defaults
-  `copySpacing: 15` and the Plate card's Spacing between copies. Designs saved with their own spacing keep it. Fewer
-  copies fit a plate at the new spacing.
 
 <a id="about"></a>
 
