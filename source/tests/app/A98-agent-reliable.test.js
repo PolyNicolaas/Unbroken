@@ -49,6 +49,12 @@ module.exports = {
       const cf = many.ready.find((x) => x.code === "copies-dont-fit");
       o.copies = { level: cf && cf.level, plates: cf && cf.data && cf.data.plates, noRed: !many.ready.some((x) => x.level === "bad"), allCoded: many.ready.every((x) => x.code && READY_CHECKS[x.code]) };
       o.copies.exported = (await U.export("gcode", { download: false })).ok;
+      // shared evenly: the plates times the copies on each cover the 60, no plate more than one copy short of another
+      o.copies.even = cf && cf.data && cf.data.perPlate * cf.data.plates >= 60 && cf.data.perPlate * (cf.data.plates - 1) < 60;
+      const filled = await U.set({ fillPlate: true });
+      const fl = filled.ready.find((x) => x.code === "plate");
+      o.filled = { ok: !!(fl && fl.data && fl.data.filled), n: fl && fl.data && fl.data.onPlate };
+      await U.set({ fillPlate: false });
       o.anyway = await code(() => U.export("gcode", { download: false, anyway: true }));
       await U.set({ copies: 1 });
       o.snapAwaited = U.snapshot() instanceof Promise;
@@ -87,6 +93,8 @@ module.exports = {
       check("a bigger box added to the list: 200 mm fits it, and it's the one named", +(r.boxBig.fits === true && r.boxBig.id === "big"), "==", 1),
       check("every ready line has a registered code", +r.copies.allCoded, "==", 1),
       check("60 copies: a note (copies-dont-fit) saying how many plates, no red line, and it exports", +(r.copies.level === "warn" && r.copies.plates > 1 && r.copies.noRed && r.copies.exported), "==", 1),
+      check("60 copies are shared evenly over the plates", +!!r.copies.even, "==", 1),
+      check("fillPlate: as many as fit, said so", +(r.filled.ok && r.filled.n > 1), "==", 1),
       check("export with anyway: refused for an agent (not-allowed)", +(r.anyway === "not-allowed"), "==", 1),
       check("snapshot(): awaited", +r.snapAwaited, "==", 1),
       check("3 mm letters: reported adjusted, to (mm)", r.adjusted, ">", 3),

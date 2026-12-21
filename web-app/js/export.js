@@ -501,9 +501,19 @@ function readyItems() {
               { fit: lay.fits, asked: lay.copies, plates: plates(lay.fits, lay.copies) }
             )
           : add("bad", "Too big for the plate", "h-plate", "too-big-for-plate");
+    else if (ok && lay.asked)
+      // more copies than a plate takes, shared evenly over the plates (views.js plateNow)
+      add(
+        "warn",
+        `${lay.asked} copies need ${lay.plates} plates: ${pl.length} on each, so print the file ${lay.plates} times`,
+        "h-plate",
+        "copies-dont-fit",
+        { asked: lay.asked, plates: lay.plates, perPlate: pl.length, fit: pl.length }
+      );
     else if (ok)
-      add("ok", `${pl.length} cop${pl.length === 1 ? "y" : "ies"} on the plate`, "h-plate", "plate", {
+      add("ok", `${pl.length} cop${pl.length === 1 ? "y" : "ies"} on the plate${lay.filled ? " (the plate filled)" : ""}`, "h-plate", "plate", {
         onPlate: pl.length,
+        filled: !!lay.filled,
       });
     else if (lay.fits && lay.copies > 1)
       add(
