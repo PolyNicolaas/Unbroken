@@ -16,6 +16,8 @@ our code clean, keep the modules well organized and make sure we not accidentall
 - Dead code: unused variables in readouts.js, layers.js, config.js and the engine (08-shape, 09-plate, 13-patterns,
   20-morph). A lint of every script in load order finds no undefined names and no unused top-level functions.
 - Size: the app's code (without the manual and fonts) is 1.56 MB, 3.6% more than v209, mostly the agent calls.
+- web-app/README.md's table of files lists the boxes, dims, live, morph and textline features (five were missing),
+  and the manual's build now fails when a script isn't in it.
 
 ## v221 · 2026-12-20
 

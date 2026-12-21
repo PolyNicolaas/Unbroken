@@ -217,6 +217,12 @@ function build() {
   const agentDoc = read("web-app/AGENT.md");
   for (const s of agentSettings()) if (!agentDoc.includes("`" + s.name + "`")) problems.push(`unbroken.set() knows "${s.name}", but web-app/AGENT.md doesn't say what it is`);
   for (const c of agentCalls()) if (!agentDoc.includes("`" + c + "(") && !agentDoc.includes("`await " + c + "(")) problems.push(`window.unbroken.${c}() isn't in web-app/AGENT.md`);
+  // web-app/README.md's table lists every script of the app (where the code is)
+  const readme = read("web-app/README.md");
+  for (const f of [...walk(path.join(ROOT, "web-app/js")), ...walk(path.join(ROOT, "web-app/features"))].filter((f) => f.endsWith(".js"))) {
+    const rel = path.relative(path.join(ROOT, "web-app"), f);
+    if (!readme.includes("`" + rel + "`")) problems.push(`web-app/README.md's table doesn't list ${rel}`);
+  }
   // every starting point's settings are names set() knows
   const knows = new Set(agentSettings().map((s) => s.name));
   for (const x of settingsStarts())

@@ -32,11 +32,16 @@ It loads the engine parts from `../source/engine/` (listed in `index.html`) and 
 | `js/workflow.js` | The workflow: made for a printer or a pen plotter, the steps Art → Line → Print or Plot, the Line step's switch (one continuous line, separate strokes, as drawn), and tracing separate strokes. |
 | `features/levels/levels.js` | The Image prep card's grey levels (a row per grey: Trace or Skip) and the Tap the background tool. |
 | `js/controls.js` | The run scheduler (start, debounce and cancel traces) and the control wiring: sliders, size, line spacing and needles. |
-| `js/export.js` | The Export buttons: 2D files (through `plot.js`) and the 3D file (G-code) for every copy on the plate. |
+| `js/export.js` | The Export buttons: 2D files (through `plot.js`) and the 3D file (G-code) for every copy on the plate, each in one zip with the design, the original and the steps (`exportBundle`, `stepsMarkdown`); the ready list (`readyItems`), every line with a code registered by `addReadyCheck` |
 | `features/optimize/optimize.js` | Starting-point presets and Optimize tracing. |
 | `js/views.js` | The printer menu, the plate, copies and mini-map, the View menu, the Trace / 2D / 3D tabs, the big view's tabs and collapsible sections. |
 | `js/zoom.js` | Zoom and pan in each view of the big view, and the One copy / Whole plate switch. |
 | `js/layers.js` | Layers on the 3D tab: Filled base and walls stacked into one 3D path (`UNB.layerStack`), the base / wall line variants (own background engine), readout, preview and the per-copy paths for G-code. The Solid view's light (`litBeads`: shaded by the slope up the wall too, `beadOffsets`; the View menu's Light and Light from). |
+| `features/boxes/boxes.js` | Which of the boxes in `settings.js` a print fits (`status().box`), and the ready list's note when it fits none. |
+| `features/dims/dims.js` | 2D · 2.5D · 3D: the three buttons at the top, the tools each shows, and an agent's `make()`. |
+| `features/live/live.js` | Live or on a press: the Live switch beside Trace; off, a change waits for ▶ Update. |
+| `features/morph/morph.js` | Morphs: a letter or shape changing into another up the print, and its check in the ready list. |
+| `features/textline/textline.js` | A text for a printer as one line built straight from the font's strokes (`UNB.textOutline`): each stroke a ribbon the line runs round. Off, the text is drawn as a picture and traced. |
 | `features/pieces/pieces.js` | A text of several lines printed as a piece per line (Plate card, Lines of text): each line traced again on its own, the pieces laid on the plate in place (the layout as typed) or packed (`UNB.plateLayoutPieces`), each with its own layers; One copy shows the piece picked (in place: the whole text). |
 | `features/plotter/plot.js` | The 2D tab: the pen version of the line (no strands or loops), paper, margins and pens, shapes (gap closing, smallest shape), fill pens (click or drag across shapes to fill them; hatch or contours, following the image's tone; colour from image), the page preview, and the SVG for Saxi (one layer per pen) and flat DXF. |
 | `features/model/model.js` | 3D models as a source: STL loading (and the sample vase), quarter turns, the shaded preview you can look round, the footprint on the plate, slicing for the 3D tab (`UNB.modelStack` in the layers engine; a vase made here: `UNB.vaseStack`, its own path), a vase as the model in use (`useVase`, `leaveVase`; its laps drawn as they print), and the line drawing of a view (`UNB.hiddenLines`) that Draw this view hands to the tracer. |
@@ -48,11 +53,11 @@ It loads the engine parts from `../source/engine/` (listed in `index.html`) and 
 | `features/relief/relief.js` | A relief (Make a relief, the Input card): a picture, text or pattern standing out from a wall as the vase's texture; made again it keeps its shape. The Texture tool's relief rows: height from the source (Smooth, Steps, Shapes), a text's or pattern's line width, the inset (the face as it will print; tap a part: in, flat, out), Swap out and in, direction and placement. Joins the vase through its moments (`vaseSending`, `vaseShown`, `vaseLabelled`, `vaseReshape`); the engine's side is `19-relief.js`. |
 | `features/ties/ties.js` | Ties (Print step, Layers): more connectors across the gaps between a large print's parts (the engine's `UNB.ties`), and the card's inset of the line where a tap takes a tie away, brings it back or adds one (kept in `#tieEdits`). |
 | `js/map.js` | The map of the steps (the interface since v141): the band of steps the design takes with chips for the less-used ones (faded until they matter), each node's result and a dot from the ready list (`readyUI`); a node's settings as rows (Material, Machine, Layers: the controls moved in while it's open, `mapRows`, and put back, `mapPutBack`) or its cards (`data-map`); the Examples tray (`mapTray`, from `EXAMPLES`). |
-| `js/history.js` | Undo / redo and design files. |
+| `js/history.js` | Undo / redo and design files; what made a design: the original as it came in (`designOriginal`) and the steps (`designSteps`, from the undo history) |
 | `js/showall.js` | All settings (View menu): the settings for another kind of art kept in the panel, greyed, each saying when it applies. |
 | `js/main.js` | Start-up. |
-| `js/parts.js` | The parts of a picture (bands, then groups side by side): `unbroken.parts()` and a picture in pieces. |
-| `js/agent.js` | `window.unbroken`: the calls an agent or a script drives the app with (AGENT.md). |
+| `js/parts.js` | The parts of a picture (bands, then groups side by side): `pictureParts()` (`unbroken.parts()`), a picture in pieces, and the lettering against the needle (`letteringCheck`, the ready list) |
+| `js/agent.js` | `window.unbroken`: the calls an agent or a script drives the app with (AGENT.md): one at a time, checked first; the call log kept with the design; `start()`, `compare()`, `replay()` |
 | `features/help/help.js` | The manual in the app: the **?** button, the pages beside the picture (opening at the page for the tool that's open), search, `?help=page`. Loads `manual/manual.js` when first opened. |
 | `manual/` | The manual, built by `source/tools/manual.js` from `docs/manual/` (don't edit): `manual.js` for the Help panel, `MANUAL.md` for agents. |
 
