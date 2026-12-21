@@ -197,6 +197,18 @@ document.querySelectorAll('input[name="mode"], input[name="loop"]').forEach((r) 
 $("bg").addEventListener("change", render);
 $("showConn").addEventListener("change", render);
 
+// a file as it came in: { name, type, dataURL } (null past 25 MB: too big to carry in a design)
+async function originalOf(f) {
+  try {
+    if (!f || f.size > 25 * 1048576) return null;
+    const b = new Uint8Array(await f.arrayBuffer());
+    let bin = "";
+    for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+    return { name: f.name || "picture", type: f.type || "application/octet-stream", dataURL: `data:${f.type || "application/octet-stream"};base64,${btoa(bin)}` };
+  } catch {
+    return null;
+  }
+}
 function loadFile(f, label) {
   if (!f) return;
   if (f.type && !f.type.startsWith("image/")) {
@@ -233,6 +245,9 @@ function loadFile(f, label) {
     g.drawImage(img, 0, 0, c.width, c.height);
     keepClear(c, img); // a picture with a transparent background keeps it beside the white one (a relief reads it)
     URL.revokeObjectURL(url);
+    // the file exactly as it came in (a logo's own SVG, a photo's own JPEG), kept with the design and every export
+    // (history.js designFile, export.js exportBundle) so the print can always be gone back to
+    c.__original = await originalOf(f);
     const name = label || f.name || "image";
     artUsePicture(c, name.length > 22 ? name.slice(0, 20) + "…" : name); // art.js: into the chosen picture layer
     toolText("selectBtn", "Select");

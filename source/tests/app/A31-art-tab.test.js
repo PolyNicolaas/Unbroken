@@ -77,8 +77,8 @@ module.exports = {
     await A.plot(page, "drawn"); await A.idle(page, 800);
     checks.push(check("2D: the pattern as drawn", +/The Waves exactly as drawn, not traced/.test(await page.textContent("#pageHint")), "==", 1));
     const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#exportBtn")]);
-    const svg = fs.readFileSync(await dl.path(), "utf8");
-    checks.push(check("SVG: one Inkscape layer of the pattern's lines, named as art", +((svg.match(/inkscape:groupmode="layer"/g) || []).length === 1 && /-art\.svg$/.test(dl.suggestedFilename())), "==", 1));
+    const svg = A.svgOf(await dl.path());
+    checks.push(check("SVG: one Inkscape layer of the pattern's lines, named as art", +((svg.match(/inkscape:groupmode="layer"/g) || []).length === 1 && /-art\.zip$/.test(dl.suggestedFilename())), "==", 1));
     await page.click("label[for=viewArt]"); await page.click("label[for=srcImage]"); await A.idle(page, 1200);
     checks.push(check("a picture starts traced (Trace on), as separate strokes", +((await page.isChecked("#traceOn")) && (await page.evaluate(() => lineModeNow())) === "strokes"), "==", 1));
     await page.click("label[for=artForPrint]"); await A.idle(page, 1200);

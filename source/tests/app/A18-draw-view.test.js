@@ -18,9 +18,9 @@ module.exports = {
     await A.setValue(page, "#crease", 20); await page.waitForTimeout(200);   // traceable: outline and sharper folds
     // the drawing as vectors, before tracing
     const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#drawSvg")]);
-    const svg = fs.readFileSync(await dl.path(), "utf8"), wh = (svg.match(/width="([\d.]+)mm" height="([\d.]+)mm"/) || []).slice(1).map(Number);
+    const svg = A.svgOf(await dl.path()), wh = (svg.match(/width="([\d.]+)mm" height="([\d.]+)mm"/) || []).slice(1).map(Number);
     const strokes = (svg.match(/M[\d.]/g) || []).length, pieces = +((await page.textContent("#drawMsg")).match(/\((\d+) visible edge pieces\)/) || [0, 0])[1];
-    checks.push(check("Export SVG: file name", +(dl.suggestedFilename() === "sample-skull-cup-view.svg"), "==", 1));
+    checks.push(check("Export SVG: file name", +(dl.suggestedFilename() === "sample-skull-cup-view.zip"), "==", 1));
     checks.push(check("Export SVG: drawing height off the vase's view (40 mm tall, seen tipped: 30–55 mm + 10 mm margin)", +(wh[1] > 40 && wh[1] < 65), "==", 1));
     checks.push(check("Export SVG: strokes (pieces joined where they meet)", strokes, ">", 0));
     checks.push(check("Export SVG: fewer strokes than edge pieces (×)", strokes / Math.max(1, pieces), "<", 0.5));

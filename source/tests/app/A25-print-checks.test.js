@@ -31,7 +31,7 @@ module.exports = {
     checks.push(check("layer slider: 2 of 6", await page.textContent("#layerUpToVal"), "==", "2 of 6"), check("… names the layer", +/^base · lines at 90°/.test(await page.textContent("#layerWhat")), "==", 1));
     await A.card(page, "h-test");
     const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#testBtn")]);
-    const { execSync } = require("child_process"), zip = await dl.path(), gc = execSync(`unzip -p "${zip}"`).toString();
+    const { execSync } = require("child_process"), zip = await dl.path(), gc = execSync(`unzip -p "${zip}" "*.gcode"`).toString();
     const firstZ = [...gc.matchAll(/^G1 Z([\d.]+) F600$/gm)].map((m) => +m[1]);   // each path's first move down: layer 1 of each strip first
     checks.push(check("test print: first-layer Z of the 5 strips", firstZ.slice(0, 10).filter((_, i) => i % 2 === 1).join(","), "==", "0.2,0.25,0.3,0.35,0.4"));
     await page.fill("#testPick", "4"); await page.click("#testUse"); await idle();

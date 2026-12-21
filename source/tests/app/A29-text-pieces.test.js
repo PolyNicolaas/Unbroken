@@ -27,7 +27,7 @@ module.exports = {
       check("ready list: the pieces on the plate", +(await page.$$eval("#readyList li", (L) => L.some((l) => /3 pieces on the plate, one for each line/.test(l.textContent)))), "==", 1));
     // the G-code: three copies, each one line inside its own footprint
     const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#gcodeBtn")]);
-    const G = readGcode(execSync(`unzip -p "${await dl.path()}"`, { maxBuffer: 1 << 28 }).toString()), M = G.moves;
+    const G = readGcode(execSync(`unzip -p "${await dl.path()}" "*.gcode"`, { maxBuffer: 1 << 28 }).toString()), M = G.moves;
     checks.push(check("G-code: three copies (one per piece)", G.copies.length, "==", 3));
     G.copies.forEach((c, k) => {
       const mv = M.slice(c.from, c.to), pr = mv.filter((m) => m.g === "G1" && m.de > 0 && !m.wiping), p = lay.pl[k];

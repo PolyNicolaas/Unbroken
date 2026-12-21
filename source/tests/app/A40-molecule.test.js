@@ -48,7 +48,7 @@ module.exports = {
     const mode = await page.evaluate(() => lineModeNow()), strokes = await page.evaluate(() => moleculeDrawn().r.paths.length);
     await page.click("label[for=viewDesign]"); await A.idle(page, 400); await A.out(page); await A.idle(page, 1500);
     const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#exportBtn")]);
-    const svg = fs.readFileSync(await dl.path(), "utf8"), moves = (svg.match(/[" ]M-?[\d.]/g) || []).length;
+    const svg = A.svgOf(await dl.path()), moves = (svg.match(/[" ]M-?[\d.]/g) || []).length;
     checks.push(check("pen plotter: Trace off, as drawn", +(mode === "drawn"), "==", 1), check("… the SVG's strokes ÷ the drawing's", moves / strokes, "==", 1));
     // a design file
     const [df] = await Promise.all([page.waitForEvent("download"), page.click("#fileMenu summary").then(() => page.click("#saveDesign"))]);

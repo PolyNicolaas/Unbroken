@@ -245,4 +245,7 @@ async function out(page) {
 const spine = (page) => page.evaluate(() => mapShape().spine.join(","));
 // open the step of the map that holds a card ("h-machine": Fine-tuning's settings)
 const card = (page, heading) => page.evaluate((h) => { const id = mapNodeOf(h); if (id && id !== mapOpenId) mapOpen(id); }, heading);
-module.exports = { card, spine, example, out, mapNav, SETTLE, withExample, open, idle, source, chip, terms, errorMM, setValue, longestFreeze, plot, print };
+// An export is a zip (v215: the file, the design, the original, the steps): one file of it, by pattern ("*.svg")
+function fromZip(file, pattern) { return require("child_process").execSync(`unzip -p "${file}" "${pattern}"`, { maxBuffer: 1 << 28 }).toString(); }
+const svgOf = (file) => fromZip(file, "*.svg");
+module.exports = { card, spine, example, out, mapNav, SETTLE, withExample, open, idle, source, chip, terms, errorMM, setValue, longestFreeze, plot, print, fromZip, svgOf };

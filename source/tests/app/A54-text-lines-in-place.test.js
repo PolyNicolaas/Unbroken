@@ -28,7 +28,7 @@ module.exports = {
       check("lines centred on each other (mm)", spread, "<", 1, 2), check("all on the plate", lay.fits, "==", 4),
       check("plate hint: in its place", +/in its place/.test(await page.textContent("#plateHint")), "==", 1));
     const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#gcodeBtn")]);
-    const G = readGcode(execSync(`unzip -p "${await dl.path()}"`, { maxBuffer: 1 << 28 }).toString()), M = G.moves;
+    const G = readGcode(execSync(`unzip -p "${await dl.path()}" "*.gcode"`, { maxBuffer: 1 << 28 }).toString()), M = G.moves;
     checks.push(check("G-code: four pieces", G.copies.length, "==", 4));
     G.copies.forEach((c, k) => {
       const mv = M.slice(c.from, c.to), b = boxes[k];

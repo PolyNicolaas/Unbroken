@@ -21,6 +21,17 @@ function agentError(code, message) {
 }
 // the app couldn't do it: answered, not thrown
 const agentFail = (code, message, more = {}) => ({ ok: false, error: { code, message }, ...more });
+// The calls that changed the design, in order, with their exact arguments: kept with the design and every export
+// (history.js designFile, export.js exportBundle), so what an agent did can be read back and the design made again
+// with a change (replay). Reading calls (status, snapshot, parts …) aren't kept. A new picture starts it again.
+let agentCalls = [];
+const agentCallsNow = () => structuredClone(agentCalls);
+function agentCallsFrom(list) {
+  agentCalls = Array.isArray(list) ? structuredClone(list) : [];
+}
+function agentNote(call, ...args) {
+  agentCalls.push({ call, args: JSON.parse(JSON.stringify(args)) });
+}
 // one call at a time: each waits for the one before (a failed one doesn't stop the next)
 let agentQueue = Promise.resolve();
 function agentQueued(fn) {
@@ -383,12 +394,22 @@ async function agentExport(kind = "gcode", o = {}) {
     } catch (e) {
       return agentFail(e === CANCELLED ? "cancelled" : "export-failed", e === CANCELLED ? "a newer change cancelled it" : (e && e.message) || "the file couldn't be made");
     }
-    if (f.files) return { ok: true, name: f.name, info: f.info, files: f.files }; // a picture in pieces: a file each
+    // the zip a person would get (export.js exportBundle): the file(s), the design, the original, the steps; the
+    // original picture as a data URL
+    const B = exportBundle(f, readyItems()),
+      bundle = {
+        name: B.name,
+        files: B.files.map((x) =>
+          x.data ? { name: x.name, dataURL: x.dataURL } : x
+        ),
+      };
+    if (f.files) return { ok: true, name: f.name, info: f.info, files: f.files, bundle }; // a picture in pieces: a file each
     return {
       ok: true,
       name: f.text ? f.inner : f.name,
       info: f.info,
       text: f.text || (typeof f.data === "string" ? f.data : null),
+      bundle,
     };
   }
   const msg = fmtName === "svg" ? $("exportMsg") : $("gcodeMsg");
@@ -547,15 +568,21 @@ window.unbroken = {
     if (typeof url !== "string" || !/^(https?:|data:|blob:)/i.test(url))
       throw agentError("bad-value", "open(url): an https:// link to a picture");
     const ok = await loadURL(url);
+    if (ok) agentCalls = [{ call: "open", args: [url] }]; // (a new picture: a new design)
     return ok ? agentReady() : agentFail("open-failed", $("chip").textContent.trim() || "the picture didn't load");
   }),
   // settings by name (AGENT.md lists them), checked first, applied in a sensible order, then waits for the app
-  set: agentQueued(agentSetAll),
+  set: agentQueued(async (s) => {
+    const r = await agentSetAll(s);
+    agentNote("set", s);
+    return r;
+  }),
   // trace only part of the picture: [x0, y0, x1, y1] as fractions of it (parts() gives boxes like that), or null for
   // the whole picture
   select: agentQueued(async (box) => {
     if (box && (!Array.isArray(box) || box.length !== 4 || box.some((v) => !(v >= 0 && v <= 1))))
       throw agentError("bad-value", "select: a box is [x0, y0, x1, y1], each 0 … 1");
+    agentNote("select", box || null);
     applySel(
       box
         ? [
@@ -577,6 +604,7 @@ window.unbroken = {
     if (!heard("optimize")) return agentFail("off", "Optimize tracing is switched off");
     await agentReady();
     const r = await answer("optimize", o);
+    if (r && r.kept) agentNote("optimize", o);
     return { ...r, status: await agentReady() };
   }),
   export: agentQueued((kind, o) => agentExport(kind, o)),
@@ -598,6 +626,24 @@ window.unbroken = {
     if (!ok) return agentFail("load-failed", ($("toast") && $("toast").textContent) || "the design didn't open");
     return agentReady();
   }),
+  // A design made again with a change: the saved design (from save(), or the .unbroken.json in an export's zip) back
+  // on screen, then the change set, as set() takes it: replay(design, { needle: "1.19" }). It starts from the design's
+  // own settings rather than re-running each step, so it comes out the same as the design did, with only the change.
+  replay: agentQueued(async (file, changes = {}) => {
+    let data = file;
+    if (typeof file === "string")
+      try {
+        data = JSON.parse(file);
+      } catch {
+        throw agentError("bad-value", "replay: the design isn't JSON");
+      }
+    if (!data || typeof data !== "object") throw agentError("bad-value", "replay(design, changes): a design from save()");
+    const ok = await openDesignData(data, "the design");
+    if (!ok) return agentFail("load-failed", ($("toast") && $("toast").textContent) || "the design didn't open");
+    await agentReady();
+    agentNote("replay", changes);
+    return Object.keys(changes).length ? agentSetAll(changes) : agentReady();
+  }),
   // the print as a picture: from above at a fixed scale, or { view: "3d" } solid at an angle (always awaited)
   snapshot: agentQueued(async (o = {}) => {
     await agentReady();
@@ -610,6 +656,11 @@ window.unbroken = {
   }),
 };
 // the features' own calls (addAgentCall, state.js): make() from the 3D menu, …, queued like the rest
-for (const [n, fn] of Object.entries(AGENT_MORE.calls)) window.unbroken[n] = agentQueued(fn);
+for (const [n, fn] of Object.entries(AGENT_MORE.calls))
+  window.unbroken[n] = agentQueued(async (...a) => {
+    const r = await fn(...a);
+    agentNote(n, ...a);
+    return r;
+  });
 // (an agent driving the page in a browser often reads the console: say where the guide is)
 console.info("Unbroken: AI agents, start with window.unbroken.guide() (llms.txt: the agent playbook and the calls).");

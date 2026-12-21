@@ -24,7 +24,7 @@ module.exports = {
     await A.out(page); await A.idle(page, 1500);
     checks.push(check("Next: on the Plot step, the page showing the strokes", +((await page.isChecked("#view2D")) && /separate strokes/.test(await page.textContent("#pageHint"))), "==", 1));
     const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#exportBtn")]);
-    const svg = fs.readFileSync(await dl.path(), "utf8"), n = await page.evaluate(() => st.sepStrokes.strokes.length);
+    const svg = A.svgOf(await dl.path()), n = await page.evaluate(() => st.sepStrokes.strokes.length);
     checks.push(check("… its SVG: a pen-down move per stroke (moves ÷ strokes)", (svg.match(/[" ]M-?[\d.]/g) || []).length / n, "==", 1), check("… and says it's traced into strokes", +/separate strokes/.test(svg), "==", 1));
     // a pattern: As drawn, nothing traced
     await page.click("label[for=viewArt]"); const src = await page.evaluate(() => st.source.__id);

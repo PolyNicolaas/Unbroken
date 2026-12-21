@@ -335,6 +335,83 @@ function sourceImageURL(c) {
   const png = c.toDataURL("image/png");
   return png.length < 4e6 ? png : c.toDataURL("image/jpeg", 0.92);
 }
+// ---------- what made the design: the original, and the steps (kept with the design and every export) ----------
+// The picture file as it came in, from the canvas it became (controls.js originalOf): the picture as loaded, or the
+// photo it was cleaned from. null for a text, a pattern, a molecule or a model (their design holds them), or a
+// sample picture.
+function designOriginal() {
+  const P = st.art.picture;
+  if (!P || isModel() || st.text) return null;
+  for (const c of [P.orig, P.canvas, P.photo && P.photo.raw]) if (c && c.__original) return c.__original;
+  return null;
+}
+// A control's name and value as a person reads them ("Needle (inside diameter)", "18G · 0.84 mm")
+// (controls with no label of their own)
+const STEP_LABELS = { wallLayers: "Layers above the base" };
+function stepLabel(id) {
+  const el = $(id);
+  if (STEP_LABELS[id] || !el) return STEP_LABELS[id] || id;
+  const l = document.querySelector(`label[for="${id}"]`),
+    span = el.closest("label") && el.closest("label").querySelector("span");
+  // (a label's own words, not the hint inside it: "Outline", not "Outline double line along edges")
+  const own = (x) => [...x.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(" ").trim() || x.textContent;
+  const t = (l && own(l)) || (span && span.textContent) || el.getAttribute("aria-label") || el.title || id;
+  return t.replace(/\s+/g, " ").trim().slice(0, 60);
+}
+function stepValue(id, v) {
+  const el = $(id);
+  if (el && el.tagName === "SELECT") {
+    const o = [...el.options].find((o) => o.value === String(v));
+    return o ? o.textContent.trim() : String(v);
+  }
+  if (typeof v === "boolean") return v ? "on" : "off";
+  const s = String(v);
+  return s.length > 60 ? JSON.stringify(s.slice(0, 57) + "…") : /\n/.test(s) ? JSON.stringify(s) : s;
+}
+// Steps from an opened design file: they come before this session's own (while its picture or text is the one in use)
+let stepsBefore = [],
+  stepsBeforeAt = null; // the undo step the design was opened at
+// where the design on screen began: the last undo step whose picture (or text) differs from the one before
+const sourceOf = (h) => (h.d.v.srcText ? "text" : h.src); // (a text's own changes are steps of it)
+function designStart() {
+  let j = hi;
+  while (j > 0 && sourceOf(hist[j - 1]) === sourceOf(hist[j])) j--;
+  return j;
+}
+// The steps that made the design, as a person reads them: each undo step since it started (history: hist[0 … hi]),
+// what it changed. [{ text, changes: [{ id, label, from, to }] }]. Steps older than the undo history keeps
+// (settings.js rules.undoSteps) are gone; the design itself still holds every setting.
+function designSteps() {
+  if (hi < 0) return [...stepsBefore];
+  const j0 = designStart(),
+    opened = stepsBeforeAt && hist.indexOf(stepsBeforeAt) >= j0 && hist.indexOf(stepsBeforeAt) <= hi,
+    out = opened ? [...stepsBefore] : [];
+  const first = hist[j0].d;
+  if (!opened)
+    out.push({ text: `Started from ${first.s.srcLabel || (first.v.textIn ? `the text ${JSON.stringify(first.v.textIn)}` : "the app's start")}`, changes: [] });
+  for (let i = (opened ? hist.indexOf(stepsBeforeAt) : j0) + 1; i <= hi; i++) {
+    const a = hist[i - 1].d,
+      b = hist[i].d,
+      changes = [];
+    for (const id of new Set([...Object.keys(a.v), ...Object.keys(b.v)])) {
+      if (a.v[id] === b.v[id]) continue;
+      const el = $(id);
+      // (a radio: only the one picked says so)
+      if (el && el.type === "radio") {
+        if (b.v[id] === true) changes.push({ id, label: stepLabel(id), from: null, to: "chosen" });
+        continue;
+      }
+      changes.push({ id, label: stepLabel(id), from: stepValue(id, a.v[id]), to: stepValue(id, b.v[id]) });
+    }
+    if (a.s.srcLabel !== b.s.srcLabel) changes.push({ id: "source", label: "Picture", from: a.s.srcLabel, to: b.s.srcLabel });
+    if (Math.abs((a.s.outW || 0) - (b.s.outW || 0)) > 0.05)
+      changes.push({ id: "outW", label: "Size (the line's width)", from: `${fmt(a.s.outW, 1)} mm`, to: `${fmt(b.s.outW, 1)} mm` });
+    if (!changes.length) continue;
+    const say = (c) => (c.to === "chosen" ? c.label : `${c.label}: ${c.from} → ${c.to}`);
+    out.push({ text: changes.map(say).join("; "), changes });
+  }
+  return out;
+}
 // the design file's contents (File → Save design, and window.unbroken.save()); null with nothing to save
 function designFile() {
   if (!st.source) return null;
@@ -351,6 +428,12 @@ function designFile() {
     image: sourceImageURL(imgCanvas),
     imageLabel: st.text ? (st.imageSource && st.imageSource.label) || null : st.srcLabel,
     artImage,
+    // what made it (v215): the file as it came in, and the steps (a person's on screen, an agent's calls)
+    original: designOriginal(),
+    steps: {
+      list: designSteps(),
+      calls: typeof agentCallsNow === "function" ? agentCallsNow() : [],
+    },
   };
   return file;
 }
@@ -433,6 +516,15 @@ async function openDesignData(file, fname) {
       pics
     );
     record(); // opening is one undoable step
+    // what made it comes with it: the original file (saved again with the design) and its steps so far
+    const P = st.art.picture;
+    if (file.original && P) (P.orig || P.canvas).__original = file.original;
+    stepsBefore = [
+      ...((file.steps && file.steps.list) || []),
+      { text: `Opened ${fname} (${String(file.saved || "").slice(0, 10)})`, changes: [] },
+    ];
+    stepsBeforeAt = hist[hi] || null;
+    if (typeof agentCallsFrom === "function") agentCallsFrom((file.steps && file.steps.calls) || []);
     toast(note ? `Opened ${fname} · ${note}` : `Opened ${fname}`, !!note);
     return true;
   } catch (e) {

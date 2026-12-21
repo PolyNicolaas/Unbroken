@@ -35,7 +35,7 @@ module.exports = {
     await page.keyboard.press("Control+Shift+z"); await A.idle(page, 300);
     checks.push(check("redo: filled again", (await state()).areas.length, "==", 1));
     const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#exportBtn")]);
-    const svg = fs.readFileSync(await dl.path(), "utf8"), col = await page.inputValue("#penList .pen-row:nth-child(2) [data-f=color]");
+    const svg = A.svgOf(await dl.path()), col = await page.inputValue("#penList .pen-row:nth-child(2) [data-f=color]");
     checks.push(check("SVG: layers (drawing, Pen 3)", (svg.match(/inkscape:groupmode="layer"/g) || []).length, "==", 2));
     checks.push(check("SVG: Pen 3's layer and colour on its strokes", +(/inkscape:label="3 fill"/.test(svg) && new RegExp(`<path d="M[^"]+" fill="none" stroke="${col}"`).test(svg)), "==", 1));
     checks.push(check("design state holds the fills (saved with a design file)", await page.evaluate(() => designState().s.penFill.areas.length), "==", 1));
@@ -52,7 +52,7 @@ module.exports = {
     checks.push(check("Show shapes: tint drawn", await page.evaluate(() => +!!(st.pfill && st.pfill.tint)), "==", 1));
     await page.check("#drawBridges"); await page.waitForTimeout(300);
     const [dl3] = await Promise.all([page.waitForEvent("download"), page.click("#exportBtn")]);
-    const svg3 = fs.readFileSync(await dl3.path(), "utf8"), layer1 = svg3.split("</g>")[0];
+    const svg3 = A.svgOf(await dl3.path()), layer1 = svg3.split("</g>")[0];
     checks.push(check("Draw bridges: pen 1's layer has the bridges as a second path", (layer1.match(/<path /g) || []).length, "==", 2));
     // drag across the split blade: every shape passed over is filled, one undo step for the whole drag
     const filledBefore = (await state()).areas.length;

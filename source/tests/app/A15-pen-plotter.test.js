@@ -31,9 +31,9 @@ module.exports = {
     checks.push(check("pen line: share of points going back over the line", share.pen, ">", 0.05), check("chocolate line: share of points going back over the line", share.choc, "<", 0.01));
     await page.selectOption("#paper", "letter"); await page.selectOption("#paperOrient", "portrait"); await page.waitForTimeout(300);
     const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#exportBtn")]);
-    const svg = fs.readFileSync(await dl.path(), "utf8"), nums = (svg.match(/<path d="([^"]+)"/)[1].match(/-?[\d.]+/g) || []).map(Number);
+    const svg = A.svgOf(await dl.path()), nums = (svg.match(/<path d="([^"]+)"/)[1].match(/-?[\d.]+/g) || []).map(Number);
     const xs = nums.filter((_, i) => i % 2 === 0), ys = nums.filter((_, i) => i % 2 === 1);
-    checks.push(check("SVG: file name", +(dl.suggestedFilename() === `${await page.evaluate(() => designSlug())}-plot.svg`), "==", 1));
+    checks.push(check("SVG: file name", +(dl.suggestedFilename() === `${await page.evaluate(() => designSlug())}-plot.zip`), "==", 1));
     checks.push(check("SVG: page 215.9 × 279.4 mm, matching viewBox", +/width="215\.9mm" height="279\.4mm" viewBox="0 0 215\.9 279\.4"/.test(svg), "==", 1));
     checks.push(check("SVG: one path", (svg.match(/<path /g) || []).length, "==", 1));
     checks.push(check("SVG: points outside the 20 mm margins", xs.filter((v) => v < 20 || v > 195.9).length + ys.filter((v) => v < 20 || v > 259.4).length, "==", 0));

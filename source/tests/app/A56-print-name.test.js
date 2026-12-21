@@ -17,14 +17,14 @@ module.exports = {
     await page.fill("#designName", "Card for Anna"); await page.dispatchEvent("#designName", "input"); await A.idle(page);
     const g = await dl("#gcodeBtn");
     checks.push(check("named: G-code file", g.suggestedFilename(), "==", "card-for-anna_084_1x-gcode.zip"),
-      check("named: the G-code says the name", +/^; name: Card for Anna$/m.test(execSync(`unzip -p "${await g.path()}" | head -5`).toString()), "==", 1));
+      check("named: the G-code says the name", +/^; name: Card for Anna$/m.test(execSync(`unzip -p "${await g.path()}" "*.gcode" | head -5`).toString()), "==", 1));
     await page.click("#fileMenu summary, details:has(#saveDesign) > summary").catch(() => {});
     const s = await dl("#saveDesign"), file = await s.path();
     checks.push(check("named: saved design file", s.suggestedFilename(), "==", "card-for-anna.unbroken.json"));
     const slugs = await page.evaluate(() => ["Καλημέρα", "Anna 2.0", "Mr.Smith", "Ёлка й", "Café Über"].map((t) => slugOf(t, 40)).join(" "));
     checks.push(check("names: accents, dots and Cyrillic letters kept", slugs, "==", "kalimera anna-2-0 mr-smith yolka-y cafe-uber"));
     await page.fill("#designName", "Ёлка; М84"); await page.dispatchEvent("#designName", "input");
-    const g2 = await dl("#gcodeBtn"), head = execSync(`unzip -p "${await g2.path()}" | head -5`).toString();
+    const g2 = await dl("#gcodeBtn"), head = execSync(`unzip -p "${await g2.path()}" "*.gcode" | head -5`).toString();
     checks.push(check("G-code header is plain ASCII", +!/[^\x09\x0a\x0d\x20-\x7e]/.test(head), "==", 1), check("G-code name spelled", +/^; name: Yolka; M84$/m.test(head), "==", 1));
     await page.fill("#designName", "Card for Anna"); await page.dispatchEvent("#designName", "input");
     const second = await A.open(ctx);

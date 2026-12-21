@@ -21,7 +21,7 @@ module.exports = {
     await page.evaluate(() => readyUI());
     checks.push(check("empty Z and negative lift: the ready list warns", +/out of range/.test(await page.textContent("#readyList")), "==", 1));
     const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#gcodeBtn")]);
-    const gc = execSync(`unzip -p "${await dl.path()}"`, { maxBuffer: 1 << 28 }).toString(), body = gc.slice(gc.indexOf("M82 ; absolute E"));
+    const gc = execSync(`unzip -p "${await dl.path()}" "*.gcode"`, { maxBuffer: 1 << 28 }).toString(), body = gc.slice(gc.indexOf("M82 ; absolute E"));
     const down = [...body.matchAll(/^G1 Z([\d.]+) F600$/gm)].map((m) => +m[1]), up = [...body.matchAll(/^G0 Z([\d.]+) F3600$/gm)].map((m) => +m[1]);
     checks.push(check("G-code: first layer at the layer thickness, not 0 (mm)", down[0], "==", 0.3), check("G-code: travel at least 0.5 mm above it (mm)", up[0] - down[0], ">=", 0.5));
     checks.push(check("page errors", errors.length, "==", 0));

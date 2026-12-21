@@ -9,7 +9,8 @@ the size (and whether the app picked it); lines kept apart for the needle; copie
 long enough to set; how much of a cartridge it uses; far-away parts left out; how much of the picture the line
 misses; the line pushed off the drawing. A line names the tool that fixes it, and that tool carries a dot.
 
-- **Export G-code**: one file for every copy on the plate, named after the print (the name, the needle and the
+- **Export G-code**: one file for every copy on the plate, in a zip with the design, the original and the steps
+  ([Files and settings](#files)), named after the print (the name, the needle and the
   copies: `leaf_084_1x`), zipped. A red line in the ready list asks before exporting.
 - **Boxes**: the ready list notes a print that fits none of the boxes in `settings.js` (Melt and Molds' 5 × 5 in box
   to start: 125 × 125 mm inside, 50 mm deep). It's a note, not a red line: a bigger piece still exports, but it needs

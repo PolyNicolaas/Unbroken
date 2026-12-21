@@ -436,14 +436,14 @@
   })();
 
   UNB.zip = function (name, text) {
-    // one file (name, text), or several: [{ name, text }]
+    // one file (name, text), or several: [{ name, text }] (or { name, data: Uint8Array } for a binary file)
     const files = Array.isArray(name) ? name : [{ name, text }],
       enc = new TextEncoder(),
       parts = [],
       central = [];
     let off = 0;
     for (const f of files) {
-      const data = enc.encode(f.text),
+      const data = f.data instanceof Uint8Array ? f.data : enc.encode(f.text),
         fn = enc.encode(f.name);
       let crc = 0xffffffff;
       for (let i = 0; i < data.length; i++) crc = CRC[(crc ^ data[i]) & 0xff] ^ (crc >>> 8);

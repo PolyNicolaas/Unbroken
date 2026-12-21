@@ -3,6 +3,25 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v215 · 2026-12-20
+
+- **Every export keeps what made it** (Nicolaas: "capture 1) the gcode, 2) the original images or text or design, 3)
+  the instructions that made the gcode, that way we can always go back and fix or update something instead of having
+  to start over"). Every export, from the app or an agent, of every kind (G-code, DXF for choc OS, the plotter's SVG,
+  a model's view), is one zip: the file first, then the design (`.unbroken.json`), the original, and the steps
+  (`…-steps.md`). `export.js` exportBundle and stepsMarkdown.
+- **The original as it came in**: a picture keeps its file byte for byte (`controls.js` originalOf; a logo's SVG, a
+  photo's JPEG, up to 25 MB), with the design and in the zip; a text or a molecule goes in as `original.txt`. A saved
+  design keeps it too (before, only a redrawn PNG or JPEG copy).
+- **The steps**: each undo step since the picture (or text) came in, as what it changed ("Needle: 18G → 16G"), from
+  `history.js` designSteps; an opened design brings its own steps with it. An agent's calls that change the design are
+  kept in order (`agent.js`), and written as code in the steps file.
+- **`replay(design, changes)`**: a design made again with a change, from the design's own settings.
+- The plotter's SVG and a model's view now download as a zip too (the SVG inside it). The engine's `UNB.zip` takes
+  binary files.
+- Tests: A99 (the bundle from the app and from an agent, the SVG byte for byte, the steps, replay, a text's
+  original); the tests that read an export take the file from the zip by name.
+
 ## v214 · 2026-12-20
 
 From the walk-through of what helps agents (claude/agent-improvements-plan.md, item 3):
