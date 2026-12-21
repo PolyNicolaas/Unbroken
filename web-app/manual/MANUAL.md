@@ -1,4 +1,4 @@
-# The Unbroken manual · v221
+# The Unbroken manual · v222
 
 Built by `source/tools/manual.js` from `docs/manual/` (don't edit this file). The same manual is in the app (the **?** button).
 
@@ -1468,6 +1468,20 @@ Each line of the ready list has a code; `status().ready` gives it with the line'
 
 The newest versions, from CHANGELOG.md (written by `source/tools/manual.js`).
 
+### v222 · 2026-12-21
+
+A review of everything since v209 (Nicolaas: "look through everything and see if we have missed any big bugs … keep
+our code clean, keep the modules well organized and make sure we not accidentally bloated the app"):
+- **The lettering check no longer slows the size slider**: it measured the picture again at every size, while
+  dragging too. The parts are found at a fixed 100 mm, so they're now measured once a picture (and threshold) and only
+  scaled for the size, needle and style.
+- **An agent's calls stay with the design they made**: a new picture or text after an agent's work, by a person or
+  an agent, starts them again, so they no longer showed up in the next design's steps. A99 checks it.
+- **Fill the plate with a print in pieces** no longer greys out Copies (pieces aren't filled).
+- Dead code: unused variables in readouts.js, layers.js, config.js and the engine (08-shape, 09-plate, 13-patterns,
+  20-morph). A lint of every script in load order finds no undefined names and no unused top-level functions.
+- Size: the app's code (without the manual and fonts) is 1.56 MB, 3.6% more than v209, mostly the agent calls.
+
 ### v221 · 2026-12-20
 
 - **The agent trials as standing challenges** (item 7): `source/challenges/agent/trials.js` makes the three requests
@@ -1543,23 +1557,6 @@ The newest versions, from CHANGELOG.md (written by `source/tools/manual.js`).
   binary files.
 - Tests: A99 (the bundle from the app and from an agent, the SVG byte for byte, the steps, replay, a text's
   original); the tests that read an export take the file from the zip by name.
-
-### v214 · 2026-12-20
-
-From the walk-through of what helps agents (claude/agent-improvements-plan.md, item 3):
-- **Every line of the ready list has a code** and its numbers: `status().ready` is `[{ level, code, text, data }]`,
-  so an agent reads `copies-dont-fit` with `{ fit, asked, plates }`, not the words. Every code is registered with
-  `addReadyCheck(code, level, what, fix)` (state.js; the core's in export.js, the features' beside their own checks),
-  and a line without a registered code says so in the console. 34 checks.
-- **The manual's Reference lists every check**: its code, level, what it means and the usual fix, built from those
-  calls by `source/tools/manual.js`.
-- **Levels** (Nicolaas, 20 December 2026): not every copy (or piece) fitting one plate is now a **note**, not a red
-  line: it says how many plates they need, and the file has a plate's worth. **A line that crosses itself** is a note
-  too. One copy too big for the plate stays red.
-- **An agent never exports past a red line** (RULES.md rule 1): `export()` with `anyway` is refused (`not-allowed`),
-  and `notReady` gives each red line's code.
-- Tests: A98 (every line coded; 60 copies are a note with the plates and export; `anyway` refused); A97 exports its
-  morph without `anyway`.
 
 <a id="about"></a>
 

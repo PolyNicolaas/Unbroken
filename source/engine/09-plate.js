@@ -605,7 +605,6 @@
   // roundSeconds (one layer of every strip) }.
   UNB.testStrips = function (o) {
     const vals = o.values,
-      n = vals.length,
       rows = Math.max(2, o.rows | 0 || 6),
       L = o.length || 25,
       layers = Math.max(1, o.layers | 0 || 5);

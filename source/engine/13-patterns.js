@@ -640,8 +640,7 @@
   }
   // a polyline (flat [x, y, …]) cut to the box x0…x1, y0…y1: the pieces inside
   function spiroCrop(pts, x0, y0, x1, y1) {
-    const out = [],
-      inside = (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
+    const out = [];
     let cur = null;
     const edge = (ax, ay, bx, by) => {
       // Liang–Barsky: the part of the segment inside the box, or null

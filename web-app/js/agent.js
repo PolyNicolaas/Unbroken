@@ -24,12 +24,18 @@ const agentFail = (code, message, more = {}) => ({ ok: false, error: { code, mes
 // The calls that changed the design, in order, with their exact arguments: kept with the design and every export
 // (history.js designFile, export.js exportBundle), so what an agent did can be read back and the design made again
 // with a change (replay). Reading calls (status, snapshot, parts …) aren't kept. A new picture starts it again.
-let agentCalls = [];
-const agentCallsNow = () => structuredClone(agentCalls);
+// They belong to the design they made: a new picture or text (history.js sourceOf: what the design on screen started
+// from), made by an agent or a person, starts them again, so they never land in another design's steps.
+let agentCalls = [],
+  agentCallsFor = null;
+const agentSourceNow = () => (typeof hi !== "undefined" && hi >= 0 ? sourceOf(hist[hi]) : null);
+const agentCallsNow = () => (agentCallsFor === agentSourceNow() ? structuredClone(agentCalls) : []);
 function agentCallsFrom(list) {
   agentCalls = Array.isArray(list) ? structuredClone(list) : [];
+  agentCallsFor = agentSourceNow();
 }
 function agentNote(call, ...args) {
+  if (agentCallsFor !== agentSourceNow()) agentCallsFrom([]);
   agentCalls.push({ call, args: JSON.parse(JSON.stringify(args)) });
 }
 // one call at a time: each waits for the one before (a failed one doesn't stop the next)
@@ -533,7 +539,7 @@ window.unbroken = {
     if (typeof url !== "string" || !/^(https?:|data:|blob:)/i.test(url))
       throw agentError("bad-value", "open(url): an https:// link to a picture");
     const ok = await loadURL(url);
-    if (ok) agentCalls = [{ call: "open", args: [url] }]; // (a new picture: a new design)
+    if (ok) agentCallsFrom([{ call: "open", args: [url] }]); // (a new picture: a new design)
     return ok ? agentReady() : agentFail("open-failed", $("chip").textContent.trim() || "the picture didn't load");
   }),
   // settings by name (AGENT.md lists them), checked first, applied in a sensible order, then waits for the app

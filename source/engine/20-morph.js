@@ -339,9 +339,6 @@
     const o = opt || {},
       d = o.d || 1.34,
       cap = o.cap || 20,
-      ws = (o.slit || 1.7) * d,
-      neck = (o.neck || 1.5) * d,
-      rc = (o.round || 1) * d,
       F = Object.assign({}, font, { glyphs: Object.assign({}, font.glyphs, morphGlyphs(font)) });
     const lines = String(ch || "").split("\n"),
       count = lines.join("").length;
@@ -505,8 +502,6 @@
       for (let i = 0; i < N; i++) ink[i] |= add[i];
     }
     const outsideFine = Uint8Array.from(ink, (v) => 1 - v),
-      base = P(lay.baselines[0].y),
-      bandTop = base - (0.35 * cap) / g,
       stats = { slits: 0, filled: 0, joins: 0 };
     const bars = [];
     const bar = (i, j) => {

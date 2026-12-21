@@ -56,7 +56,6 @@ function mrow(v, d = 2) {
 function renderMath() {
   const E = st.epi,
     sc = scale(),
-    u = "mm",
     ax = st.fit.ax,
     b = st.fb;
   const off = (a) => {
