@@ -242,7 +242,7 @@ function resetHandEdits(keepCut) {
 }
 let srcCounter = 0;
 function setSource(canvas, label) {
-  clearTimeout(textTimer);
+  laterCancel("text");
   ask("sourceChanged"); // a new picture: pending text and a running Optimize are for the old one
   if (document.body.dataset.src === "text") {
     document.body.dataset.src = "image";
@@ -451,11 +451,9 @@ function buildText() {
   st.text = { ...R, cap, layout: lay, lineNames };
   return c;
 }
-let textTimer = null;
 function textChanged() {
   fontMenu(); // config.js: the font list follows the text (fonts missing one of its letters set apart)
-  clearTimeout(textTimer);
-  textTimer = setTimeout(() => {
+  later("text", () => {
     if (!textMode()) return artTextChanged(); // art.js: the text is one of several layers, drawn into the art
     const c = buildText();
     if (!c) return lineGone(); // (no text: the old one's line goes, buildText says what to do)
@@ -473,7 +471,7 @@ function textChanged() {
 // picture to trace: an image, or a pattern drawn as one), "text" (traced from its font strokes) or "model" (a 3D model,
 // sliced on the Print step)
 function useSource(kind, canvas, label) {
-  clearTimeout(textTimer);
+  laterCancel("text");
   ask("sourceChanged"); // a text change or an Optimize run still going is for the old source
   if (st.tool) exitTool();
   if (kind === "model") {

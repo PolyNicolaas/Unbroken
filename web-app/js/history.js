@@ -198,7 +198,7 @@ function applyDesign(d, src, imageSource, pics, picMore) {
     fontGone = "";
   restoring = true;
   try {
-    clearTimeout(textTimer);
+    laterCancel("text");
     clearTimeout(recTimer);
     ask("sourceChanged"); // (a running Optimize is for the design that's going)
     if (st.tool) exitTool();

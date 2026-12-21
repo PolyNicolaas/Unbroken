@@ -13,14 +13,14 @@ module.exports = {
       const s0 = await U.open(src);
       o.openTrace = !!s0.trace;
       o.wholeConn = s0.trace.connectors;
-      o.parts = U.parts({ widthMM: 90 }).parts;
+      o.parts = (await U.parts({ widthMM: 90 })).parts;
       const mark = o.parts[0];
       const s1 = await U.select(mark.box);
       o.markConn = s1.trace.connectors;
       o.selection = s1.selection;
       o.want = mark.widthMM;
       o.width = (await U.set({ widthMM: mark.widthMM })).size.widthMM;
-      const snap = U.snapshot({ pxPerMM: 8 });
+      const snap = await U.snapshot({ pxPerMM: 8 });
       o.snap = { w: snap.widthMM, ppm: snap.pxPerMM, png: snap.png.slice(0, 22), line: designMM().W + lineWidthMM() };
       // (at a slight angle, solid, to show its depth: then the view as it was)
       const tilt0 = $("pvAbove").checked;

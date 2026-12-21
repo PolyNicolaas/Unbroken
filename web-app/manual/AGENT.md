@@ -30,21 +30,35 @@ SVGs with only a viewBox (most logos) come in at 1600 px on their long side, in 
 Every call works through the same controls a person uses, waits until the app is ready, and answers with plain data.
 Prefer them to clicking: they don't depend on the layout and don't break when a panel moves.
 
+How every call answers (since v210):
+
+- **One at a time.** Calls run in the order they're made: a call made while another is running waits for it.
+  `status()` and `whenReady()` only read, so they don't wait.
+- **Always awaited.** Every call answers a promise (`parts()` and `snapshot()` too, since v210).
+- **ok, or why not.** The answer has `ok: true`, or `ok: false` with `error: { code, message }` when the app
+  couldn't do it: `open-failed` (the picture didn't load), `not-ready` (red lines in the ready list, with
+  `notReady`), `export-failed`, `load-failed`, `no-layers`, `nothing-traced`, `no-picture`, `no-ink`, `off`.
+- **A call made wrongly throws**, with `error.code`, before anything changes: `unknown-setting`, `bad-value` (a
+  value out of range or not one of the options; the message says what it wants), `conflict` (two sizes at once),
+  `timeout` (whenReady).
+- **Ready means done.** `body[data-state]` turns `working` the moment a change is made, also while the app waits
+  before starting a job (a debounce), and `ready` only once everything has finished and been quiet for half a second.
+
 | Call | Does |
 |---|---|
-| `await open(url)` | Opens a picture from a link. Answers `status()`. |
-| `parts({ widthMM, bandGapMM = 1, sideGapMM })` | The picture's parts, the way a logo is laid out: bands one above the other, then groups side by side within a band, split where the gap is wider than `sideGapMM` (default: a fifth of the band's height, at least 4 mm, so letters stay together and a mark beside a word doesn't); a dot over an i joins its line. Each: `box` (fractions of the picture, for `select`), `widthMM`, `heightMM`, `strokeMM` (typical stroke width), `shapes`, `share` of the ink. Sizes are for the whole picture's ink at `widthMM` (default: the width now, with no selection). |
+| `await open(url)` | Opens a picture from a link. Answers `status()`, or `ok: false` (`open-failed`) when it didn't load. Something that isn't a link is refused (`bad-value`). |
+| `await parts({ widthMM, bandGapMM = 1, sideGapMM })` | The picture's parts, the way a logo is laid out: bands one above the other, then groups side by side within a band, split where the gap is wider than `sideGapMM` (default: a fifth of the band's height, at least 4 mm, so letters stay together and a mark beside a word doesn't); a dot over an i joins its line. Each: `box` (fractions of the picture, for `select`), `widthMM`, `heightMM`, `strokeMM` (typical stroke width), `shapes`, `share` of the ink. Sizes are for the whole picture's ink at `widthMM` (default: the width now, with no selection). The ink is read with the trace's own threshold (the picture's split between ink and paper, moved by `threshold`). |
 | `await select(box \| null)` | Traces only that part (`[x0, y0, x1, y1]`, fractions), or the whole picture again. A new selection starts at the app's size: set the width after. |
-| `await set({ … })` | Settings by name, applied in this order, each settled before the next: `madeFor` ("printer" / "plotter"), `input`, `text`, `font`, `needle`, `chocolate` (by value or part of the name: "0.84", "Dark"), `style` ("centerline" / "outline"), `threshold` (−60 … 60), `smoothing` (the slider, 0 … 30), `ignoreSpecks` (0 … 200), `fillNarrowGaps` (an outline for a printer: gaps narrower than the needle can draw filled before tracing; on), `dropFarAway` (0 … 40), `looseEnds`, `cornersMM`, `crossings`, `allowOverlaps`, `lineGapMM`, `widthMM`, `pieces` (a picture: true for a G-code file a part), `splitMM`, `heightMM`, `letterHeightMM`, `fitInside` ([w, h]), `terms` (a number or "auto"), `copies`, `printHeightMM`, a base (`baseLayers`, `baseDensity` %, `basePattern` "lines" / "rings", `baseCover` "outline" / "inside", `baseTurn`), ties (`ties` true / false, `tieMaxMM` 2 … 20, `tieEveryMM` 4 … 40, `tiesInsideLetters` true / false, `tiesStandUp` true / false: a cake topper, ties row to row first), `name`. An unknown name is refused. Answers `status()`. |
+| `await set({ … })` | Settings by name, applied in this order, each settled before the next: `madeFor` ("printer" / "plotter"), `input`, `text`, `font`, `needle`, `chocolate` (by value or part of the name: "0.84", "Dark"), `style` ("centerline" / "outline"), `threshold` (−60 … 60), `smoothing` (the slider, 0 … 30), `ignoreSpecks` (0 … 200), `fillNarrowGaps` (an outline for a printer: gaps narrower than the needle can draw filled before tracing; on), `dropFarAway` (0 … 40), `looseEnds`, `cornersMM`, `crossings`, `allowOverlaps`, `lineGapMM`, `widthMM`, `pieces` (a picture: true for a G-code file a part), `splitMM`, `heightMM`, `letterHeightMM`, `fitInside` ([w, h]), `terms` (a number or "auto"), `copies`, `printHeightMM`, a base (`baseLayers`, `baseDensity` %, `basePattern` "lines" / "rings", `baseCover` "outline" / "inside", `baseTurn`), ties (`ties` true / false, `tieMaxMM` 2 … 20, `tieEveryMM` 4 … 40, `tiesInsideLetters` true / false, `tiesStandUp` true / false: a cake topper, ties row to row first), `name`. A feature's settings follow (3D shapes, below); `molecule` (a name, one of the examples, or a SMILES, looked up as typed into the Molecule card) comes with what the design is, before the needle. Every name and value is checked first, so a mistake changes nothing: an unknown name (`unknown-setting`), a value out of its control's range or not one of its options (`bad-value`), or more than one of `widthMM`, `heightMM`, `fitInside` and `letterHeightMM` (`conflict`: give one, the other follows). Answers `status()` with `adjusted`: each number the app changed from what was asked, `{ name, asked, got }` (a letter height raised to the smallest readable, a size grown to keep the lines apart). |
 | `await optimize({ keep = true })` | Optimize tracing at the size now. Answers `{ ok, kept, changed: { sens: { from, to }, … }, message, status }`; `keep: false` shows what it would change and puts the settings back. Run it after the last size change. |
-| `snapshot({ pxPerMM = 8 })` | The printed line from above at a fixed scale, as `{ png (data URL), widthMM, heightMM }`. Snapshots at the same `pxPerMM` compare truly: use them for option sheets. `await snapshot({ view: "3d", turn, tilt })`: the print at a slight angle, solid, so its depth shows (a flat print: show it from above and like this; `turn` and `tilt` in degrees, tilt 0 side on, 90 straight down; a flat print starts at 0 and 65). A 3D shape: `await snapshot()` answers the 3D layers view as printed (solid: each line a lit bead of chocolate, once the layers are built; show people this, not the line work), `{ png, view: "3d", sizeMM: [width, depth, height] }`, fitted to the view (not to a fixed scale: compare by `sizeMM`). |
+| `await snapshot({ pxPerMM = 8 })` | The printed line from above at a fixed scale, as `{ png (data URL), widthMM, heightMM }`. Snapshots at the same `pxPerMM` compare truly: use them for option sheets. `await snapshot({ view: "3d", turn, tilt })`: the print at a slight angle, solid, so its depth shows (a flat print: show it from above and like this; `turn` and `tilt` in degrees, tilt 0 side on, 90 straight down; a flat print starts at 0 and 65). A 3D shape: `await snapshot()` answers the 3D layers view as printed (solid: each line a lit bead of chocolate, once the layers are built; show people this, not the line work), `{ png, view: "3d", sizeMM: [width, depth, height] }`, fitted to the view (not to a fixed scale: compare by `sizeMM`). |
 | `await export(kind, { download = true, anyway })` | `"gcode"`, `"dxf"` (for choc OS) or `"svg"` (the plotter's page). `download: false` answers the file's text instead (a picture in pieces: `files`, a `{ name, text }` each). A red line in the ready list stops a G-code export unless `anyway: true`: answers `{ ok: false, notReady }`. |
 | `await make(what)` | A 3D shape, from the 3D menu as a person taps it: `"vase"` or `"morph"` (new), `"vase from line"` or `"morph from line"` (the traced line becomes the shape from above, or a morph's bottom), `"relief"` (the picture, text or pattern in use stands out from an upright wall). `"2d"` or `"2.5d"`: back from 3D (to the line you had, or a drawing of the view). Answers `status()`, or `{ ok: false, message }` when it isn't offered now. Then set the shape by name (3D shapes, below). |
 | `await save()` | The design as data: the same as File → Save design's file. Keep one per option to come back to it. |
 | `await load(design)` | A design from `save()` (or a `.unbroken.json` file's contents) back on screen, as Open design (one undoable step). Answers `status()`. |
 | `await view(v)` | What the big view shows: `"line"`, `"plate"`, `"layers"`, `"page"`. |
 | `status()` | What's on screen (below). |
-| `guide()` | Where to read how to use the app: `{ start, playbook, calls, manual, note }`, links beside the page. An agent pointed at the app starts at `llms.txt` (the same links); the page's head and the console say so too. |
+| `guide()` | Where to read how to use the app: `{ start, rules, playbook, calls, manual, note }`, links beside the page. An agent pointed at the app starts at `llms.txt` (the same links); the page's head and the console say so too. |
 | `await whenReady(ms)` | Waits for ready (or empty), answers `status()`. |
 
 ## Read what's on screen
@@ -56,14 +70,16 @@ Prefer them to clicking: they don't depend on the layout and don't break when a 
   state, version, madeFor: "printer" | "pen plotter", input: "picture" | "text" | …, source, selection, name,
   pieces: [{ name, widthMM, terms, open }] | null,   // a picture in pieces, a text's lines …
   trace: { style: "centerline" | "outline", terms, errorMM, connectors, threshold, smoothing, smoothingSlider },
-  size: { widthMM, heightMM, pickedByApp: { mark: "medium detail", widthMM } | null },
+  size: { widthMM, heightMM, asPrintedMM: [w, h], pickedByApp: { mark: "medium detail", widthMM } | null },
+  box: { fits, footprintMM: [w, d], boxMM: [125, 125] } | null,   // does it fit Melt and Molds' box (docs/RULES.md)
   line: { widthMM, spacingMM, needle },
-  layers,                                            // the Print step's layers readout, or null
+  layers: { count, heightMM, lengthM, minutes, tooShort, slowed, chocolateML, withPurgeML, text } | null,
+                                                     // the Print step's layers as numbers; text: the readout
   ties: { count, addedMMPerLayer, leftOut } | null,  // ties on: how many, line added, how many left out
   shape: { kind: "vase" | "morph" | "relief" | "model", sizeMM: [w, d, h], heightMM, capacityML, profile, plan, top,
            twist, lean, texture, move, rim, hint, morph: { bottom, top, check } } | null,   // a 3D shape, its settings
   ready: [{ level: "ok" | "warn" | "bad", text }],   // the Print step's ready list
-  lastExport,                                        // "Exported … · …" for the design on screen, else null
+  lastExport,                                        // "Exported … · …" (G-code, DXF or SVG) for the design on screen
 }
 ```
 
@@ -145,7 +161,7 @@ Steps: `label[for=viewArt]`, `label[for=viewDesign]` (Line), `label[for=viewChoc
 
 ## How to work with a person
 
-The full playbook, with what the trials taught (sizes for lettering, when to split into pieces, what made things
+The rules first: [`docs/RULES.md`](RULES.md), the one place for the rules and guidelines. Then the full playbook, with what the trials taught (sizes for lettering, when to split into pieces, what made things
 worse): [`docs/AGENT-PLAYBOOK.md`](AGENT-PLAYBOOK.md).
 
 Make options first, then refine (decided 23 November 2026): people rarely know what they want before they see it.

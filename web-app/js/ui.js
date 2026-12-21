@@ -113,8 +113,37 @@ const saveError = (e, what) =>
 // "working…" on the corner label while any job says it is busy: busyFor("trace" | "optimize" | "threshold", on).
 // Each job clears only its own reason, so one finishing doesn't hide another that is still running.
 const busyReasons = new Set();
+// Work starting says so at once: body[data-state] turns working now, not at main.js's next check (every 125 ms), so a
+// short job between two checks can't pass unseen, and ready comes only after the app has been quiet again (main.js).
+let appCalm = 0;
+function appStir() {
+  appCalm = 0;
+  if (document.body && document.body.dataset.state === "ready") document.body.dataset.state = "working";
+}
 function busyFor(why, on) {
+  if (on) appStir();
   if (on) busyReasons.add(why);
   else busyReasons.delete(why);
   $("chip").classList.toggle("busy", busyReasons.size > 0);
+}
+// Work that waits a moment before it starts (a debounce): later("layers", fn, 250) runs fn once the changes stop
+// coming. While it waits the app counts as working (main.js: body[data-state]), so an agent's whenReady() or a test
+// never reads the old result as the new one in the gap before the job starts. keep: true leaves a waiting run alone
+// instead of starting the wait again.
+const laterTimers = new Map();
+function later(key, fn, ms, keep = false) {
+  if (keep && laterTimers.has(key)) return;
+  appStir();
+  clearTimeout(laterTimers.get(key));
+  laterTimers.set(
+    key,
+    setTimeout(() => {
+      laterTimers.delete(key);
+      fn();
+    }, ms)
+  );
+}
+function laterCancel(key) {
+  clearTimeout(laterTimers.get(key));
+  laterTimers.delete(key);
 }

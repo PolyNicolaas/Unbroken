@@ -3,6 +3,35 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v210 · 2026-12-20
+
+- **Rules and guidelines in one place** (Nicolaas: "a section specifically for rules and guidelines, that way we have
+  one thing to update"): `docs/RULES.md`, a page of the manual and a file beside the app (`manual/RULES.md`). The
+  playbook, the calls and the agent system point to it; `llms.txt` and `guide()` (now with `rules`) list it first.
+  New rules from the owners of Melt and Molds: **pieces up to 125 × 125 mm fit a nice box** (larger ones need extra
+  handling: a soft limit), and **words and molecules go through their own generators**, not a traced picture.
+- **The box in the app**: `status().box` says whether the print fits (`BOX_MM` in `js/export.js`), and the ready list
+  notes a piece bigger than the box (a note, never a red line).
+- **Ready means done.** A change waited a moment before its work started (150–600 ms: the layers, the picture, the
+  text, the pieces, the plotter's page, a morph's check, a photo), and the app said ready in that gap, so an agent
+  could read the old layers as the new ones; a short job between two checks could pass unseen too. Those waits now
+  go through `later()` (`js/ui.js`) and count as working, and any work starting turns `body[data-state]` to working at
+  once (`appStir()`). The morph's own engine and a molecule's lookup count as working too.
+- **The agent calls, cleaner and safer** (`js/agent.js`):
+  - calls run one at a time, in the order made;
+  - `set()` checks every name and value before changing anything (a value out of its control's range or not one of
+    its options is refused with what it wants), refuses two sizes at once (`widthMM`, `heightMM`, `fitInside`,
+    `letterHeightMM`), and answers `adjusted`: each number the app changed from what was asked;
+  - every call is awaited, and answers `ok`, or `ok: false` with `error: { code, message }`; a call made wrongly
+    throws an Error with a `code`. **Breaking:** `parts()` and `snapshot()` now answer a promise; `status().layers` is
+    an object of numbers (the readout's words are its `text`); `open()`'s failure is `{ ok: false, error }`;
+  - `set({ molecule: "caffeine" })`: a molecule by name, example or SMILES (features can add an early setting:
+    `addAgentSetting(name, apply, { check, read, early })`);
+  - the 3D snapshot always puts the view, its angle and the step back, and waits for the layers themselves rather
+    than a line of the ready list;
+  - `parts()` reads the ink with the trace's own threshold; `status().lastExport` covers the plotter's SVG too.
+- Test A98 (each of these; the ready check fails with the fix taken out); A69 awaits `parts()` and `snapshot()`.
+
 ## v209 · 2026-12-01
 
 - **Agents find the playbook from the app** (Nicolaas: "make it easy for agents to find the playbook when they are

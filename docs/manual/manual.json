@@ -11,6 +11,7 @@
     { "id": "shapes-3d", "file": "docs/manual/shapes-3d.md", "tools": ["vprofile", "vshape", "vtexture", "vmove", "vrim", "mbottom", "mtop", "msize", "mchange"], "features": ["model", "vase", "relief", "morph"] },
     { "id": "plotting", "file": "docs/manual/plotting.md", "tools": ["plot", "fills", "pexport"], "features": ["plotter"] },
     { "id": "files", "file": "docs/manual/files.md" },
+    { "id": "rules", "file": "docs/RULES.md", "title": "Rules and guidelines" },
     { "id": "agent-calls", "file": "web-app/AGENT.md", "title": "Driving Unbroken as an agent" },
     { "id": "agent-playbook", "file": "docs/AGENT-PLAYBOOK.md", "title": "How an agent works with a person" },
     { "id": "agent-system", "file": "docs/manual/agent-system.md" },

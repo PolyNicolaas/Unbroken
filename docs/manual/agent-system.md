@@ -75,7 +75,8 @@ A new folder, `agent/`, in the repo:
 | `status` | `status()` | what's on screen |
 | `read_manual` | `web-app/manual/MANUAL.md` | a page of this manual |
 
-**Rules the runner keeps**, whatever the agent asks:
+**Rules the runner keeps**, whatever the agent asks (the rules for what's made are in [Rules and guidelines](rules.md),
+the one place for them):
 - no tool sends anything to a printer (decided 17 October 2026); export only, into the review queue;
 - a time limit on every call, and a cap on calls and options per session;
 - pictures only from `https://` links or an upload, and a size limit;
