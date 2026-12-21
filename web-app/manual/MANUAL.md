@@ -1,4 +1,4 @@
-# The Unbroken manual · v210
+# The Unbroken manual · v211
 
 Built by `source/tools/manual.js` from `docs/manual/` (don't edit this file). The same manual is in the app (the **?** button).
 
@@ -367,6 +367,10 @@ misses; the line pushed off the drawing. A line names the tool that fixes it, an
 
 - **Export G-code**: one file for every copy on the plate, named after the print (the name, the needle and the
   copies: `leaf_084_1x`), zipped. A red line in the ready list asks before exporting.
+- **Boxes**: the ready list notes a print that fits none of the boxes in `settings.js` (Melt and Molds' 5 × 5 in box
+  to start: 125 × 125 mm inside, 50 mm deep). It's a note, not a red line: a bigger piece still exports, but it needs
+  extra handling ([Rules and guidelines](#rules)). Add a box to the list in `settings.js` and the app checks that one
+  too, naming the smallest box a print fits.
 - **DXF for choc OS**: the line for choc OS's own slicer, as a fallback.
 
 Unbroken never sends a file to the printer. Check the file in the 3D layers view (Whole plate draws it from the
@@ -527,7 +531,7 @@ many; one press works them out together. For big or slow designs. Kept on this d
 ### settings.js
 
 `web-app/settings.js` is meant to be edited by hand: **chocolates**, **needles**, **printers** (each with its
-nozzles, speeds, cartridge and its own G-code), **paper**, every control's starting value (**defaults**), the
+nozzles, speeds, cartridge and its own G-code), **boxes** (the boxes pieces are packed in), **paper**, every control's starting value (**defaults**), the
 starting-point **presets**, the text and undo **rules**, deeper **engine** numbers, and which **features** are on.
 Each value has a comment with its unit and allowed values. If the file has a mistake the app still opens, on its
 built-in values, and says what's wrong; run the tests after editing (`npm test` in `source/tests`): test E14 names any
@@ -558,10 +562,11 @@ changes, change it here, with the date and who decided it, and nowhere else.
 ### Rules
 
 1. **Never send anything to a printer.** Export the file; a person checks it and prints it. (17 October 2026)
-2. **Pieces up to 125 × 125 mm fit a nice box.** Larger pieces need extra handling, so they're a conversation with
-   the owners of Melt and Molds. A soft limit: bigger is allowed, but say so when you show it. The app's ready list
-   notes a piece over the box and `status().box` says whether it fits (`BOX_MM` in `web-app/js/export.js`).
-   (The owners, 20 December 2026)
+2. **Pieces should fit one of our boxes.** Today that's the 5 × 5 in box: pieces up to 125 × 125 mm fit it. Larger
+   pieces need extra handling, so they're a conversation with the owners of Melt and Molds. A soft limit: bigger is
+   allowed, but say so when you show it. The boxes are a list in `web-app/settings.js` (`boxes`, the room inside
+   each); add a size there and the app checks it too. The ready list notes a piece that fits no box, and
+   `status().box` names the smallest box it fits. (The owners, 20 December 2026)
 3. **Words and molecules use their own generators.** When someone wants words (a name, a message, a date), type them
    into the Text source (`set({ input: "text", text })`) rather than tracing a picture of the lettering: its
    single-line fonts give better results. A molecule goes through the Molecule source (`set({ molecule: "caffeine" })`),
@@ -584,12 +589,14 @@ changes, change it here, with the date and who decided it, and nowhere else.
 - **Cake topper**: a centerpiece. The outline built up tall in layers, printed upright and set on the cake as it
   comes off the plate. Not solid, no ties. About 25 mm tall, on a larger needle (14G or 16G). (Nicolaas,
   3 December 2026)
-- **A box**: Melt and Molds' box, 5 × 5 in and 2 in deep. A piece up to 125 × 125 mm fits it (rule 2).
+- **A box**: one of Melt and Molds' boxes, listed in `settings.js` (`boxes`). Today one: 5 × 5 in and 2 in deep; a
+  piece up to 125 × 125 mm fits it (rule 2).
 
 ### Changing a rule
 
-Edit this page: the rule, then the date and who decided it in brackets. If the app checks the rule (the box size is
-`BOX_MM`), change the code in the same change, and say so in CHANGELOG.md. `node source/tools/manual.js` copies this
+Edit this page: the rule, then the date and who decided it in brackets. Numbers the app checks live in
+`web-app/settings.js`, not in the code (the boxes are its `boxes` list): change them there, and say so in
+CHANGELOG.md. `node source/tools/manual.js` copies this
 page beside the app (`manual/RULES.md`), where `llms.txt` and `window.unbroken.guide()` point agents first.
 
 <a id="agent-calls"></a>
@@ -667,7 +674,8 @@ How every call answers (since v210):
   pieces: [{ name, widthMM, terms, open }] | null,   // a picture in pieces, a text's lines …
   trace: { style: "centerline" | "outline", terms, errorMM, connectors, threshold, smoothing, smoothingSlider },
   size: { widthMM, heightMM, asPrintedMM: [w, h], pickedByApp: { mark: "medium detail", widthMM } | null },
-  box: { fits, footprintMM: [w, d], boxMM: [125, 125] } | null,   // does it fit Melt and Molds' box (docs/RULES.md)
+  box: { fits, box: { id, name, widthMM, depthMM, heightMM } | null, fitsIn: [ids], sizeMM: [w, d, h] } | null,
+                                                     // the smallest box it fits (settings.js boxes; docs/RULES.md)
   line: { widthMM, spacingMM, needle },
   layers: { count, heightMM, lengthM, minutes, tooShort, slowed, chocolateML, withPurgeML, text } | null,
                                                      // the Print step's layers as numbers; text: the readout
@@ -775,8 +783,8 @@ Never send a file to a printer: export only, for the person to check (decided 17
 How an agent takes someone's request ("a cake topper of this logo", "a small cup that holds 25 mL") to a file that
 prints, using Unbroken through `window.unbroken` without the screen. The calls are in `web-app/AGENT.md`; this page
 says how to use them with a person. Written from the trials: the Polimeks and +Jakarta logos (23–24 November), the
-Gateway City Big Band topper and the 25 mL cups (1 December), the N centerpiece topper (3 December). The first trial
-is in `AGENT-TRIAL.md`.
+Gateway City Big Band topper and the 25 mL cups (1 December), the N centerpiece topper (3 December), a logo, a text
+and a molecule topper (20 December). The trials are in `AGENT-TRIAL.md` and `AGENT-TRIAL-2.md`.
 
 ### The rules
 
@@ -802,7 +810,8 @@ Don't ask about style, thickness, ties, texture or tracing settings: show them a
 | The request | Make it as | How |
 |---|---|---|
 | Words: a name, a message, a date | The Text source, with the app's single-line fonts (Rules: words) | `set({ input: "text", text: "Happy birthday", font, letterHeightMM })` |
-| A molecule | The Molecule source (Rules: molecules) | `set({ molecule: "caffeine" })`: a name, one of the examples, or a SMILES |
+| A molecule | The Molecule source (Rules: molecules), **centerline**: each bond one wall | `set({ molecule: "caffeine", style: "centerline" })`: a name, one of the examples, or a SMILES |
+| A **molecule cake topper** | The topper, but **centerline on the 16G**: outline goes round every bond and label (twice the chocolate, labels in zigzags) | `set({ molecule, needle: "1.19", style: "centerline", fitInside: [120, 120], printHeightMM: 25, baseLayers: 0, ties: false })`: about 37 ml, 87 min for caffeine |
 | A logo or picture, flat, as one piece | One line traced from the picture, built up in layers (2.5D) | `open()` or the file, `set({ … })` |
 | A set of small pieces (a logo's mark and word, names for a box) | Picture pieces: split at the gaps, every piece at the picture's own scale, a G-code file each | `set({ pieces: true, splitMM })` |
 | A **cake topper** (Rules: words) | A centerpiece: the outline built up tall in layers, printed upright and set on the cake as it comes off the plate. Not solid, no ties. About **140 mm** across its longest side (over the box: say so) and **25 mm** tall, on a **larger needle** (14G, 1.54 mm, or 16G, 1.19 mm) | `set({ needle: "1.54" })`, then `set({ style: "outline", heightMM: 140 - 1.54, printHeightMM: 25, baseLayers: 0, ties: false })` |
@@ -842,6 +851,8 @@ pieces, plain and textured. Keep at least one inside the box (`status().box.fits
 - **A flat piece stood on edge** (only when asked): Outline, 8 mm thick (`printHeightMM`; 6–10 mm is plenty),
   `ties: true, tiesStandUp: true`, at two sizes. The legs go into the cake: on the Gateway logo the arch's two legs,
   about 35 mm long at 110 mm wide.
+- **Molecule topper**: centerline on the 16G at 25 mm and at 15 mm (less chocolate, quicker), inside 120 mm. Read
+  `status().layers.chocolateML` against the 50 ml cartridge.
 - **Cup or vase**: one plain (a tulip or footed profile), one shaped from above (a flower or star, with a twist), one
   with a texture, one with a moving wall (a wave or zigzag) or a shaped rim. Set the height, then `vaseWidthMM` last.
   For a cup that holds something, add a base (`baseLayers: 4, baseDensity: 100, basePattern: "spiral"`) and read
@@ -849,8 +860,12 @@ pieces, plain and textured. Keep at least one inside the box (`status().box.fits
   aim for it unless asked.
 - Name each option (`set({ name: "gateway-topper-110mm" })`) and `save()` it.
 - Give the size one way per call: `widthMM`, `heightMM`, `fitInside` or `letterHeightMM`. Two at once are refused.
-  When `set()` answers `adjusted`, the app changed what you asked (a letter height raised to the smallest readable):
-  say so.
+  When `set()` answers `adjusted`, the app changed what you asked (a letter height raised to the smallest readable,
+  a text that can't come down inside the box): say so.
+- **Copies**: when the ready list says only some fit the plate, say how many a plate takes and offer that, or two
+  plates; don't export with `anyway`.
+- **Words**: try Sans and Script (joined) first. Script's readable size can be bigger than the box: show it anyway,
+  as the option over the box (Rules: the box).
 
 #### 5 · Show them side by side, as printed
 
@@ -964,6 +979,9 @@ person has to know before printing.
   code; `status().box` and `status().layers` as numbers; `set({ molecule })`; Rules and guidelines in one page.
 
 #### Next, biggest first
+0. From trial 2 (`AGENT-TRIAL-2.md`): the 3D snapshot of one copy unturned (options turned the way the plate packs
+   them look different on a sheet); copies over more than one plate; words in a line apart (the joining strand reads
+   as an underscore).
 1. **A pause for quick layers**: an option in the G-code to wait until a layer has had its 20 s, so small cups and
    feet can print.
 2. **Small parts, before tracing**: measure the picture's smallest letter height and stroke width at the chosen size
@@ -1285,6 +1303,7 @@ Each can be switched off in `settings.js` (`features`) or tried off with `?off=`
 | `matrix` | yes | the test matrix |
 | `ties` | yes | ties: more connectors across the gaps between parts, for a large print |
 | `live` | yes | the Live switch: off, changes wait for ▶ Update |
+| `boxes` | yes | which box (settings.js boxes) a print fits; a note when it fits none |
 | `help` | yes | the manual in the app: the ? button (docs/manual/, built by source/tools/manual.js) |
 | `textline` | yes | (not in settings.js: on) |
 
@@ -1326,6 +1345,27 @@ Each can be switched off in `settings.js` (`features`) or tried off with `?off=`
 ## What's new
 
 The newest versions, from CHANGELOG.md (written by `source/tools/manual.js`).
+
+### v211 · 2026-12-20
+
+- **Boxes are a list, not a number in the code** (Nicolaas: "a place where we have a list of boxes with dimensions,
+  today we only have the one box, but in the future we can have additional sizes"): `settings.js` has `boxes`, each
+  with an id, a name and the room inside (`widthMM`, `depthMM`, and `heightMM` if the depth matters). Today one: the
+  Box 5 × 5 in (125 × 125 mm, 50 mm deep). Add a box there and the app checks it too; an empty list switches the
+  checks off. E14 checks each entry.
+- **The box check is a feature of its own** (`features/boxes/boxes.js`, `features.boxes` in settings.js, `?off=boxes`),
+  joining the core through two moments: `readyDesign` (export.js: what a feature checks about the design itself) and
+  `boxFit` (agent.js). The hard-coded `BOX_MM` is gone from export.js.
+- `status().box` is now `{ fits, box: { id, name, widthMM, depthMM, heightMM }, fitsIn: [ids], sizeMM: [w, d, h] }`:
+  the smallest box the print fits (or null), every box it fits, and its size with the height once there are layers.
+  A piece fits either way round; the height counts when the box gives one. The ready list's note names the box.
+- Docs: RULES.md (rule 2 points to the list), Printing, Files and settings, AGENT.md. Tests: A98 adds a second box and
+  checks the print fits that one; A61 records the feature switched off.
+- **Agent trial 2** (`docs/AGENT-TRIAL-2.md`): a logo, a text and a molecule cake topper run through the calls. The
+  playbook now makes a molecule (and a molecule topper) in centerline on the 16G, offers fewer copies when a plate
+  can't take them, and tries Sans and Script for words. Fixed on the way: `set({ fitInside })` says in `adjusted`
+  when the print can't come down inside the box (a text's readable letters), and `status().layers.chocolateML` is one
+  copy for pieces too (it was the whole plate).
 
 ### v210 · 2026-12-20
 
@@ -1450,20 +1490,6 @@ The newest versions, from CHANGELOG.md (written by `source/tools/manual.js`).
   - Machine, chocolate, the test matrix: **Layer thickness** (was Layer height), in labels, hints and messages.
   - Relief: **Raised from** Smooth · Steps · Shapes (was Height from the source).
 - Tests: A93 checks the words.
-
-### v203 · 2026-11-29
-
-Leftovers from the last design (Nicolaas: "Check for other bugs like this and let's fix some of them"). A sweep opened
-pairs of examples, round trips through 2D and 2.5D, and Undo across examples, and compared each with the same design
-opened fresh. Found and fixed:
-- **The Skull cup opened as the vase or the morph** when one of them came first: the example kept the model in use.
-  It now loads the skull itself.
-- **An open tool kept the last design's parts** after Undo to a different kind of design (back to a vase with the Art
-  tool open, the vase's whole card showed instead of its Kind). The open tool's parts follow the design after Undo and
-  after an example (`mapPartsSync`).
-- **Text's "made from its strokes" mark stayed** after a model or picture: it now holds only while text is the input.
-- Checked and fine: the 2D ⇄ 2.5D round trips from a picture, the lettering, a pattern and a molecule.
-- Tests: A94.
 
 <a id="about"></a>
 

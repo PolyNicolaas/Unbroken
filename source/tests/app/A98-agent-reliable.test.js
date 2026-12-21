@@ -1,10 +1,10 @@
 const A = require("../lib/app.js"), { check } = require("../lib/check.js");
 module.exports = {
   id: "A98", title: "The agent calls are reliable: ready means done, one call at a time, values checked first, sizes one at a time, the box, the layers as numbers, a molecule by name",
-  guards: "web-app/js/agent.js (the queue, set()'s checks, status().box and .layers, the answers' shapes), js/ui.js later() and main.js (body[data-state]), features/molecule addAgentSetting",
+  guards: "web-app/js/agent.js (the queue, set()'s checks, status().layers, the answers' shapes), features/boxes (status().box from settings.js boxes), js/ui.js later() and main.js (body[data-state]), features/molecule addAgentSetting",
   why: "Reviewed 20 December 2026: a change waited a moment (a debounce of 150–600 ms) before its work started, and the app said ready in that gap, so an agent could read the old layers as the new; two calls could run over each other; a bad value half-way through set() left the first half applied; widthMM and heightMM together let the last quietly win; a molecule could only be picked by typing into its card. An agent acting on any of these makes the wrong file without knowing.",
   how: "Opens the test logo. On the Print step, changes the print height the way a person does (an input event) and at once waits with whenReady(), then reads status().layers.heightMM. Calls set() with widthMM and heightMM together, then with copies and an out-of-range threshold; starts two set() calls without waiting and records the order they finish; sets 60 mm and 200 mm wide and reads status().box and the ready list; asks for 3 mm letters on a text; sets molecule: \"caffeine\"; opens a link that isn't one, and one that doesn't load.",
-  pass: "whenReady() after the change answers the new height (to 0.05 mm) with whole layers as numbers (count, minutes); the two sizes are refused with code conflict and the size is unchanged; the bad threshold is refused with code bad-value and the copies are unchanged; the two calls finish in the order made and the last value stays; 60 mm fits the 125 × 125 mm box with no box line in the ready list, 200 mm doesn't and the ready list says so as a note (not red); the letters come back adjusted, higher than 3 mm; the molecule is the design's input and traced; snapshot() is awaited; a bad link is refused (bad-value) and one that doesn't load answers ok: false with a code; no page errors.",
+  pass: "whenReady() after the change answers the new height (to 0.05 mm) with whole layers as numbers (count, minutes); the two sizes are refused with code conflict and the size is unchanged; the bad threshold is refused with code bad-value and the copies are unchanged; the two calls finish in the order made and the last value stays; 60 mm fits settings.js's Box 5 × 5 in (named) with no box line in the ready list, 200 mm doesn't and the ready list says so as a note (not red), and with a 250 mm box added to the list it fits that one; the letters come back adjusted, higher than 3 mm, and a 30 mm box the text can't come down to is reported adjusted too; the molecule is the design's input and traced; snapshot() is awaited; a bad link is refused (bad-value) and one that doesn't load answers ok: false with a code; no page errors.",
   slow: true,
   async run(ctx) {
     const src = ctx.server.url + "/source/tests/lib/fixtures/mark-and-word.svg";
@@ -34,14 +34,22 @@ module.exports = {
       o.queue = { order: order.join(","), copies: $("copies").value };
       await U.set({ copies: 1 });
       const s60 = await U.set({ widthMM: 60 });
-      o.box60 = { fits: s60.box && s60.box.fits, line: s60.ready.some((x) => /box/.test(x.text)) };
+      o.box60 = { fits: s60.box && s60.box.fits, name: s60.box && s60.box.box && s60.box.box.name, line: s60.ready.some((x) => /box/i.test(x.text)) };
       const s200 = await U.set({ widthMM: 200 });
-      const bl = s200.ready.find((x) => /box/.test(x.text));
+      const bl = s200.ready.find((x) => /box/i.test(x.text));
       o.box200 = { fits: s200.box && s200.box.fits, level: bl && bl.level };
+      // a second, bigger box in the list (settings.js boxes): the 200 mm print fits that one, and it's named
+      CFG.boxes.push({ id: "big", name: "Big box", widthMM: 250, depthMM: 250 });
+      const sBig = U.status();
+      o.boxBig = { fits: sBig.box && sBig.box.fits, id: sBig.box && sBig.box.box && sBig.box.box.id };
+      CFG.boxes.pop();
       o.snapAwaited = U.snapshot() instanceof Promise;
       const t = await U.set({ input: "text", text: "Hi", letterHeightMM: 3 });
       const adj = (t.adjusted || []).find((a) => a.name === "letterHeightMM");
       o.adjusted = adj ? adj.got : 0;
+      // a box the text can't come down to (its readable letters are bigger): said, not silent
+      const fi = await U.set({ fitInside: [30, 30] });
+      o.fitAdjusted = !!(fi.adjusted || []).find((a) => a.name === "fitInside");
       const m = await U.set({ molecule: "caffeine" });
       o.molecule = { input: m.input, traced: !!m.trace };
       o.badLink = await code(() => U.open("not a link"));
@@ -58,10 +66,12 @@ module.exports = {
       check("set() with a value out of range: refused (bad-value)", +(r.badValue === "bad-value"), "==", 1),
       check("… and nothing before it applied (copies unchanged)", +r.badKept, "==", 1),
       check("two calls at once: finished in the order made, the last value kept", +(r.queue.order === "1,2" && r.queue.copies === "4"), "==", 1),
-      check("60 mm: fits the box, no box line", +(r.box60.fits === true && !r.box60.line), "==", 1),
+      check("60 mm: fits the box (named from settings.js), no box line", +(r.box60.fits === true && r.box60.name === "Box 5 × 5 in" && !r.box60.line), "==", 1),
       check("200 mm: doesn't fit, a note (not red) in the ready list", +(r.box200.fits === false && r.box200.level === "warn"), "==", 1),
+      check("a bigger box added to the list: 200 mm fits it, and it's the one named", +(r.boxBig.fits === true && r.boxBig.id === "big"), "==", 1),
       check("snapshot(): awaited", +r.snapAwaited, "==", 1),
       check("3 mm letters: reported adjusted, to (mm)", r.adjusted, ">", 3),
+      check("fitInside smaller than the text's readable letters allow: reported adjusted", +r.fitAdjusted, "==", 1),
       check("set({ molecule: \"caffeine\" }): the molecule, traced", +(r.molecule.input === "molecule" && r.molecule.traced), "==", 1),
       check("open(\"not a link\"): refused (bad-value)", +(r.badLink === "bad-value"), "==", 1),
       check("open() of a picture that isn't there: ok false, with a code", +(r.notFound.ok === false && r.notFound.code === "open-failed"), "==", 1),

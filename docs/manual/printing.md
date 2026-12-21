@@ -11,6 +11,10 @@ misses; the line pushed off the drawing. A line names the tool that fixes it, an
 
 - **Export G-code**: one file for every copy on the plate, named after the print (the name, the needle and the
   copies: `leaf_084_1x`), zipped. A red line in the ready list asks before exporting.
+- **Boxes**: the ready list notes a print that fits none of the boxes in `settings.js` (Melt and Molds' 5 × 5 in box
+  to start: 125 × 125 mm inside, 50 mm deep). It's a note, not a red line: a bigger piece still exports, but it needs
+  extra handling ([Rules and guidelines](#rules)). Add a box to the list in `settings.js` and the app checks that one
+  too, naming the smallest box a print fits.
 - **DXF for choc OS**: the line for choc OS's own slicer, as a fallback.
 
 Unbroken never sends a file to the printer. Check the file in the 3D layers view (Whole plate draws it from the
