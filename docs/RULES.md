@@ -20,7 +20,10 @@ changes, change it here, with the date and who decided it, and nowhere else.
    single-line fonts give better results. A molecule goes through the Molecule source (`set({ molecule: "caffeine" })`),
    not a picture of the structure. Trace a picture only when the lettering or drawing is itself the design, such as
    a logo's own type. (The owners, 20 December 2026)
-4. **Say what hasn't been checked.** Nothing an agent makes has been printed yet, and the size rules in the playbook
+4. **Each line of text is its own piece.** A text of several lines prints a piece per line, kept where it was typed
+   (`settings.js` defaults `textLines: "in-place"`, the app's start); don't join the lines into one. (The owners,
+   20 December 2026)
+5. **Say what hasn't been checked.** Nothing an agent makes has been printed yet, and the size rules in the playbook
    come from screen previews. Say so when you deliver. (1 December 2026)
 
 ## Guidelines
@@ -30,13 +33,31 @@ changes, change it here, with the date and who decided it, and nowhere else.
 2. **Show what will be printed, not the line work.** People judge the chocolate. (Nicolaas, 1 December 2026)
 3. **Compare like with like.** Every option on one sheet, at the same scale, with its numbers.
 4. **Keep every option.** `save()` each one, so you can go back to it with `load()` when the person picks.
-5. **Recommend one.** End every set of options with the one you'd pick and why.
+5. **Recommend one.** End every set of options with the one you'd pick and why: the one that fits a box, unless
+   the person asked for something bigger.
+
+## Recommendations
+
+What the trials found works. Start here, and show something else as another option, not instead. Every number here
+comes from screen previews until it's been printed.
+
+| For | Start with | Why |
+|---|---|---|
+| **A logo** | Outline, about 110 mm wide (inside the box), 3 mm thick, after `optimize()` at that size | Centerline garbled the letters of three logos out of three; the app's own picked size (34–79 mm) is too small for lettering |
+| **Lettering in a picture** | Letters at least **10 mm** tall, strokes at least **2.5 mm** (0.84 mm needle) | Smaller wobbled or blobbed; drop a tagline that small, or retype it as text |
+| **Words** | The Text source, **Sans** and **Script (joined)** first, fitted inside the box, 2 mm thick | They read best; Script's smallest readable size can be over the box: show it as the bigger option |
+| **A molecule** | **Centerline**, on the **16G** | Outline goes round every bond and label: twice the chocolate, and the labels turn into zigzags |
+| **A cake topper** | Outline (centerline for a molecule), **about 120 mm** on its longest side (`fitInside: [120, 120]`), **25 mm** tall, no base, no ties, on the **14G or 16G** | Fits the box; a single bead looks thin at that height on the 0.84 mm needle |
+| **Chocolate** | One copy under the **50 ml** cartridge (`status().layers.chocolateML`); a lower topper (15 mm) when it isn't | A red line in the ready list otherwise |
+| **Copies** | As many as one plate takes; say how many when they don't all fit | Don't export with `anyway`: the plate can't hold them |
+| **A cup** | At least about **32 mm** across at its narrowest | Narrower laps can't take their 20 s to set, even at the slowest speed |
 
 ## Words
 
 - **Cake topper**: a centerpiece. The outline built up tall in layers, printed upright and set on the cake as it
-  comes off the plate. Not solid, no ties. About 25 mm tall, on a larger needle (14G or 16G). (Nicolaas,
-  3 December 2026)
+  comes off the plate. Not solid, no ties. About 25 mm tall, on a larger needle (14G or 16G), and sized to fit the
+  box: about 120 mm on its longest side (a soft size: a bigger one is a conversation with the owners, rule 2).
+  (Nicolaas, 3 December 2026; the box, 20 December 2026)
 - **A box**: one of Melt and Molds' boxes, listed in `settings.js` (`boxes`). Today one: 5 × 5 in and 2 in deep; a
   piece up to 125 × 125 mm fits it (rule 2).
 

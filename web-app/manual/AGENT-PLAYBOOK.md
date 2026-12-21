@@ -9,8 +9,9 @@ and a molecule topper (20 December). The trials are in `AGENT-TRIAL.md` and `AGE
 ## The rules
 
 **Read [Rules and guidelines](RULES.md) first.** It's the one place for them: never send anything to a printer,
-pieces up to 125 × 125 mm fit a nice box, words and molecules through their own generators, options before
-questions, show what will be printed, and the rest. This page says how to follow them; where the two disagree,
+pieces should fit one of our boxes, words and molecules through their own generators, a piece for each line of
+text, options before questions, show what will be printed, and the recommended starting points for each kind of
+piece. This page says how to follow them; where the two disagree,
 RULES.md wins.
 
 ## The loop
@@ -34,7 +35,7 @@ Don't ask about style, thickness, ties, texture or tracing settings: show them a
 | A **molecule cake topper** | The topper, but **centerline on the 16G**: outline goes round every bond and label (twice the chocolate, labels in zigzags) | `set({ molecule, needle: "1.19", style: "centerline", fitInside: [120, 120], printHeightMM: 25, baseLayers: 0, ties: false })`: about 37 ml, 87 min for caffeine |
 | A logo or picture, flat, as one piece | One line traced from the picture, built up in layers (2.5D) | `open()` or the file, `set({ … })` |
 | A set of small pieces (a logo's mark and word, names for a box) | Picture pieces: split at the gaps, every piece at the picture's own scale, a G-code file each | `set({ pieces: true, splitMM })` |
-| A **cake topper** (Rules: words) | A centerpiece: the outline built up tall in layers, printed upright and set on the cake as it comes off the plate. Not solid, no ties. About **140 mm** across its longest side (over the box: say so) and **25 mm** tall, on a **larger needle** (14G, 1.54 mm, or 16G, 1.19 mm) | `set({ needle: "1.54" })`, then `set({ style: "outline", heightMM: 140 - 1.54, printHeightMM: 25, baseLayers: 0, ties: false })` |
+| A **cake topper** (Rules: words) | A centerpiece: the outline built up tall in layers, printed upright and set on the cake as it comes off the plate. Not solid, no ties. About **120 mm** across its longest side, so it fits the box, and **25 mm** tall, on a **larger needle** (14G, 1.54 mm, or 16G, 1.19 mm) | `set({ needle: "1.54" })`, then `set({ style: "outline", fitInside: [120, 120], printHeightMM: 25, baseLayers: 0, ties: false })` |
 | A flat piece stood on edge (only when asked for one) | One line, printed flat, stood on edge; **ties** hold the rows together | `set({ ties: true, tiesStandUp: true, printHeightMM: 8 })` |
 | A cup, a vase, a bowl | A vase: a profile turned round, one spiralling line | `make("vase")`, then the vase's settings |
 | A letter that becomes another, or a shape into a letter | A morph | `make("morph")`, `set({ morphLetters: ["A", "B"] })` |
@@ -64,10 +65,11 @@ pieces, plain and textured. Keep at least one inside the box (`status().box.fits
   smoothing is in mm, so it no longer fits once the size changes) · pieces · simplified (small text dropped).
   Try both styles: Outline read best on the Gateway logo, while Centerline collapsed its T, E and W; on Polimeks
   Outline lost the P's bowl.
-- **Cake topper**: the centerpiece. Outline, 25 mm tall (`printHeightMM: 25`), about 140 mm on its longest side, no
-  fill and no ties, on the 14G and the 16G needle. Set the needle first, then the size: a size typed as `heightMM`
-  or `widthMM` is the line's centre, so take off one needle width to make the outside come to 140 mm (the app shows
-  the print's outside). A solid face (a filled base) or a flat piece stood on edge is not what a topper means.
+- **Cake topper**: the centerpiece. Outline, 25 mm tall (`printHeightMM: 25`), about 120 mm on its longest side so
+  it fits the box, no fill and no ties, on the 14G and the 16G needle. Set the needle first, then the size:
+  `fitInside: [120, 120]` sizes the print's outside (a size typed as `heightMM` or `widthMM` is the line's centre:
+  take off one needle width). A bigger topper (140 mm read a little smoother on the N) is the option over the box.
+  A solid face (a filled base) or a flat piece stood on edge is not what a topper means.
 - **A flat piece stood on edge** (only when asked): Outline, 8 mm thick (`printHeightMM`; 6–10 mm is plenty),
   `ties: true, tiesStandUp: true`, at two sizes. The legs go into the cake: on the Gateway logo the arch's two legs,
   about 35 mm long at 110 mm wide.
@@ -84,7 +86,8 @@ pieces, plain and textured. Keep at least one inside the box (`status().box.fits
   a text that can't come down inside the box): say so.
 - **Copies**: when the ready list says only some fit the plate, say how many a plate takes and offer that, or two
   plates; don't export with `anyway`.
-- **Words**: try Sans and Script (joined) first. Script's readable size can be bigger than the box: show it anyway,
+- **Words**: each line is its own piece (Rules); leave the Plate's Lines of text as the app starts it. Try Sans and
+  Script (joined) first. Script's readable size can be bigger than the box: show it anyway,
   as the option over the box (Rules: the box).
 
 ### 5 · Show them side by side, as printed
@@ -145,12 +148,12 @@ An all-green ready list isn't enough. Look at the pictures and read every letter
 ```js
 await unbroken.open(url);
 await unbroken.set({ madeFor: "printer", needle: "1.54" });               // the needle first
-await unbroken.set({ style: "outline", heightMM: 140 - 1.54, printHeightMM: 25, baseLayers: 0, ties: false,
-                     name: "n-centerpiece-140mm" });
-// … the same on the 16G (1.19); one sheet at an angle; export
+await unbroken.set({ style: "outline", fitInside: [120, 120], printHeightMM: 25, baseLayers: 0, ties: false,
+                     name: "n-centerpiece-120mm" });                     // inside the box
+// … the same on the 16G (1.19); 140 mm as the option over the box; one sheet at an angle; export
 ```
 
-Result: 89 × 140.5 × 24.9 mm, 83 layers, about 55 min, 31 ml on the 14G (24 ml on the 16G); all green. Getting
+Result (made at 140 mm on 3 December, before the box rule; at 120 mm it scales down to about 76 × 120 mm): 89 × 140.5 × 24.9 mm, 83 layers, about 55 min, 31 ml on the 14G (24 ml on the 16G); all green. Getting
 there: a 25 mm N stood on edge, then a 100/140 mm solid face, were both wrong ("the cake topper is not a solid print").
 The 0.84 mm needle's single wall looked thin at this height, hence the larger needle.
 
