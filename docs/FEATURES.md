@@ -10,14 +10,14 @@ work on one, its folder, its marked parts of the page and its tests are everythi
 | Feature | What it is | Scripts | Lines | Parts of the page | Tests |
 |---|---|---|---|---|---|
 | **plotter** | made for a pen plotter: the Plot step, pens, fills, SVG | `plot.js` | 1083 | 6 | E22, A15, A16, A32 |
-| **model** | a 3D model (STL) sliced into layers | `model.js`, `sample-skull.js` | 855 | 9 | E23, E30, E50, A17, A28 |
-| **vase** | Make a vase (needs model) | `vase.js` | 1070 | 2 | E57, E59, E62, A59, A62, A66, A93 |
+| **model** | a 3D model (STL) sliced into layers | `model.js`, `sample-skull.js` | 868 | 9 | E23, E30, E50, A17, A28 |
+| **vase** | Make a vase (needs model) | `vase.js` | 1117 | 2 | E57, E59, E62, A59, A62, A66, A93 |
 | **relief** | a picture, text or pattern standing out from a wall (needs vase) | `relief.js` | 638 | 14 | E65, E66, E67, A72, A77 |
-| **morph** | a vase whose shape changes into another up the wall: a letter, a drawing (needs vase) | `morph.js` | 1050 | 14 | E68, E70, E71, A85, A87 |
-| **dims** | 2D · 2.5D · 3D in the header in place of "For": what it is decides the tools shown | `dims.js` | 365 | 0 | A83 |
-| **patterns** | the pattern styles (labyrinth, spirograph, wave portrait …) | `pathpad.js`, `patterns.js` | 592 | 4 | E33, A31 |
-| **molecule** | a molecule drawn from its name | `molecule.js`, `moleditor.js` | 964 | 5 | E39, E40, E44, A40, A45, A50 |
-| **pieces** | a text printed as a piece per line | `pieces.js` | 460 | 1 | E31, A29, A70 |
+| **morph** | a vase whose shape changes into another up the wall: a letter, a drawing (needs vase) | `morph.js` | 1181 | 14 | E68, E70, E71, A85, A87 |
+| **dims** | 2D · 2.5D · 3D in the header in place of "For": what it is decides the tools shown | `dims.js` | 452 | 0 | A83 |
+| **patterns** | the pattern styles (labyrinth, spirograph, wave portrait …) | `pathpad.js`, `patterns.js` | 619 | 4 | E33, A31 |
+| **molecule** | a molecule drawn from its name | `molecule.js`, `moleditor.js` | 974 | 5 | E39, E40, E44, A40, A45, A50 |
+| **pieces** | a text printed as a piece per line | `pieces.js` | 461 | 1 | E31, A29, A70 |
 | **camera** | a photo of a drawing, straightened | `camera.js` | 513 | 5 | E37, E43, A36, A44 |
 | **cutout** | cut the subject out of a picture | `cutout.js` | 312 | 2 | E38, E43, A39 |
 | **levels** | Grey levels | `levels.js` | 279 | 2 | E34, E36, E41, E45, A32, A42, A43, A46 |
@@ -26,7 +26,7 @@ work on one, its folder, its marked parts of the page and its tests are everythi
 | **matrix** | the test matrix | `matrix.js` | 277 | 1 | E46, A49 |
 | **ties** | ties: more connectors across the gaps between parts, for a large print | `ties.js` | 274 | 1 | E63, A71 |
 | **live** | the Live switch: off, changes wait for ▶ Update | `live.js` | 53 | 2 | A91 |
-| **boxes** | which box (settings.js boxes) a print fits; a note when it fits none | `boxes.js` | 65 | 0 | A61 |
+| **boxes** | which box (settings.js boxes) a print fits; a note when it fits none | `boxes.js` | 76 | 0 | A61 |
 | **help** | the manual in the app: the ? button (docs/manual/, built by source/tools/manual.js) | `help.js` | 286 | 1 | E73 |
 
 ## How each one joins the app

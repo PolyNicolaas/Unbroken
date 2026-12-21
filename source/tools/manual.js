@@ -21,6 +21,19 @@ const WHATS_NEW = 8; // how many CHANGELOG entries What's new shows
 
 // ---------- what the code says ----------
 const PAGE_IDS = new Set([...read("web-app/index.html").matchAll(/\bid="([\w-]+)"/g)].map((m) => m[1]));
+// The code is read as Prettier lays it out (or on one line, as before): a call may run over several lines, and a note
+// is a comment at the end of its last line or, when it's too long for that, the comment lines just above it.
+// the comment lines just above position i of s, joined ("" if the line above isn't a comment)
+function noteAbove(s, i) {
+  const lines = s.slice(0, s.lastIndexOf("\n", i - 1) + 1).split("\n");
+  lines.pop();
+  const out = [];
+  while (lines.length && /^\s*\/\/ ?/.test(lines[lines.length - 1])) out.unshift(lines.pop().replace(/^\s*\/\/ ?/, ""));
+  return out.join(" ").trim();
+}
+// the quoted names in code that are ids on the page ('…' strings are words, not names: "\"printer\"" in them isn't)
+const pageIdsIn = (code) =>
+  [...new Set([...code.replace(/'(?:[^'\\]|\\.)*'/g, "''").matchAll(/"(\w+)"/g)].map((c) => c[1]).filter((c) => PAGE_IDS.has(c)))];
 // the settings unbroken.set() knows, in order: { name, controls, note }
 function agentSettings() {
   const s = read("web-app/js/agent.js"),
@@ -31,19 +44,22 @@ function agentSettings() {
   starts.forEach((m, i) => {
     const chunk = body.slice(m.index, i + 1 < starts.length ? starts[i + 1].index : body.length);
     // (its controls: every quoted name in it that is an id on the page, so "artForPlot" in a ternary counts too)
-    const controls = [...new Set([...chunk.slice(m[0].length).matchAll(/"(\w+)"/g)].map((c) => c[1]).filter((c) => PAGE_IDS.has(c)))];
-    // (its note: a comment after code on one of its lines; a comment on a line of its own belongs to what follows)
-    const note = (chunk.match(/^(?!\s*\/\/).*?\/\/ ?(.*)$/m) || [])[1] || "";
+    const controls = pageIdsIn(chunk.slice(m[0].length));
+    // (its note: a comment after code on one of its lines, else the comment lines just above it; a comment on a line
+    // of its own at its end belongs to what follows)
+    const note = (chunk.match(/^(?!\s*\/\/).*?\/\/ ?(.*)$/m) || [])[1] || noteAbove(body, m.index + m[0].indexOf("["));
     out.push({ name: m[1], controls, note: note.trim() });
   });
   // the features' (addAgentSetting("name", apply); // note), applied after the core's, the name last
   const name = out.findIndex((x) => x.name === "name"),
     more = [];
-  for (const f of walk(path.join(ROOT, "web-app/features")).filter((f) => f.endsWith(".js")))
-    for (const m of fs.readFileSync(f, "utf8").matchAll(/^addAgentSetting\("(\w+)",([\s\S]*?)\);(?: \/\/ (.*))?$/gm)) {
-      const controls = [...new Set([...m[2].matchAll(/"(\w+)"/g)].map((c) => c[1]).filter((c) => PAGE_IDS.has(c)))];
-      more.push({ name: m[1], controls, note: (m[3] || "").trim() + ` (${path.basename(path.dirname(f))})` });
+  for (const f of walk(path.join(ROOT, "web-app/features")).filter((f) => f.endsWith(".js"))) {
+    const src = fs.readFileSync(f, "utf8");
+    for (const m of src.matchAll(/^addAgentSetting\(\s*"(\w+)",([\s\S]*?)\);(?: \/\/ (.*))?$/gm)) {
+      const note = (m[3] || "").trim() || noteAbove(src, m.index);
+      more.push({ name: m[1], controls: pageIdsIn(m[2]), note: note + ` (${path.basename(path.dirname(f))})` });
     }
+  }
   out.splice(name < 0 ? out.length : name, 0, ...more);
   return out;
 }
@@ -54,7 +70,7 @@ function agentCalls() {
     body = s.slice(a, s.indexOf("\n};", a));
   const more = walk(path.join(ROOT, "web-app/features"))
     .filter((f) => f.endsWith(".js"))
-    .flatMap((f) => [...fs.readFileSync(f, "utf8").matchAll(/addAgentCall\("(\w+)"/g)].map((m) => m[1]));
+    .flatMap((f) => [...fs.readFileSync(f, "utf8").matchAll(/addAgentCall\(\s*"(\w+)"/g)].map((m) => m[1]));
   return [...body.matchAll(/^  (?:async )?(\w+)(?:\(|:)/gm)].map((m) => m[1]).concat(more);
 }
 // the examples: addExample(order, "key", "Name", "what", …)
@@ -90,7 +106,7 @@ function tools() {
   for (const m of core.matchAll(/^  (\w+): \{[\s\S]*?cap: "([^"]*)"/gm)) out.set(m[1], { id: m[1], cap: m[2], from: "core" });
   const files = walk(path.join(ROOT, "web-app/features")).filter((f) => f.endsWith(".js"));
   for (const f of files)
-    for (const m of fs.readFileSync(f, "utf8").matchAll(/addMapNode\("(\w+)", \{[\s\S]*?cap: "([^"]*)"/g))
+    for (const m of fs.readFileSync(f, "utf8").matchAll(/addMapNode\(\s*"(\w+)",\s*\{[\s\S]*?cap: "([^"]*)"/g))
       if (!out.has(m[1])) out.set(m[1], { id: m[1], cap: m[2], from: path.basename(path.dirname(f)) });
   return [...out.values()];
 }
@@ -106,6 +122,8 @@ function changelog() {
 }
 
 // ---------- the generated pages ----------
+// a string literal's text as the page writes it, whichever quotes Prettier gave it ('say "this"' as "say \"this\"")
+const strIn = (q) => (q[0] === "'" ? q.slice(1, -1).replace(/\\'/g, "'").replace(/"/g, '\\"') : q.slice(1, -1));
 const cell = (s) => String(s).replace(/\|/g, "\\|");
 function referencePage(pagesByTool) {
   const S = agentSettings(),
@@ -124,8 +142,8 @@ function referencePage(pagesByTool) {
   // the ready list's checks: every addReadyCheck("code", "level", "what", "fix") in the app's code (state.js)
   const checks = [];
   for (const f of [...walk(path.join(ROOT, "web-app/js")), ...walk(path.join(ROOT, "web-app/features"))].filter((f) => f.endsWith(".js")))
-    for (const m of fs.readFileSync(f, "utf8").matchAll(/^addReadyCheck\("([\w-]+)", "([\w/]+)", "((?:[^"\\]|\\.)*)", "((?:[^"\\]|\\.)*)"\);/gm))
-      checks.push({ code: m[1], level: m[2], what: m[3], fix: m[4], file: path.relative(ROOT, f) });
+    for (const m of fs.readFileSync(f, "utf8").matchAll(/^addReadyCheck\(\s*"([\w-]+)",\s*"([\w/]+)",\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'),\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'),?\s*\);/gm))
+      checks.push({ code: m[1], level: m[2], what: strIn(m[3]), fix: strIn(m[4]), file: path.relative(ROOT, f) });
   const LV = { ok: "ok", warn: "note", bad: "**red**" };
   md += "\n## The ready list's checks\n\nEach line of the ready list has a code; `status().ready` gives it with the line's words and numbers. A **red** line stops a G-code export (an agent never exports past one: [Rules and guidelines](rules.md)); a note doesn't.\n\n| Code | Level | What it means | Usual fix |\n|---|---|---|---|\n";
   md += checks.map((c) => `| \`${c.code}\` | ${c.level.split("/").map((l) => LV[l] || l).join(" or ")} | ${c.what} | ${c.fix || ""} |`).join("\n") + "\n";

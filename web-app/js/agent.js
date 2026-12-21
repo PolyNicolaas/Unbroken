@@ -66,19 +66,25 @@ function agentPick(id, v) {
 const agentReady = (ms) => window.unbroken.whenReady(ms);
 
 // Checks for set()'s values, made before anything changes: each answers null when the value will do, or what's wrong.
-const agentNum = (id, scale = 1) => (v) => {
-  if (typeof v !== "number" || !Number.isFinite(v)) return "a number";
-  const el = $(id);
-  if (!el) return null;
-  const lo = el.min !== "" ? +el.min / scale : -Infinity,
-    hi = el.max !== "" ? +el.max / scale : Infinity;
-  return v < lo - 1e-9 || v > hi + 1e-9 ? `${Number.isFinite(lo) ? lo : "…"} … ${Number.isFinite(hi) ? hi : "…"}` : null;
-};
+const agentNum =
+  (id, scale = 1) =>
+  (v) => {
+    if (typeof v !== "number" || !Number.isFinite(v)) return "a number";
+    const el = $(id);
+    if (!el) return null;
+    const lo = el.min !== "" ? +el.min / scale : -Infinity,
+      hi = el.max !== "" ? +el.max / scale : Infinity;
+    return v < lo - 1e-9 || v > hi + 1e-9
+      ? `${Number.isFinite(lo) ? lo : "…"} … ${Number.isFinite(hi) ? hi : "…"}`
+      : null;
+  };
 const agentPos = (v) => (typeof v === "number" && v > 0 && Number.isFinite(v) ? null : "a number of mm above 0");
 const agentBool = (v) => (typeof v === "boolean" ? null : "true or false");
 const agentText = (v) => (typeof v === "string" ? null : "text");
-const agentOneOf = (...words) => (v) =>
-  typeof v === "string" && words.some((w) => new RegExp(w, "i").test(v)) ? null : `one of: ${words.join(", ")}`;
+const agentOneOf =
+  (...words) =>
+  (v) =>
+    typeof v === "string" && words.some((w) => new RegExp(w, "i").test(v)) ? null : `one of: ${words.join(", ")}`;
 // a <select>'s option for a value: by its value, or by part of its text ("18G", "0.84", "Dark")
 function agentOption(id, v) {
   const el = $(id),
@@ -96,16 +102,28 @@ const agentPickable = (id) => (v) =>
 // size last, since the size follows the trace). Values are what a person would pick; numbers in mm where they're mm.
 // Each: [name, apply, check, read]. check(v) is null when v will do; read() is what the app has after applying (to
 // say when the app changed what was asked, as a person would see the box change).
-const agentVal = (id, scale = 1) => () => +$(id).value / scale;
+const agentVal =
+  (id, scale = 1) =>
+  () =>
+    +$(id).value / scale;
 const AGENT_SETTINGS = [
-  ["madeFor", (v) => agentSet(/plot/i.test(v) ? "artForPlot" : "artForPrint", true), (v) => (typeof v === "string" && /print|plot/i.test(v) ? null : "\"printer\" or \"plotter\"")],
+  [
+    "madeFor",
+    (v) => agentSet(/plot/i.test(v) ? "artForPlot" : "artForPrint", true),
+    (v) => (typeof v === "string" && /print|plot/i.test(v) ? null : '"printer" or "plotter"'),
+  ],
   ["input", (v) => artUse(v), agentOneOf("picture", "text", "pattern", "molecule", "model")],
   ["text", (v) => agentSet("textIn", v), agentText],
   ["font", (v) => agentPick("font", v), agentPickable("font")],
   ["needle", (v) => agentPick("needle", v), agentPickable("needle")],
   ["chocolate", (v) => agentPick("chocolate", v), agentPickable("chocolate")],
-  ["style", (v) => agentSet(/outline|edge/i.test(v) ? "modeOutline" : "modeCenter", true), agentOneOf("center", "outline", "edge")],
-  ["threshold", (v) => agentSet("sens", v), agentNum("sens"), agentVal("sens")], // −60 … 60: higher takes in lighter parts
+  [
+    "style",
+    (v) => agentSet(/outline|edge/i.test(v) ? "modeOutline" : "modeCenter", true),
+    agentOneOf("center", "outline", "edge"),
+  ],
+  // −60 … 60: higher takes in lighter parts
+  ["threshold", (v) => agentSet("sens", v), agentNum("sens"), agentVal("sens")],
   ["smoothing", (v) => agentSet("blur", v), agentNum("blur"), agentVal("blur")], // the Smoothing slider, 0 … 30
   ["ignoreSpecks", (v) => agentSet("minLen", v), agentNum("minLen"), agentVal("minLen")], // 0 … 200
   ["fillNarrowGaps", (v) => agentSet("fillNarrow", v), agentBool], // an outline for a printer: narrow gaps filled
@@ -117,8 +135,13 @@ const AGENT_SETTINGS = [
   ["lineGapMM", (v) => agentSet("lineGapMM", v), agentNum("lineGapMM"), agentVal("lineGapMM")],
   // (the drawing's width, as it always was; the Width box shows the size as printed since v171)
   ["widthMM", (v) => (st.text ? scaleText(+v / st.outW) : setSize(+v, true)), agentPos, () => +st.outW.toFixed(1)],
-  ["pieces", (v) => agentSet("picPieces", v === true || /piece/i.test(v) ? "pieces" : "one"), (v) => (typeof v === "boolean" || typeof v === "string" ? null : "true or false")],
-  ["splitMM", (v) => agentSet("picSplit", v), agentNum("picSplit"), agentVal("picSplit")], // pieces: split at gaps of (mm)
+  [
+    "pieces",
+    (v) => agentSet("picPieces", v === true || /piece/i.test(v) ? "pieces" : "one"),
+    (v) => (typeof v === "boolean" || typeof v === "string" ? null : "true or false"),
+  ],
+  // pieces: split at gaps of (mm)
+  ["splitMM", (v) => agentSet("picSplit", v), agentNum("picSplit"), agentVal("picSplit")],
   [
     "heightMM",
     (v) => {
@@ -141,7 +164,12 @@ const AGENT_SETTINGS = [
     // (the print as printed, to say when it can't come down to the box: a text's smallest readable letters)
     () => (st.final ? [+printedW(st.outW).toFixed(1), +printedH(st.outW).toFixed(1)] : null),
   ],
-  ["terms", (v) => (v === "auto" ? $("auto").click() : agentSet("terms", agentTermsSlider(+v))), (v) => (v === "auto" || (Number.isInteger(v) && v >= 2) ? null : 'a whole number from 2, or "auto"'), () => st.N],
+  [
+    "terms",
+    (v) => (v === "auto" ? $("auto").click() : agentSet("terms", agentTermsSlider(+v))),
+    (v) => (v === "auto" || (Number.isInteger(v) && v >= 2) ? null : 'a whole number from 2, or "auto"'),
+    () => st.N,
+  ],
   ["copies", (v) => agentSet("copies", v), agentNum("copies"), agentVal("copies")],
   ["fillPlate", (v) => agentSet("fillPlate", v), agentBool], // as many copies as fit the plate
   ["printHeightMM", (v) => agentSet("printHeightMM", v), agentNum("printHeightMM"), agentVal("printHeightMM")],
@@ -248,7 +276,13 @@ function agentSnapshot(o = {}) {
 // shapes by the sizes given with it. The view, its angle and the step are put back afterwards, whatever happens.
 async function agentSnapshot3D(o = {}) {
   const was = $("viewChoc").checked ? null : document.querySelector('input[name="view"]:checked'),
-    keep = { az: stackTurn.az, el: stackTurn.el, above: $("pvAbove").checked, solid: $("pvSolid").checked, plate: wholePlate };
+    keep = {
+      az: stackTurn.az,
+      el: stackTurn.el,
+      above: $("pvAbove").checked,
+      solid: $("pvSolid").checked,
+      plate: wholePlate,
+    };
   try {
     // one copy, facing front, whatever way the plate packs the copies (zoom.js wholePlate: One copy / Whole plate), so
     // every option on a sheet faces the same way
@@ -270,7 +304,11 @@ async function agentSnapshot3D(o = {}) {
     // turning the view by it faces the print's front, the way it reads from above. turn is from there.)
     const lay = flat ? plateNow() : null,
       packed = lay && lay.angle ? lay.angle * deg : 0;
-    stackTurn.az = flat ? (o.turn != null ? +o.turn * deg : 0) + packed : o.turn != null ? +o.turn * deg : STACK_TURN0.az;
+    stackTurn.az = flat
+      ? (o.turn != null ? +o.turn * deg : 0) + packed
+      : o.turn != null
+        ? +o.turn * deg
+        : STACK_TURN0.az;
     stackTurn.el =
       o.tilt != null ? Math.max(0, Math.min(90, +o.tilt)) * deg : tall ? 25 * deg : flat ? 65 * deg : STACK_TURN0.el;
     $("pvAbove").checked = o.tilt >= 90;
@@ -361,18 +399,20 @@ async function agentExport(kind = "gcode", o = {}) {
     try {
       f = await buildFile(fmtName);
     } catch (e) {
-      return agentFail(e === CANCELLED ? "cancelled" : "export-failed", e === CANCELLED ? "a newer change cancelled it" : (e && e.message) || "the file couldn't be made");
+      return agentFail(
+        e === CANCELLED ? "cancelled" : "export-failed",
+        e === CANCELLED ? "a newer change cancelled it" : (e && e.message) || "the file couldn't be made"
+      );
     }
     // the zip a person would get (export.js exportBundle): the file(s), the design, the original, the steps; the
     // original picture as a data URL
     const B = exportBundle(f, readyItems()),
       bundle = {
         name: B.name,
-        files: B.files.map((x) =>
-          x.data ? { name: x.name, dataURL: x.dataURL } : x
-        ),
+        files: B.files.map((x) => (x.data ? { name: x.name, dataURL: x.dataURL } : x)),
       };
-    if (f.files) return { ok: true, name: f.name, info: f.info, files: f.files, bundle }; // a picture in pieces: a file each
+    // a picture in pieces: a file each
+    if (f.files) return { ok: true, name: f.name, info: f.info, files: f.files, bundle };
     return {
       ok: true,
       name: f.text ? f.inner : f.name,
@@ -422,7 +462,8 @@ async function agentSetAll(s = {}) {
         // a box asked for (fitInside): adjusted when the print doesn't come down inside it, either way round
         const got = read(),
           [a, b] = [Math.max(...s[n]), Math.min(...s[n])];
-        if (got && (Math.max(...got) > a + 0.5 || Math.min(...got) > b + 0.5)) adjusted.push({ name: n, asked: s[n], got });
+        if (got && (Math.max(...got) > a + 0.5 || Math.min(...got) > b + 0.5))
+          adjusted.push({ name: n, asked: s[n], got });
       } else if (read && typeof s[n] === "number") {
         const got = read();
         if (Number.isFinite(got) && Math.abs(got - s[n]) > Math.max(0.05, Math.abs(s[n]) * 0.002))
@@ -603,14 +644,16 @@ window.unbroken = {
   // options: [{ design (from save()), label }] or designs. The design on screen is put back after. Answers { ok, png,
   // options: [{ label, sizeMM, box, minutes, chocolateML, notes }] }.
   compare: agentQueued(async (options = []) => {
-    if (!Array.isArray(options) || !options.length) throw agentError("bad-value", "compare([{ design, label }, …]): the saved options");
+    if (!Array.isArray(options) || !options.length)
+      throw agentError("bad-value", "compare([{ design, label }, …]): the saved options");
     const list = options.map((x, i) => (x && x.design ? x : { design: x, label: null })),
       back = designFile(),
       rows = [];
     try {
       for (const [i, x] of list.entries()) {
         const d = typeof x.design === "string" ? JSON.parse(x.design) : x.design;
-        if (!(await openDesignData(d, "the option"))) throw agentError("bad-value", `compare: option ${i + 1} isn't a design from save()`);
+        if (!(await openDesignData(d, "the option")))
+          throw agentError("bad-value", `compare: option ${i + 1} isn't a design from save()`);
         setStage("layers");
         const s = await agentReady(),
           above = await agentSnapshot({ pxPerMM: 8 }),
@@ -719,7 +762,11 @@ window.unbroken = {
   start: agentQueued(async (kind, more = {}) => {
     const all = CFG.starts || [],
       S = all.find((x) => x.id === kind);
-    if (!S) throw agentError("bad-value", `start: "${kind}" isn't a starting point (one of: ${all.map((x) => x.id).join(", ")})`);
+    if (!S)
+      throw agentError(
+        "bad-value",
+        `start: "${kind}" isn't a starting point (one of: ${all.map((x) => x.id).join(", ")})`
+      );
     if (S.make) {
       const m = await AGENT_MORE.calls.make(S.make);
       if (m && m.ok === false) return m;
@@ -739,7 +786,8 @@ window.unbroken = {
       } catch {
         throw agentError("bad-value", "replay: the design isn't JSON");
       }
-    if (!data || typeof data !== "object") throw agentError("bad-value", "replay(design, changes): a design from save()");
+    if (!data || typeof data !== "object")
+      throw agentError("bad-value", "replay(design, changes): a design from save()");
     const ok = await openDesignData(data, "the design");
     if (!ok) return agentFail("load-failed", ($("toast") && $("toast").textContent) || "the design didn't open");
     await agentReady();

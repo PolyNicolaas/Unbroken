@@ -34,7 +34,13 @@ function boxFit() {
   if (!s) return null;
   const area = (b) => b.widthMM * b.depthMM * (b.heightMM || 1),
     fitsIn = CFG.boxes.filter((b) => boxFits(b, s)).sort((a, b) => area(a) - area(b));
-  const plain = (b) => ({ id: b.id, name: b.name, widthMM: b.widthMM, depthMM: b.depthMM, heightMM: b.heightMM ?? null });
+  const plain = (b) => ({
+    id: b.id,
+    name: b.name,
+    widthMM: b.widthMM,
+    depthMM: b.depthMM,
+    heightMM: b.heightMM ?? null,
+  });
   return {
     fits: fitsIn.length > 0,
     box: fitsIn.length ? plain(fitsIn[0]) : null,
@@ -43,7 +49,12 @@ function boxFit() {
   };
 }
 on("boxFit", boxFit);
-addReadyCheck("box", "warn", "The print fits none of the boxes in settings.js: a bigger piece needs extra handling.", "Smaller, to fit a box, or agree it with the owners (docs/RULES.md).");
+addReadyCheck(
+  "box",
+  "warn",
+  "The print fits none of the boxes in settings.js: a bigger piece needs extra handling.",
+  "Smaller, to fit a box, or agree it with the owners (docs/RULES.md)."
+);
 // the ready list (export.js readyItems): a note when the print fits no box
 on("readyDesign", (add) => {
   const f = boxFit();

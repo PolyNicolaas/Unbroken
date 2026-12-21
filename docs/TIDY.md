@@ -21,6 +21,10 @@ Run `node source/tools/tidy-report.js`. It changes nothing and reports:
 ## 2 · Fix (no need to ask: nothing a user sees changes)
 
 - Formatting: `npx prettier@3 --write` on the files listed, then `node source/tools/wrap-comments.js` for the comments.
+  Then build the manual and the feature map (`node source/tools/manual.js`, `node source/tools/feature-map.js`): they
+  read the code, so formatting must leave them the same (FEATURES.md's line counts aside). If one changes, teach the
+  builder to read the new layout (as on 21 December 2026: calls over several lines, a note on the line above); don't
+  leave the file unformatted.
 - Docs: the counts, tables and headers the report lists; the test catalogue (`node source/tests/run.js --doc`).
 - A helper repeated in two engine parts: one copy in `00-util.js` (E25 checks the parts only share through it).
 - The "Last tidied" line above.

@@ -40,10 +40,10 @@ for (const n of names) {
   const list = (re) => [...new Set([...all.matchAll(re)].map((m) => m[1]))];
   out += `| **${n}** | ${what(n)} | ${files.map((f) => "`" + f + "`").join(", ")} | ${lines} | ${parts} | ${mine.join(", ") || "A61"} |\n`;
   const joins = [
-    ["examples", list(/addExample\(\d+, "([\w-]+)"/g)], ["steps and chips of the map", list(/addMapNode\("([\w-]+)"/g)],
-    ["made for", list(/addOutput\("([\w-]+)"/g)], ["kinds of art", list(/addArtKind\("([\w-]+)"/g)],
+    ["examples", list(/addExample\(\s*\d+,\s*"([\w-]+)"/g)], ["steps and chips of the map", list(/addMapNode\(\s*"([\w-]+)"/g)],
+    ["made for", list(/addOutput\(\s*"([\w-]+)"/g)], ["kinds of art", list(/addArtKind\(\s*"([\w-]+)"/g)],
     ["controls saved with a design", [String((all.match(/addSaved\(([^)]*)\)/g) || []).join(",").split('"').length >> 1)].filter((x) => x !== "0")],
-    ["moments it answers", list(/\bon\("([\w:]+)"/g)], ["moments it announces", list(/\b(?:ask|answer)\("([\w:]+)"/g)],
+    ["moments it answers", list(/\bon\(\s*"([\w:]+)"/g)], ["moments it announces", list(/\b(?:ask|answer)\(\s*"([\w:]+)"/g)],
   ].filter(([, v]) => v.length);
   detail.push(`### ${n}\n\n${what(n)}${needs(n) ? ` Needs: ${needs(n)}.` : ""}\n\n` + joins.map(([k, v]) => `- ${k}: ${v.join(", ")}`).join("\n"));
 }

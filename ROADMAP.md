@@ -171,7 +171,11 @@ design, never G-code: the owner makes the G-code with his own printer and chocol
 
 ## 5 · Code and publishing
 
-- Code: read the controls once per run (DESIGN.md step 4), then ES modules (step 6), as commits after the GitHub move.
+- Code: read the controls once per run (DESIGN.md step 4), starting with vase.js and plot.js (they read the page 102
+  and 88 times), then ES modules (step 6).
+- Splitting long files by job (agreed 21 December 2026: later, not yet): `13-patterns.js` along its three parts (gears
+  and pendulums, patterns from a picture, the styles), and the Solid view's light out of `layers.js`. Files that do
+  one job (the walk, the models) stay whole however long.
 - Speed-ups found in the audit: the outline join in `modelLayer`, `minBox`, the pen-fill stroke order, the connector
   searches in `buildWalk` (see docs/history/AUDIT.md).
 - Publish GitHub Pages automatically on every push to `main` (a GitHub Action, after the tests pass); for now each

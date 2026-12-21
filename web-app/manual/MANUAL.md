@@ -1272,7 +1272,7 @@ Applied in this order, each settled before the next. How each is used: [Driving 
 | `crossings` | `#uncross` |  |
 | `allowOverlaps` | `#overlaps` |  |
 | `lineGapMM` | `#lineGapMM` |  |
-| `widthMM` | – |  |
+| `widthMM` | – | (the drawing's width, as it always was; the Width box shows the size as printed since v171) |
 | `pieces` | `#picPieces` |  |
 | `splitMM` | `#picSplit` | pieces: split at gaps of (mm) |
 | `heightMM` | – |  |
@@ -1287,7 +1287,7 @@ Applied in this order, each settled before the next. How each is used: [Driving 
 | `basePattern` | `#basePattern` | "lines" or "rings" |
 | `baseCover` | `#baseCover` | "outline" or "inside" |
 | `baseTurn` | `#baseTurn` | turn 90° every … layers |
-| `ties` | `#ties` |  |
+| `ties` | `#ties` | ties: struts across the gaps between parts, for a large print (Layers: Ties) |
 | `tieMaxMM` | `#tieMax` | the longest tie, 2 … 20 |
 | `tieEveryMM` | `#tieEvery` | at least … apart |
 | `tiesInsideLetters` | `#tieInside` | across a letter's own notch or opening too |

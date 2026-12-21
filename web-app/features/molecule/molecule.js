@@ -466,7 +466,8 @@ async function moleculeAgentSet(v) {
   }
 }
 const molAgentCheck = (v) => (typeof v === "string" && v.trim() ? null : "a name or a SMILES");
-addAgentSetting("molecule", moleculeAgentSet, { check: molAgentCheck, early: true }); // a name, an example or a SMILES; before the size
+// a name, an example or a SMILES; before the size
+addAgentSetting("molecule", moleculeAgentSet, { check: molAgentCheck, early: true });
 
 function moleculeExample(key) {
   const e = MOL_EXAMPLES.find((x) => x.key === key);
@@ -579,7 +580,16 @@ if ($("molPieces"))
     readyUI();
   });
 
-addExample(100, "theobromine", "Theobromine", "a molecule: chocolate's own", () => moleculeExample("theobromine"), false, "", "molecule");
+addExample(
+  100,
+  "theobromine",
+  "Theobromine",
+  "a molecule: chocolate's own",
+  () => moleculeExample("theobromine"),
+  false,
+  "",
+  "molecule"
+);
 addSaved("molPieces"); // (the Plate card's Molecule: saved with the design)
 
 // ---------- the molecule as the art in use (the Art step, art.js) ----------

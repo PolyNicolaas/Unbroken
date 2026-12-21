@@ -455,5 +455,6 @@ const piecesLinesCheck = (v) => (["in-place", "each", "one"].includes(v) ? null 
 async function piecesLinesSet(v) {
   agentSet("textPieces", v === "in-place" ? "place" : v);
 }
-addAgentSetting("textLines", piecesLinesSet, { check: piecesLinesCheck, early: true }); // a text's lines: "in-place", "each" or "one"
+// a text's lines: "in-place", "each" or "one"
+addAgentSetting("textLines", piecesLinesSet, { check: piecesLinesCheck, early: true });
 on("agentStatusMore", () => ({ textLines: st.text ? PIECES_LINES[$("textPieces").value] || null : null }));

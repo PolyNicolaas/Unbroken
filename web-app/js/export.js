@@ -371,28 +371,103 @@ let readyOverride = false;
 const printTraceOff = () => !isModel() && !artForPlot() && ["drawn", "none"].includes(lineModeNow());
 const TRACE_OFF_PRINT = "Trace is off: turn it on to print.";
 addReadyCheck("trace-off", "bad", "Trace is off, so there's no line to print.", "Turn Trace on.");
-addReadyCheck("nothing-traced", "bad", "Nothing has been traced yet.", "Open a picture, type a text, or pick an example.");
+addReadyCheck(
+  "nothing-traced",
+  "bad",
+  "Nothing has been traced yet.",
+  "Open a picture, type a text, or pick an example."
+);
 addReadyCheck("traced", "ok", "The line is traced: its terms and its error.", "");
-addReadyCheck("size-picked", "ok", "The app picked the size (its medium-detail mark).", "Type a size: for lettering the app's pick is usually too small.");
-addReadyCheck("far-parts", "warn", "Small parts far from the rest of the picture were left out.", "Lower Drop far-away parts (Tracing) to keep them.");
-addReadyCheck("coverage", "warn", "The line misses part of the picture's dark parts: thin or light parts may be missing.", "Optimize tracing (Line, Fit), a higher threshold, or a bigger size.");
-addReadyCheck("drift", "warn", "Part of the line is pushed off the drawing to keep the lines a needle apart.", "Make it bigger.");
-addReadyCheck("lines-close", "warn", "Lines come closer than the needle wants: they may run together.", "Make it bigger, or a finer needle.");
-addReadyCheck("line-crosses", "warn", "The line crosses itself: two strands land on each other there.", "Crossings: remove all (Line), or Allow overlaps if it's meant to.");
-addReadyCheck("small-lettering", "warn", "Part of the picture is smaller than the needle prints well: under 12 needle widths tall, or (in Outline) strokes under 3 (10 mm and 2.5 mm on the 0.84 mm needle).", "Bigger, a finer needle, Outline, or drop or retype the small text.");
+addReadyCheck(
+  "size-picked",
+  "ok",
+  "The app picked the size (its medium-detail mark).",
+  "Type a size: for lettering the app's pick is usually too small."
+);
+addReadyCheck(
+  "far-parts",
+  "warn",
+  "Small parts far from the rest of the picture were left out.",
+  "Lower Drop far-away parts (Tracing) to keep them."
+);
+addReadyCheck(
+  "coverage",
+  "warn",
+  "The line misses part of the picture's dark parts: thin or light parts may be missing.",
+  "Optimize tracing (Line, Fit), a higher threshold, or a bigger size."
+);
+addReadyCheck(
+  "drift",
+  "warn",
+  "Part of the line is pushed off the drawing to keep the lines a needle apart.",
+  "Make it bigger."
+);
+addReadyCheck(
+  "lines-close",
+  "warn",
+  "Lines come closer than the needle wants: they may run together.",
+  "Make it bigger, or a finer needle."
+);
+addReadyCheck(
+  "line-crosses",
+  "warn",
+  "The line crosses itself: two strands land on each other there.",
+  "Crossings: remove all (Line), or Allow overlaps if it's meant to."
+);
+addReadyCheck(
+  "small-lettering",
+  "warn",
+  "Part of the picture is smaller than the needle prints well: under 12 needle widths tall, or (in Outline) strokes under 3 (10 mm and 2.5 mm on the 0.84 mm needle).",
+  "Bigger, a finer needle, Outline, or drop or retype the small text."
+);
 addReadyCheck("lines-apart", "ok", "Every line is kept a needle apart.", "");
 addReadyCheck("plate", "ok", "Every copy (or piece) fits the plate.", "");
-addReadyCheck("copies-dont-fit", "warn", "Not every copy fits one plate: they need more than one plate.", "Print the plate more than once, or fewer copies.");
-addReadyCheck("pieces-dont-fit", "warn", "Not every piece fits one plate: they need more than one plate.", "Print the plate more than once, or fewer copies.");
-addReadyCheck("too-big-for-plate", "bad", "One copy is too big for the plate, or sits off it.", "Make it smaller, or Center on plate.");
-addReadyCheck("machine-range", "warn", "A Fine-tuning box is out of range; the app uses the nearest allowed value.", "Change the box (Machine).");
+addReadyCheck(
+  "copies-dont-fit",
+  "warn",
+  "Not every copy fits one plate: they need more than one plate.",
+  "Print the plate more than once, or fewer copies."
+);
+addReadyCheck(
+  "pieces-dont-fit",
+  "warn",
+  "Not every piece fits one plate: they need more than one plate.",
+  "Print the plate more than once, or fewer copies."
+);
+addReadyCheck(
+  "too-big-for-plate",
+  "bad",
+  "One copy is too big for the plate, or sits off it.",
+  "Make it smaller, or Center on plate."
+);
+addReadyCheck(
+  "machine-range",
+  "warn",
+  "A Fine-tuning box is out of range; the app uses the nearest allowed value.",
+  "Change the box (Machine)."
+);
 addReadyCheck("layers-pending", "warn", "The layers are still being worked out.", "Wait: whenReady() does.");
 addReadyCheck("too-tall", "bad", "Taller than the printer can reach.", "Fewer layers, or a lower height.");
-addReadyCheck("layer-time", "warn", "Some layers are too short to take their seconds to set, even at the slowest speed.", "A wider piece, a base, or a test print first.");
+addReadyCheck(
+  "layer-time",
+  "warn",
+  "Some layers are too short to take their seconds to set, even at the slowest speed.",
+  "A wider piece, a base, or a test print first."
+);
 addReadyCheck("layer-time-ok", "ok", "Every layer takes long enough to set.", "");
 addReadyCheck("cartridge", "ok", "Everything on the plate fits one cartridge.", "");
-addReadyCheck("cartridges", "warn", "The copies need more than one cartridge.", "Fewer copies, or refill between them.");
-addReadyCheck("cartridge-one-copy", "bad", "One copy needs more chocolate than a cartridge holds.", "Smaller, fewer layers, or centerline in place of outline.");
+addReadyCheck(
+  "cartridges",
+  "warn",
+  "The copies need more than one cartridge.",
+  "Fewer copies, or refill between them."
+);
+addReadyCheck(
+  "cartridge-one-copy",
+  "bad",
+  "One copy needs more chocolate than a cartridge holds.",
+  "Smaller, fewer layers, or centerline in place of outline."
+);
 // the ready list's lines: { lvl, text, card (the setting's card), code (READY_CHECKS), data (its numbers) }
 function readyItems() {
   const out = [],
@@ -511,10 +586,16 @@ function readyItems() {
         { asked: lay.asked, plates: lay.plates, perPlate: pl.length, fit: pl.length }
       );
     else if (ok)
-      add("ok", `${pl.length} cop${pl.length === 1 ? "y" : "ies"} on the plate${lay.filled ? " (the plate filled)" : ""}`, "h-plate", "plate", {
-        onPlate: pl.length,
-        filled: !!lay.filled,
-      });
+      add(
+        "ok",
+        `${pl.length} cop${pl.length === 1 ? "y" : "ies"} on the plate${lay.filled ? " (the plate filled)" : ""}`,
+        "h-plate",
+        "plate",
+        {
+          onPlate: pl.length,
+          filled: !!lay.filled,
+        }
+      );
     else if (lay.fits && lay.copies > 1)
       add(
         "warn",
@@ -528,7 +609,12 @@ function readyItems() {
   ask("readyDesign", add); // what a feature checks about the design itself (features/boxes: which box it fits)
   const mi = machineIssues();
   if (mi.length)
-    add("warn", `Fine-tuning box${mi.length > 1 ? "es" : ""} out of range, using: ${mi.join(", ")}`, "h-machine", "machine-range");
+    add(
+      "warn",
+      `Fine-tuning box${mi.length > 1 ? "es" : ""} out of range, using: ${mi.join(", ")}`,
+      "h-machine",
+      "machine-range"
+    );
   const L = st.layers;
   if (!L) {
     add("warn", "Layers still being worked out", "h-layers", "layers-pending");
@@ -689,12 +775,13 @@ function exportBundle(f, items) {
   if (design) files.push({ name: `${slug}.unbroken.json`, text: JSON.stringify(design) });
   const o = design && design.original,
     M = st.art && st.art.kind === "molecule" && st.art.molecule,
-    origText = st.text
-      ? $("textIn").value
-      : M
-        ? `${M.name || "molecule"}\nSMILES: ${M.smiles || ""}\n`
-        : null;
-  if (o) files.push({ name: "original-" + o.name.replace(/[^\w. -]+/g, "_"), data: dataURLBytes(o.dataURL), dataURL: o.dataURL });
+    origText = st.text ? $("textIn").value : M ? `${M.name || "molecule"}\nSMILES: ${M.smiles || ""}\n` : null;
+  if (o)
+    files.push({
+      name: "original-" + o.name.replace(/[^\w. -]+/g, "_"),
+      data: dataURLBytes(o.dataURL),
+      dataURL: o.dataURL,
+    });
   else if (origText != null) files.push({ name: "original.txt", text: origText });
   files.push({ name: `${slug}-steps.md`, text: stepsMarkdown(design, f, main, files, items || []) });
   const name = /\.zip$/i.test(f.name) ? f.name : f.name.replace(/\.[a-z0-9]+$/i, "") + ".zip";
@@ -710,18 +797,24 @@ function stepsMarkdown(design, f, main, files, items) {
     orig = files.find((x) => /^original/.test(x.name));
   let md = `# How ${name} was made\n\nExported ${new Date().toISOString().slice(0, 16).replace("T", " ")} from Unbroken ${$("appVersion").textContent}: ${f.info || ""}.\n\n## In this zip\n\n`;
   md += main.map((m) => `- \`${m.name}\`: the file to ${/\.svg$/.test(m.name) ? "plot" : "print"}`).join("\n") + "\n";
-  if (json) md += `- \`${json.name}\`: the design, every setting: open it in Unbroken (File → Open design…) to change it and export again\n`;
-  if (orig) md += `- \`${orig.name}\`: ${orig.data ? "the picture exactly as it came in" : "the text or molecule it was made from"}\n`;
+  if (json)
+    md += `- \`${json.name}\`: the design, every setting: open it in Unbroken (File → Open design…) to change it and export again\n`;
+  if (orig)
+    md += `- \`${orig.name}\`: ${orig.data ? "the picture exactly as it came in" : "the text or molecule it was made from"}\n`;
   md += "- this file: the steps that made it\n\n## Steps\n\n";
   md += steps.length ? steps.map((x, i) => `${i + 1}. ${x.text}`).join("\n") + "\n" : "(none kept)\n";
   if (calls.length) {
     md += "\n## Calls (made by an agent)\n\n```js\n";
-    md += calls.map((c) => `await unbroken.${c.call}(${(c.args || []).map((a) => JSON.stringify(a)).join(", ")});`).join("\n");
+    md += calls
+      .map((c) => `await unbroken.${c.call}(${(c.args || []).map((a) => JSON.stringify(a)).join(", ")});`)
+      .join("\n");
     md += "\n```\n";
   }
   const notes = items.filter((r) => r.lvl !== "ok");
   md += "\n## The ready list at export\n\n";
-  md += notes.length ? notes.map((r) => `- ${r.lvl === "bad" ? "**red**" : "note"}: ${r.text} (\`${r.code}\`)`).join("\n") + "\n" : "All green.\n";
+  md += notes.length
+    ? notes.map((r) => `- ${r.lvl === "bad" ? "**red**" : "note"}: ${r.text} (\`${r.code}\`)`).join("\n") + "\n"
+    : "All green.\n";
   md += `\n## To change something\n\nIn the app: File → Open design… with \`${json ? json.name : "the design"}\`, change it, and export again. An agent: \`await unbroken.replay(design, { needle: "1.19" })\` (the design file's contents, and the change).\n`;
   return md;
 }
