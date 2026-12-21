@@ -3,6 +3,27 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v211 · 2026-12-20
+
+- **Boxes are a list, not a number in the code** (Nicolaas: "a place where we have a list of boxes with dimensions,
+  today we only have the one box, but in the future we can have additional sizes"): `settings.js` has `boxes`, each
+  with an id, a name and the room inside (`widthMM`, `depthMM`, and `heightMM` if the depth matters). Today one: the
+  Box 5 × 5 in (125 × 125 mm, 50 mm deep). Add a box there and the app checks it too; an empty list switches the
+  checks off. E14 checks each entry.
+- **The box check is a feature of its own** (`features/boxes/boxes.js`, `features.boxes` in settings.js, `?off=boxes`),
+  joining the core through two moments: `readyDesign` (export.js: what a feature checks about the design itself) and
+  `boxFit` (agent.js). The hard-coded `BOX_MM` is gone from export.js.
+- `status().box` is now `{ fits, box: { id, name, widthMM, depthMM, heightMM }, fitsIn: [ids], sizeMM: [w, d, h] }`:
+  the smallest box the print fits (or null), every box it fits, and its size with the height once there are layers.
+  A piece fits either way round; the height counts when the box gives one. The ready list's note names the box.
+- Docs: RULES.md (rule 2 points to the list), Printing, Files and settings, AGENT.md. Tests: A98 adds a second box and
+  checks the print fits that one; A61 records the feature switched off.
+- **Agent trial 2** (`docs/AGENT-TRIAL-2.md`): a logo, a text and a molecule cake topper run through the calls. The
+  playbook now makes a molecule (and a molecule topper) in centerline on the 16G, offers fewer copies when a plate
+  can't take them, and tries Sans and Script for words. Fixed on the way: `set({ fitInside })` says in `adjusted`
+  when the print can't come down inside the box (a text's readable letters), and `status().layers.chocolateML` is one
+  copy for pieces too (it was the whole plate).
+
 ## v210 · 2026-12-20
 
 - **Rules and guidelines in one place** (Nicolaas: "a section specifically for rules and guidelines, that way we have

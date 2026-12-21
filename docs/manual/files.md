@@ -32,7 +32,7 @@ many; one press works them out together. For big or slow designs. Kept on this d
 ## settings.js
 
 `web-app/settings.js` is meant to be edited by hand: **chocolates**, **needles**, **printers** (each with its
-nozzles, speeds, cartridge and its own G-code), **paper**, every control's starting value (**defaults**), the
+nozzles, speeds, cartridge and its own G-code), **boxes** (the boxes pieces are packed in), **paper**, every control's starting value (**defaults**), the
 starting-point **presets**, the text and undo **rules**, deeper **engine** numbers, and which **features** are on.
 Each value has a comment with its unit and allowed values. If the file has a mistake the app still opens, on its
 built-in values, and says what's wrong; run the tests after editing (`npm test` in `source/tests`): test E14 names any

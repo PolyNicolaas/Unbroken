@@ -121,6 +121,8 @@ const AGENT_SETTINGS = [
       $("fitBtn").click();
     },
     (v) => (Array.isArray(v) && v.length === 2 && v.every((x) => !agentPos(x)) ? null : "[width, height] in mm"),
+    // (the print as printed, to say when it can't come down to the box: a text's smallest readable letters)
+    () => (st.final ? [+printedW(st.outW).toFixed(1), +printedH(st.outW).toFixed(1)] : null),
   ],
   ["terms", (v) => (v === "auto" ? $("auto").click() : agentSet("terms", agentTermsSlider(+v))), (v) => (v === "auto" || (Number.isInteger(v) && v >= 2) ? null : 'a whole number from 2, or "auto"'), () => st.N],
   ["copies", (v) => agentSet("copies", v), agentNum("copies"), agentVal("copies")],
@@ -346,7 +348,8 @@ function agentLayers() {
     c = typeof cartridgeUse === "function" ? cartridgeUse() : null;
   return {
     ...(F || {}),
-    chocolateML: c ? +(c.pieces || c.per == null ? c.total - c.purge : c.per).toFixed(1) : null, // one copy (all the pieces)
+    // one copy: a set of pieces counts as one (the plate holds copies × pieces)
+    chocolateML: c ? +(c.pieces ? (c.total - c.purge) / Math.max(1, +$("copies").value || 1) : c.per).toFixed(1) : null,
     withPurgeML: c ? +c.total.toFixed(1) : null, // everything on the plate, with the purge line
     text: $("layerInfo").textContent.trim() || null,
   };
@@ -419,7 +422,12 @@ async function agentSetAll(s = {}) {
       }
       ask("runNow"); // a change held for a press (features/live) is run: an agent's settings are meant to apply
       await agentReady(); // each step settled before the next (a new input, a new trace, a new size)
-      if (read && typeof s[n] === "number") {
+      if (read && Array.isArray(s[n])) {
+        // a box asked for (fitInside): adjusted when the print doesn't come down inside it, either way round
+        const got = read(),
+          [a, b] = [Math.max(...s[n]), Math.min(...s[n])];
+        if (got && (Math.max(...got) > a + 0.5 || Math.min(...got) > b + 0.5)) adjusted.push({ name: n, asked: s[n], got });
+      } else if (read && typeof s[n] === "number") {
         const got = read();
         if (Number.isFinite(got) && Math.abs(got - s[n]) > Math.max(0.05, Math.abs(s[n]) * 0.002))
           adjusted.push({ name: n, asked: s[n], got: +got.toFixed(2) });
@@ -480,8 +488,8 @@ window.unbroken = {
             pickedByApp: sizePicked,
           }
         : null,
-      // Melt and Molds' box: does the piece fit (export.js boxFit)
-      box: artForPlot() ? null : boxFit(),
+      // which box it fits (features/boxes, the boxes in settings.js), or null with the feature off
+      box: answer("boxFit"),
       line: {
         widthMM: lineWidthMM(),
         spacingMM: st.spacing,

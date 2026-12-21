@@ -173,6 +173,21 @@ window.UNB_SETTINGS = {
     // },
   ],
 
+  // ---------- Boxes ----------
+  // (used) The boxes the pieces are packed in (docs/RULES.md: a piece that fits a box is preferred; a bigger one is
+  // fine, but needs extra handling). The app says which box a print fits, the smallest that does; a print bigger than
+  // every box gets a note in the ready list. Sizes are the room inside, in mm; a piece fits either way round. Add a box
+  // by copying an entry; leave heightMM out to check only the footprint. An empty list switches the box checks off.
+  boxes: [
+    {
+      id: "box-5in",                  // short name used inside the app; letters, numbers and - only
+      name: "Box 5 × 5 in",           // shown in the ready list and status()
+      widthMM: 125,                   // the room inside, mm (a 5 in box: 127 mm outside)
+      depthMM: 125,
+      heightMM: 50,                   // a 2 in deep box; leave out to check only the footprint
+    },
+  ],
+
   // ---------- Features ----------
   // (used) What the app includes. Set one to false and it's as if it was never built: its scripts aren't loaded and
   // its buttons and cards aren't on the page. To try one without editing this file, add ?off=vase,plotter (or
@@ -195,6 +210,7 @@ window.UNB_SETTINGS = {
     matrix: true,                     // the test matrix
     ties: true,                       // ties: more connectors across the gaps between parts, for a large print
     live: true,                       // the Live switch: off, changes wait for ▶ Update
+    boxes: true,                      // which box (settings.js boxes) a print fits; a note when it fits none
     help: true,                       // the manual in the app: the ? button (docs/manual/, built by source/tools/manual.js)
   },
 

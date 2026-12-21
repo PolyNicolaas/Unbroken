@@ -7,7 +7,7 @@
     { "id": "tracing", "file": "docs/manual/tracing.md", "tools": ["tracing", "levels"], "features": ["levels", "cutout", "optimize"] },
     { "id": "line-and-size", "file": "docs/manual/line-and-size.md", "tools": ["line", "size", "watch", "math"] },
     { "id": "material", "file": "docs/manual/material.md", "tools": ["material", "machine"] },
-    { "id": "printing", "file": "docs/manual/printing.md", "tools": ["print", "plate", "layers", "ties", "tests"], "features": ["pieces", "ties", "testprint", "matrix"] },
+    { "id": "printing", "file": "docs/manual/printing.md", "tools": ["print", "plate", "layers", "ties", "tests"], "features": ["pieces", "ties", "testprint", "matrix", "boxes"] },
     { "id": "shapes-3d", "file": "docs/manual/shapes-3d.md", "tools": ["vprofile", "vshape", "vtexture", "vmove", "vrim", "mbottom", "mtop", "msize", "mchange"], "features": ["model", "vase", "relief", "morph"] },
     { "id": "plotting", "file": "docs/manual/plotting.md", "tools": ["plot", "fills", "pexport"], "features": ["plotter"] },
     { "id": "files", "file": "docs/manual/files.md" },

@@ -22,6 +22,7 @@ const BUILTIN = {
       density: 1.3,
     },
   ],
+  boxes: [{ id: "box-5in", name: "Box 5 × 5 in", widthMM: 125, depthMM: 125, heightMM: 50 }],
   needles: [
     { id: "14G", gauge: 14, colorName: "olive", color: "#6b7a3a", insideDiameter: 1.54 },
     { id: "15G", gauge: 15, colorName: "amber", color: "#d99a2b", insideDiameter: 1.37 },
@@ -298,6 +299,18 @@ const CFG = (() => {
     if (rawPrinters.length) notes.push("no usable printers, so the built-in choc mate 2 is in use");
   }
   out.printer = out.printers[0]; // the one in use; the Printer menu changes it
+  // boxes: each needs an id, a name and the room inside (mm); a bad one is skipped with a note. None: no box checks.
+  out.boxes = (Array.isArray(raw.boxes) ? raw.boxes : BUILTIN.boxes).filter((b, i) => {
+    const ok =
+      b &&
+      typeof b.id === "string" &&
+      typeof b.name === "string" &&
+      num(b.widthMM, 1, 2000) &&
+      num(b.depthMM, 1, 2000) &&
+      (b.heightMM == null || num(b.heightMM, 1, 2000));
+    if (!ok) notes.push(`box ${i + 1} skipped: it needs an id, a name, and widthMM and depthMM in mm (heightMM if any)`);
+    return ok;
+  });
   // the nozzles on offer: the printer in use's
   Object.defineProperty(out, "needles", { get: () => out.printer.nozzles, enumerable: true });
   // presets: each field checked like the matching default; a broken preset falls back to the built-in one

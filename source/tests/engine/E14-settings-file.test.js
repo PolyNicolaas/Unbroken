@@ -3,8 +3,8 @@ const FILE = path.resolve(__dirname, "../../../web-app/settings.js");
 module.exports = {
   id: "E14", title: "The settings file is complete and consistent",
   guards: "a typo or wrong value in settings.js",
-  why: "settings.js is meant to be edited by hand: chocolates, needles, the printer and the starting defaults. A missing comma stops the whole file from loading (the app then falls back to its built-in settings), and a wrong unit or a needle that isn't in the list quietly changes prints. Run the tests after editing the file.",
-  how: "Loads web-app/settings.js the way the browser does and checks every entry: chocolates, the shared needles, each printer with its own nozzles and G-code lines, every starting default (each against the values the app accepts), the starting-point presets, the rules and the engine tuning. It checks types, units and ranges, unique ids, colours written as #rrggbb, that every reference (a chocolate's needle, the default chocolate, needle and font) exists, and that no setting is misspelt or missing.",
+  why: "settings.js is meant to be edited by hand: chocolates, needles, the printer, the boxes and the starting defaults. A missing comma stops the whole file from loading (the app then falls back to its built-in settings), and a wrong unit or a needle that isn't in the list quietly changes prints. Run the tests after editing the file.",
+  how: "Loads web-app/settings.js the way the browser does and checks every entry: chocolates, the boxes, the shared needles, each printer with its own nozzles and G-code lines, every starting default (each against the values the app accepts), the starting-point presets, the rules and the engine tuning. It checks types, units and ranges, unique ids, colours written as #rrggbb, that every reference (a chocolate's needle, the default chocolate, needle and font) exists, and that no setting is misspelt or missing.",
   pass: "The file loads; every chocolate, needle, printer value and default passes its check. The report names any entry that doesn't, and why.",
   async run() {
     const sandbox = { window: {} }; let loadErr = null;
@@ -26,6 +26,16 @@ module.exports = {
       const ids = nozzleCheck(q.nozzles, `printers ${q.id}: nozzle`);
       if (q.defaultNozzle != null && !ids.has(q.defaultNozzle)) bad.push(`printers ${q.id}: defaultNozzle "${q.defaultNozzle}" isn't one of its nozzles`);
     }
+    // the boxes pieces are packed in (features/boxes): a list, each with an id, a name and the room inside in mm
+    if (S.boxes != null && !Array.isArray(S.boxes)) bad.push("boxes should be a list (an empty list switches the box checks off)");
+    const bIds = new Set();
+    (Array.isArray(S.boxes) ? S.boxes : []).forEach((b, i) => {
+      const who = `box ${i + 1} (${b && (b.name || b.id)})`;
+      if (!b || typeof b.id !== "string" || !/^[\w-]+$/.test(b.id)) bad.push(`${who}: id should be letters, numbers and -`); else if (bIds.has(b.id)) bad.push(`${who}: id used twice`); else bIds.add(b.id);
+      if (!b || typeof b.name !== "string" || !b.name) bad.push(`${who}: name missing`);
+      for (const k of ["widthMM", "depthMM"]) if (!b || !num(b[k], 1, 2000)) bad.push(`${who}: ${k} should be mm (1–2000)`);
+      if (b && b.heightMM != null && !num(b.heightMM, 1, 2000)) bad.push(`${who}: heightMM should be mm (1–2000), or left out`);
+    });
     const chocs = Array.isArray(S.chocolates) ? S.chocolates : [], cIds = new Set();
     chocs.forEach((c, i) => {
       const who = `chocolate ${i + 1} (${c && (c.name || c.id)})`;

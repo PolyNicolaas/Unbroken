@@ -10,10 +10,11 @@ changes, change it here, with the date and who decided it, and nowhere else.
 ## Rules
 
 1. **Never send anything to a printer.** Export the file; a person checks it and prints it. (17 October 2026)
-2. **Pieces up to 125 × 125 mm fit a nice box.** Larger pieces need extra handling, so they're a conversation with
-   the owners of Melt and Molds. A soft limit: bigger is allowed, but say so when you show it. The app's ready list
-   notes a piece over the box and `status().box` says whether it fits (`BOX_MM` in `web-app/js/export.js`).
-   (The owners, 20 December 2026)
+2. **Pieces should fit one of our boxes.** Today that's the 5 × 5 in box: pieces up to 125 × 125 mm fit it. Larger
+   pieces need extra handling, so they're a conversation with the owners of Melt and Molds. A soft limit: bigger is
+   allowed, but say so when you show it. The boxes are a list in `web-app/settings.js` (`boxes`, the room inside
+   each); add a size there and the app checks it too. The ready list notes a piece that fits no box, and
+   `status().box` names the smallest box it fits. (The owners, 20 December 2026)
 3. **Words and molecules use their own generators.** When someone wants words (a name, a message, a date), type them
    into the Text source (`set({ input: "text", text })`) rather than tracing a picture of the lettering: its
    single-line fonts give better results. A molecule goes through the Molecule source (`set({ molecule: "caffeine" })`),
@@ -36,10 +37,12 @@ changes, change it here, with the date and who decided it, and nowhere else.
 - **Cake topper**: a centerpiece. The outline built up tall in layers, printed upright and set on the cake as it
   comes off the plate. Not solid, no ties. About 25 mm tall, on a larger needle (14G or 16G). (Nicolaas,
   3 December 2026)
-- **A box**: Melt and Molds' box, 5 × 5 in and 2 in deep. A piece up to 125 × 125 mm fits it (rule 2).
+- **A box**: one of Melt and Molds' boxes, listed in `settings.js` (`boxes`). Today one: 5 × 5 in and 2 in deep; a
+  piece up to 125 × 125 mm fits it (rule 2).
 
 ## Changing a rule
 
-Edit this page: the rule, then the date and who decided it in brackets. If the app checks the rule (the box size is
-`BOX_MM`), change the code in the same change, and say so in CHANGELOG.md. `node source/tools/manual.js` copies this
+Edit this page: the rule, then the date and who decided it in brackets. Numbers the app checks live in
+`web-app/settings.js`, not in the code (the boxes are its `boxes` list): change them there, and say so in
+CHANGELOG.md. `node source/tools/manual.js` copies this
 page beside the app (`manual/RULES.md`), where `llms.txt` and `window.unbroken.guide()` point agents first.

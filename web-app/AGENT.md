@@ -71,7 +71,8 @@ How every call answers (since v210):
   pieces: [{ name, widthMM, terms, open }] | null,   // a picture in pieces, a text's lines …
   trace: { style: "centerline" | "outline", terms, errorMM, connectors, threshold, smoothing, smoothingSlider },
   size: { widthMM, heightMM, asPrintedMM: [w, h], pickedByApp: { mark: "medium detail", widthMM } | null },
-  box: { fits, footprintMM: [w, d], boxMM: [125, 125] } | null,   // does it fit Melt and Molds' box (docs/RULES.md)
+  box: { fits, box: { id, name, widthMM, depthMM, heightMM } | null, fitsIn: [ids], sizeMM: [w, d, h] } | null,
+                                                     // the smallest box it fits (settings.js boxes; docs/RULES.md)
   line: { widthMM, spacingMM, needle },
   layers: { count, heightMM, lengthM, minutes, tooShort, slowed, chocolateML, withPurgeML, text } | null,
                                                      // the Print step's layers as numbers; text: the readout

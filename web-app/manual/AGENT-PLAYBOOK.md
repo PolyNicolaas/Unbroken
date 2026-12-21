@@ -1,10 +1,10 @@
-# Agent playbook · 20 December 2026 (v210)
+# Agent playbook · 20 December 2026 (v211)
 
 How an agent takes someone's request ("a cake topper of this logo", "a small cup that holds 25 mL") to a file that
 prints, using Unbroken through `window.unbroken` without the screen. The calls are in `web-app/AGENT.md`; this page
 says how to use them with a person. Written from the trials: the Polimeks and +Jakarta logos (23–24 November), the
-Gateway City Big Band topper and the 25 mL cups (1 December), the N centerpiece topper (3 December). The first trial
-is in `AGENT-TRIAL.md`.
+Gateway City Big Band topper and the 25 mL cups (1 December), the N centerpiece topper (3 December), a logo, a text
+and a molecule topper (20 December). The trials are in `AGENT-TRIAL.md` and `AGENT-TRIAL-2.md`.
 
 ## The rules
 
@@ -30,7 +30,8 @@ Don't ask about style, thickness, ties, texture or tracing settings: show them a
 | The request | Make it as | How |
 |---|---|---|
 | Words: a name, a message, a date | The Text source, with the app's single-line fonts (Rules: words) | `set({ input: "text", text: "Happy birthday", font, letterHeightMM })` |
-| A molecule | The Molecule source (Rules: molecules) | `set({ molecule: "caffeine" })`: a name, one of the examples, or a SMILES |
+| A molecule | The Molecule source (Rules: molecules), **centerline**: each bond one wall | `set({ molecule: "caffeine", style: "centerline" })`: a name, one of the examples, or a SMILES |
+| A **molecule cake topper** | The topper, but **centerline on the 16G**: outline goes round every bond and label (twice the chocolate, labels in zigzags) | `set({ molecule, needle: "1.19", style: "centerline", fitInside: [120, 120], printHeightMM: 25, baseLayers: 0, ties: false })`: about 37 ml, 87 min for caffeine |
 | A logo or picture, flat, as one piece | One line traced from the picture, built up in layers (2.5D) | `open()` or the file, `set({ … })` |
 | A set of small pieces (a logo's mark and word, names for a box) | Picture pieces: split at the gaps, every piece at the picture's own scale, a G-code file each | `set({ pieces: true, splitMM })` |
 | A **cake topper** (Rules: words) | A centerpiece: the outline built up tall in layers, printed upright and set on the cake as it comes off the plate. Not solid, no ties. About **140 mm** across its longest side (over the box: say so) and **25 mm** tall, on a **larger needle** (14G, 1.54 mm, or 16G, 1.19 mm) | `set({ needle: "1.54" })`, then `set({ style: "outline", heightMM: 140 - 1.54, printHeightMM: 25, baseLayers: 0, ties: false })` |
@@ -70,6 +71,8 @@ pieces, plain and textured. Keep at least one inside the box (`status().box.fits
 - **A flat piece stood on edge** (only when asked): Outline, 8 mm thick (`printHeightMM`; 6–10 mm is plenty),
   `ties: true, tiesStandUp: true`, at two sizes. The legs go into the cake: on the Gateway logo the arch's two legs,
   about 35 mm long at 110 mm wide.
+- **Molecule topper**: centerline on the 16G at 25 mm and at 15 mm (less chocolate, quicker), inside 120 mm. Read
+  `status().layers.chocolateML` against the 50 ml cartridge.
 - **Cup or vase**: one plain (a tulip or footed profile), one shaped from above (a flower or star, with a twist), one
   with a texture, one with a moving wall (a wave or zigzag) or a shaped rim. Set the height, then `vaseWidthMM` last.
   For a cup that holds something, add a base (`baseLayers: 4, baseDensity: 100, basePattern: "spiral"`) and read
@@ -77,8 +80,12 @@ pieces, plain and textured. Keep at least one inside the box (`status().box.fits
   aim for it unless asked.
 - Name each option (`set({ name: "gateway-topper-110mm" })`) and `save()` it.
 - Give the size one way per call: `widthMM`, `heightMM`, `fitInside` or `letterHeightMM`. Two at once are refused.
-  When `set()` answers `adjusted`, the app changed what you asked (a letter height raised to the smallest readable):
-  say so.
+  When `set()` answers `adjusted`, the app changed what you asked (a letter height raised to the smallest readable,
+  a text that can't come down inside the box): say so.
+- **Copies**: when the ready list says only some fit the plate, say how many a plate takes and offer that, or two
+  plates; don't export with `anyway`.
+- **Words**: try Sans and Script (joined) first. Script's readable size can be bigger than the box: show it anyway,
+  as the option over the box (Rules: the box).
 
 ### 5 · Show them side by side, as printed
 
@@ -192,6 +199,9 @@ person has to know before printing.
   code; `status().box` and `status().layers` as numbers; `set({ molecule })`; Rules and guidelines in one page.
 
 ### Next, biggest first
+0. From trial 2 (`AGENT-TRIAL-2.md`): the 3D snapshot of one copy unturned (options turned the way the plate packs
+   them look different on a sheet); copies over more than one plate; words in a line apart (the joining strand reads
+   as an underscore).
 1. **A pause for quick layers**: an option in the G-code to wait until a layer has had its 20 s, so small cups and
    feet can print.
 2. **Small parts, before tracing**: measure the picture's smallest letter height and stroke width at the chosen size
