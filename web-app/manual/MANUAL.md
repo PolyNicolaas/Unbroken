@@ -1,4 +1,4 @@
-# The Unbroken manual · v216
+# The Unbroken manual · v217
 
 Built by `source/tools/manual.js` from `docs/manual/` (don't edit this file). The same manual is in the app (the **?** button).
 
@@ -700,7 +700,7 @@ How every call answers (since v210):
 | `await open(url)` | Opens a picture from a link. Answers `status()`, or `ok: false` (`open-failed`) when it didn't load. Something that isn't a link is refused (`bad-value`). |
 | `await parts({ widthMM, bandGapMM = 1, sideGapMM })` | The picture's parts, the way a logo is laid out: bands one above the other, then groups side by side within a band, split where the gap is wider than `sideGapMM` (default: a fifth of the band's height, at least 4 mm, so letters stay together and a mark beside a word doesn't); a dot over an i joins its line. Each: `box` (fractions of the picture, for `select`), `widthMM`, `heightMM`, `strokeMM` (typical stroke width), `shapes`, `share` of the ink. Sizes are for the whole picture's ink at `widthMM` (default: the width now, with no selection). The ink is read with the trace's own threshold (the picture's split between ink and paper, moved by `threshold`). |
 | `await select(box \| null)` | Traces only that part (`[x0, y0, x1, y1]`, fractions), or the whole picture again. A new selection starts at the app's size: set the width after. |
-| `await set({ … })` | Settings by name, applied in this order, each settled before the next: `madeFor` ("printer" / "plotter"), `input`, `text`, `font`, `needle`, `chocolate` (by value or part of the name: "0.84", "Dark"), `style` ("centerline" / "outline"), `threshold` (−60 … 60), `smoothing` (the slider, 0 … 30), `ignoreSpecks` (0 … 200), `fillNarrowGaps` (an outline for a printer: gaps narrower than the needle can draw filled before tracing; on), `dropFarAway` (0 … 40), `looseEnds`, `cornersMM`, `crossings`, `allowOverlaps`, `lineGapMM`, `widthMM`, `pieces` (a picture: true for a G-code file a part), `splitMM`, `heightMM`, `letterHeightMM`, `fitInside` ([w, h]), `terms` (a number or "auto"), `copies`, `printHeightMM`, a base (`baseLayers`, `baseDensity` %, `basePattern` "lines" / "rings", `baseCover` "outline" / "inside", `baseTurn`), ties (`ties` true / false, `tieMaxMM` 2 … 20, `tieEveryMM` 4 … 40, `tiesInsideLetters` true / false, `tiesStandUp` true / false: a cake topper, ties row to row first), `name`. A feature's settings follow (3D shapes, below); `molecule` (a name, one of the examples, or a SMILES, looked up as typed into the Molecule card) comes with what the design is, before the needle. Every name and value is checked first, so a mistake changes nothing: an unknown name (`unknown-setting`), a value out of its control's range or not one of its options (`bad-value`), or more than one of `widthMM`, `heightMM`, `fitInside` and `letterHeightMM` (`conflict`: give one, the other follows). Answers `status()` with `adjusted`: each number the app changed from what was asked, `{ name, asked, got }` (a letter height raised to the smallest readable, a size grown to keep the lines apart). |
+| `await set({ … })` | Settings by name, applied in this order, each settled before the next: `madeFor` ("printer" / "plotter"), `input`, `text`, `font`, `textLines` (a text of several lines: `"in-place"`, a piece for each line as typed, the start and RULES.md rule 4; `"each"`, packed; `"one"`, joined), `needle`, `chocolate` (by value or part of the name: "0.84", "Dark"), `style` ("centerline" / "outline"), `threshold` (−60 … 60), `smoothing` (the slider, 0 … 30), `ignoreSpecks` (0 … 200), `fillNarrowGaps` (an outline for a printer: gaps narrower than the needle can draw filled before tracing; on), `dropFarAway` (0 … 40), `looseEnds`, `cornersMM`, `crossings`, `allowOverlaps`, `lineGapMM`, `widthMM`, `pieces` (a picture: true for a G-code file a part), `splitMM`, `heightMM`, `letterHeightMM`, `fitInside` ([w, h]), `terms` (a number or "auto"), `copies`, `printHeightMM`, a base (`baseLayers`, `baseDensity` %, `basePattern` "lines" / "rings", `baseCover` "outline" / "inside", `baseTurn`), ties (`ties` true / false, `tieMaxMM` 2 … 20, `tieEveryMM` 4 … 40, `tiesInsideLetters` true / false, `tiesStandUp` true / false: a cake topper, ties row to row first), `name`. A feature's settings follow (3D shapes, below); `molecule` (a name, one of the examples, or a SMILES, looked up as typed into the Molecule card) comes with what the design is, before the needle. Every name and value is checked first, so a mistake changes nothing: an unknown name (`unknown-setting`), a value out of its control's range or not one of its options (`bad-value`), or more than one of `widthMM`, `heightMM`, `fitInside` and `letterHeightMM` (`conflict`: give one, the other follows). Answers `status()` with `adjusted`: each number the app changed from what was asked, `{ name, asked, got }` (a letter height raised to the smallest readable, a size grown to keep the lines apart). |
 | `await optimize({ keep = true })` | Optimize tracing at the size now. Answers `{ ok, kept, changed: { sens: { from, to }, … }, message, status }`; `keep: false` shows what it would change and puts the settings back. Run it after the last size change. |
 | `await snapshot({ pxPerMM = 8 })` | The printed line from above at a fixed scale, as `{ png (data URL), widthMM, heightMM }`. Snapshots at the same `pxPerMM` compare truly: use them for option sheets. `await snapshot({ view: "3d", turn, tilt })`: the print at a slight angle, solid, so its depth shows (a flat print: show it from above and like this; `turn` and `tilt` in degrees, tilt 0 side on, 90 straight down; a flat print starts at 0 and 65). A 3D shape: `await snapshot()` answers the 3D layers view as printed (solid: each line a lit bead of chocolate, once the layers are built; show people this, not the line work), `{ png, view: "3d", sizeMM: [width, depth, height] }`, fitted to the view (not to a fixed scale: compare by `sizeMM`). |
 | `await export(kind, { download = true, anyway })` | `"gcode"`, `"dxf"` (for choc OS) or `"svg"` (the plotter's page). `download: false` answers the file's text instead (a picture in pieces: `files`, a `{ name, text }` each), and `bundle`: the zip a person gets, `{ name, files }`: the file(s), the design (`.unbroken.json`), the original (a picture as `dataURL`, or `original.txt`) and the steps (`…-steps.md`, with this session's calls as code). A red line in the ready list stops a G-code export: answers `{ ok: false, error, notReady: [{ code, text, data }] }`. An agent never exports past one (`anyway` is refused, `not-allowed`): fix it, or tell the person why it can't be. |
@@ -720,7 +720,7 @@ How every call answers (since v210):
 
 ```js
 {
-  state, version, madeFor: "printer" | "pen plotter", input: "picture" | "text" | …, source, selection, name,
+  state, version, textLines, madeFor: "printer" | "pen plotter", input: "picture" | "text" | …, source, selection, name,
   pieces: [{ name, widthMM, terms, open }] | null,   // a picture in pieces, a text's lines …
   trace: { style: "centerline" | "outline", terms, errorMM, connectors, threshold, smoothing, smoothingSlider },
   size: { widthMM, heightMM, asPrintedMM: [w, h], pickedByApp: { mark: "medium detail", widthMM } | null },
@@ -1245,6 +1245,7 @@ Applied in this order, each settled before the next. How each is used: [Driving 
 | `input` | – |  |
 | `text` | `#textIn` |  |
 | `font` | `#font` |  |
+| `textLines` | `#textPieces` |  |
 | `needle` | `#needle` |  |
 | `chocolate` | `#chocolate` |  |
 | `style` | `#modeOutline` `#modeCenter` |  |
@@ -1386,6 +1387,7 @@ Each line of the ready list has a code; `status().ready` gives it with the line'
 | `drift` | note | Part of the line is pushed off the drawing to keep the lines a needle apart. | Make it bigger. |
 | `lines-close` | note | Lines come closer than the needle wants: they may run together. | Make it bigger, or a finer needle. |
 | `line-crosses` | note | The line crosses itself: two strands land on each other there. | Crossings: remove all (Line), or Allow overlaps if it's meant to. |
+| `small-lettering` | note | Part of the picture is smaller than the needle prints well: under 12 needle widths tall, or (in Outline) strokes under 3 (10 mm and 2.5 mm on the 0.84 mm needle). | Bigger, a finer needle, Outline, or drop or retype the small text. |
 | `lines-apart` | ok | Every line is kept a needle apart. |  |
 | `plate` | ok | Every copy (or piece) fits the plate. |  |
 | `copies-dont-fit` | note | Not every copy fits one plate: they need more than one plate. | Print the plate more than once, or fewer copies. |
@@ -1450,6 +1452,17 @@ Each line of the ready list has a code; `status().ready` gives it with the line'
 ## What's new
 
 The newest versions, from CHANGELOG.md (written by `source/tools/manual.js`).
+
+### v217 · 2026-12-20
+
+- **Lettering against the needle, before printing** (item 9): the ready list notes a picture's part that's smaller
+  than the needle prints well (`small-lettering`): under 12 needle widths tall or strokes under 3 (10 mm and 2.5 mm
+  on the 0.84 mm needle, the Recommendations' numbers), with the smallest height and stroke in its data. Measured on
+  the picture's parts at the size now (`parts.js` letteringCheck; `pictureParts`, moved from agent.js, is what
+  `parts()` answers), and kept until the picture, size, threshold or needle changes.
+- **Text pieces by name**: `set({ textLines: "in-place" | "each" | "one" })`, and `status().textLines` says how a
+  text's lines print (rule 4: a piece for each line, in place, is the start).
+- Tests: A69 (the mark at 20 mm gets the note), A98 (textLines).
 
 ### v216 · 2026-12-20
 
@@ -1564,18 +1577,6 @@ From the walk-through of what helps agents (claude/agent-improvements-plan.md, i
     than a line of the ready list;
   - `parts()` reads the ink with the trace's own threshold; `status().lastExport` covers the plotter's SVG too.
 - Test A98 (each of these; the ready check fails with the fix taken out); A69 awaits `parts()` and `snapshot()`.
-
-### v209 · 2026-12-01
-
-- **Agents find the playbook from the app** (Nicolaas: "make it easy for agents to find the playbook when they are
-  pointed to the app"): `llms.txt` beside the app (the usual place an AI looks on a site) points to the agent
-  playbook, the calls and the manual, each a plain markdown file (`manual/AGENT-PLAYBOOK.md`, `manual/AGENT.md`,
-  `manual/MANUAL.md`). The page's head links it (a description, `rel="help"`, `rel="alternate"` and a comment), the
-  console says it on load, and `window.unbroken.guide()` gives the links; `status()` names it. All built by
-  `source/tools/manual.js` and held current by E73; A69 reads guide() and fetches its links.
-- **The agent playbook rewritten** for clear instructions: six rules, an eight-step loop (ask little, pick the kind of
-  piece, read the picture, make options, show them as printed, refine, judge, deliver), a table of kinds of piece
-  with their settings, what each warning means, and two worked requests (the Gateway topper, the 25 mL cup).
 
 <a id="about"></a>
 

@@ -3,6 +3,17 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v217 · 2026-12-20
+
+- **Lettering against the needle, before printing** (item 9): the ready list notes a picture's part that's smaller
+  than the needle prints well (`small-lettering`): under 12 needle widths tall or strokes under 3 (10 mm and 2.5 mm
+  on the 0.84 mm needle, the Recommendations' numbers), with the smallest height and stroke in its data. Measured on
+  the picture's parts at the size now (`parts.js` letteringCheck; `pictureParts`, moved from agent.js, is what
+  `parts()` answers), and kept until the picture, size, threshold or needle changes.
+- **Text pieces by name**: `set({ textLines: "in-place" | "each" | "one" })`, and `status().textLines` says how a
+  text's lines print (rule 4: a piece for each line, in place, is the start).
+- Tests: A69 (the mark at 20 mm gets the note), A98 (textLines).
+
 ## v216 · 2026-12-20
 
 - **Starting points as data** (item 2 of the agent plan): `settings.js` `starts`, one entry per kind of piece (a

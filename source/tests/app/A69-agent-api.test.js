@@ -36,6 +36,9 @@ module.exports = {
       const ex = await U.export("gcode", { download: false });
       o.ex = { ok: ex.ok, name: ex.name, g1: /\nG1 X/.test(ex.text || "") };
       o.whole = (await U.select(null)).selection;
+      // lettering against the needle (the ready list's small-lettering note): the whole picture 15 mm wide is small
+      const small = await U.set({ widthMM: 15 });
+      o.small = small.ready.find((x) => x.code === "small-lettering") || null;
       try {
         await U.set({ notASetting: 1 });
         o.unknown = "accepted";
@@ -55,6 +58,7 @@ module.exports = {
         check("select(): a selection", +r.selection, "==", 1),
         check("select(): the mark alone has fewer connectors than the whole", r.markConn, "<", r.wholeConn),
         check("set(): the width asked (mm)", Math.abs(r.width - r.want), "<", 0.2),
+        check("the whole picture at 15 mm: the small-lettering note with its numbers", +(!!r.small && r.small.level === "warn" && r.small.data && r.small.data.minHeightMM > 9), "==", 1),
         check("snapshot(): as wide as the printed line (mm off)", Math.abs(r.snap.w - r.snap.line), "<", 0.3),
         check("snapshot(): a PNG", +(r.snap.png === "data:image/png;base64,"), "==", 1),
         check("snapshot({ view: \"3d\" }): the print at an angle, a PNG with its width, depth and height; the view put back", +(r.snap3d.view === "3d" && r.snap3d.png === "data:image/png;base64," && r.snap3d.size && r.snap3d.size.length === 3 && r.snap3d.above), "==", 1),
