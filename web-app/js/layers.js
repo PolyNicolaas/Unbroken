@@ -9,8 +9,7 @@
 // The filled base and its infill live here, on the Print step: the first layers print with the areas the line encloses
 // filled (Rings or Lines; with Lines the base alternates between the rows as set and the rows turned 90°), the rest
 // are walls: the drawing as the Line step shows it. The filled lines are worked out by their own background engine and
-// kept
-// per drawing, so moving between tabs doesn't redo them.
+// kept per drawing, so moving between tabs doesn't redo them.
 const layerLinesCache = new WeakMap(); // walk → Map(key → { final, filled, skipped, tooFine }, working px)
 let layerTok = 0;
 // the last layers readout as numbers (layerReadout), for window.unbroken.status().layers

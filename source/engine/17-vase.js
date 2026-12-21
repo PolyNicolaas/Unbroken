@@ -310,7 +310,7 @@
   // with corners (UNB.morphPair: { share(u), pair(s), turn, c, s } or null), and with planTop.keepApart each lap is
   // untangled and kept a spacing apart (UNB.morphKeepApart). Without them, as before: even shares, nothing moved.
   const vaseMorph = (V, A, B) => (B !== undefined && UNB.morphPair ? UNB.morphPair(V, A, B, planAt) : null);
-  const morphShare = (Mo, u) => (Mo && Mo.share ? Mo.share(u) : u);
+  const pairedShare = (Mo, u) => (Mo && Mo.share ? Mo.share(u) : u);
   const keepsApart = (V) => !!(V.planTop && V.planTop.keepApart && UNB.morphKeepApart);
   // how far round the plan is, against a circle of the same reach (for the points a lap needs)
   const planLength = (P) => {
@@ -563,7 +563,7 @@
       pic = G ? new Float64Array(n) : null,
       inMax = G ? UNB.reliefInMax(V, reach) : 0;
     for (let i = 0; i < n; i++) {
-      const [ux, uy] = planPoint(A, B, morphShare(Mo, i / n), tb, Mo);
+      const [ux, uy] = planPoint(A, B, pairedShare(Mo, i / n), tb, Mo);
       px[i] = reach * (ux * cr - uy * sr);
       py[i] = reach * (ux * sr + uy * cr);
       if (G) {

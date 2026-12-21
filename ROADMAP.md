@@ -5,8 +5,9 @@ the past audits and reviews in docs/history/ are kept as written, and whatever t
 ideas and bugs come in as comments in the chat and go straight into this file. Every item says who it's for and what
 it's used for: an idea without a use stays in "Maybe later".
 
-Last sorted: 10 November 2026 (v143: the map of the steps and its next steps added; what's done since October moved to
-"Done since the last sort"). Decisions made together are in PLAN.md.
+Last sorted: 21 December 2026 (v221: what's done since 10 November moved to "Done since the last sort", done items
+taken out of the sections, the map of the steps' next steps moved under the tool palette that replaced it).
+Decisions made together are in PLAN.md.
 
 ## Now
 
@@ -22,14 +23,17 @@ Last sorted: 10 November 2026 (v143: the map of the steps and its next steps add
 
 - **Agents** (23 November 2026, [`docs/AGENT-TRIAL.md`](docs/AGENT-TRIAL.md)): an agent takes a picture to G-code
   for Nicolaas, and later for makers through the hosted app (DATA-PLAN.md). Options first, then refine in plain words.
-  Next: **picture pieces** ([`docs/PICTURE-PIECES.md`](docs/PICTURE-PIECES.md): each piece its own G-code, at the
-  picture's scale), then **variations side by side** (keep several versions of a design with their numbers and pick
-  one). Then the agent system, planned 30 November 2026 in [`docs/manual/agent-system.md`](docs/manual/agent-system.md):
-  the runner (the app headless behind an MCP server), the agent for Nicolaas, hosted with a review queue, the
-  storefront later; the browser-free core (the engine in Node, a CLI) last.
-  Small ones left from the trial: the smallest letter feature against the needle in the ready list; size as something
-  Optimize tracing can change. How an agent drives the app: [`web-app/AGENT.md`](web-app/AGENT.md); how it should work, and the app fixes the second
-  trial (24 November) found: [`docs/AGENT-PLAYBOOK.md`](docs/AGENT-PLAYBOOK.md).
+  Done: the calls (v159), picture pieces (v161), the manual and playbook in the app (v206, v209), and the nine
+  ideas from trial 2 but the runner (v214–v221: codes on the ready list, every export keeping what made it, starting
+  points, the lettering check, 3D snapshots, the option sheet `compare()`, copies over plates, the trials as
+  challenges). Next: the agent system, planned 30 November 2026 in
+  [`docs/manual/agent-system.md`](docs/manual/agent-system.md): the runner (the app headless behind an MCP server)
+  **waits until the app is hosted on our own hardware** (decided 20 December), then the agent for Nicolaas, hosted
+  with a review queue, the storefront later; the browser-free core (the engine in Node, a CLI) last.
+  Still open: the option sheet for people too (`compare()` is for agents only for now); size as something Optimize
+  tracing can change; which amber notes should become red once prints show which ones matter. How an agent drives
+  the app: [`web-app/AGENT.md`](web-app/AGENT.md); how it should work:
+  [`docs/AGENT-PLAYBOOK.md`](docs/AGENT-PLAYBOOK.md).
 
 ## 1 · Bugs and quality
 
@@ -55,26 +59,24 @@ Tests:
 
 - Time per layer for small models: every slice is its own lap, so small layers can't take 20 s even at the slowest
   speed (the ready list warns). Decide between a cooling pause off to the side and a bigger design (copies stay one
-  at a time).
-- Several different designs on one plate: a text's lines can print as separate pieces since v97 (the plate packs
-  pieces of different sizes, `UNB.plateLayoutPieces`); drawings and models still print copies of one design.
-- Make a vase (v139), next steps once it has printed: a polygon or star cross-section, image relief on the wall
-  (Potterware's texture), the movement's size varying up the vase, and a cooling pause for narrow necks (their laps are
-  short). Loops cross themselves: watch how chocolate takes the crossings on the first prints.
+  at a time). The same for a vase's narrow neck, whose laps are short; *height-dependent settings* below would help.
+- Several different designs on one plate: a text's lines (v97) and a picture's parts (v161) can print as separate
+  pieces (the plate packs pieces of different sizes, `UNB.plateLayoutPieces`); different designs still can't share a
+  plate.
+- Make a vase (v139; shapes from above, strength up the wall, lattice and rims in v146; from a traced line in v152):
+  loops and lattices cross themselves: watch how chocolate takes the crossings on the first prints.
 - **Ideas from clay printing tools** (looked at 9 November, after Make a vase; each with its use):
   - *Image relief on the wall* (Potterware's texture tab, Eazao's texture mapping): a picture's light and dark push
     the vase's wall in and out, so a name, a logo or a face becomes part of the wall. Done: a picture (v165), and
     text, patterns, height styles and the tap inset (v173, docs/RELIEF-PLAN.md). Maybe later: a height brush, if
     tapping parts isn't enough for photos after a test print; Shapes filling closed letters (an outline font as solid
     letters).
-  - *Movement that changes up the vase* (CoilCAM's shaping functions): the size, count or shift of the movement follow
-    a small curve from bottom to rim, edited like the profile, so a texture can grow, fade or tighten towards the neck.
-    **Next.**
-  - *A cross-section editor* (DigitalClay3D, printpal's vase generator): a polygon, star or SVG outline in place of the
-    circle, with symmetry, and lofting between outlines at different heights. Shapes beyond round vases. Lofting:
-    done as the morph (v176, docs/MORPH-PLAN.md): a letter or a traced line at the rim, paired corner to corner.
-    Maybe later: words (2+ letters; their counters tangle: a word mode with filled counters on a taller morph was
-    close), and shapes at more than two heights.
+  - *Movement that changes up the vase* (CoilCAM's shaping functions): done in v146 as Strength up the wall (how
+    much texture and movement at each height). Maybe later: the count or shift following a curve too.
+  - *A cross-section editor* (DigitalClay3D, printpal's vase generator): done: polygons, stars, flowers and a traced
+    drawing from above (v146, v152), and lofting as the morph (v176–v193, docs/MORPH-PLAN.md: drawn or lettered ends
+    paired corner to corner). Maybe later: words (2+ letters; their counters tangle: a word mode with filled counters
+    on a taller morph was close), and shapes at more than two heights.
   - *Texture on an STL's wall* (Eazao maps textures onto G-code it didn't make): the vase's ribs, waves and loops on a
     sliced model's outer wall, e.g. a knitted skull cup.
   - *Draw the movement* (SketchPath's hand-drawn toolpaths): sketch one repeat on a pad, like the Spirograph's path pad,
@@ -82,8 +84,8 @@ Tests:
   - *Height-dependent settings* (Claywoven's modifiers): speed or flow changing with height, e.g. slower round a narrow
     neck so short laps still get their setting time. Ties into the time-per-layer item above.
   - *Woven walls with Z* (WeaveSlicer): the movement goes up and down as well as in and out, so laps dip over each other
-    like a basket. Uses the Z series planned since October (one Fourier series per axis). Maybe later: test how
-    chocolate takes it first.
+    like a basket. Uses the Z series planned since October (one Fourier series per axis). The Lattice (v146) and the
+    Scalloped rim are a first step. Maybe later: test how chocolate takes the lattice first.
   - *Shape the vase on the 3D preview* (Clay ARtools' rib tool): drag the silhouette in the model view instead of the
     profile editor. Maybe later, if the editor feels too indirect.
   - *Scan a thrown pot* (Craft-Aligned Scanner): needs scanning hardware. Maybe later.
@@ -101,46 +103,29 @@ Tests:
 
 ## 3 · Tracing, drawing and lettering
 
-- **A simpler workflow** (decided 27 October, [`docs/WORKFLOW-PLAN.md`](docs/WORKFLOW-PLAN.md)): Printer or Pen plotter
-  first; Art → Line → Print or Plot; one switch for the line (One continuous line, Separate strokes, As drawn); the
-  preview follows the step. v107.
-
-- **The tool palette** (decided 11 November 2026; sketched on the "Vase screen: three directions" canvas, the
-  palette row): the picture fills the screen, a rail of tools down the left opens each panel over it, Print… and
-  Plot… open screens of their own. Replaces the map of the steps. iPad landscape first; no phone layout.
-  - *A 3D object* is one kind of art, made from a file (STL) or as a vase; the rail follows which.
-  - *Live drawings*: a vase's shape from above can be a traced drawing, linked both ways; and any 3D object's
-    **first layer, as it prints** (after support, overhang per layer and cut-off, so always one piece), can be a
-    flat drawing that follows the object (one way for an STL: Use as a copy to edit it). Supports and the other
-    3D fixes stay exactly as they are.
+- **The tool palette** (v148; organised by 2D · 2.5D · 3D in v185, the D's on the rail in v187, icons in v192): the
+  picture fills the screen, a rail of tools down the left opens each panel beside it. iPad landscape and desktop;
+  no phone layout. Next:
+  - *Live drawings*: any 3D object's **first layer, as it prints** (after support, overhang per layer and cut-off, so
+    always one piece), as a flat drawing that follows the object (one way for an STL: Use as a copy to edit it).
+    Supports and the other 3D fixes stay exactly as they are. (A vase from a traced drawing is done: v152.)
   - Later: the widest outline seen from above, or a slice at a chosen height, as the drawing; the profile traced
     from a drawing of a vase's side.
+  - For finding and keeping settings now that there are many (from the map of the steps, which the palette replaced):
+    *Search the settings*: type "thin line" and get Flow, with the tool it's in. *Save as recipe*: keep this print's
+    changed values as the chocolate and needle's recipe (needs the chocolate database, DATA-PLAN.md stage 3, or the
+    browser's storage until then). *Keep or drop on a chocolate switch*: after changing Flow by hand, switching
+    chocolate asks whether to keep the change or take the new recipe's value.
 
 - **Modules** (decided 10 November: for chocolate printers, pen plotters and clay printers, and so each feature can
   be worked on and made better on its own). Done in v145: twelve features that switch off clean (tests A61, E58;
   DESIGN.md, Modules; docs/FEATURES.md). Next:
   - *Clay*: a printer profile with its own material and the rules that differ. Needs a real clay printer's numbers
     (nozzle sizes, layer heights, speeds, what its firmware wants at the start and end).
-  - *The look and feel*, now that the structure is in place.
+  - *The look and feel*: started (v181–v192: tool panels cleaned up, icons and few words); more as it's used.
   - Tidying: the plotter's line modes (Separate strokes, As drawn) into its folder; a feature's styles into its
     folder when one needs restyling.
 
-- **The map of the steps** (v140–v141, 9 November: the interface; a band of steps on top, the preview biggest,
-  settings as rows beside it). Next, each for finding and keeping settings now that there are many:
-  - *Search the settings*: type "thin line" and get Flow, with the step it's on.
-  - *Save as recipe*: keep this print's changed values (the blue dots) as the chocolate and needle's recipe. Needs
-    the chocolate database (DATA-PLAN.md stage 3) or the browser's storage until then.
-  - *Keep or drop on a chocolate switch*: after changing Flow by hand, switching chocolate asks whether to keep the
-    change or take the new recipe's value.
-  - Small: the last chips' names are tight at about 900 px wide; sliders' names are bold where other rows' aren't.
-
-- **Image prep and grey levels** (decided 27 October, [`docs/PREP-PLAN.md`](docs/PREP-PLAN.md)): a still-life sample;
-  the picture reduced to 2–6 flat greys, each traced, filled or both; smooth blocks, crop and rotate, background by
-  tapping (v105); fills per level on the 2D tab, hatch, cross-hatch, rings or a pattern, one pen each (v108 ✓).
-
-- **More control in the patterns** (decided 27 October, [`docs/ART-PLAN.md`](docs/ART-PLAN.md)): fitting inside a
-  shape (a picture's silhouette, text, an SVG outline) and seeds with a grid of variations: v105. (Patterns from
-  pictures and sizes in mm came in v103; deeper settings per style, exact tracing and Allow overlaps in v104.)
 - **Allow overlaps** (v104): try a spirograph in chocolate with it on, and see whether the bead over a crossing needs
   less flow there (a G-code change at each crossing) or prints fine as it is.
 
@@ -153,15 +138,16 @@ Tests:
 - More fonts for lettering (raised 18 October; Chocolate and Dune Rise came in v98; Pebble and Bad Script, with
   Cyrillic and accents, in v130). Decided 2 November: cover accented Latin, Cyrillic and Greek; Hebrew and Arabic
   maybe later (right to left, and Arabic letters change shape by their neighbours); Chinese, Japanese and similar
-  scripts are skipped (too many strokes for a needle): import them as a picture and trace it. Dune Rise's dots
-  could be redone with the new center-font.py (they come out as specks).
+  scripts are skipped (too many strokes for a needle): import them as a picture and trace it. (Dune Rise was replaced
+  by Desert in v196.)
 - Chocolate Cyrillic (v132): printed 5 November 2026, the "Ты и красавица…" card in the Chocolate font with the
   1.19 mm needle, 5 mm tall (stacked layers), letters at the app's own letter height: printed great. The drawn
   Cyrillic letters hold up in chocolate as well as choc OS's own. Still open: how small the Chocolate font can go
   (its smallest height is the fixed 8 stroke widths, though its letters are already the printed outline, not strokes
   drawn out and back); choc OS's full stop is blank and its hyphen a wide pill: worth checking whether that's what
   Nicolaas wants in the font.
-- Lettering for a printer (v131): check the measured smallest height against real prints (a few letters at three
+- Lettering for a printer (v131; text made from its strokes in v195, the lettering check against the needle in
+  v217): check the measured smallest height against real prints (a few letters at three
   sizes per font, e.g. a comb in the test-print matrix), and whether joins along the baseline print clean. Ideas not
   built yet: sort the font list by how well a font prints (free stroke ends and separate pieces per letter; the
   Chocolate font has none), and telling a script's loop closing from an opening closing (э becoming ө) in the
@@ -191,17 +177,26 @@ design, never G-code: the owner makes the G-code with his own printer and chocol
 - Publish GitHub Pages automatically on every push to `main` (a GitHub Action, after the tests pass); for now each
   update is built and published by hand.
 
-Done since the last sort (9 November): Make a vase (v139); the map of the steps (v140–v141); the Suggestion box taken
-out (v141, see Removed); a solid base however big (v142); the weekly tidy-up (docs/TIDY.md); the step tabs retired
-(v144, see Removed).
+Done since the last sort (10 November): modules, twelve features that switch off clean (v145); more vase shapes,
+strength up the wall, lattice and rims (v146); the tool palette (v148, see Removed); Make a vase from this line
+(v152); the first agent trials and the agent calls (v156–v160); a picture in pieces (v161); ties (v162–v163); filling
+gaps too narrow for the needle (v164); reliefs from a picture, text or pattern (v165–v175); All settings (v169); the
+iPad walkthroughs (v170–v172); the morph, drawn or lettered, up to 125 mm (v176–v193); the UI clean-up (v181–v183,
+v192); 2D · 2.5D · 3D (v185–v187); text made from its strokes and the Desert font (v195–v196); Layers as a count and
+one meaning of height (v194, v204); Live or on a press (v200); the whole plate, fast (v205); the manual in the app
+(v206); 3D shapes through the agent calls and 3D snapshots as printed (v207–v208); rules and guidelines and the
+boxes list (v210–v212, docs/RULES.md); copies 15 mm apart (v213); the nine ideas from agent trial 2 (v214–v221).
 
-Done before that: Edit line (push, smooth, straighten the traced line by hand) and the Geometric art card
-(v100, 26 October); the desktop app taken out for now (19 October, see Removed); the 4000-term limit lifted to
-what the samples allow (v99, 19 October); the move to GitHub and the GitHub Pages site (19 October); v92's review
-fixes (painted areas after a re-trace, cancelling stale layer runs, a saved model design matched by its model, the
-ready list from the 3D tab, the test print's range, travel speed without retraction, the spectrum sort), sparse Lines
-infill in small parts, Z speeds as printer settings; before that plate estimates (metres, minutes, chocolate per copy
-and plate, cartridge warning), the test print, the ready list, cut-off, support for overhangs (flared skirt, thin
+Done before that: Make a vase (v139); the map of the steps (v140–v141); the Suggestion box taken out (v141); a solid
+base however big (v142); the weekly tidy-up (docs/TIDY.md); the step tabs retired (v144); a simpler workflow (v107,
+docs/WORKFLOW-PLAN.md); image prep and grey levels with fills per grey (v105, v108, docs/PREP-PLAN.md); more control in
+the patterns (v103–v105, docs/ART-PLAN.md); Edit line (push, smooth, straighten the traced line by hand) and the
+Geometric art card (v100, 26 October); the desktop app taken out for now (19 October, see Removed); the 4000-term limit
+lifted to what the samples allow (v99, 19 October); the move to GitHub and the GitHub Pages site (19 October); v92's
+review fixes (painted areas after a re-trace, cancelling stale layer runs, a saved model design matched by its model,
+the ready list from the 3D tab, the test print's range, travel speed without retraction, the spectrum sort), sparse
+Lines infill in small parts, Z speeds as printer settings; before that plate estimates (metres, minutes, chocolate per
+copy and plate, cartridge warning), the test print, the ready list, cut-off, support for overhangs (flared skirt, thin
 wall), connectors through the middle of 3D models, the challenge runner, and the v91 clean-up.
 
 ## Maybe later (each needs a real use first)
@@ -230,6 +225,10 @@ wall), connectors through the middle of 3D models, the challenge runner, and the
 
 | When | What | Why |
 |---|---|---|
+| 2026-11-29 | The morph's predrawn shapes (`UNB.morphShape`, `MORPH_SHAPES`; out of the app since 28 November, v189) | Nicolaas: draw your own ends or letter them instead. "Drop all shapes, let's keep it simple" |
+| 2026-11-28 | The Dune Rise font for text (v196) and Swirl for the morph (v191), both replaced by Desert | Dune Rise's thin capitals read badly (an A with no bar, B as 3); a design saved in Dune Rise opens in Sans |
+| 2026-11-12 | Use the last traced line, on the vase's Shape tool (v153) | Make a vase from this line, on the Line tool, does it from the trace itself |
+| 2026-11-11 | The map of the steps (v140–v141) as the interface | The tool palette (v148) replaced it: the picture fills the window, a rail of tools opens each panel |
 | 2026-11-09 | The step tabs, the Next bar, More print settings, card folding (Collapse all / Expand all) and the settings Wheel (v107–v119) | The map of the steps does their job: one interface. A fold or a wheel could come back if a step's settings grow too long to scan |
 | 2026-11-09 | The Suggestion box (notes.js, File ▸ Suggestion box…, v113) | Comments come in the chat instead; on GitHub Pages the notes stayed in the browser that typed them. Could come back with the shared database (DATA-PLAN.md stage 2) |
 | 2026-10-27 | Edit line (push, smooth, straighten the traced line by hand, v100) | Not very useful in practice: hand edits are better made in a drawing app (export the SVG, edit, drop it back in) |
