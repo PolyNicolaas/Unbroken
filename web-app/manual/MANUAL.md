@@ -1042,6 +1042,10 @@ that grows into a storefront. Planned 30 November 2026. **Status: a plan.** The 
 [Driving Unbroken as an agent](#agent-calls)) is built and tested; the parts below are not built yet. The
 storefront comes later. This page is the plan to build from, and it changes as each part is built.
 
+**Decided 20 December 2026:** the app stays on GitHub Pages for now. The runner (Step 1) and everything after it wait
+until the app is hosted on our own hardware; then the runner drives the published site. Where an agent's files go
+is still to decide. Until then an agent uses the app through `window.unbroken` in a browser, as in the trials.
+
 ### The parts
 
 ```
