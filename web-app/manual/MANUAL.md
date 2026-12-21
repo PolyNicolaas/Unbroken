@@ -1,4 +1,4 @@
-# The Unbroken manual · v218
+# The Unbroken manual · v219
 
 Built by `source/tools/manual.js` from `docs/manual/` (don't edit this file). The same manual is in the app (the **?** button).
 
@@ -707,6 +707,7 @@ How every call answers (since v210):
 | `await make(what)` | A 3D shape, from the 3D menu as a person taps it: `"vase"` or `"morph"` (new), `"vase from line"` or `"morph from line"` (the traced line becomes the shape from above, or a morph's bottom), `"relief"` (the picture, text or pattern in use stands out from an upright wall). `"2d"` or `"2.5d"`: back from 3D (to the line you had, or a drawing of the view). Answers `status()`, or `{ ok: false, message }` when it isn't offered now. Then set the shape by name (3D shapes, below). |
 | `await save()` | The design as data: the same as File → Save design's file. Keep one per option to come back to it. |
 | `await load(design)` | A design from `save()` (or a `.unbroken.json` file's contents) back on screen, as Open design (one undoable step). Answers `status()`. |
+| `await compare(options)` | An option sheet for the owners to choose from: `options` is `[{ design, label }]` (designs from `save()`). One picture: a row each, with its name, size and the box it fits, time and chocolate a copy, the ready list's notes, the print from above (every option at one scale) and at an angle (as `snapshot({ view: "3d" })`). The design on screen is put back after. Answers `{ ok, png, options: [{ label, sizeMM, box, minutes, chocolateML, notes }] }`. |
 | `await start(kind, more)` | A kind of piece's starting point (`settings.js` `starts`, the Recommendations in [RULES.md](#rules)): `"logo"`, `"words"`, `"molecule"`, `"cake-topper"`, `"molecule-topper"`, `"cup"` …, its settings applied (a cup's vase made first), then `more` as `set()` takes it. Not the size: aim for what `start.start` says. Answers `status()` with `adjusted` and `start: { id, name, start, why }`; an unknown kind is refused, naming the ones there are. |
 | `await replay(design, changes)` | The design made again with a change: the design (from `save()`, or the `.unbroken.json` in an export's zip) back on screen, then the change set as `set()` takes it: `replay(design, { needle: "1.19" })`. Starts from the design's own settings, so only the change differs. Answers `status()` with `adjusted`. |
 | `await view(v)` | What the big view shows: `"line"`, `"plate"`, `"layers"`, `"page"`. |
@@ -936,9 +937,9 @@ pieces, plain and textured. Keep at least one inside the box (`status().box.fits
   stand on the cake. Scale these to the same mm per pixel yourself: the view fits the print,
   and `sizeMM` gives width, depth and height.
 - **A 3D shape**: `await snapshot()`: the solid view as printed. Scale by `sizeMM` as above.
-- One sheet, every option with: its size (width × depth × height) and whether it fits the box, the time and
-  chocolate (`status().layers.minutes`, `.chocolateML`), ties, the capacity for a cup, and its warnings from
-  `status().ready` in plain words. One line on what's good and bad about each.
+- **One sheet**: `await unbroken.compare([{ design, label }, …])` with the options you saved draws it: each option's
+  size and box, time and chocolate, notes, from above at one scale and at an angle. Add the capacity for a cup, and
+  one line on what's good and bad about each, in your reply.
 - End with **your recommendation and why**, then ask which to refine.
 
 #### 6 · Refine in plain words
@@ -1324,7 +1325,7 @@ Applied in this order, each settled before the next. How each is used: [Driving 
 
 ### Calls: `window.unbroken`
 
-`guide` · `status` · `whenReady` · `open` · `set` · `select` · `parts` · `optimize` · `export` · `save` · `load` · `start` · `replay` · `snapshot` · `view` · `make`
+`guide` · `status` · `whenReady` · `open` · `set` · `select` · `parts` · `optimize` · `export` · `save` · `load` · `compare` · `start` · `replay` · `snapshot` · `view` · `make`
 
 ### Examples
 
@@ -1454,12 +1455,19 @@ Each line of the ready list has a code; `status().ready` gives it with the line'
 
 The newest versions, from CHANGELOG.md (written by `source/tools/manual.js`).
 
+### v219 · 2026-12-20
+
+- **An option sheet built in** (item 4): `compare([{ design, label }, …])` draws the saved options on one picture
+  for the owners to choose from: a row each with its name, size and the box it fits, time and chocolate a copy, the
+  ready list's notes, the print from above (every option at one scale) and at an angle. The design on screen is put
+  back after, its steps as they were (`openDesignData(…, { asIs })`). Agents only, as decided. A69 compares two.
+
 ### v218 · 2026-12-20
 
 - **The 3D snapshot shows one copy, facing front** (item 5): `snapshot({ view: "3d" })` takes One copy whatever the
   Whole plate switch says (and puts it back), so options packed differently on the plate no longer come out turned on
-  a sheet. A flat print faces front at 65°: it came out upside down before (turned 0, it looked from behind the
-  plate; checked by eye). A print 15 mm or taller, a cake topper, is shown from the side and a little above (25°), as
+  a sheet. A flat print faces front at 65°, turned back by the angle the plate packs it at (copies that fit best
+  upside down came out upside down before; checked by eye). A print 15 mm or taller, a cake topper, is shown from the side and a little above (25°), as
   it will stand on the cake. `turn` and `tilt` still set the angle.
 
 ### v217 · 2026-12-20
@@ -1536,27 +1544,6 @@ From the walk-through of what helps agents (claude/agent-improvements-plan.md, i
   starting point for a logo, lettering, words, a molecule, a cake topper, chocolate per copy, copies and a cup, from
   the trials.
 - The playbook's topper uses `fitInside: [120, 120]` (the print's outside) instead of a height less a needle width.
-
-### v211 · 2026-12-20
-
-- **Boxes are a list, not a number in the code** (Nicolaas: "a place where we have a list of boxes with dimensions,
-  today we only have the one box, but in the future we can have additional sizes"): `settings.js` has `boxes`, each
-  with an id, a name and the room inside (`widthMM`, `depthMM`, and `heightMM` if the depth matters). Today one: the
-  Box 5 × 5 in (125 × 125 mm, 50 mm deep). Add a box there and the app checks it too; an empty list switches the
-  checks off. E14 checks each entry.
-- **The box check is a feature of its own** (`features/boxes/boxes.js`, `features.boxes` in settings.js, `?off=boxes`),
-  joining the core through two moments: `readyDesign` (export.js: what a feature checks about the design itself) and
-  `boxFit` (agent.js). The hard-coded `BOX_MM` is gone from export.js.
-- `status().box` is now `{ fits, box: { id, name, widthMM, depthMM, heightMM }, fitsIn: [ids], sizeMM: [w, d, h] }`:
-  the smallest box the print fits (or null), every box it fits, and its size with the height once there are layers.
-  A piece fits either way round; the height counts when the box gives one. The ready list's note names the box.
-- Docs: RULES.md (rule 2 points to the list), Printing, Files and settings, AGENT.md. Tests: A98 adds a second box and
-  checks the print fits that one; A61 records the feature switched off.
-- **Agent trial 2** (`docs/AGENT-TRIAL-2.md`): a logo, a text and a molecule cake topper run through the calls. The
-  playbook now makes a molecule (and a molecule topper) in centerline on the 16G, offers fewer copies when a plate
-  can't take them, and tries Sans and Script for words. Fixed on the way: `set({ fitInside })` says in `adjusted`
-  when the print can't come down inside the box (a text's readable letters), and `status().layers.chocolateML` is one
-  copy for pieces too (it was the whole plate).
 
 <a id="about"></a>
 

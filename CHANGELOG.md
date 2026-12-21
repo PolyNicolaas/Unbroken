@@ -3,12 +3,19 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v219 · 2026-12-20
+
+- **An option sheet built in** (item 4): `compare([{ design, label }, …])` draws the saved options on one picture
+  for the owners to choose from: a row each with its name, size and the box it fits, time and chocolate a copy, the
+  ready list's notes, the print from above (every option at one scale) and at an angle. The design on screen is put
+  back after, its steps as they were (`openDesignData(…, { asIs })`). Agents only, as decided. A69 compares two.
+
 ## v218 · 2026-12-20
 
 - **The 3D snapshot shows one copy, facing front** (item 5): `snapshot({ view: "3d" })` takes One copy whatever the
   Whole plate switch says (and puts it back), so options packed differently on the plate no longer come out turned on
-  a sheet. A flat print faces front at 65°: it came out upside down before (turned 0, it looked from behind the
-  plate; checked by eye). A print 15 mm or taller, a cake topper, is shown from the side and a little above (25°), as
+  a sheet. A flat print faces front at 65°, turned back by the angle the plate packs it at (copies that fit best
+  upside down came out upside down before; checked by eye). A print 15 mm or taller, a cake topper, is shown from the side and a little above (25°), as
   it will stand on the cake. `turn` and `tilt` still set the angle.
 
 ## v217 · 2026-12-20
