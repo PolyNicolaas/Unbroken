@@ -324,12 +324,11 @@
     return out;
   }
   // ch: one character, or a word of up to UNB.MORPH_MAX (UNB.MORPH_CHARS); font: the Chocolate font
-  // (UNB_FONTS.chocolate,
-  // from fonts.js) or a morph font. opt (mm unless noted): cap (letter height, 20), d (line spacing: slits, necks and
-  // rounding follow it), slit (× d, 1.7), neck (× d, 1.5), round (× d, 1), g (grid, 0.06; coarser for a long word),
-  // solid (every counter filled, no slits: an O is a solid shape; what makes word to word print). Returns { x, y }
-  // (the outline, mm, y up, closed, anticlockwise, evenly every 0.15 mm), loops (how many outlines it came to: 1),
-  // slits, filled; or null.
+  // (UNB_FONTS.chocolate, from fonts.js) or a morph font. opt (mm unless noted): cap (letter height, 20), d (line
+  // spacing: slits, necks and rounding follow it), slit (× d, 1.7), neck (× d, 1.5), round (× d, 1), g (grid, 0.06;
+  // coarser for a long word), solid (every counter filled, no slits: an O is a solid shape; what makes word to word
+  // print). Returns { x, y } (the outline, mm, y up, closed, anticlockwise, evenly every 0.15 mm), loops (how many
+  // outlines it came to: 1), slits, filled; or null.
   // The ways into the letters (Nicolaas picked each, 28 November 2026): for each letter with counters, the direction
   // each counter is cut out to the outside, top counter first (degrees: 0 right, 90 up, 180 left, 270 down), as a
   // stencil opens them, so the letter still reads: A's crossbar split, B and 8 open top and bottom, D through its stem,
@@ -396,8 +395,7 @@
   // A drawing as one printable outline (the morph's own ends, drawn on its canvas): strokes are lines drawn in mm
   // ([x0, y0, x1, y1, …], y up, any origin). Made as a letter is (morphOutline): a closed stroke (its ends within
   // `close` of each other: 8% of its size, at least 2 mm) is a shape and filled; an open one is a line, made `line`
-  // wide
-  // (× d, 2.4) so it prints as a wall of its own. opt as UNB.morphLetter's (d, slit, neck, round, g, solid), plus
+  // wide (× d, 2.4) so it prints as a wall of its own. opt as UNB.morphLetter's (d, slit, neck, round, g, solid), plus
   // close, line. Returns as UNB.morphLetter does, the outline in the strokes' own mm (y up); or null (nothing drawn).
   UNB.morphDrawing = function (strokes, opt) {
     const o = opt || {},
@@ -941,11 +939,9 @@
   }
 
   // Text in a single-stroke font (fonts.js) as one line, made from its strokes (no picture traced): each stroke a
-  // ribbon
-  // the line runs round, its two sides d apart (o.line × d); the pieces joined low, left to right (bars o.neck × d
-  // wide);
-  // each counter slit open. lay: UNB.textLayout's; opt as morphOutline's. Returns { x, y (mm, y up), loops, slits,
-  // joins, filled } or null. (Bench: source/bench/text-line/.)
+  // ribbon the line runs round, its two sides d apart (o.line × d); the pieces joined low, left to right (bars o.neck ×
+  // d wide); each counter slit open. lay: UNB.textLayout's; opt as morphOutline's. Returns { x, y (mm, y up), loops,
+  // slits, joins, filled } or null. (Bench: source/bench/text-line/.)
   // a font's polygon made smooth (opt.smooth): Chaikin, 4 rounds, a corner sharper than 40° kept sharp
   function textSmooth(st) {
     let P = [];

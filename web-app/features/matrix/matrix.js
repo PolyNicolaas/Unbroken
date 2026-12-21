@@ -121,8 +121,8 @@ $("mxUse").addEventListener("click", () => {
 
 // ---------- the print ----------
 // The nine copies on the plate, 3 × 3 from the front left, each with its comb in front, as paths for UNB.exportGcode:
-// each copy's own feed (mm/min), flow (its e, against the export's E per mm) and layer thickness (sliced at it). Returns
-// { paths, runs, w, h, seconds, ml } or throws with what's in the way.
+// each copy's own feed (mm/min), flow (its e, against the export's E per mm) and layer thickness (sliced at it).
+// Returns { paths, runs, w, h, seconds, ml } or throws with what's in the way.
 async function mxPlan() {
   if (answer("piecesOn")) throw new Error("this text prints a piece per line: set Lines of text to One piece first");
   const L = mxLevels();

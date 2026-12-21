@@ -285,8 +285,7 @@
     };
     const px4 = (T) => [T.p[0] / k, T.p[1] / k, T.q[0] / k, T.q[1] / k];
     // standing up (a cake topper: the picture's down is down): ties up and down, from one row to the next, go first;
-    // one
-    // across counts as three times its length
+    // one across counts as three times its length
     if (o.stand) {
       const w_ = ([d, i, j]) => d * (1 + (2 * Math.abs(SX[j] - SX[i])) / d);
       cands.sort((A, B) => w_(A) - w_(B));

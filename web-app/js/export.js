@@ -7,8 +7,7 @@
 // ---------- export ----------
 
 // Plunger (E) per mm of line: the volume of one line (line width = needle inside diameter × layer thickness) over the
-// cartridge's
-// cross-section, so the plunger speed follows the needle. Shown read-only in Fine-tuning.
+// cartridge's cross-section, so the plunger speed follows the needle. Shown read-only in Fine-tuning.
 function ePerMM() {
   const d = CFG.printer.cartridgeDiameter || 26.5,
     h = layerHmm();
@@ -661,9 +660,9 @@ function readyItems() {
 }
 // How much of the picture the line reaches: the picture's dark parts read the neutral way Optimize tracing scores
 // against (its inkReference: threshold 0, light smoothing), and the share of them more than one line spacing from the
-// line.
-// The error readout can't tell: it measures the line against the strokes that were traced, not against the picture,
-// so a light or thin part the threshold missed doesn't count there. Worked out once per trace, after it's on screen.
+// line. The error readout can't tell: it measures the line against the strokes that were traced, not against the
+// picture, so a light or thin part the threshold missed doesn't count there. Worked out once per trace, after it's on
+// screen.
 const COVER_WARN = 0.08;
 let cover = { ver: -1, share: 0 },
   coverJob = null;

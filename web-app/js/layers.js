@@ -58,9 +58,9 @@ function baseUI() {
   infillUI();
 }
 // Height leads: the height typed (heightGoal, mm) stays put while the base layers or the layer thickness change, and
-// the
-// layers above the base follow (whole layers). null: take it from the layers as they are (after a restore or settings).
-// lastHeight: the drawing's height as last shown (never a 3D model's, which is the model's own and lives in st.model)
+// the layers above the base follow (whole layers). null: take it from the layers as they are (after a restore or
+// settings). lastHeight: the drawing's height as last shown (never a 3D model's, which is the model's own and lives in
+// st.model)
 let heightGoal = null,
   lastHeight = null;
 const goalNow = () => {
@@ -116,9 +116,9 @@ $("layerH").addEventListener(
   true
 );
 // Height (mm): the chocolate from the plate to its top = layers × layer thickness (base layers + the layers above
-// them).
-// Typing a height sets the layers above the base (whole layers, so the height shown snaps to the nearest reachable).
-// a switch between a model and a drawing changes what Height and time shows (a drawing's Layers count, or none)
+// them). Typing a height sets the layers above the base (whole layers, so the height shown snaps to the nearest
+// reachable). a switch between a model and a drawing changes what Height and time shows (a drawing's Layers count, or
+// none)
 new MutationObserver(() => showHeight()).observe(document.body, { attributes: true, attributeFilter: ["data-src"] });
 function showHeight() {
   const model = isModel(),
@@ -598,9 +598,8 @@ function layerReadout() {
     ` The line never stops between layers. Height = ${layers} layer${layers === 1 ? "" : "s"} × ${fmt(S.h, 2)} mm = ${fmt(layers * S.h, 2)} mm.`;
 }
 // The layers in 3D, in the big view: turned about the vertical (stackTurn.az) and tilted (stackTurn.el, 0 = side on,
-// π/2 =
-// from above); drag to turn, double-click to go back. The height is exaggerated so a few layers stay visible. While
-// Play drawing runs on this view, the line grows from the first point with the needle at its tip.
+// π/2 = from above); drag to turn, double-click to go back. The height is exaggerated so a few layers stay visible.
+// While Play drawing runs on this view, the line grows from the first point with the needle at its tip.
 const STACK_TURN0 = { az: -0.55, el: 0.45 },
   stackTurn = { ...STACK_TURN0 };
 // what the views show (the switches at the bottom of the Plate and 3D layers views): walls, fill, travel, purge + wipes
@@ -658,8 +657,7 @@ $("layerUpTo").addEventListener("input", () => {
   drawStack();
 });
 // The 3D layers view: the projection, the beads, the plate (Whole plate: the G-code's path for every copy) or one
-// copy's
-// layers, then the needle and the label. drawStack sets up and runs them.
+// copy's layers, then the needle and the label. drawStack sets up and runs them.
 function drawStack() {
   const cv = $("stackView"),
     L = st.layers;

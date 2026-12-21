@@ -1,7 +1,6 @@
 // Unbroken · web app · plot.js
 // The Plot step: the pen version of the line (for a pen plotter, the AxiDraw through Saxi), placed on a page, areas
-// filled
-// with other pens, and the files made from it (SVG for Saxi with one layer per pen, flat DXF).
+// filled with other pens, and the files made from it (SVG for Saxi with one layer per pen, flat DXF).
 // Plain script (not a module) so the app also works opened straight from disk; files share top-level names and load in
 // the order listed in index.html.
 "use strict";
@@ -409,9 +408,8 @@ function eventMM(e) {
   return [F.x0 + (x / cv.width) * F.w - ox, F.y0 + (y / cv.height) * F.h - oy];
 }
 // Click a shape to fill it with the chosen pen (or clear it, if that pen already fills it); drag across shapes to do
-// the
-// same to every shape you pass over: the first shape decides whether the drag fills or clears. One undo step per drag.
-// A touch only taps, so a finger can still scroll the page.
+// the same to every shape you pass over: the first shape decides whether the drag fills or clears. One undo step per
+// drag. A touch only taps, so a finger can still scroll the page.
 let drag = null; // { mode: "fill" | "clear", done: Set(area ids), idOf: Map(entry → area id) }
 function areaEntryIds() {
   // each saved fill → the area it's in now (the grid doesn't change while painting)

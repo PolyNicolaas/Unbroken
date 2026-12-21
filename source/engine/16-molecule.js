@@ -516,8 +516,7 @@
   };
   // A ring of n atoms (aromatic: alternate double bonds). where: { atom } (hung off it on a new bond, or round it when
   // it has none), { bond } (fused on that bond, on its emptier side) or { x, y } (centred there). Atoms already where a
-  // ring
-  // atom falls are used, so rings fuse.
+  // ring atom falls are used, so rings fuse.
   UNB.molRing = function (mol, where, n = 6, aromatic = false) {
     const m = molCopy(mol),
       L = m.bonds.length ? bondLen(m) : 1.5,

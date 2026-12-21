@@ -406,8 +406,7 @@ function buildText() {
     });
   let lay = layAt(cap);
   // a size typed or fitted (scaleText): the gaps that are set in mm (a line spacing or two) don't grow with the
-  // letters,
-  // so the letter size is found again for the width asked for (width = a × letter size + the fixed gaps)
+  // letters, so the letter size is found again for the width asked for (width = a × letter size + the fixed gaps)
   const want = textWant;
   textWant = null;
   if (want && want.cap0 !== cap && lay.width > 0) {

@@ -25,8 +25,7 @@ function storeKey(name) {
 }
 // Print settings changed: the printer, the chocolate, the needle or line width, or the layer thickness has just been
 // applied (or a design restored). What depends on them (E per mm, the Fine-tuning notes, the test print) subscribes
-// here
-// and runs after the change is in place, instead of listening to those controls and relying on listener order.
+// here and runs after the change is in place, instead of listening to those controls and relying on listener order.
 const printSettingsSubs = [];
 function onPrintSettings(fn) {
   printSettingsSubs.push(fn);
@@ -80,8 +79,9 @@ function addMapNode(id, node) {
   const had = MAP_NODES[id];
   MAP_NODES[id] = had ? { ...had, ...node, cards: [...(had.cards || []), ...(node.cards || [])] } : node;
 }
-// What the line is made for: key → { name: its chip, icon: its icon (map.js MAP_ICONS), radio: the input that holds the choice, before: the steps before
-// Art, step: its last step, up / down: the chips over and under that step }. The map draws the For chips from these.
+// What the line is made for: key → { name: its chip, icon: its icon (map.js MAP_ICONS), radio: the input that holds the
+// choice, before: the steps before Art, step: its last step, up / down: the chips over and under that step }. The map
+// draws the For chips from these.
 const OUTPUTS = {};
 function addOutput(key, output) {
   OUTPUTS[key] = output;

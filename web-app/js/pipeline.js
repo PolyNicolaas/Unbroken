@@ -108,8 +108,7 @@ function fillGapPx(res, long) {
 
 // line map for one threshold: detection + selection mask + erasing.
 // lineSpec() describes it for the background engine (UNB.stageLines); detect() runs it here (auto threshold,
-// optimizer).
-// the selection (Select area), and a piece's region (pieces.js) when there is one: where lines are kept
+// optimizer). the selection (Select area), and a piece's region (pieces.js) when there is one: where lines are kept
 function regionMask(W, region) {
   const m = selMask(W);
   if (!region) return m;
@@ -406,9 +405,8 @@ const endLoop = () => {
   el.value = String([...el.options].find((o) => +o.value === r).value);
 })();
 // The Print step's Base (filled layers at the bottom) and Infill (inside the layers above): each a density (0–100%: 100
-// puts
-// the rows a line width apart, touching), a pattern, and for Lines an angle and how many layers keep it before turning
-// 90°
+// puts the rows a line width apart, touching), a pattern, and for Lines an angle and how many layers keep it before
+// turning 90°
 const baseCount = () => intIn("baseLayers", 0, 50, 0);
 // the base's pattern, null without a filled base
 const infillPattern = () => (baseCount() > 0 && +$("baseDensity").value > 0 ? $("basePattern").value : null);
@@ -910,8 +908,7 @@ function finalizeReadout() {
     b = st.fb,
     m = st.marks;
   // (the line as it prints; the Width and Height below are the drawing's box, which the line can sit inside or
-  // just over)
-  // (the boxes show the size as printed; this says what else could be meant, and how far above the smallest)
+  // just over) (the boxes show the size as printed; this says what else could be meant, and how far above the smallest)
   const mb = st.mbox,
     tilted =
       mb && Math.abs(mb.angle) >= 0.5

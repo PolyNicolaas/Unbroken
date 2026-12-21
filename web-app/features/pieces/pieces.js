@@ -1,10 +1,9 @@
 // Unbroken · web app · pieces.js
 // A text of several lines printed as a piece per line (Print step, Plate card: Lines of text). The Trace and Plot steps
-// keep
-// the text as one drawing, one continuous line; for the printer each line is traced again on its own, so every piece
-// is one continuous line of its own, with no connector strand from one line to the next. The pieces are laid out on
-// the plate together (UNB.plateLayoutPieces), each gets its own layers (layers.js designLayers) and the G-code prints
-// them one after another, like copies.
+// keep the text as one drawing, one continuous line; for the printer each line is traced again on its own, so every
+// piece is one continuous line of its own, with no connector strand from one line to the next. The pieces are laid out
+// on the plate together (UNB.plateLayoutPieces), each gets its own layers (layers.js designLayers) and the G-code
+// prints them one after another, like copies.
 // Plain script (not a module) so the app also works opened straight from disk; files share top-level names and load in
 // the order listed in index.html.
 "use strict";
@@ -19,8 +18,7 @@ let piecesJob = null, // { key, promise } while a set of pieces is being traced
 // A picture printed in pieces (Plate card, Picture: Pieces; docs/PICTURE-PIECES.md): its parts (parts.js inkParts:
 // bands one above the other, groups side by side within them, split at gaps of at least Split at gaps) each traced on
 // its own, all at the picture's one scale, and each exported as its own G-code file. Off by default: a picture stays
-// one
-// line unless pieces are picked.
+// one line unless pieces are picked.
 const picPiecesOn = () =>
   !isModel() &&
   !st.text &&

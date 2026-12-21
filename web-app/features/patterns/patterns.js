@@ -3,9 +3,8 @@
 // source/engine/13-patterns.js). Each style lists its own settings (params: sliders, choices and switches, some shown
 // only with others); the card builds its controls from that list, so a new setting in the engine needs nothing here.
 // The pattern itself, and drawing it, belong to art.js; this file shows its settings and hands every change back
-// (patternEdited).
-// Plain script (not a module) so the app also works opened straight from disk; files share top-level names and load in
-// the order listed in index.html.
+// (patternEdited). Plain script (not a module) so the app also works opened straight from disk; files share top-level
+// names and load in the order listed in index.html.
 "use strict";
 
 const artStyle = () => UNB.PATTERNS[$("artStyle").value] || UNB.PATTERNS.labyrinth;

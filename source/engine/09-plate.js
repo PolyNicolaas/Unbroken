@@ -19,11 +19,9 @@
   //     drawing's box. Below the smallest fitting size, strands crowd and get pushed out of shape; the
   //     preview shows where (UNB.drift, run by stageFinal).
   // walk, w, h: as for stageSignal. opt: spacing (mm), bboxW (drawing width, working px), lineRatio (line width ÷
-  // spacing),
-  // loop (loop radius ÷ spacing), roundMM (corner radius, mm), termTol, minW, maxW, current (start width, mm),
-  // maxShift,
-  // maxAngle, minGap, allow, overlaps (Allow overlaps: see UNB.overlapAllow). Slow: every try is a full fit (a few
-  // seconds on a big drawing).
+  // spacing), loop (loop radius ÷ spacing), roundMM (corner radius, mm), termTol, minW, maxW, current (start width,
+  // mm), maxShift, maxAngle, minGap, allow, overlaps (Allow overlaps: see UNB.overlapAllow). Slow: every try is a full
+  // fit (a few seconds on a big drawing).
   // Brackets on a log scale around the current width, then bisects; yields after every try so a page can stay live.
   UNB.smallestPrintSteps = function* (walk, w, h, opt) {
     const spacing = opt.spacing,
@@ -461,8 +459,7 @@
   // open (lines are open paths: every other lap runs backwards, each layer flat, stepping straight up at the ends).
   // A line is { x, y } in mm.
   // Returns { x, y, z, e, laps: [{ kind, from, to, z0, z1, length }], height } — e is the flow multiplier per point
-  // (0–1),
-  // height the top of the last layer above the first.
+  // (0–1), height the top of the last layer above the first.
   UNB.layerStack = function (opt) {
     const h = opt.h,
       open = !!opt.open,
@@ -574,8 +571,7 @@
   // it takes at least minTime seconds, as choc OS does ("time per layer"), but never below minFeed (mm/min); laps
   // that would need to go slower than that are counted in `short`, by layer: the rim lap ("wall-finish") evens the top
   // of the last layer, so it isn't counted on its own. Returns { f (mm/min per point: the feed of the move ending
-  // there),
-  // short, seconds (the whole stack) }.
+  // there), short, seconds (the whole stack) }.
   UNB.lapFeeds = function (stack, feed, minTime, minFeed) {
     const f = new Float64Array(stack.x.length).fill(feed);
     let short = 0,
@@ -596,12 +592,10 @@
   // stepped from strip to strip, so one print compares them. o: vary ("layerH" | "speed" | "gap" | "flow" | "firstZ"),
   // values (one per strip: mm, mm/s, mm, %, mm), z0 (the first layer's Z the export adds, for firstZ: each strip is
   // lifted or lowered from it to its own), w (line width mm), gap (mm), h (layer height mm), feed (mm/min), layers,
-  // rows,
-  // length (mm), stripGap (mm). Strip k has k+1 teeth in a comb printed in front of it (its number), first layer only.
-  // Layers go round all the strips before stepping up, so each has time to set; every strip-layer is its own flat path
-  // (the needle lifts and retracts between them). Paths are for UNB.exportGcode: x, y (mm, from 0,0), z (above the
-  // first
-  // layer), e (flow × the export's E per mm), f (mm/min). Returns { paths, strips: [{ x, y, w, h, value }], w, h,
+  // rows, length (mm), stripGap (mm). Strip k has k+1 teeth in a comb printed in front of it (its number), first layer
+  // only. Layers go round all the strips before stepping up, so each has time to set; every strip-layer is its own flat
+  // path (the needle lifts and retracts between them). Paths are for UNB.exportGcode: x, y (mm, from 0,0), z (above the
+  // first layer), e (flow × the export's E per mm), f (mm/min). Returns { paths, strips: [{ x, y, w, h, value }], w, h,
   // roundSeconds (one layer of every strip) }.
   UNB.testStrips = function (o) {
     const vals = o.values,

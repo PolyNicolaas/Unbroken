@@ -1,8 +1,7 @@
 // Unbroken · web app · views.js
 // Layout and views: the printer menu, plate and copies, the mini-map, the View menu, the Trace / 2D / Print steps, and
-// collapsible sections.
-// Plain script (not a module) so the app also works opened straight from disk; files share top-level names and load in
-// the order listed in index.html.
+// collapsible sections. Plain script (not a module) so the app also works opened straight from disk; files share
+// top-level names and load in the order listed in index.html.
 "use strict";
 
 // Every section is one card that folds (no groups inside groups); see "collapsible control sections" below.
@@ -505,10 +504,8 @@ document.querySelectorAll('input[name="view"]').forEach((r) => r.addEventListene
 
 // ---------- the big view: Line, 2D page, Plate, 3D layers ----------
 // The settings tabs (Art, Trace, 2D, 3D) are on the side; the big view above shows the line, the pen plotter's page
-// (click
-// shapes to fill), the plate with every copy, or the layers in 3D (drag to turn). Picking a settings tab brings its
-// view;
-// Play drawing plays whichever view is showing.
+// (click shapes to fill), the plate with every copy, or the layers in 3D (drag to turn). Picking a settings tab brings
+// its view; Play drawing plays whichever view is showing.
 const stageNow = () => document.body.dataset.stage;
 const STAGE_IDS = { line: "stLine", page: "stPage", plate: "stPlate", layers: "stLayers" };
 // the pen line and fills are needed

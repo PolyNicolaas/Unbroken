@@ -10,8 +10,7 @@
   // RGBA pixels → the working image, as the app does it: prepared gray (UNB.prep, then inverted for light lines on
   // dark), the same blurred for tracing, and a gray RGBA copy for the preview. o: { prep, invert, blur (sigma, px),
   // levels ({ count, smooth, colour }: grey levels, UNB.levels, or colour levels, UNB.colourLevels; the picture becomes
-  // flat
-  // greys, not blurred) }. Returns gray,
+  // flat greys, not blurred) }. Returns gray,
   // blurred, preview, levels (UNB.levels' result or null).
   // Runs in a worker so a big image doesn't freeze the page.
   UNB.stagePrep = function (rgba, w, h, o) {
@@ -312,10 +311,9 @@
   };
 
   // walk → spectrum and per-sample tags. d: spacing in px; strokes travelled twice become two strands d apart with a
-  // loop at
-  // each stroke end (0 = no offset). opt: w (line width px), loop (loop radius ÷ d; see offsetDoubled), round (corner
-  // radius, working px; see roundCorners), fill ("rings" | "lines": infill), fillAngle, fillMinArea, fillSpacing (the
-  // fill's
+  // loop at each stroke end (0 = no offset). opt: w (line width px), loop (loop radius ÷ d; see offsetDoubled), round
+  // (corner radius, working px; see roundCorners), fill ("rings" | "lines": infill), fillAngle, fillMinArea,
+  // fillSpacing (the fill's
   // rows, centre to centre, px; default d; the line width fills solid) (see infill).
   // Returns S (samples), open, sp (spectrum), tagS ({ group, jid, jd } per sample), jumpS (1 on connectors), connRuns,
   // Nmax (most terms worth trying), filled / skipped (infill areas), tooFine (infill grid too big).
@@ -525,11 +523,10 @@
   // A whole print from a walk, start to finish, with the automatic term count: signal, series, final line. For the
   // layer variants (the line without infill for the walls, the base turned 90°) that aren't on screen.
   // opt: as stageSignal (w, loop, round, fill, fillAngle, fillMinArea, fillSpacing) plus termTol, unx, minGap, allow,
-  // closed.
-  // A fill closer than the spacing (solid) keeps its rows that close: the strands are only pushed 0.8 of the fill's
-  // row spacing apart. A solid fill has no room to spare, so pushing at the row spacing itself caught every small
-  // wobble of the series and set off a chain of pushes across the packed rows that bent the whole layer (a labyrinth's
-  // base came out wavy, its rows lost; November 2026).
+  // closed. A fill closer than the spacing (solid) keeps its rows that close: the strands are only pushed 0.8 of the
+  // fill's row spacing apart. A solid fill has no room to spare, so pushing at the row spacing itself caught every
+  // small wobble of the series and set off a chain of pushes across the packed rows that bent the whole layer (a
+  // labyrinth's base came out wavy, its rows lost; November 2026).
   UNB.stagePrint = function (walk, d, w, h, opt) {
     const o = opt || {},
       sg = UNB.stageSignal(walk, d, w, h, o),

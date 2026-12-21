@@ -75,8 +75,7 @@
   };
 
   // A line map → separate strokes, for a pen that can lift (the Line step's Separate strokes). Pixels are joined to
-  // their
-  // 4 neighbours, and to a diagonal one only where neither pixel between them is set, so a corner isn't a little
+  // their 4 neighbours, and to a diagonal one only where neither pixel between them is set, so a corner isn't a little
   // triangle. Strokes run between ends and junctions; closed rings with neither are loops. Each is smoothed (ends and
   // junctions stay put) and simplified (tol px), shorter ones than minLen px are dropped, and they're put in an order
   // that keeps the pen's travel short (nearest next, either way round). Returns { strokes: [[x, y, …]], closed: [bool],

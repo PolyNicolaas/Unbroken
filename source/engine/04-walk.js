@@ -710,9 +710,8 @@
     // neighbouring strands are joined (each pair turns from one stroke into the next one round), so the line can never
     // cross itself at a junction. Of the two ways to pair neighbours at a point, the one that runs straightest is used
     // (never turning back on the same stroke except at its end). That can leave several separate loops; two loops
-    // meeting
-    // at a point are joined by swapping one pair of neighbouring strands there, which also never makes a crossing.
-    // Falls back to Hierholzer (straightest continuation) if the loops can't all be joined.
+    // meeting at a point are joined by swapping one pair of neighbouring strands there, which also never makes a
+    // crossing. Falls back to Hierholzer (straightest continuation) if the loops can't all be joined.
     const tour = (() => {
       const qE = []; // edge copies: each doubled edge is two copies
       for (let e = 0; e < E; e++) for (let c = 0; c < cnt[e]; c++) qE.push(e);
@@ -739,8 +738,8 @@
         const L = at[v];
         if (!L.length) continue;
         // Copies of one edge leave at the same angle. Seen from the edge's other end the turn order runs the other way,
-        // so
-        // the copies are ordered one way at its first end and reversed at its second: each copy then keeps to one side.
+        // so the copies are ordered one way at its first end and reversed at its second: each copy then keeps to one
+        // side.
         L.sort(
           (p, q) =>
             ang[p] - ang[q] ||
@@ -825,11 +824,10 @@
       // the virtual edge runs b → a (end 2·virt at b, 2·virt + 1 at a): the path leaves a by the strand paired with it
       const x0 = virt >= 0 ? partner[2 * virt + 1] : at[walkStart].length ? at[walkStart][0] : 0;
       // Which side of its stroke each strand sits on: at every point the line turns from one stroke (arriving end y)
-      // into
-      // the neighbouring one (leaving end x), round the empty corner between them, so the strand belongs in that
-      // corner.
-      // Ends are sorted clockwise on screen, so if x is next after y the corner is on the left of travel, otherwise the
-      // right. A turn back on the same stroke (a stroke's end) says nothing; the loop there takes care of it.
+      // into the neighbouring one (leaving end x), round the empty corner between them, so the strand belongs in that
+      // corner. Ends are sorted clockwise on screen, so if x is next after y the corner is on the left of travel,
+      // otherwise the right. A turn back on the same stroke (a stroke's end) says nothing; the loop there takes care of
+      // it.
       const pos = new Int32Array(2 * nQ);
       for (let v = 0; v < V; v++) at[v].forEach((x, i) => (pos[x] = i));
       const turn = (y, x) => {
@@ -1131,9 +1129,9 @@
           return [px[idx[lo]] + t * (px[idx[hi]] - px[idx[lo]]), py[idx[lo]] + t * (py[idx[hi]] - py[idx[lo]])];
         };
         // The turn over chords of R/3, R, 2R and 3R. At a corner the turn is concentrated: about the same over the
-        // short
-        // chord as over R (a sharp corner), or the same over R, 2R and 3R (a corner already slightly rounded). Along a
-        // smooth curve the turn grows with the chord, and smooth curves (a small circle, say) are left as drawn.
+        // short chord as over R (a sharp corner), or the same over R, 2R and 3R (a corner already slightly rounded).
+        // Along a smooth curve the turn grows with the chord, and smooth curves (a small circle, say) are left as
+        // drawn.
         const turn = new Float64Array(L),
           cs = Math.max(1.5, c / 3);
         const turnOver = (s, p, h) => {
@@ -1185,11 +1183,9 @@
             else cap = 0;
           }
           // tangent length T for radius R; the sides are read just outside the curve, so T and the turn agree. The
-          // curve
-          // may move no point of the line more than R: very sharp corners and narrow hairpins get a tighter radius
-          // rather
-          // than being cut back, and a corner never cuts across a nearby part of the drawing (a 90° corner moves 0.41
-          // R).
+          // curve may move no point of the line more than R: very sharp corners and narrow hairpins get a tighter
+          // radius rather than being cut back, and a corner never cuts across a nearby part of the drawing (a 90°
+          // corner moves 0.41 R).
           const bez = (A, P1, P2, B, t) => {
             const u = 1 - t;
             return [
@@ -1452,10 +1448,8 @@
   };
   // On the inside of a sharp bend an offset strand folds over itself in a small loop (a "swallowtail"). Where the line
   // crosses itself within `reach` of its own length, cut the loop out at the crossing point. The walk itself never
-  // crosses
-  // (see the tour in buildWalk), so a short self-crossing in the offset path is always such a fold (10 spacings covers
-  // the
-  // long ones in narrow corners; a stroke-end loop never crosses itself).
+  // crosses (see the tour in buildWalk), so a short self-crossing in the offset path is always such a fold (10 spacings
+  // covers the long ones in narrow corners; a stroke-end loop never crosses itself).
   UNB.cutSwallowtails = function (p, reach, closed) {
     for (let round = 0; round < 4; round++) {
       const xs = UNB.findCrossings(p.x, p.y, closed),

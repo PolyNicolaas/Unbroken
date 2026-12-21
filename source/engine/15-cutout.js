@@ -300,8 +300,7 @@
     for (const s of o.keep || []) cutStroke(s, 1);
     for (const s of o.drop || []) cutStroke(s, 2);
     // a box that covers the whole picture leaves no background to learn from: a band along its edge counts as
-    // background
-    // then (a photo's edges are nearly always background)
+    // background then (a photo's edges are nearly always background)
     let bgSeen = 0;
     for (let i = 0; i < N; i++) if (fixed[i] === 2) bgSeen++;
     if (bgSeen < N * 0.02) {

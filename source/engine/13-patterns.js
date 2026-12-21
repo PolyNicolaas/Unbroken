@@ -402,8 +402,7 @@
     for (let j = n + 1; j < pts.length / 2; j++)
       gap = Math.min(gap, seg(pts[2 * j], pts[2 * j + 1], j - n), seg(pts[2 * j], pts[2 * j + 1], j - n - 1));
     // Rounded corners: a radius up to 3 gaps (each corner as wide as its edges allow). Every round is rounded by the
-    // same
-    // radius, so neighbouring rounds stay at least the gap apart (measured: the gap only grows)
+    // same radius, so neighbouring rounds stay at least the gap apart (measured: the gap only grows)
     const G = Number.isFinite(gap) ? gap : g,
       out = roundPts(pts, false, ((o.round || 0) / 100) * 3 * G);
     return {
@@ -908,8 +907,7 @@
 
   // ---------- patterns from a picture: its light and dark drawn as one line ----------
   // tone: { w, h, d } (d: darkness per pixel, 0 white … 1 black, row by row). The picture is fitted inside the
-  // pattern's
-  // box (letterboxed: outside it counts as white).
+  // pattern's box (letterboxed: outside it counts as white).
   // Contrast (0–100) bends the darkness: d^γ, γ = 2^((50 − c) / 50), so 0 keeps only the darkest, 50 is as is, 100
   // brings out the light greys.
   const gammaOf = (c) => Math.pow(2, (50 - (c == null ? 50 : c)) / 50);
@@ -1169,8 +1167,7 @@
   }
   // Close gaps of one fine cell between occupied parts (an empty cell with occupied cells on both sides, across or
   // down, and two occupied cells touching only at a corner), then fill every hole, so the occupied set is one piece
-  // with
-  // one outline and its walls are at least 2 wide
+  // with one outline and its walls are at least 2 wide
   function closeGaps(occ, F) {
     const at = (x, y) => x >= 0 && y >= 0 && x < F && y < F && occ[y * F + x];
     for (let pass = 0; pass < 2; pass++)

@@ -1,7 +1,6 @@
 // Unbroken · web app · parts.js
 // The parts of a picture, the way a logo is laid out: its ink's separate shapes, grouped into bands one above the
-// other,
-// then into groups side by side within each band. unbroken.parts() (agent.js) reports them; a picture printed in
+// other, then into groups side by side within each band. unbroken.parts() (agent.js) reports them; a picture printed in
 // pieces (pieces.js) traces each group as its own piece.
 // Plain script (not a module) so the app also works opened straight from disk.
 "use strict";

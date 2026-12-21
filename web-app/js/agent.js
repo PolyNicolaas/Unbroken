@@ -190,9 +190,8 @@ const AGENT_SETTINGS = [
 // the ways of setting the size: one at a time, or the last would quietly win
 const AGENT_SIZES = ["widthMM", "heightMM", "fitInside", "letterHeightMM"];
 // every setting set() knows: the core's, then the features' (addAgentSetting, state.js: a vase's after the line's), the
-// name last
-// (a feature's early setting, such as the molecule, comes right after the font: it's what the design is, so the trace
-// and the size follow it)
+// name last (a feature's early setting, such as the molecule, comes right after the font: it's what the design is, so
+// the trace and the size follow it)
 const agentSettingsAll = () => {
   const core = AGENT_SETTINGS.filter(([n]) => n !== "name"),
     at = core.findIndex(([n]) => n === "needle"),

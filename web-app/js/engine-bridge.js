@@ -1,8 +1,7 @@
 // Unbroken · web app · engine-bridge.js
 // Background engines: runs core.js functions in Web Workers (worker.js) with cancellation, or on the page when workers
-// aren't allowed.
-// Plain script (not a module) so the app also works opened straight from disk; files share top-level names and load in
-// the order listed in index.html.
+// aren't allowed. Plain script (not a module) so the app also works opened straight from disk; files share top-level
+// names and load in the order listed in index.html.
 "use strict";
 
 // ---------- background engines ----------

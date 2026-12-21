@@ -252,9 +252,8 @@ function mapShape() {
 // ---------- drawing it: the tool palette ----------
 // The picture fills the screen. A rail of tools sits at its left (the design: where it comes from, the line, the
 // material); each opens its settings as a panel floating beside the rail. Print… (or Plot…) at the rail's foot opens
-// the
-// output's own screen, whose rail is on the right (the plate, layers, tests, the machine) with Back to the design at
-// its top. One panel at a time; tapping the open tool again closes it. The preview takes the room the rail and the
+// the output's own screen, whose rail is on the right (the plate, layers, tests, the machine) with Back to the design
+// at its top. One panel at a time; tapping the open tool again closes it. The preview takes the room the rail and the
 // panel leave.
 let mapLastDesign = null, // the design tool open last (Design, from the output's screen, comes back to it)
   mapOpenId = null,

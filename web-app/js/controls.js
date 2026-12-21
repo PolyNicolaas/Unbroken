@@ -1,8 +1,7 @@
 // Unbroken · web app · controls.js
 // Control wiring: the run scheduler (launch / schedule / cancel), sliders, image loading, size and units, line spacing
-// and needles.
-// Plain script (not a module) so the app also works opened straight from disk; files share top-level names and load in
-// the order listed in index.html.
+// and needles. Plain script (not a module) so the app also works opened straight from disk; files share top-level names
+// and load in the order listed in index.html.
 "use strict";
 
 // ---------- controls ----------
@@ -283,9 +282,8 @@ function keepClear(c, img) {
     }
 }
 // A picture from a link (the Picture card's link box, a pasted link, or ?src= in the page's address): fetched and
-// opened
-// like a chosen file. Works when the site allows other pages to load its pictures (most image hosts and Wikimedia do);
-// when it doesn't, the message says to save the picture and choose the file.
+// opened like a chosen file. Works when the site allows other pages to load its pictures (most image hosts and
+// Wikimedia do); when it doesn't, the message says to save the picture and choose the file.
 async function loadURL(url) {
   url = String(url || "").trim();
   if (!/^https?:\/\/\S+$/i.test(url)) {
@@ -320,8 +318,8 @@ function syncSpacingUI() {
   $("simplifyVal").textContent = st.simplify ? `${fmt(st.simplify, 3)} mm tolerance` : "off";
 }
 // typed sizes apply when the box is left (or Enter), so typing "25" doesn't pass through 2 mm; never below the smallest
-// that fits
-// (the boxes are the size as printed: the drawing width that prints it is worked out from the line laid out now)
+// that fits (the boxes are the size as printed: the drawing width that prints it is worked out from the line laid out
+// now)
 $("outW").addEventListener("change", () => {
   const v = +$("outW").value;
   if (!(v > 0)) {
@@ -372,8 +370,7 @@ function afterSize() {
   }
 }
 // The line: spacing (centre to centre) = line width + gap (edge to edge). The Print step's needle sets the width;
-// typing a
-// width picks the needle that matches, or Custom.
+// typing a width picks the needle that matches, or Custom.
 // The line spacing or width changed: text is laid out again, a model's layers rebuilt, an image's line re-fitted.
 function spacingChanged() {
   if (textMode()) textChanged();

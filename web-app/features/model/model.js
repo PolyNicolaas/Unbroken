@@ -1,9 +1,8 @@
 // Unbroken · web app · model.js
 // 3D models as a source: load an STL (or the sample skull cup), turn it to the side it should print on, look at it in
 // the preview, and hand it to the Print step, where it is sliced and every layer is fitted with a Fourier series
-// (layers.js).
-// Plain script (not a module) so the app also works opened straight from disk; files share top-level names and load in
-// the order listed in index.html.
+// (layers.js). Plain script (not a module) so the app also works opened straight from disk; files share top-level names
+// and load in the order listed in index.html.
 "use strict";
 
 // ---------- the model ----------
