@@ -956,7 +956,8 @@ pieces, plain and textured. Keep at least one inside the box (`status().box.fits
 
 #### 7 · Judge it honestly
 
-An all-green ready list isn't enough. Look at the pictures and read every letter. Then check:
+An all-green ready list isn't enough. Look at the pictures and read every letter. Read the ready list by its codes
+(`status().ready[].code`; the manual's Reference lists every one, what it means and the usual fix). Then check:
 
 - **Connectors** (`status().trace.connectors`): where the line jumps between parts. Many, and some show as stray
   strokes inside letters (57 on the Gateway topper: a few inside the G and BAND's A).
@@ -975,10 +976,12 @@ An all-green ready list isn't enough. Look at the pictures and read every letter
 
 #### 8 · Deliver
 
-- Export with `export("gcode", { download: false })` and hand over the file (named after the design, the needle and
-  the copies: `gateway-topper-110mm_084_1x.gcode`). DXF for choc OS or the plotter's SVG if asked. An answer with
-  `ok: false` says why in `error` (red lines in the ready list: `notReady`).
-- Give the saved design too, so it can be opened in the app and changed.
+- Export with `export("gcode", { download: false })` and hand over its `bundle`: the zip a person gets, with the
+  G-code (named after the design, the needle and the copies: `gateway-topper-110mm_084_1x.gcode`), the design, the
+  original picture or text, and the steps that made it, so it can be gone back to and changed instead of started
+  over (`replay(design, { needle: "1.19" })`). DXF for choc OS or the plotter's SVG if asked. An answer with
+  `ok: false` says why in `error`; with red lines in the ready list (`notReady`) fix them or say why they can't be:
+  never export past them (Rules).
 - Say what hasn't been checked, what to look at in the 3D layers view before printing, and the weak spots (on a
   centerpiece: a single-bead wall 25 mm high, so long diagonals and thin hooks may sag or lean; on a piece stood on
   edge: parts held only by ties).
@@ -1042,20 +1045,26 @@ person has to know before printing.
 - v210: ready means done (the wait before a job counts as working); calls one at a time; `set()` checks every value
   first, refuses two sizes at once and reports what the app adjusted; every call awaited, with `ok` and an `error`
   code; `status().box` and `status().layers` as numbers; `set({ molecule })`; Rules and guidelines in one page.
+- v211–v213: boxes as a list in settings.js (a feature module); toppers fit the box; copies 15 mm apart.
+- v214: a code on every ready-list line, the checks in the manual; copies over plates and crossings are notes; no
+  export past a red line for agents.
+- v215: every export keeps what made it (the file, the original, the design, the steps); `replay()`.
+- v216: starting points as data (`start()`), RULES.md's Recommendations written from them.
+- v217: lettering against the needle in the ready list; text pieces by name (`textLines`).
+- v218–v219: the 3D snapshot of one copy facing front (a topper from the side); `compare()`, the option sheet.
+- v220: copies shared evenly over plates; Fill the plate.
+- v221: the agent trials as standing challenges (`source/challenges/agent/trials.js`, on request).
 
 #### Next, biggest first
-0. From trial 2 (`AGENT-TRIAL-2.md`): the 3D snapshot of one copy unturned (options turned the way the plate packs
-   them look different on a sheet); copies over more than one plate; words in a line apart (the joining strand reads
-   as an underscore).
+0. From trial 2 (`AGENT-TRIAL-2.md`): words in a line apart (the joining strand reads as an underscore). The runner
+   (an MCP server) waits until the app is hosted on our own hardware (docs/manual/agent-system.md).
 1. **A pause for quick layers**: an option in the G-code to wait until a layer has had its 20 s, so small cups and
    feet can print.
-2. **Small parts, before tracing**: measure the picture's smallest letter height and stroke width at the chosen size
-   against the needle, in the ready list and `status()` ("tagline 4 mm tall: too small for the 0.84 mm needle").
-3. **A starting size for lettering**: start a picture with text where its strokes are wide enough (fix 2's measure),
-   not at medium detail.
-4. **An option sheet in the app**: several saved options drawn side by side at one scale, from above and at an
-   angle. The agent builds these sheets itself today.
-5. **A relief's settings by name**: its rows and the inset's taps, so an agent can make one without the screen.
+2. **A starting size for lettering**: start a picture with text where its strokes are wide enough (the ready list's
+   `small-lettering` measure, v217), not at medium detail.
+3. **Check the lettering numbers against prints**: the trial logo at 110 mm (the recommended size) is under them
+   (9.8 mm parts, 1.5 mm strokes in Outline) yet read well on screen.
+4. **A relief's settings by name**: its rows and the inset's taps, so an agent can make one without the screen.
 
 #### Smaller
 6. **Optimize and size**: when the size changes after optimizing, say the smoothing was picked for the old size and
