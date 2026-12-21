@@ -901,6 +901,11 @@ MAP_SHAPERS.push((S) => {
 });
 
 // the ready list (export.js): does each lap sit on the one below, and can the bead follow its turns?
+addReadyCheck("vase-steps-out", "warn", "A lap of the wall stands out further than the one below can hold.", "A gentler profile there, a smaller movement or less shift.");
+addReadyCheck("vase-steps-in", "warn", "A lap of the wall steps in over the empty inside.", "A gentler profile there, a smaller movement or less shift.");
+addReadyCheck("vase-laps-ok", "ok", "Every lap sits on the one below.", "");
+addReadyCheck("lattice", "ok/warn", "A lattice's layers bridge gaps between crossings; long ones may sag.", "More movements round shorten them.");
+addReadyCheck("tight-turns", "warn", "Turns tighter than the bead can follow: the chocolate rounds them off.", "Fewer or smaller movements.");
 on("ready", (L, add) => {
   if (!(L.vase && L.overhang)) return;
   const step = overhangMM(),
@@ -910,21 +915,27 @@ on("ready", (L, add) => {
     add(
       "warn",
       `The wall steps out ${fmt(L.overhang.worst, 2)} mm in a layer at ${zAt(L.overhang.at)} mm (a bead holds ${fmt(step, 2)}): ${fix}`,
-      "h-model"
+      "h-model",
+      "vase-steps-out",
+      { stepMM: +L.overhang.worst.toFixed(2), holdsMM: +step.toFixed(2) }
     );
   if (L.overhang.inWorst > 0.02)
     add(
       "warn",
       `The wall steps in ${fmt(L.overhang.inWorst + step, 2)} mm in a layer at ${zAt(L.overhang.inAt)} mm, over the empty inside (a bead holds ${fmt(step, 2)}): ${fix}`,
-      "h-model"
+      "h-model",
+      "vase-steps-in",
+      { stepMM: +(L.overhang.inWorst + step).toFixed(2), holdsMM: +step.toFixed(2) }
     );
   if (!(L.overhang.worst > step + 0.02) && !(L.overhang.inWorst > 0.02))
-    add("ok", `Every lap sits on the one below (within ${fmt(step, 2)} mm)`, "h-layers");
+    add("ok", `Every lap sits on the one below (within ${fmt(step, 2)} mm)`, "h-layers", "vase-laps-ok");
   if (L.lattice && L.lattice.bridges)
     add(
       L.lattice.span > 6 * lineWidthMM() ? "warn" : "ok",
       `Lattice: ${L.lattice.bridges} layer${L.lattice.bridges === 1 ? "" : "s"} bridge gaps up to ${fmt(L.lattice.span, 1)} mm between crossings${L.lattice.span > 6 * lineWidthMM() ? ": long for chocolate (more movements round shorten them)" : ""}`,
-      "h-model"
+      "h-model",
+      "lattice",
+      { layers: L.lattice.bridges, spanMM: +L.lattice.span.toFixed(1) }
     );
   const T = L.tightest,
     half = lineWidthMM() / 2;
@@ -932,7 +943,9 @@ on("ready", (L, add) => {
     add(
       "warn",
       `Turns as tight as a ${fmt(T.r, 2)} mm radius at ${zAt(T.at)} mm, for a bead ${fmt(2 * half, 2)} mm wide: the chocolate rounds them off (fewer or smaller movements keep their shape)`,
-      "h-model"
+      "h-model",
+      "tight-turns",
+      { radiusMM: +T.r.toFixed(2) }
     );
 });
 

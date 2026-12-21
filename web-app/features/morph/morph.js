@@ -999,13 +999,17 @@ on("vaseShown", (V) => {
 on("vaseLabelled", () => morphLabels());
 
 // ---------- the ready list (export.js) ----------
+addReadyCheck("morph", "ok/warn/bad", "The morph check's verdict: whether the change from the bottom to the top prints.", "What Change says: taller, a bigger letter, or another turn.");
+addReadyCheck("morph-close", "warn", "Two parts of a morph's lap come closer than the line spacing.", "Taller, or a bigger letter.");
 on("ready", (L, add) => {
   if (!L.vase || !(st.model && st.model.vase && st.model.vase.planTop)) return;
   const v = morphVerdict();
   // (short: the whole verdict is in Change)
   if (v) {
     const t = +(st.model.vase.planTop.turn || 0);
-    add(v.cls, v.cls === "ok" ? `Morph: Prints${t ? `, turned ${t}°` : ""}` : `Morph: ${v.text}`, "h-model");
+    add(v.cls, v.cls === "ok" ? `Morph: Prints${t ? `, turned ${t}°` : ""}` : `Morph: ${v.text}`, "h-model", "morph", {
+      turn: t,
+    });
   }
   const M = L.morph,
     d = morphD();
@@ -1013,7 +1017,9 @@ on("ready", (L, add) => {
     add(
       "warn",
       `Morph: two parts of a lap come ${fmt(M.closest, 2)} mm apart (the spacing is ${fmt(d, 2)}): taller, or a bigger letter, gives them room`,
-      "h-model"
+      "h-model",
+      "morph-close",
+      { closestMM: +M.closest.toFixed(2), spacingMM: +d.toFixed(2) }
     );
 });
 

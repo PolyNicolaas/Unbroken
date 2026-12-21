@@ -357,17 +357,23 @@ function agentLayers() {
 
 // Export a file: "gcode" (the Print step's G-code, zipped), "dxf" (DXF for choc OS) or "svg" (the pen plotter's page).
 // download: false gives the file's contents instead of saving it (G-code as text). A ready list with a red line isn't
-// exported unless anyway: true, as Export G-code asks for a second click.
+// exported: an agent never exports past one (docs/RULES.md, Nicolaas 20 December 2026). It fixes it, or tells the
+// person why it can't; a person can still export past it on the screen (Export G-code asks for a second click).
 async function agentExport(kind = "gcode", o = {}) {
   const fmtName = { gcode: "gcode", dxf: "chocdxf", svg: "svg" }[kind];
   if (!fmtName) throw agentError("bad-value", `export: "${kind}" isn't gcode, dxf or svg`);
+  if (o.anyway)
+    throw agentError(
+      "not-allowed",
+      "export: an agent doesn't export past a red line (docs/RULES.md); fix it, or tell the person why it can't be"
+    );
   if (fmtName !== "svg" && !layersWanted()) setStage("plate"); // the G-code needs the layers
   await agentReady();
   if (fmtName === "gcode") {
     const bad = readyUI().filter((r) => r.lvl === "bad");
-    if (bad.length && !o.anyway)
+    if (bad.length)
       return agentFail("not-ready", `the ready list has ${bad.length} red line${bad.length > 1 ? "s" : ""}`, {
-        notReady: bad.map((r) => r.text),
+        notReady: bad.map((r) => ({ code: r.code || null, text: r.text, data: r.data || null })),
       });
   }
   if (o.download === false) {
@@ -516,7 +522,9 @@ window.unbroken = {
           : null,
       // a 3D shape (a vase, a morph, a relief, an STL): what it is and its size, from the feature that made it
       shape: isModel() ? answer("agentStatus") || agentModelStatus() : null,
-      ready: ready.map((r) => ({ level: r.lvl, text: r.text })),
+      // each line with its code (READY_CHECKS, state.js; the manual's table of checks) and its numbers: read the code,
+      // not the words, which may change
+      ready: ready.map((r) => ({ level: r.lvl, code: r.code || null, text: r.text, data: r.data || null })),
       // the last file exported for the design on screen: G-code or DXF (Print), or the plotter's SVG
       lastExport: ($("gcodeMsg").textContent || "").trim() || ($("exportMsg").textContent || "").trim() || null,
     };
