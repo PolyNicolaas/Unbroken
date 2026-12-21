@@ -42,18 +42,27 @@ changes, change it here, with the date and who decided it, and nowhere else.
 ## Recommendations
 
 What the trials found works. Start here, and show something else as another option, not instead. Every number here
-comes from screen previews until it's been printed.
+comes from screen previews until it's been printed. An agent applies a row's settings with `start(id)`; the size is
+its own call (the boxes). The table is kept in `web-app/settings.js` (`starts`): change it there, not here.
 
+<!-- starts: written from settings.js starts by source/tools/manual.js; change them there -->
 | For | Start with | Why |
 |---|---|---|
-| **A logo** | Outline, about 110 mm wide (inside the box), 3 mm thick, after `optimize()` at that size | Centerline garbled the letters of three logos out of three; the app's own picked size (34–79 mm) is too small for lettering |
+| **A logo** | Outline, about 110 mm wide (inside the box), 3 mm thick, after `optimize()` at that size · `start("logo")` | Centerline garbled the letters of three logos out of three; the app's own picked size (34–79 mm) is too small for lettering |
 | **Lettering in a picture** | Letters at least **10 mm** tall, strokes at least **2.5 mm** (0.84 mm needle) | Smaller wobbled or blobbed; drop a tagline that small, or retype it as text |
-| **Words** | The Text source, **Sans** and **Script (joined)** first, fitted inside the box, 2 mm thick | They read best; Script's smallest readable size can be over the box: show it as the bigger option |
-| **A molecule** | **Centerline**, on the **16G** | Outline goes round every bond and label: twice the chocolate, and the labels turn into zigzags |
-| **A cake topper** | Outline (centerline for a molecule), **about 120 mm** on its longest side (`fitInside: [120, 120]`), **25 mm** tall, no base, no ties, on the **14G or 16G** | Fits the box; a single bead looks thin at that height on the 0.84 mm needle |
-| **Chocolate** | One copy under the **50 ml** cartridge (`status().layers.chocolateML`); a lower topper (15 mm) when it isn't | A red line in the ready list otherwise |
-| **Copies** | As many as one plate takes; say how many when they don't all fit | Don't export with `anyway`: the plate can't hold them |
-| **A cup** | At least about **32 mm** across at its narrowest | Narrower laps can't take their 20 s to set, even at the slowest speed |
+| **Words** | The Text source, **Sans** and **Script (joined)** first, fitted inside the box, 2 mm thick · `start("words")` | They read best; Script's smallest readable size can be over the box: show it as the bigger option |
+| **A molecule** | **Centerline**, on the **16G** · `start("molecule")` | Outline goes round every bond and label: twice the chocolate, and the labels turn into zigzags |
+| **A cake topper** | Outline, **about 120 mm** on its longest side (`fitInside: [120, 120]`), **25 mm** tall, no base, no ties, on the **14G or 16G** · `start("cake-topper")` | Fits the box; a single bead looks thin at that height on the 0.84 mm needle |
+| **A molecule cake topper** | The topper in **centerline** on the **16G**, about 120 mm; 15 mm tall when one copy needs more than a cartridge · `start("molecule-topper")` | About 37 ml and 87 min for caffeine at 25 mm; outline needed 72 ml, more than a cartridge |
+| **A cup** | At least about **32 mm** across at its narrowest; a solid base (4 layers) for a cup that holds something · `start("cup")` | Narrower laps can't take their 20 s to set, even at the slowest speed |
+<!-- /starts -->
+
+For every piece:
+
+- **Chocolate**: one copy under the **50 ml** cartridge (`status().layers.chocolateML`); a lower topper (15 mm) when
+  it isn't. A red line in the ready list otherwise.
+- **Copies**: as many as the person asked; when they need more than one plate, say how many plates (the ready list's
+  `copies-dont-fit` note).
 
 ## Words
 

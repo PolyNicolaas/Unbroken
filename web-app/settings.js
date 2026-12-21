@@ -326,6 +326,70 @@ window.UNB_SETTINGS = {
     selectShape: "rect",              // "rect" or "lasso"
   },
 
+  // ---------- Starting points for agents ----------
+  // (used) What an agent starts each kind of piece with: window.unbroken.start("cake-topper") applies the settings (by
+  // their unbroken.set() names) and answers the rest as advice. The size is left to the agent (the boxes above; the
+  // "start" words say what to aim for). The Recommendations table in docs/RULES.md is written from this list by
+  // source/tools/manual.js: change a number here, then build the manual. Not on the app's screen.
+  starts: [
+    {
+      id: "logo",
+      name: "A logo",
+      make: null,                     // a 3D shape to make first ("vase", "morph"), or null
+      settings: { madeFor: "printer", style: "outline", printHeightMM: 3 },
+      start: "Outline, about 110 mm wide (inside the box), 3 mm thick, after `optimize()` at that size",
+      why: "Centerline garbled the letters of three logos out of three; the app's own picked size (34–79 mm) is too small for lettering",
+    },
+    {
+      id: "lettering",
+      name: "Lettering in a picture",
+      make: null,
+      settings: {},
+      start: "Letters at least **10 mm** tall, strokes at least **2.5 mm** (0.84 mm needle)",
+      why: "Smaller wobbled or blobbed; drop a tagline that small, or retype it as text",
+    },
+    {
+      id: "words",
+      name: "Words",
+      make: null,
+      settings: { madeFor: "printer", input: "text", font: "sans", printHeightMM: 2 },
+      start: "The Text source, **Sans** and **Script (joined)** first, fitted inside the box, 2 mm thick",
+      why: "They read best; Script's smallest readable size can be over the box: show it as the bigger option",
+    },
+    {
+      id: "molecule",
+      name: "A molecule",
+      make: null,
+      settings: { madeFor: "printer", style: "centerline", needle: "1.19" },
+      start: "**Centerline**, on the **16G**",
+      why: "Outline goes round every bond and label: twice the chocolate, and the labels turn into zigzags",
+    },
+    {
+      id: "cake-topper",
+      name: "A cake topper",
+      make: null,
+      settings: { madeFor: "printer", needle: "1.54", style: "outline", printHeightMM: 25, baseLayers: 0, ties: false },
+      start: "Outline, **about 120 mm** on its longest side (`fitInside: [120, 120]`), **25 mm** tall, no base, no ties, on the **14G or 16G**",
+      why: "Fits the box; a single bead looks thin at that height on the 0.84 mm needle",
+    },
+    {
+      id: "molecule-topper",
+      name: "A molecule cake topper",
+      make: null,
+      settings: { madeFor: "printer", needle: "1.19", style: "centerline", printHeightMM: 25, baseLayers: 0, ties: false },
+      start: "The topper in **centerline** on the **16G**, about 120 mm; 15 mm tall when one copy needs more than a cartridge",
+      why: "About 37 ml and 87 min for caffeine at 25 mm; outline needed 72 ml, more than a cartridge",
+    },
+    {
+      id: "cup",
+      name: "A cup",
+      make: "vase",
+      settings: { baseLayers: 4, baseDensity: 100 },
+      start: "At least about **32 mm** across at its narrowest; a solid base (4 layers) for a cup that holds something",
+      why: "Narrower laps can't take their 20 s to set, even at the slowest speed",
+    },
+  ],
+
   // ---------- Starting points ----------
   // (used) The "Start from" buttons. Each sets these tracing values; size, needle, painted areas and the image stay as they are.
   presets: {

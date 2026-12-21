@@ -3,6 +3,19 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v216 · 2026-12-20
+
+- **Starting points as data** (item 2 of the agent plan): `settings.js` `starts`, one entry per kind of piece (a
+  logo, lettering in a picture, words, a molecule, a cake topper, a molecule cake topper, a cup), each with its
+  settings by `set()` names, what to aim for and why. For agents only: **`start(kind, more)`** applies the settings
+  (a cup's vase made first) and answers what to aim for; the size stays the agent's call.
+- **RULES.md's Recommendations table is written from that list** by `source/tools/manual.js` (between markers), and
+  the build checks every setting's name is one `set()` knows: a number is changed in one place. Chocolate and copies,
+  which hold for every piece, are now a short list under the table.
+- `status().layers` (and `.ties`) is null while the layers on hand are for an older design: off the Print step they're
+  built only when shown, so after a change they described the print as it was. `view("layers")` builds them.
+- E14 checks each starting point; A98 starts a molecule topper and refuses an unknown kind.
+
 ## v215 · 2026-12-20
 
 - **Every export keeps what made it** (Nicolaas: "capture 1) the gcode, 2) the original images or text or design, 3)

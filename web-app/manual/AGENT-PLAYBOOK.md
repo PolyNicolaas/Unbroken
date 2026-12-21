@@ -28,6 +28,10 @@ Don't ask about style, thickness, ties, texture or tracing settings: show them a
 
 ### 2 · Pick the kind of piece
 
+Start from the kind's starting point: `await unbroken.start("cake-topper")` applies the Recommendations' settings
+(`settings.js` `starts`) and answers what to aim for; then set the size (and the text or molecule). The table below
+says the same in full.
+
 | The request | Make it as | How |
 |---|---|---|
 | Words: a name, a message, a date | The Text source, with the app's single-line fonts (Rules: words) | `set({ input: "text", text: "Happy birthday", font, letterHeightMM })` |
