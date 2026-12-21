@@ -3,6 +3,15 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v212 · 2026-12-20
+
+- **Rules and guidelines** (Nicolaas, 20 December 2026): cake toppers are sized to fit the box, about 120 mm on their
+  longest side (a soft size: a bigger one is a conversation with the owners); **each line of text is its own piece**
+  (a rule; the app already starts that way, `textLines: "in-place"`); and a new **Recommendations** table: the
+  starting point for a logo, lettering, words, a molecule, a cake topper, chocolate per copy, copies and a cup, from
+  the trials.
+- The playbook's topper uses `fitInside: [120, 120]` (the print's outside) instead of a height less a needle width.
+
 ## v211 · 2026-12-20
 
 - **Boxes are a list, not a number in the code** (Nicolaas: "a place where we have a list of boxes with dimensions,
