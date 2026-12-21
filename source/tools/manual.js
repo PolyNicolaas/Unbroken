@@ -165,6 +165,27 @@ function relink(md, file, pageByFile, pageById) {
 }
 
 // ---------- the build ----------
+// ---------- the Recommendations in docs/RULES.md, written from settings.js starts ----------
+const STARTS_OPEN = "<!-- starts: written from settings.js starts by source/tools/manual.js; change them there -->",
+  STARTS_CLOSE = "<!-- /starts -->";
+function settingsStarts() {
+  const ctx = { window: {} };
+  require("vm").runInNewContext(read("web-app/settings.js"), ctx);
+  return (ctx.window.UNB_SETTINGS && ctx.window.UNB_SETTINGS.starts) || [];
+}
+// docs/RULES.md as it should be: its table between the markers written from the starting points
+function rulesWithStarts() {
+  const md = read("docs/RULES.md"),
+    a = md.indexOf(STARTS_OPEN),
+    b = md.indexOf(STARTS_CLOSE);
+  if (a < 0 || b < a) return md;
+  const rows = settingsStarts().map((x) => {
+    const set = Object.keys(x.settings || {}).length ? ` · \`start("${x.id}")\`` : "";
+    return `| **${x.name}** | ${x.start}${set} | ${x.why || ""} |`;
+  });
+  const table = `${STARTS_OPEN}\n| For | Start with | Why |\n|---|---|---|\n${rows.join("\n")}\n`;
+  return md.slice(0, a) + table + md.slice(b);
+}
 function build() {
   const conf = JSON.parse(read("docs/manual/manual.json")),
     problems = [];
@@ -184,7 +205,7 @@ function build() {
     for (const t of p.tools || []) pagesByTool[t] = p;
   }
   const pages = conf.pages.map((p) => {
-    let md = p.generated === "reference" ? referencePage(pagesByTool) : p.generated === "whats-new" ? whatsNewPage() : p.file && fs.existsSync(path.join(ROOT, p.file)) ? read(p.file) : `# ${p.title}\n`;
+    let md = p.generated === "reference" ? referencePage(pagesByTool) : p.generated === "whats-new" ? whatsNewPage() : p.file === "docs/RULES.md" ? rulesWithStarts() : p.file && fs.existsSync(path.join(ROOT, p.file)) ? read(p.file) : `# ${p.title}\n`;
     // a page from elsewhere keeps its own first heading; the manual's title for it goes on top
     if (p.file && p.title && !md.startsWith(`# ${p.title}\n`)) md = md.replace(/^# .+\n/, `# ${p.title}\n`);
     const r = relink(md, p.file || (p.generated === "whats-new" ? "CHANGELOG.md" : "docs/manual/" + p.id + ".md"), pageByFile, pageById);
@@ -196,6 +217,11 @@ function build() {
   const agentDoc = read("web-app/AGENT.md");
   for (const s of agentSettings()) if (!agentDoc.includes("`" + s.name + "`")) problems.push(`unbroken.set() knows "${s.name}", but web-app/AGENT.md doesn't say what it is`);
   for (const c of agentCalls()) if (!agentDoc.includes("`" + c + "(") && !agentDoc.includes("`await " + c + "(")) problems.push(`window.unbroken.${c}() isn't in web-app/AGENT.md`);
+  // every starting point's settings are names set() knows
+  const knows = new Set(agentSettings().map((s) => s.name));
+  for (const x of settingsStarts())
+    for (const k of Object.keys(x.settings || {}))
+      if (!knows.has(k)) problems.push(`settings.js starts "${x.id}": "${k}" isn't a setting unbroken.set() knows`);
   for (const t of tools()) if (!pagesByTool[t.id]) problems.push(`the rail tool "${t.cap}" (${t.id}) isn't claimed by a page in docs/manual/manual.json`);
   const claimed = new Set(conf.pages.flatMap((p) => p.features || []));
   for (const f of features()) if (!claimed.has(f.name)) problems.push(`the feature "${f.name}" isn't claimed by a page in docs/manual/manual.json`);
@@ -231,7 +257,7 @@ If you are an AI agent asked to make something with this app, read these first, 
 In the page: \`await window.unbroken.whenReady()\`, then \`window.unbroken.guide()\` gives these links and
 \`window.unbroken.status()\` what's on screen.
 `;
-  return { js, md: all, problems, pages, llms, agentFiles: { "RULES.md": read("docs/RULES.md"), "AGENT-PLAYBOOK.md": read("docs/AGENT-PLAYBOOK.md"), "AGENT.md": read("web-app/AGENT.md").replace(/\(\.\.\/docs\/(AGENT-PLAYBOOK|RULES)\.md\)/g, "($1.md)") } };
+  return { js, md: all, problems, pages, llms, rules: rulesWithStarts(), agentFiles: { "RULES.md": rulesWithStarts(), "AGENT-PLAYBOOK.md": read("docs/AGENT-PLAYBOOK.md"), "AGENT.md": read("web-app/AGENT.md").replace(/\(\.\.\/docs\/(AGENT-PLAYBOOK|RULES)\.md\)/g, "($1.md)") } };
 }
 
 // every heading one level down (# → ##), leaving code blocks as they are
@@ -254,6 +280,7 @@ function check() {
     const p = path.join(ROOT, "web-app", f);
     if (!fs.existsSync(p) || fs.readFileSync(p, "utf8") !== text) stale.push(`web-app/${f}`);
   }
+  if (read("docs/RULES.md") !== b.rules) stale.push("docs/RULES.md (its Recommendations, from settings.js starts)");
   return { problems: b.problems, stale, pages: b.pages.length };
 }
 
@@ -272,6 +299,7 @@ if (require.main === module) {
   fs.writeFileSync(path.join(OUT, "manual.js"), b.js);
   fs.writeFileSync(path.join(OUT, "MANUAL.md"), b.md);
   fs.writeFileSync(path.join(ROOT, "web-app/llms.txt"), b.llms);
+  fs.writeFileSync(path.join(ROOT, "docs/RULES.md"), b.rules); // (its Recommendations table, from settings.js starts)
   for (const [f, t] of Object.entries(b.agentFiles)) fs.writeFileSync(path.join(OUT, f), t);
   console.log(`Manual built: ${b.pages.length} pages → web-app/manual/manual.js, MANUAL.md`);
   for (const p of b.problems) console.log("  · " + p);

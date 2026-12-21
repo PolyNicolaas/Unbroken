@@ -22,6 +22,7 @@ const BUILTIN = {
       density: 1.3,
     },
   ],
+  starts: [], // (agents' starting points: settings.js)
   boxes: [{ id: "box-5in", name: "Box 5 × 5 in", widthMM: 125, depthMM: 125, heightMM: 50 }],
   needles: [
     { id: "14G", gauge: 14, colorName: "olive", color: "#6b7a3a", insideDiameter: 1.54 },
@@ -314,6 +315,20 @@ const CFG = (() => {
   // the nozzles on offer: the printer in use's
   Object.defineProperty(out, "needles", { get: () => out.printer.nozzles, enumerable: true });
   // presets: each field checked like the matching default; a broken preset falls back to the built-in one
+  // starts (agents' starting points): each needs an id, a name, settings (by set() names) and the words; a bad one is
+  // skipped with a note. Whether the settings' names are ones set() knows is checked by the manual's build (E73).
+  out.starts = (Array.isArray(raw.starts) ? raw.starts : []).filter((x, i) => {
+    const ok =
+      x &&
+      typeof x.id === "string" &&
+      typeof x.name === "string" &&
+      x.settings &&
+      typeof x.settings === "object" &&
+      typeof x.start === "string" &&
+      (x.make == null || typeof x.make === "string");
+    if (!ok) notes.push(`starting point ${i + 1} skipped: it needs an id, a name, settings and the start words`);
+    return ok;
+  });
   out.presets = {};
   for (const key of ["drawing", "photo", "logo"]) {
     const pr = raw.presets && raw.presets[key],

@@ -353,8 +353,11 @@ const agentModelStatus = () =>
       }
     : null;
 // the Print step's layers as numbers (layers.js keeps them with the readout), with the readout's own words
+// (null while the layers on hand are for an older design: off the Print step they're built only when shown, so after
+// a change they'd describe the print as it was; view("layers") or export() builds them)
+const agentLayersStale = () => typeof layerSig !== "undefined" && layerSig !== layerSigNow();
 function agentLayers() {
-  if (!st.layers || artForPlot()) return null;
+  if (!st.layers || artForPlot() || agentLayersStale()) return null;
   const F = layerFacts,
     c = typeof cartridgeUse === "function" ? cartridgeUse() : null;
   return {
@@ -534,7 +537,7 @@ window.unbroken = {
       // the print's layers, as last built (the Print step), and what changed the walls' line (ties)
       layers: agentLayers(),
       ties:
-        st.layers && st.layers.wallChange
+        st.layers && st.layers.wallChange && !agentLayersStale()
           ? {
               count: st.layers.wallChange.count,
               addedMMPerLayer: Math.round(st.layers.wallChange.addedMM),
@@ -625,6 +628,21 @@ window.unbroken = {
     const ok = await openDesignData(data, "the design");
     if (!ok) return agentFail("load-failed", ($("toast") && $("toast").textContent) || "the design didn't open");
     return agentReady();
+  }),
+  // A kind of piece's starting point (settings.js starts; docs/RULES.md, Recommendations): its settings applied (a 3D
+  // shape made first when it is one), then more if given, as set() takes them. Answers status() with adjusted and
+  // start: { id, name, start (what to aim for, the size included: the size is left to the agent), why }.
+  start: agentQueued(async (kind, more = {}) => {
+    const all = CFG.starts || [],
+      S = all.find((x) => x.id === kind);
+    if (!S) throw agentError("bad-value", `start: "${kind}" isn't a starting point (one of: ${all.map((x) => x.id).join(", ")})`);
+    if (S.make) {
+      const m = await AGENT_MORE.calls.make(S.make);
+      if (m && m.ok === false) return m;
+    }
+    const r = await agentSetAll({ ...S.settings, ...more });
+    agentNote("start", kind, more);
+    return { ...r, start: { id: S.id, name: S.name, start: S.start, why: S.why || "" } };
   }),
   // A design made again with a change: the saved design (from save(), or the .unbroken.json in an export's zip) back
   // on screen, then the change set, as set() takes it: replay(design, { needle: "1.19" }). It starts from the design's

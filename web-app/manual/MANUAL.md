@@ -1,4 +1,4 @@
-# The Unbroken manual · v215
+# The Unbroken manual · v216
 
 Built by `source/tools/manual.js` from `docs/manual/` (don't edit this file). The same manual is in the app (the **?** button).
 
@@ -609,18 +609,27 @@ changes, change it here, with the date and who decided it, and nowhere else.
 ### Recommendations
 
 What the trials found works. Start here, and show something else as another option, not instead. Every number here
-comes from screen previews until it's been printed.
+comes from screen previews until it's been printed. An agent applies a row's settings with `start(id)`; the size is
+its own call (the boxes). The table is kept in `web-app/settings.js` (`starts`): change it there, not here.
 
+<!-- starts: written from settings.js starts by source/tools/manual.js; change them there -->
 | For | Start with | Why |
 |---|---|---|
-| **A logo** | Outline, about 110 mm wide (inside the box), 3 mm thick, after `optimize()` at that size | Centerline garbled the letters of three logos out of three; the app's own picked size (34–79 mm) is too small for lettering |
+| **A logo** | Outline, about 110 mm wide (inside the box), 3 mm thick, after `optimize()` at that size · `start("logo")` | Centerline garbled the letters of three logos out of three; the app's own picked size (34–79 mm) is too small for lettering |
 | **Lettering in a picture** | Letters at least **10 mm** tall, strokes at least **2.5 mm** (0.84 mm needle) | Smaller wobbled or blobbed; drop a tagline that small, or retype it as text |
-| **Words** | The Text source, **Sans** and **Script (joined)** first, fitted inside the box, 2 mm thick | They read best; Script's smallest readable size can be over the box: show it as the bigger option |
-| **A molecule** | **Centerline**, on the **16G** | Outline goes round every bond and label: twice the chocolate, and the labels turn into zigzags |
-| **A cake topper** | Outline (centerline for a molecule), **about 120 mm** on its longest side (`fitInside: [120, 120]`), **25 mm** tall, no base, no ties, on the **14G or 16G** | Fits the box; a single bead looks thin at that height on the 0.84 mm needle |
-| **Chocolate** | One copy under the **50 ml** cartridge (`status().layers.chocolateML`); a lower topper (15 mm) when it isn't | A red line in the ready list otherwise |
-| **Copies** | As many as one plate takes; say how many when they don't all fit | Don't export with `anyway`: the plate can't hold them |
-| **A cup** | At least about **32 mm** across at its narrowest | Narrower laps can't take their 20 s to set, even at the slowest speed |
+| **Words** | The Text source, **Sans** and **Script (joined)** first, fitted inside the box, 2 mm thick · `start("words")` | They read best; Script's smallest readable size can be over the box: show it as the bigger option |
+| **A molecule** | **Centerline**, on the **16G** · `start("molecule")` | Outline goes round every bond and label: twice the chocolate, and the labels turn into zigzags |
+| **A cake topper** | Outline, **about 120 mm** on its longest side (`fitInside: [120, 120]`), **25 mm** tall, no base, no ties, on the **14G or 16G** · `start("cake-topper")` | Fits the box; a single bead looks thin at that height on the 0.84 mm needle |
+| **A molecule cake topper** | The topper in **centerline** on the **16G**, about 120 mm; 15 mm tall when one copy needs more than a cartridge · `start("molecule-topper")` | About 37 ml and 87 min for caffeine at 25 mm; outline needed 72 ml, more than a cartridge |
+| **A cup** | At least about **32 mm** across at its narrowest; a solid base (4 layers) for a cup that holds something · `start("cup")` | Narrower laps can't take their 20 s to set, even at the slowest speed |
+<!-- /starts -->
+
+For every piece:
+
+- **Chocolate**: one copy under the **50 ml** cartridge (`status().layers.chocolateML`); a lower topper (15 mm) when
+  it isn't. A red line in the ready list otherwise.
+- **Copies**: as many as the person asked; when they need more than one plate, say how many plates (the ready list's
+  `copies-dont-fit` note).
 
 ### Words
 
@@ -698,6 +707,7 @@ How every call answers (since v210):
 | `await make(what)` | A 3D shape, from the 3D menu as a person taps it: `"vase"` or `"morph"` (new), `"vase from line"` or `"morph from line"` (the traced line becomes the shape from above, or a morph's bottom), `"relief"` (the picture, text or pattern in use stands out from an upright wall). `"2d"` or `"2.5d"`: back from 3D (to the line you had, or a drawing of the view). Answers `status()`, or `{ ok: false, message }` when it isn't offered now. Then set the shape by name (3D shapes, below). |
 | `await save()` | The design as data: the same as File → Save design's file. Keep one per option to come back to it. |
 | `await load(design)` | A design from `save()` (or a `.unbroken.json` file's contents) back on screen, as Open design (one undoable step). Answers `status()`. |
+| `await start(kind, more)` | A kind of piece's starting point (`settings.js` `starts`, the Recommendations in [RULES.md](#rules)): `"logo"`, `"words"`, `"molecule"`, `"cake-topper"`, `"molecule-topper"`, `"cup"` …, its settings applied (a cup's vase made first), then `more` as `set()` takes it. Not the size: aim for what `start.start` says. Answers `status()` with `adjusted` and `start: { id, name, start, why }`; an unknown kind is refused, naming the ones there are. |
 | `await replay(design, changes)` | The design made again with a change: the design (from `save()`, or the `.unbroken.json` in an export's zip) back on screen, then the change set as `set()` takes it: `replay(design, { needle: "1.19" })`. Starts from the design's own settings, so only the change differs. Answers `status()` with `adjusted`. |
 | `await view(v)` | What the big view shows: `"line"`, `"plate"`, `"layers"`, `"page"`. |
 | `status()` | What's on screen (below). |
@@ -718,7 +728,9 @@ How every call answers (since v210):
                                                      // the smallest box it fits (settings.js boxes; docs/RULES.md)
   line: { widthMM, spacingMM, needle },
   layers: { count, heightMM, lengthM, minutes, tooShort, slowed, chocolateML, withPurgeML, text } | null,
-                                                     // the Print step's layers as numbers; text: the readout
+                                                     // the Print step's layers as numbers; text: the readout;
+                                                     // null while they're for an older design (off the Print step:
+                                                     // view("layers") builds them)
   ties: { count, addedMMPerLayer, leftOut } | null,  // ties on: how many, line added, how many left out
   shape: { kind: "vase" | "morph" | "relief" | "model", sizeMM: [w, d, h], heightMM, capacityML, profile, plan, top,
            twist, lean, texture, move, rim, hint, morph: { bottom, top, check } } | null,   // a 3D shape, its settings
@@ -848,6 +860,10 @@ RULES.md wins.
 Don't ask about style, thickness, ties, texture or tracing settings: show them as options.
 
 #### 2 · Pick the kind of piece
+
+Start from the kind's starting point: `await unbroken.start("cake-topper")` applies the Recommendations' settings
+(`settings.js` `starts`) and answers what to aim for; then set the size (and the text or molecule). The table below
+says the same in full.
 
 | The request | Make it as | How |
 |---|---|---|
@@ -1306,7 +1322,7 @@ Applied in this order, each settled before the next. How each is used: [Driving 
 
 ### Calls: `window.unbroken`
 
-`guide` · `status` · `whenReady` · `open` · `set` · `select` · `parts` · `optimize` · `export` · `save` · `load` · `replay` · `snapshot` · `view` · `make`
+`guide` · `status` · `whenReady` · `open` · `set` · `select` · `parts` · `optimize` · `export` · `save` · `load` · `start` · `replay` · `snapshot` · `view` · `make`
 
 ### Examples
 
@@ -1435,6 +1451,19 @@ Each line of the ready list has a code; `status().ready` gives it with the line'
 
 The newest versions, from CHANGELOG.md (written by `source/tools/manual.js`).
 
+### v216 · 2026-12-20
+
+- **Starting points as data** (item 2 of the agent plan): `settings.js` `starts`, one entry per kind of piece (a
+  logo, lettering in a picture, words, a molecule, a cake topper, a molecule cake topper, a cup), each with its
+  settings by `set()` names, what to aim for and why. For agents only: **`start(kind, more)`** applies the settings
+  (a cup's vase made first) and answers what to aim for; the size stays the agent's call.
+- **RULES.md's Recommendations table is written from that list** by `source/tools/manual.js` (between markers), and
+  the build checks every setting's name is one `set()` knows: a number is changed in one place. Chocolate and copies,
+  which hold for every piece, are now a short list under the table.
+- `status().layers` (and `.ties`) is null while the layers on hand are for an older design: off the Print step they're
+  built only when shown, so after a change they described the print as it was. `view("layers")` builds them.
+- E14 checks each starting point; A98 starts a molecule topper and refuses an unknown kind.
+
 ### v215 · 2026-12-20
 
 - **Every export keeps what made it** (Nicolaas: "capture 1) the gcode, 2) the original images or text or design, 3)
@@ -1547,17 +1576,6 @@ From the walk-through of what helps agents (claude/agent-improvements-plan.md, i
 - **The agent playbook rewritten** for clear instructions: six rules, an eight-step loop (ask little, pick the kind of
   piece, read the picture, make options, show them as printed, refine, judge, deliver), a table of kinds of piece
   with their settings, what each warning means, and two worked requests (the Gateway topper, the 25 mL cup).
-
-### v208 · 2026-12-01
-
-- **A 3D snapshot shows the print as it will look** (Nicolaas: "the presented images are the printed ones, not the
-  line work, as the other ones are closer to real"): `snapshot()` of a vase, morph or model read the line view's
-  canvas, under the 3D layers view's own, so it came back as thin lines. It now waits for the layers and reads the
-  solid view: each line a lit bead of chocolate. The playbook says to show options as printed.
-- **A flat print at an angle** (Nicolaas: "for things like this it should also show the prints at a slight angle to
-  show depth"): `snapshot({ view: "3d" })` shows a picture or text in layers solid, tilted 65° (from the front, a
-  little above), so a cake topper's height shows; `turn` and `tilt` set the angle. The view is put back after.
-  Tests: A69 takes one, A97 checks a 3D snapshot is solid.
 
 <a id="about"></a>
 

@@ -36,6 +36,16 @@ module.exports = {
       for (const k of ["widthMM", "depthMM"]) if (!b || !num(b[k], 1, 2000)) bad.push(`${who}: ${k} should be mm (1–2000)`);
       if (b && b.heightMM != null && !num(b.heightMM, 1, 2000)) bad.push(`${who}: heightMM should be mm (1–2000), or left out`);
     });
+    // agents' starting points (settings.js starts): an id, a name, settings by set() name, the words (E73 checks the names)
+    const sIds = new Set();
+    (Array.isArray(S.starts) ? S.starts : []).forEach((x, i) => {
+      const who = `starting point ${i + 1} (${x && (x.name || x.id)})`;
+      if (!x || typeof x.id !== "string" || !/^[\w-]+$/.test(x.id)) bad.push(`${who}: id should be letters, numbers and -`); else if (sIds.has(x.id)) bad.push(`${who}: id used twice`); else sIds.add(x.id);
+      if (!x || typeof x.name !== "string" || !x.name) bad.push(`${who}: name missing`);
+      if (!x || !x.settings || typeof x.settings !== "object" || Array.isArray(x.settings)) bad.push(`${who}: settings should be { name: value, … }`);
+      if (!x || typeof x.start !== "string" || !x.start) bad.push(`${who}: start (what to aim for) missing`);
+      if (x && x.make != null && !["vase", "morph"].includes(x.make)) bad.push(`${who}: make should be "vase", "morph" or null`);
+    });
     const chocs = Array.isArray(S.chocolates) ? S.chocolates : [], cIds = new Set();
     chocs.forEach((c, i) => {
       const who = `chocolate ${i + 1} (${c && (c.name || c.id)})`;
