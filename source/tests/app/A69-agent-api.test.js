@@ -33,6 +33,12 @@ module.exports = {
       const sensBefore = $("sens").value, blurBefore = $("blur").value;
       const opt = await U.optimize({ keep: false });
       o.opt = { ok: opt.ok, kept: opt.kept, changedKeys: Object.keys(opt.changed || {}), back: $("sens").value === sensBefore && $("blur").value === blurBefore };
+      // an option sheet: two saved options side by side, the design on screen put back after
+      const a = await U.save(), wA = U.status().size.widthMM;
+      await U.set({ widthMM: wA * 1.5 });
+      const b = await U.save(), wB = U.status().size.widthMM;
+      const sheet = await U.compare([{ design: a, label: "A" }, { design: b, label: "B" }]);
+      o.sheet = { ok: sheet.ok, png: sheet.png.length > 20000, labels: sheet.options.map((x) => x.label).join(","), wider: sheet.options[1].sizeMM[0] > sheet.options[0].sizeMM[0] * 1.3, back: Math.abs(U.status().size.widthMM - wB) < 0.2 };
       const ex = await U.export("gcode", { download: false });
       o.ex = { ok: ex.ok, name: ex.name, g1: /\nG1 X/.test(ex.text || "") };
       o.whole = (await U.select(null)).selection;
@@ -63,6 +69,7 @@ module.exports = {
         check("snapshot(): a PNG", +(r.snap.png === "data:image/png;base64,"), "==", 1),
         check("snapshot({ view: \"3d\" }): the print at an angle, a PNG with its width, depth and height; the view put back", +(r.snap3d.view === "3d" && r.snap3d.png === "data:image/png;base64," && r.snap3d.size && r.snap3d.size.length === 3 && r.snap3d.above), "==", 1),
         check("guide(): llms.txt, the playbook and the calls are there beside the page, and status() names guide()", +(r.guide.start > 200 && r.guide.playbook > 2000 && r.guide.calls > 2000 && r.guide.named), "==", 1),
+        check("compare(): one sheet of both options, in order, B the wider, and the design on screen put back", +(r.sheet.ok && r.sheet.png && r.sheet.labels === "A,B" && r.sheet.wider && r.sheet.back), "==", 1),
         check("optimize(): answered", +r.opt.ok, "==", 1),
         check("optimize({ keep: false }): settings put back", +(r.opt.back && !r.opt.kept), "==", 1),
         check("export(): G-code text with moves", +(r.ex.ok && r.ex.g1), "==", 1),

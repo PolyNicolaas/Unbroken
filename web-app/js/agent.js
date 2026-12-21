@@ -262,9 +262,11 @@ async function agentSnapshot3D(o = {}) {
     const flat = !isModel(),
       tall = flat && (+$("printHeightMM").value || 0) >= 15,
       deg = Math.PI / 180;
-    // (the turn that faces the print's front, checked by eye on 20 December 2026: 180° from above at 65°, where 0 showed
-    // it upside down; 0 from the side at 25°)
-    stackTurn.az = o.turn != null ? +o.turn * deg : tall ? 0 : flat ? Math.PI : STACK_TURN0.az;
+    // (the copy shown keeps the turn the plate packs it at, lay.angle: 180° when the copies fit best upside down;
+    // turning the view by it faces the print's front, the way it reads from above. turn is from there.)
+    const lay = flat ? plateNow() : null,
+      packed = lay && lay.angle ? lay.angle * deg : 0;
+    stackTurn.az = flat ? (o.turn != null ? +o.turn * deg : 0) + packed : o.turn != null ? +o.turn * deg : STACK_TURN0.az;
     stackTurn.el =
       o.tilt != null ? Math.max(0, Math.min(90, +o.tilt)) * deg : tall ? 25 * deg : flat ? 65 * deg : STACK_TURN0.el;
     $("pvAbove").checked = o.tilt >= 90;
@@ -590,6 +592,122 @@ window.unbroken = {
     const ok = await openDesignData(data, "the design");
     if (!ok) return agentFail("load-failed", ($("toast") && $("toast").textContent) || "the design didn't open");
     return agentReady();
+  }),
+  // An option sheet (docs/RULES.md: compare like with like): several saved options on one picture, for the owners to
+  // choose from. Each option: its name, from above (every option at one scale) and at an angle (as snapshot({ view:
+  // "3d" }) shows it), its size and the box it fits, its time and chocolate (one copy), and the ready list's notes.
+  // options: [{ design (from save()), label }] or designs. The design on screen is put back after. Answers { ok, png,
+  // options: [{ label, sizeMM, box, minutes, chocolateML, notes }] }.
+  compare: agentQueued(async (options = []) => {
+    if (!Array.isArray(options) || !options.length) throw agentError("bad-value", "compare([{ design, label }, …]): the saved options");
+    const list = options.map((x, i) => (x && x.design ? x : { design: x, label: null })),
+      back = designFile(),
+      rows = [];
+    try {
+      for (const [i, x] of list.entries()) {
+        const d = typeof x.design === "string" ? JSON.parse(x.design) : x.design;
+        if (!(await openDesignData(d, "the option"))) throw agentError("bad-value", `compare: option ${i + 1} isn't a design from save()`);
+        setStage("layers");
+        const s = await agentReady(),
+          above = await agentSnapshot({ pxPerMM: 8 }),
+          angle = await agentSnapshot3D({}),
+          L = s.layers;
+        rows.push({
+          label: x.label || s.name || `option ${i + 1}`,
+          sizeMM: angle.sizeMM || (s.size && s.size.asPrintedMM) || null,
+          box: s.box ? (s.box.fits ? s.box.box.name : "over every box") : null,
+          minutes: L ? L.minutes : null,
+          chocolateML: L ? L.chocolateML : null,
+          notes: s.ready.filter((r) => r.level !== "ok").map((r) => (r.level === "bad" ? "RED: " : "") + r.text),
+          above: above.ok ? above : null,
+          angle: angle.ok ? angle : null,
+        });
+      }
+    } finally {
+      if (back) await openDesignData(back, "the design", { asIs: true });
+      await agentReady();
+    }
+    // the sheet: a row per option, the words on the left, from above (one scale for all) and at an angle
+    const img = (u) =>
+      new Promise((res) => {
+        const im = new Image();
+        im.onload = () => res(im);
+        im.onerror = () => res(null);
+        im.src = u;
+      });
+    for (const r of rows) {
+      r.aboveImg = r.above && (await img(r.above.png));
+      r.angleImg = r.angle && (await img(r.angle.png));
+    }
+    const RH = 300,
+      TW = 380,
+      PW = 420,
+      maxW = Math.max(1, ...rows.map((r) => (r.aboveImg ? r.aboveImg.width : 1))),
+      maxH = Math.max(1, ...rows.map((r) => (r.aboveImg ? r.aboveImg.height : 1))),
+      k = Math.min((PW - 20) / maxW, (RH - 20) / maxH), // (one scale for every option from above)
+      c = document.createElement("canvas");
+    c.width = TW + 2 * PW;
+    c.height = RH * rows.length;
+    const g = c.getContext("2d");
+    g.fillStyle = "#ffffff";
+    g.fillRect(0, 0, c.width, c.height);
+    const fit = (im, x, y, w, h) => {
+      const q = Math.min(w / im.width, h / im.height);
+      g.drawImage(im, x + (w - im.width * q) / 2, y + (h - im.height * q) / 2, im.width * q, im.height * q);
+    };
+    rows.forEach((r, i) => {
+      const y = i * RH;
+      if (i) {
+        g.fillStyle = "#e4ded5";
+        g.fillRect(0, y, c.width, 1);
+      }
+      g.fillStyle = "#2b1d16";
+      g.font = "bold 18px sans-serif";
+      g.fillText(r.label, 16, y + 32);
+      g.font = "14px sans-serif";
+      const lines = [
+        r.sizeMM ? `${r.sizeMM.map((v) => fmt(v, 0)).join(" × ")} mm` : "",
+        r.box ? (r.box === "over every box" ? "over the box: needs extra handling" : `fits the ${r.box}`) : "",
+        r.minutes != null ? `${fmt(r.minutes, 0)} min · ${fmt(r.chocolateML, 1)} ml a copy` : "",
+      ].filter(Boolean);
+      lines.forEach((t, j) => g.fillText(t, 16, y + 60 + 20 * j));
+      g.font = "13px sans-serif";
+      g.fillStyle = "#8a4b1c";
+      let ty = y + 60 + 20 * lines.length + 10;
+      for (const n of r.notes.slice(0, 6)) {
+        const words = n.split(" ");
+        let line = "· ";
+        for (const w of words) {
+          if (g.measureText(line + w).width > TW - 32) {
+            g.fillText(line, 16, ty);
+            ty += 17;
+            line = "  ";
+          }
+          line += w + " ";
+        }
+        g.fillText(line, 16, ty);
+        ty += 19;
+        if (ty > y + RH - 12) break;
+      }
+      if (r.aboveImg) {
+        const w = r.aboveImg.width * k,
+          h = r.aboveImg.height * k;
+        g.drawImage(r.aboveImg, TW + (PW - w) / 2, y + (RH - h) / 2, w, h);
+      }
+      if (r.angleImg) fit(r.angleImg, TW + PW + 10, y + 10, PW - 20, RH - 20);
+    });
+    return {
+      ok: true,
+      png: c.toDataURL("image/png"),
+      options: rows.map((r) => ({
+        label: r.label,
+        sizeMM: r.sizeMM,
+        box: r.box,
+        minutes: r.minutes,
+        chocolateML: r.chocolateML,
+        notes: r.notes,
+      })),
+    };
   }),
   // A kind of piece's starting point (settings.js starts; docs/RULES.md, Recommendations): its settings applied (a 3D
   // shape made first when it is one), then more if given, as set() takes them. Answers status() with adjusted and

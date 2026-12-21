@@ -103,9 +103,9 @@ pieces, plain and textured. Keep at least one inside the box (`status().box.fits
   stand on the cake. Scale these to the same mm per pixel yourself: the view fits the print,
   and `sizeMM` gives width, depth and height.
 - **A 3D shape**: `await snapshot()`: the solid view as printed. Scale by `sizeMM` as above.
-- One sheet, every option with: its size (width × depth × height) and whether it fits the box, the time and
-  chocolate (`status().layers.minutes`, `.chocolateML`), ties, the capacity for a cup, and its warnings from
-  `status().ready` in plain words. One line on what's good and bad about each.
+- **One sheet**: `await unbroken.compare([{ design, label }, …])` with the options you saved draws it: each option's
+  size and box, time and chocolate, notes, from above at one scale and at an angle. Add the capacity for a cup, and
+  one line on what's good and bad about each, in your reply.
 - End with **your recommendation and why**, then ask which to refine.
 
 ### 6 · Refine in plain words

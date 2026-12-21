@@ -477,7 +477,8 @@ async function openDesign(f) {
   return openDesignData(file, f.name);
 }
 // a design file's contents on screen (Open design…, and window.unbroken.load()): true when it opened
-async function openDesignData(file, fname) {
+// (o.asIs: put back as it was, its steps with no "Opened" step of their own: an agent's compare() restoring the design)
+async function openDesignData(file, fname, o = {}) {
   try {
     if (!file || file.app !== DESIGN_APP || !file.design || !file.design.v)
       throw new Error("this isn't an Unbroken design file");
@@ -521,7 +522,7 @@ async function openDesignData(file, fname) {
     if (file.original && P) (P.orig || P.canvas).__original = file.original;
     stepsBefore = [
       ...((file.steps && file.steps.list) || []),
-      { text: `Opened ${fname} (${String(file.saved || "").slice(0, 10)})`, changes: [] },
+      ...(o.asIs ? [] : [{ text: `Opened ${fname} (${String(file.saved || "").slice(0, 10)})`, changes: [] }]),
     ];
     stepsBeforeAt = hist[hi] || null;
     if (typeof agentCallsFrom === "function") agentCallsFrom((file.steps && file.steps.calls) || []);
