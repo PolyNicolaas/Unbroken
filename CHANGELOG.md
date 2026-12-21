@@ -3,6 +3,12 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v213 · 2026-12-20
+
+- **Copies start 15 mm apart** on the plate (was 5 mm; Nicolaas, 20 December 2026): `settings.js` defaults
+  `copySpacing: 15` and the Plate card's Spacing between copies. Designs saved with their own spacing keep it. Fewer
+  copies fit a plate at the new spacing.
+
 ## v212 · 2026-12-20
 
 - **Rules and guidelines** (Nicolaas, 20 December 2026): cake toppers are sized to fit the box, about 120 mm on their

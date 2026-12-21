@@ -1,4 +1,4 @@
-# The Unbroken manual · v212
+# The Unbroken manual · v213
 
 Built by `source/tools/manual.js` from `docs/manual/` (don't edit this file). The same manual is in the app (the **?** button).
 
@@ -1370,6 +1370,12 @@ Each can be switched off in `settings.js` (`features`) or tried off with `?off=`
 
 The newest versions, from CHANGELOG.md (written by `source/tools/manual.js`).
 
+### v213 · 2026-12-20
+
+- **Copies start 15 mm apart** on the plate (was 5 mm; Nicolaas, 20 December 2026): `settings.js` defaults
+  `copySpacing: 15` and the Plate card's Spacing between copies. Designs saved with their own spacing keep it. Fewer
+  copies fit a plate at the new spacing.
+
 ### v212 · 2026-12-20
 
 - **Rules and guidelines** (Nicolaas, 20 December 2026): cake toppers are sized to fit the box, about 120 mm on their
@@ -1496,23 +1502,6 @@ The newest versions, from CHANGELOG.md (written by `source/tools/manual.js`).
   opens the Profile tool before dragging the profile, and picks Spiral again on the skull cup (a new example starts
   from its own settings), where a pair of base layers that pinches in two gets rings; A75 reads the Size header as
   width × depth, then the height.
-
-### v205 · 2026-11-29
-
-- **The whole plate, fast** (Nicolaas picked "a faster whole-plate view"): with 4 copies or more, the 3D layers view's
-  Solid draws one copy's beads once, as a picture, and puts it down at every copy's place, the back ones first
-  (`plateStamp`). 60 copies of the face, 30 layers: a redraw 1.2–1.4 s → about 10–40 ms; the picture is kept while
-  the view pans or the layer stays. It looks as before (A95: under 1 % of pixels apart). Playing the drawing still
-  draws every bead.
-- **Height in the Size card** (picked "one Size box with a height"): on a printer the Size card shows Width × Depth ×
-  Height, the print's whole size in one place, its Height the same as in Layers (either one moves the other), with the
-  layers it makes. The Size step's summary reads W × D × H. None on a plotter's page, nor for a vase or a morph (theirs
-  is in their shape).
-- **Leftover-state sweep, finished** (picked "finish the leftover-state sweep"): all 156 pairs of the 13 examples, the
-  plotter ⇄ printer round trip for each, and saving then reopening a design (also across a plotter and a printer):
-  only the morph's two end marks were left behind after another design; now cleared. Everything else came back as
-  opened fresh.
-- Tests: A95, A96.
 
 <a id="about"></a>
 
