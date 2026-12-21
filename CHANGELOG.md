@@ -3,6 +3,14 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v221 · 2026-12-20
+
+- **The agent trials as standing challenges** (item 7): `source/challenges/agent/trials.js` makes the three requests
+  of trial 2 through the calls (`start()`, `set()`, `compare()`), writes a report with each option sheet, and compares
+  with `agent/baseline.json`, flagging only a real difference (size or chocolate off by more than 5%, a note added or
+  gone, a red line, a failed export). Run on request; `--save` keeps a new baseline. The bakery logo is in
+  `agent/sweet-haven-logo.svg` (made up for the trials).
+
 ## v220 · 2026-12-20
 
 - **Copies over more than one plate** (item 6): more copies than a plate takes are shared evenly over the plates they

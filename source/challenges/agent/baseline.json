@@ -1,0 +1,118 @@
+{
+ "logo": [
+  {
+   "label": "Outline, 110 mm",
+   "sizeMM": [
+    110.6,
+    63.5
+   ],
+   "heightMM": 3,
+   "chocolateML": 2.5,
+   "minutes": 8.3,
+   "box": true,
+   "notes": [
+    "copies-dont-fit",
+    "small-lettering"
+   ],
+   "red": [],
+   "exported": true
+  },
+  {
+   "label": "Outline, 140 mm",
+   "sizeMM": [
+    140.6,
+    80.5
+   ],
+   "heightMM": 3,
+   "chocolateML": 3.3,
+   "minutes": 10.8,
+   "box": false,
+   "notes": [
+    "box",
+    "copies-dont-fit",
+    "small-lettering"
+   ],
+   "red": [],
+   "exported": true
+  },
+  {
+   "label": "Centerline, 110 mm",
+   "sizeMM": [
+    111.5,
+    64
+   ],
+   "heightMM": 3,
+   "chocolateML": 2.5,
+   "minutes": 8.4,
+   "box": true,
+   "notes": [
+    "copies-dont-fit",
+    "small-lettering"
+   ],
+   "red": [],
+   "exported": true
+  }
+ ],
+ "text": [
+  {
+   "label": "Sans",
+   "sizeMM": [
+    115,
+    46.5
+   ],
+   "heightMM": 2.1,
+   "chocolateML": 2.2,
+   "minutes": 7.5,
+   "box": true,
+   "notes": [],
+   "red": [],
+   "exported": true
+  },
+  {
+   "label": "Script (joined)",
+   "sizeMM": [
+    166.3,
+    59.5
+   ],
+   "heightMM": 2.1,
+   "chocolateML": 3,
+   "minutes": 10,
+   "box": false,
+   "notes": [
+    "box"
+   ],
+   "red": [],
+   "exported": true
+  }
+ ],
+ "topper": [
+  {
+   "label": "Centerline, 16G, 25 mm",
+   "sizeMM": [
+    118.5,
+    120.1
+   ],
+   "heightMM": 24.9,
+   "chocolateML": 37.1,
+   "minutes": 86.6,
+   "box": true,
+   "notes": [],
+   "red": [],
+   "exported": true
+  },
+  {
+   "label": "Centerline, 16G, 15 mm",
+   "sizeMM": [
+    118.5,
+    120.1
+   ],
+   "heightMM": 15,
+   "chocolateML": 22.5,
+   "minutes": 52.6,
+   "box": true,
+   "notes": [],
+   "red": [],
+   "exported": true
+  }
+ ]
+}
