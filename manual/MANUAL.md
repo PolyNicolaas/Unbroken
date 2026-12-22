@@ -1,4 +1,4 @@
-# The Unbroken manual · v209
+# The Unbroken manual · v222
 
 Built by `source/tools/manual.js` from `docs/manual/` (don't edit this file). The same manual is in the app (the **?** button).
 
@@ -14,6 +14,7 @@ Built by `source/tools/manual.js` from `docs/manual/` (don't edit this file). Th
 - [3D shapes](#shapes-3d)
 - [Pen plotting](#plotting)
 - [Files and settings](#files)
+- [Rules and guidelines](#rules)
 - [Driving Unbroken as an agent](#agent-calls)
 - [How an agent works with a person](#agent-playbook)
 - [The agent system](#agent-system)
@@ -364,8 +365,13 @@ the size (and whether the app picked it); lines kept apart for the needle; copie
 long enough to set; how much of a cartridge it uses; far-away parts left out; how much of the picture the line
 misses; the line pushed off the drawing. A line names the tool that fixes it, and that tool carries a dot.
 
-- **Export G-code**: one file for every copy on the plate, named after the print (the name, the needle and the
+- **Export G-code**: one file for every copy on the plate, in a zip with the design, the original and the steps
+  ([Files and settings](#files)), named after the print (the name, the needle and the
   copies: `leaf_084_1x`), zipped. A red line in the ready list asks before exporting.
+- **Boxes**: the ready list notes a print that fits none of the boxes in `settings.js` (Melt and Molds' 5 × 5 in box
+  to start: 125 × 125 mm inside, 50 mm deep). It's a note, not a red line: a bigger piece still exports, but it needs
+  extra handling ([Rules and guidelines](#rules)). Add a box to the list in `settings.js` and the app checks that one
+  too, naming the smallest box a print fits.
 - **DXF for choc OS**: the line for choc OS's own slicer, as a fallback.
 
 Unbroken never sends a file to the printer. Check the file in the 3D layers view (Whole plate draws it from the
@@ -374,7 +380,10 @@ G-code itself), then print it yourself.
 ### Plate
 
 - **Keep the size within the build plate**, the plate's size, and whether it fits.
-- **Copies**, the **spacing** between them, and **Rotation** (Auto, to fit, or straight only). Copies print one at a
+- **Copies**, the **spacing** between them, and **Rotation** (Auto, to fit, or straight only). More copies than a
+  plate takes are shared evenly over the plates they need (12 copies, 10 a plate: two plates of 6): the file holds
+  one plate, and the card and the ready list say how many times to print it. **Fill the plate** prints as many
+  copies as fit. Copies print one at a
   time: each is finished before the next.
 - **Pieces**: a text's lines as a piece for each line (in place, or packed) or one piece with the lines joined; a
   molecule in one piece or with its bonds and labels apart; a picture as **one line** or **pieces, a file each**,
@@ -502,6 +511,20 @@ Play drawing on the page shows the pen drawing it, then its fills.
 - **File ▾ → Open design…**, or drop the file on the page, restores it exactly.
 - **File ▾ → Start over** (tap twice) clears the design and every setting, as the app first opens. Save first.
 - Undo and redo step through the same design state, up to 100 steps.
+- A design also keeps **what made it**: the picture file exactly as it came in (a logo's own SVG, a photo's own
+  JPEG), and **the steps**: each change made on screen, and an agent's calls.
+
+### Every export keeps what made it
+
+Every export (G-code, DXF for choc OS, the plotter's SVG, a model's view) is **one zip** with:
+
+1. **the file** to print or plot;
+2. **the design** (`.unbroken.json`): every setting, the original and the steps. Open it (File ▾ → Open design…) to
+   change something and export again, instead of starting over;
+3. **the original**: the picture file as it came in (`original-…`), or the text or molecule (`original.txt`);
+4. **the steps** (`…-steps.md`): what was done, in plain words, an agent's calls as code, and the ready list at export.
+
+Steps older than the undo history (100) aren't kept; the design still holds every setting.
 
 ### Names
 
@@ -526,7 +549,7 @@ many; one press works them out together. For big or slow designs. Kept on this d
 ### settings.js
 
 `web-app/settings.js` is meant to be edited by hand: **chocolates**, **needles**, **printers** (each with its
-nozzles, speeds, cartridge and its own G-code), **paper**, every control's starting value (**defaults**), the
+nozzles, speeds, cartridge and its own G-code), **boxes** (the boxes pieces are packed in), **paper**, every control's starting value (**defaults**), the
 starting-point **presets**, the text and undo **rules**, deeper **engine** numbers, and which **features** are on.
 Each value has a comment with its unit and allowed values. If the file has a mistake the app still opens, on its
 built-in values, and says what's wrong; run the tests after editing (`npm test` in `source/tests`): test E14 names any
@@ -542,6 +565,90 @@ wrong entry.
 Open `web-app/index.html` in a browser; nothing is uploaded. Served over http (for example `python3 -m http.server` in
 the repo's folder) it traces in the background and stays responsive. `node web-app/build.js` runs every test and only
 then builds `web-app/dist/`, the copy published on GitHub Pages.
+
+<a id="rules"></a>
+
+## Rules and guidelines
+
+The one place for the rules of how Unbroken's work is made for people: by an agent, or by us at the app. Every other
+page (the agent playbook, the agent calls, the agent system) points here instead of keeping its own copy. When a rule
+changes, change it here, with the date and who decided it, and nowhere else.
+
+**Rules** are always followed. **Guidelines** are how we work best; break one only with a reason, and say it.
+**Words** says what we mean by a few words people use.
+
+### Rules
+
+1. **Never send anything to a printer.** Export the file; a person checks it and prints it. (17 October 2026) An
+   agent never exports past a red line in the ready list: it fixes it, or tells the person why it can't be fixed.
+   The red lines and notes, with their codes and usual fixes, are listed in the manual's Reference (The ready list's
+   checks). (20 December 2026)
+2. **Pieces should fit one of our boxes.** Today that's the 5 × 5 in box: pieces up to 125 × 125 mm fit it. Larger
+   pieces need extra handling, so they're a conversation with the owners of Melt and Molds. A soft limit: bigger is
+   allowed, but say so when you show it. The boxes are a list in `web-app/settings.js` (`boxes`, the room inside
+   each); add a size there and the app checks it too. The ready list notes a piece that fits no box, and
+   `status().box` names the smallest box it fits. (The owners, 20 December 2026)
+3. **Words and molecules use their own generators.** When someone wants words (a name, a message, a date), type them
+   into the Text source (`set({ input: "text", text })`) rather than tracing a picture of the lettering: its
+   single-line fonts give better results. A molecule goes through the Molecule source (`set({ molecule: "caffeine" })`),
+   not a picture of the structure. Trace a picture only when the lettering or drawing is itself the design, such as
+   a logo's own type. (The owners, 20 December 2026)
+4. **Each line of text is its own piece.** A text of several lines prints a piece per line, kept where it was typed
+   (`settings.js` defaults `textLines: "in-place"`, the app's start); don't join the lines into one. (The owners,
+   20 December 2026)
+5. **Say what hasn't been checked.** Nothing an agent makes has been printed yet, and the size rules in the playbook
+   come from screen previews. Say so when you deliver. (1 December 2026)
+
+### Guidelines
+
+1. **Options before questions.** People don't know what they want until they see it. Ask only what a picture can't
+   show (printer or plotter, a rough size, how many, what it's for), then make options. (23 November 2026)
+2. **Show what will be printed, not the line work.** People judge the chocolate. (Nicolaas, 1 December 2026)
+3. **Compare like with like.** Every option on one sheet, at the same scale, with its numbers.
+4. **Keep every option.** `save()` each one, so you can go back to it with `load()` when the person picks.
+5. **Recommend one.** End every set of options with the one you'd pick and why: the one that fits a box, unless
+   the person asked for something bigger.
+
+### Recommendations
+
+What the trials found works. Start here, and show something else as another option, not instead. Every number here
+comes from screen previews until it's been printed. An agent applies a row's settings with `start(id)`; the size is
+its own call (the boxes). The table is kept in `web-app/settings.js` (`starts`): change it there, not here.
+
+<!-- starts: written from settings.js starts by source/tools/manual.js; change them there -->
+| For | Start with | Why |
+|---|---|---|
+| **A logo** | Outline, about 110 mm wide (inside the box), 3 mm thick, after `optimize()` at that size · `start("logo")` | Centerline garbled the letters of three logos out of three; the app's own picked size (34–79 mm) is too small for lettering |
+| **Lettering in a picture** | Letters at least **10 mm** tall, strokes at least **2.5 mm** (0.84 mm needle) | Smaller wobbled or blobbed; drop a tagline that small, or retype it as text |
+| **Words** | The Text source, **Sans** and **Script (joined)** first, fitted inside the box, 2 mm thick · `start("words")` | They read best; Script's smallest readable size can be over the box: show it as the bigger option |
+| **A molecule** | **Centerline**, on the **16G** · `start("molecule")` | Outline goes round every bond and label: twice the chocolate, and the labels turn into zigzags |
+| **A cake topper** | Outline, **about 120 mm** on its longest side (`fitInside: [120, 120]`), **25 mm** tall, no base, no ties, on the **14G or 16G** · `start("cake-topper")` | Fits the box; a single bead looks thin at that height on the 0.84 mm needle |
+| **A molecule cake topper** | The topper in **centerline** on the **16G**, about 120 mm; 15 mm tall when one copy needs more than a cartridge · `start("molecule-topper")` | About 37 ml and 87 min for caffeine at 25 mm; outline needed 72 ml, more than a cartridge |
+| **A cup** | At least about **32 mm** across at its narrowest; a solid base (4 layers) for a cup that holds something · `start("cup")` | Narrower laps can't take their 20 s to set, even at the slowest speed |
+<!-- /starts -->
+
+For every piece:
+
+- **Chocolate**: one copy under the **50 ml** cartridge (`status().layers.chocolateML`); a lower topper (15 mm) when
+  it isn't. A red line in the ready list otherwise.
+- **Copies**: as many as the person asked; when they need more than one plate, say how many plates (the ready list's
+  `copies-dont-fit` note).
+
+### Words
+
+- **Cake topper**: a centerpiece. The outline built up tall in layers, printed upright and set on the cake as it
+  comes off the plate. Not solid, no ties. About 25 mm tall, on a larger needle (14G or 16G), and sized to fit the
+  box: about 120 mm on its longest side (a soft size: a bigger one is a conversation with the owners, rule 2).
+  (Nicolaas, 3 December 2026; the box, 20 December 2026)
+- **A box**: one of Melt and Molds' boxes, listed in `settings.js` (`boxes`). Today one: 5 × 5 in and 2 in deep; a
+  piece up to 125 × 125 mm fits it (rule 2).
+
+### Changing a rule
+
+Edit this page: the rule, then the date and who decided it in brackets. Numbers the app checks live in
+`web-app/settings.js`, not in the code (the boxes are its `boxes` list): change them there, and say so in
+CHANGELOG.md. `node source/tools/manual.js` copies this
+page beside the app (`manual/RULES.md`), where `llms.txt` and `window.unbroken.guide()` point agents first.
 
 <a id="agent-calls"></a>
 
@@ -577,21 +684,38 @@ SVGs with only a viewBox (most logos) come in at 1600 px on their long side, in 
 Every call works through the same controls a person uses, waits until the app is ready, and answers with plain data.
 Prefer them to clicking: they don't depend on the layout and don't break when a panel moves.
 
+How every call answers (since v210):
+
+- **One at a time.** Calls run in the order they're made: a call made while another is running waits for it.
+  `status()` and `whenReady()` only read, so they don't wait.
+- **Always awaited.** Every call answers a promise (`parts()` and `snapshot()` too, since v210).
+- **ok, or why not.** The answer has `ok: true`, or `ok: false` with `error: { code, message }` when the app
+  couldn't do it: `open-failed` (the picture didn't load), `not-ready` (red lines in the ready list, with
+  `notReady`; an agent can't export past them), `export-failed`, `load-failed`, `no-layers`, `nothing-traced`, `no-picture`, `no-ink`, `off`.
+- **A call made wrongly throws**, with `error.code`, before anything changes: `unknown-setting`, `bad-value` (a
+  value out of range or not one of the options; the message says what it wants), `conflict` (two sizes at once),
+  `not-allowed` (`export` with `anyway`), `timeout` (whenReady).
+- **Ready means done.** `body[data-state]` turns `working` the moment a change is made, also while the app waits
+  before starting a job (a debounce), and `ready` only once everything has finished and been quiet for half a second.
+
 | Call | Does |
 |---|---|
-| `await open(url)` | Opens a picture from a link. Answers `status()`. |
-| `parts({ widthMM, bandGapMM = 1, sideGapMM })` | The picture's parts, the way a logo is laid out: bands one above the other, then groups side by side within a band, split where the gap is wider than `sideGapMM` (default: a fifth of the band's height, at least 4 mm, so letters stay together and a mark beside a word doesn't); a dot over an i joins its line. Each: `box` (fractions of the picture, for `select`), `widthMM`, `heightMM`, `strokeMM` (typical stroke width), `shapes`, `share` of the ink. Sizes are for the whole picture's ink at `widthMM` (default: the width now, with no selection). |
+| `await open(url)` | Opens a picture from a link. Answers `status()`, or `ok: false` (`open-failed`) when it didn't load. Something that isn't a link is refused (`bad-value`). |
+| `await parts({ widthMM, bandGapMM = 1, sideGapMM })` | The picture's parts, the way a logo is laid out: bands one above the other, then groups side by side within a band, split where the gap is wider than `sideGapMM` (default: a fifth of the band's height, at least 4 mm, so letters stay together and a mark beside a word doesn't); a dot over an i joins its line. Each: `box` (fractions of the picture, for `select`), `widthMM`, `heightMM`, `strokeMM` (typical stroke width), `shapes`, `share` of the ink. Sizes are for the whole picture's ink at `widthMM` (default: the width now, with no selection). The ink is read with the trace's own threshold (the picture's split between ink and paper, moved by `threshold`). |
 | `await select(box \| null)` | Traces only that part (`[x0, y0, x1, y1]`, fractions), or the whole picture again. A new selection starts at the app's size: set the width after. |
-| `await set({ … })` | Settings by name, applied in this order, each settled before the next: `madeFor` ("printer" / "plotter"), `input`, `text`, `font`, `needle`, `chocolate` (by value or part of the name: "0.84", "Dark"), `style` ("centerline" / "outline"), `threshold` (−60 … 60), `smoothing` (the slider, 0 … 30), `ignoreSpecks` (0 … 200), `fillNarrowGaps` (an outline for a printer: gaps narrower than the needle can draw filled before tracing; on), `dropFarAway` (0 … 40), `looseEnds`, `cornersMM`, `crossings`, `allowOverlaps`, `lineGapMM`, `widthMM`, `pieces` (a picture: true for a G-code file a part), `splitMM`, `heightMM`, `letterHeightMM`, `fitInside` ([w, h]), `terms` (a number or "auto"), `copies`, `printHeightMM`, a base (`baseLayers`, `baseDensity` %, `basePattern` "lines" / "rings", `baseCover` "outline" / "inside", `baseTurn`), ties (`ties` true / false, `tieMaxMM` 2 … 20, `tieEveryMM` 4 … 40, `tiesInsideLetters` true / false, `tiesStandUp` true / false: a cake topper, ties row to row first), `name`. An unknown name is refused. Answers `status()`. |
+| `await set({ … })` | Settings by name, applied in this order, each settled before the next: `madeFor` ("printer" / "plotter"), `input`, `text`, `font`, `textLines` (a text of several lines: `"in-place"`, a piece for each line as typed, the start and RULES.md rule 4; `"each"`, packed; `"one"`, joined), `needle`, `chocolate` (by value or part of the name: "0.84", "Dark"), `style` ("centerline" / "outline"), `threshold` (−60 … 60), `smoothing` (the slider, 0 … 30), `ignoreSpecks` (0 … 200), `fillNarrowGaps` (an outline for a printer: gaps narrower than the needle can draw filled before tracing; on), `dropFarAway` (0 … 40), `looseEnds`, `cornersMM`, `crossings`, `allowOverlaps`, `lineGapMM`, `widthMM`, `pieces` (a picture: true for a G-code file a part), `splitMM`, `heightMM`, `letterHeightMM`, `fitInside` ([w, h]), `terms` (a number or "auto"), `copies` (more than a plate takes are shared evenly over the plates: the note `copies-dont-fit` says how many plates and how many on each), `fillPlate` (true: as many copies as fit the plate), `printHeightMM`, a base (`baseLayers`, `baseDensity` %, `basePattern` "lines" / "rings", `baseCover` "outline" / "inside", `baseTurn`), ties (`ties` true / false, `tieMaxMM` 2 … 20, `tieEveryMM` 4 … 40, `tiesInsideLetters` true / false, `tiesStandUp` true / false: a cake topper, ties row to row first), `name`. A feature's settings follow (3D shapes, below); `molecule` (a name, one of the examples, or a SMILES, looked up as typed into the Molecule card) comes with what the design is, before the needle. Every name and value is checked first, so a mistake changes nothing: an unknown name (`unknown-setting`), a value out of its control's range or not one of its options (`bad-value`), or more than one of `widthMM`, `heightMM`, `fitInside` and `letterHeightMM` (`conflict`: give one, the other follows). Answers `status()` with `adjusted`: each number the app changed from what was asked, `{ name, asked, got }` (a letter height raised to the smallest readable, a size grown to keep the lines apart). |
 | `await optimize({ keep = true })` | Optimize tracing at the size now. Answers `{ ok, kept, changed: { sens: { from, to }, … }, message, status }`; `keep: false` shows what it would change and puts the settings back. Run it after the last size change. |
-| `snapshot({ pxPerMM = 8 })` | The printed line from above at a fixed scale, as `{ png (data URL), widthMM, heightMM }`. Snapshots at the same `pxPerMM` compare truly: use them for option sheets. `await snapshot({ view: "3d", turn, tilt })`: the print at a slight angle, solid, so its depth shows (a flat print: show it from above and like this; `turn` and `tilt` in degrees, tilt 0 side on, 90 straight down; a flat print starts at 0 and 65). A 3D shape: `await snapshot()` answers the 3D layers view as printed (solid: each line a lit bead of chocolate, once the layers are built; show people this, not the line work), `{ png, view: "3d", sizeMM: [width, depth, height] }`, fitted to the view (not to a fixed scale: compare by `sizeMM`). |
-| `await export(kind, { download = true, anyway })` | `"gcode"`, `"dxf"` (for choc OS) or `"svg"` (the plotter's page). `download: false` answers the file's text instead (a picture in pieces: `files`, a `{ name, text }` each). A red line in the ready list stops a G-code export unless `anyway: true`: answers `{ ok: false, notReady }`. |
+| `await snapshot({ pxPerMM = 8 })` | The printed line from above at a fixed scale, as `{ png (data URL), widthMM, heightMM }`. Snapshots at the same `pxPerMM` compare truly: use them for option sheets. `await snapshot({ view: "3d", turn, tilt })`: the print at a slight angle, solid, so its depth shows (a flat print: show it from above and like this; `turn` and `tilt` in degrees, tilt 0 side on, 90 straight down; a flat print starts at 0 and 65). A 3D shape: `await snapshot()` answers the 3D layers view as printed (solid: each line a lit bead of chocolate, once the layers are built; show people this, not the line work), `{ png, view: "3d", sizeMM: [width, depth, height] }`, fitted to the view (not to a fixed scale: compare by `sizeMM`). |
+| `await export(kind, { download = true, anyway })` | `"gcode"`, `"dxf"` (for choc OS) or `"svg"` (the plotter's page). `download: false` answers the file's text instead (a picture in pieces: `files`, a `{ name, text }` each), and `bundle`: the zip a person gets, `{ name, files }`: the file(s), the design (`.unbroken.json`), the original (a picture as `dataURL`, or `original.txt`) and the steps (`…-steps.md`, with this session's calls as code). A red line in the ready list stops a G-code export: answers `{ ok: false, error, notReady: [{ code, text, data }] }`. An agent never exports past one (`anyway` is refused, `not-allowed`): fix it, or tell the person why it can't be. |
 | `await make(what)` | A 3D shape, from the 3D menu as a person taps it: `"vase"` or `"morph"` (new), `"vase from line"` or `"morph from line"` (the traced line becomes the shape from above, or a morph's bottom), `"relief"` (the picture, text or pattern in use stands out from an upright wall). `"2d"` or `"2.5d"`: back from 3D (to the line you had, or a drawing of the view). Answers `status()`, or `{ ok: false, message }` when it isn't offered now. Then set the shape by name (3D shapes, below). |
 | `await save()` | The design as data: the same as File → Save design's file. Keep one per option to come back to it. |
 | `await load(design)` | A design from `save()` (or a `.unbroken.json` file's contents) back on screen, as Open design (one undoable step). Answers `status()`. |
+| `await compare(options)` | An option sheet for the owners to choose from: `options` is `[{ design, label }]` (designs from `save()`). One picture: a row each, with its name, size and the box it fits, time and chocolate a copy, the ready list's notes, the print from above (every option at one scale) and at an angle (as `snapshot({ view: "3d" })`). The design on screen is put back after. Answers `{ ok, png, options: [{ label, sizeMM, box, minutes, chocolateML, notes }] }`. |
+| `await start(kind, more)` | A kind of piece's starting point (`settings.js` `starts`, the Recommendations in [RULES.md](#rules)): `"logo"`, `"words"`, `"molecule"`, `"cake-topper"`, `"molecule-topper"`, `"cup"` …, its settings applied (a cup's vase made first), then `more` as `set()` takes it. Not the size: aim for what `start.start` says. Answers `status()` with `adjusted` and `start: { id, name, start, why }`; an unknown kind is refused, naming the ones there are. |
+| `await replay(design, changes)` | The design made again with a change: the design (from `save()`, or the `.unbroken.json` in an export's zip) back on screen, then the change set as `set()` takes it: `replay(design, { needle: "1.19" })`. Starts from the design's own settings, so only the change differs. Answers `status()` with `adjusted`. |
 | `await view(v)` | What the big view shows: `"line"`, `"plate"`, `"layers"`, `"page"`. |
 | `status()` | What's on screen (below). |
-| `guide()` | Where to read how to use the app: `{ start, playbook, calls, manual, note }`, links beside the page. An agent pointed at the app starts at `llms.txt` (the same links); the page's head and the console say so too. |
+| `guide()` | Where to read how to use the app: `{ start, rules, playbook, calls, manual, note }`, links beside the page. An agent pointed at the app starts at `llms.txt` (the same links); the page's head and the console say so too. |
 | `await whenReady(ms)` | Waits for ready (or empty), answers `status()`. |
 
 ### Read what's on screen
@@ -600,17 +724,23 @@ Prefer them to clicking: they don't depend on the layout and don't break when a 
 
 ```js
 {
-  state, version, madeFor: "printer" | "pen plotter", input: "picture" | "text" | …, source, selection, name,
+  state, version, textLines, madeFor: "printer" | "pen plotter", input: "picture" | "text" | …, source, selection, name,
   pieces: [{ name, widthMM, terms, open }] | null,   // a picture in pieces, a text's lines …
   trace: { style: "centerline" | "outline", terms, errorMM, connectors, threshold, smoothing, smoothingSlider },
-  size: { widthMM, heightMM, pickedByApp: { mark: "medium detail", widthMM } | null },
+  size: { widthMM, heightMM, asPrintedMM: [w, h], pickedByApp: { mark: "medium detail", widthMM } | null },
+  box: { fits, box: { id, name, widthMM, depthMM, heightMM } | null, fitsIn: [ids], sizeMM: [w, d, h] } | null,
+                                                     // the smallest box it fits (settings.js boxes; docs/RULES.md)
   line: { widthMM, spacingMM, needle },
-  layers,                                            // the Print step's layers readout, or null
+  layers: { count, heightMM, lengthM, minutes, tooShort, slowed, chocolateML, withPurgeML, text } | null,
+                                                     // the Print step's layers as numbers; text: the readout;
+                                                     // null while they're for an older design (off the Print step:
+                                                     // view("layers") builds them)
   ties: { count, addedMMPerLayer, leftOut } | null,  // ties on: how many, line added, how many left out
   shape: { kind: "vase" | "morph" | "relief" | "model", sizeMM: [w, d, h], heightMM, capacityML, profile, plan, top,
            twist, lean, texture, move, rim, hint, morph: { bottom, top, check } } | null,   // a 3D shape, its settings
-  ready: [{ level: "ok" | "warn" | "bad", text }],   // the Print step's ready list
-  lastExport,                                        // "Exported … · …" for the design on screen, else null
+  ready: [{ level: "ok" | "warn" | "bad", code, text, data }],   // the Print step's ready list: read the code
+                                                     // (the Reference lists them), not the words; data: its numbers
+  lastExport,                                        // "Exported … · …" (G-code, DXF or SVG) for the design on screen
 }
 ```
 
@@ -692,7 +822,7 @@ Steps: `label[for=viewArt]`, `label[for=viewDesign]` (Line), `label[for=viewChoc
 
 ### How to work with a person
 
-The full playbook, with what the trials taught (sizes for lettering, when to split into pieces, what made things
+The rules first: [`docs/RULES.md`](#rules), the one place for the rules and guidelines. Then the full playbook, with what the trials taught (sizes for lettering, when to split into pieces, what made things
 worse): [`docs/AGENT-PLAYBOOK.md`](#agent-playbook).
 
 Make options first, then refine (decided 23 November 2026): people rarely know what they want before they see it.
@@ -710,18 +840,16 @@ Never send a file to a printer: export only, for the person to check (decided 17
 How an agent takes someone's request ("a cake topper of this logo", "a small cup that holds 25 mL") to a file that
 prints, using Unbroken through `window.unbroken` without the screen. The calls are in `web-app/AGENT.md`; this page
 says how to use them with a person. Written from the trials: the Polimeks and +Jakarta logos (23–24 November), the
-Gateway City Big Band topper and the 25 mL cups (1 December). The first trial is in `AGENT-TRIAL.md`.
+Gateway City Big Band topper and the 25 mL cups (1 December), the N centerpiece topper (3 December), a logo, a text
+and a molecule topper (20 December). The trials are in `AGENT-TRIAL.md` and `AGENT-TRIAL-2.md`.
 
 ### The rules
 
-1. **Never send anything to a printer.** Export the file; the person checks and prints it (decided 17 October 2026).
-2. **Options before questions.** People don't know what they want until they see it (decided 23 November 2026). Ask
-   only what a picture can't show (step 1), then make options.
-3. **Show what will be printed, not the line work.** People judge the chocolate (Nicolaas, 1 December 2026).
-4. **Compare like with like.** Every option on one sheet, at the same scale, with its numbers.
-5. **Say what hasn't been checked.** Nothing an agent makes has been printed yet; every size rule below comes from
-   screen previews. Say so when you deliver.
-6. **Keep every option.** `save()` each one, so you can go back to it with `load()` when the person picks.
+**Read [Rules and guidelines](#rules) first.** It's the one place for them: never send anything to a printer,
+pieces should fit one of our boxes, words and molecules through their own generators, a piece for each line of
+text, options before questions, show what will be printed, and the recommended starting points for each kind of
+piece. This page says how to follow them; where the two disagree,
+RULES.md wins.
 
 ### The loop
 
@@ -730,27 +858,36 @@ Gateway City Big Band topper and the 25 mL cups (1 December). The first trial is
 - **Printer or pen plotter.** Assume the printer (the choc mate 2, 0.84 mm needle) when the person talks about
   chocolate.
 - **A rough size**, if they have one, and **how many**.
-- **What it's for**, when that changes how it's made: a cake topper stands up; a set goes in a box; a cup holds
-  something.
+- **What it's for**, when that changes how it's made: a cake topper is a centerpiece that sits upright on the cake
+  as printed (below); a set goes in a box; a cup holds something.
 
 Don't ask about style, thickness, ties, texture or tracing settings: show them as options.
 
 #### 2 · Pick the kind of piece
 
+Start from the kind's starting point: `await unbroken.start("cake-topper")` applies the Recommendations' settings
+(`settings.js` `starts`) and answers what to aim for; then set the size (and the text or molecule). The table below
+says the same in full.
+
 | The request | Make it as | How |
 |---|---|---|
+| Words: a name, a message, a date | The Text source, with the app's single-line fonts (Rules: words) | `set({ input: "text", text: "Happy birthday", font, letterHeightMM })` |
+| A molecule | The Molecule source (Rules: molecules), **centerline**: each bond one wall | `set({ molecule: "caffeine", style: "centerline" })`: a name, one of the examples, or a SMILES |
+| A **molecule cake topper** | The topper, but **centerline on the 16G**: outline goes round every bond and label (twice the chocolate, labels in zigzags) | `set({ molecule, needle: "1.19", style: "centerline", fitInside: [120, 120], printHeightMM: 25, baseLayers: 0, ties: false })`: about 37 ml, 87 min for caffeine |
 | A logo or picture, flat, as one piece | One line traced from the picture, built up in layers (2.5D) | `open()` or the file, `set({ … })` |
 | A set of small pieces (a logo's mark and word, names for a box) | Picture pieces: split at the gaps, every piece at the picture's own scale, a G-code file each | `set({ pieces: true, splitMM })` |
-| One large decorative piece, often a **cake topper** | One line, printed flat, stood on edge; **ties** hold the rows together | `set({ ties: true, tiesStandUp: true, printHeightMM: 8 })` |
+| A **cake topper** (Rules: words) | A centerpiece: the outline built up tall in layers, printed upright and set on the cake as it comes off the plate. Not solid, no ties. About **120 mm** across its longest side, so it fits the box, and **25 mm** tall, on a **larger needle** (14G, 1.54 mm, or 16G, 1.19 mm) | `set({ needle: "1.54" })`, then `set({ style: "outline", fitInside: [120, 120], printHeightMM: 25, baseLayers: 0, ties: false })` |
+| A flat piece stood on edge (only when asked for one) | One line, printed flat, stood on edge; **ties** hold the rows together | `set({ ties: true, tiesStandUp: true, printHeightMM: 8 })` |
 | A cup, a vase, a bowl | A vase: a profile turned round, one spiralling line | `make("vase")`, then the vase's settings |
 | A letter that becomes another, or a shape into a letter | A morph | `make("morph")`, `set({ morphLetters: ["A", "B"] })` |
 | A picture standing out from a wall | A relief | `make("relief")` (its own settings are still on screen only) |
 
 #### 3 · Read the picture before tracing (flat prints)
 
-- Open it: `await unbroken.open(url)`, or the file input. Every call waits until the app is ready.
-- `unbroken.parts({ widthMM })` gives its parts: the bands (a mark, a word, a tagline), the groups side by side in
-  each, their sizes and their **stroke width** in mm at that width.
+- Open it: `await unbroken.open(url)`, or the file input. Every call waits until the app is ready, and calls run one
+  at a time in the order made.
+- `await unbroken.parts({ widthMM })` gives its parts: the bands (a mark, a word, a tagline), the groups side by side
+  in each, their sizes and their **stroke width** in mm at that width, read with the trace's own threshold.
 - Hold the small parts against the needle. The line is the needle's width (0.84 mm) and the lines sit a line spacing
   apart (0.84 mm since v207, when the gap went to 0; 1.34 mm in the November trials, with a 0.5 mm gap):
   - letters under about **10 mm** tall, or strokes under about **2.5 mm**, wobbled or blobbed in the trials;
@@ -763,32 +900,49 @@ Don't ask about style, thickness, ties, texture or tracing settings: show them a
 #### 4 · Make 3–4 options that differ in kind
 
 Different in kind, not in one setting: a size that works and a larger one, outline and centerline, one piece and
-pieces, plain and textured. Some starting points:
+pieces, plain and textured. Keep at least one inside the box (`status().box.fits`). Some starting points:
 
 - **Flat logo**: Outline at a size where the letters work · larger, after `optimize()` run at the final size (its
   smoothing is in mm, so it no longer fits once the size changes) · pieces · simplified (small text dropped).
   Try both styles: Outline read best on the Gateway logo, while Centerline collapsed its T, E and W; on Polimeks
   Outline lost the P's bowl.
-- **Cake topper**: Outline, 8 mm thick (`printHeightMM`; 6–10 mm is plenty), `ties: true, tiesStandUp: true`, at two
-  sizes. The legs go into the cake: on the Gateway logo the arch's two legs, about 35 mm long at 110 mm wide.
+- **Cake topper**: the centerpiece. Outline, 25 mm tall (`printHeightMM: 25`), about 120 mm on its longest side so
+  it fits the box, no fill and no ties, on the 14G and the 16G needle. Set the needle first, then the size:
+  `fitInside: [120, 120]` sizes the print's outside (a size typed as `heightMM` or `widthMM` is the line's centre:
+  take off one needle width). A bigger topper (140 mm read a little smoother on the N) is the option over the box.
+  A solid face (a filled base) or a flat piece stood on edge is not what a topper means.
+- **A flat piece stood on edge** (only when asked): Outline, 8 mm thick (`printHeightMM`; 6–10 mm is plenty),
+  `ties: true, tiesStandUp: true`, at two sizes. The legs go into the cake: on the Gateway logo the arch's two legs,
+  about 35 mm long at 110 mm wide.
+- **Molecule topper**: centerline on the 16G at 25 mm and at 15 mm (less chocolate, quicker), inside 120 mm. Read
+  `status().layers.chocolateML` against the 50 ml cartridge.
 - **Cup or vase**: one plain (a tulip or footed profile), one shaped from above (a flower or star, with a twist), one
   with a texture, one with a moving wall (a wave or zigzag) or a shaped rim. Set the height, then `vaseWidthMM` last.
   For a cup that holds something, add a base (`baseLayers: 4, baseDensity: 100, basePattern: "spiral"`) and read
   `status().shape.capacityML`; it's for reference only (Nicolaas: "the volume is only for reference"): say it, don't
   aim for it unless asked.
 - Name each option (`set({ name: "gateway-topper-110mm" })`) and `save()` it.
+- Give the size one way per call: `widthMM`, `heightMM`, `fitInside` or `letterHeightMM`. Two at once are refused.
+  When `set()` answers `adjusted`, the app changed what you asked (a letter height raised to the smallest readable,
+  a text that can't come down inside the box): say so.
+- **Copies**: when the ready list says only some fit the plate, say how many a plate takes and offer that, or two
+  plates; don't export with `anyway`.
+- **Words**: each line is its own piece (Rules); leave the Plate's Lines of text as the app starts it. Try Sans and
+  Script (joined) first. Script's readable size can be bigger than the box: show it anyway,
+  as the option over the box (Rules: the box).
 
 #### 5 · Show them side by side, as printed
 
-- **A flat print, from above**: `snapshot({ pxPerMM })` at one scale for all options: the line at the needle's
+- **A flat print, from above**: `await snapshot({ pxPerMM })` at one scale for all options: the line at the needle's
   width, as it lies on the plate.
-- **A flat print, at a slight angle**: `await snapshot({ view: "3d" })`: solid, from the front and a little above
-  (65°), so the thickness and the ties show. Scale these to the same mm per pixel yourself: the view fits the print,
+- **A flat print, at a slight angle**: `await snapshot({ view: "3d" })`: one copy, solid, from the front and a little
+  above (65°), so the thickness and the ties show; a cake topper (15 mm or taller) from the side at 25°, as it will
+  stand on the cake. Scale these to the same mm per pixel yourself: the view fits the print,
   and `sizeMM` gives width, depth and height.
 - **A 3D shape**: `await snapshot()`: the solid view as printed. Scale by `sizeMM` as above.
-- One sheet, every option with: its size (width × depth × height), the time and chocolate (`status().layers`),
-  ties, the capacity for a cup, and its warnings from `status().ready` in plain words. One line on what's good and
-  bad about each.
+- **One sheet**: `await unbroken.compare([{ design, label }, …])` with the options you saved draws it: each option's
+  size and box, time and chocolate, notes, from above at one scale and at an angle. Add the capacity for a cup, and
+  one line on what's good and bad about each, in your reply.
 - End with **your recommendation and why**, then ask which to refine.
 
 #### 6 · Refine in plain words
@@ -802,38 +956,60 @@ pieces, plain and textured. Some starting points:
 
 #### 7 · Judge it honestly
 
-An all-green ready list isn't enough. Look at the pictures and read every letter. Then check:
+An all-green ready list isn't enough. Look at the pictures and read every letter. Read the ready list by its codes
+(`status().ready[].code`; the manual's Reference lists every one, what it means and the usual fix). Then check:
 
 - **Connectors** (`status().trace.connectors`): where the line jumps between parts. Many, and some show as stray
   strokes inside letters (57 on the Gateway topper: a few inside the G and BAND's A).
-- **Layer time**: "N layers can't take 20 s even at the slowest speed" means those layers may not set before the
-  next lands. A lap needs to be at least about **100 mm** long (about 32 mm across for a cup) to take 20 s at the
-  choc mate 2's slowest 5 mm/s. The narrow foot of a small cup always trips this. **More copies don't help**:
-  copies print one at a time, each finished before the next. Say it, and suggest a wider piece or a test print.
+- **Layer time**: "N layers can't take 20 s even at the slowest speed" (`status().layers.tooShort`) means those
+  layers may not set before the next lands. A lap needs to be at least about **100 mm** long (about 32 mm across for
+  a cup) to take 20 s at the choc mate 2's slowest 5 mm/s. The narrow foot of a small cup always trips this. **More
+  copies don't help**: copies print one at a time, each finished before the next. Say it, and suggest a wider piece
+  or a test print.
 - **Overhang**: "the wall steps out … (a bead holds 0.28)" means a layer stands out further than the one below can
   hold. A texture near a narrow foot did this (the woven cup): less depth, or none there.
 - **Tight turns**: "turns as tight as …" means the chocolate rounds them off: the wall will look softer than drawn.
 - **Coverage**: the share of the picture the line misses (in the ready list from 8%).
+- **The box**: "bigger than the 125 × 125 mm box" is a note, not a fault: say it (Rules: the box).
 - **What made it worse in the trials**: Round corners at 1.8 mm (letters melted into a scribble); Optimize's
   smoothing carried to a bigger size; Centerline on bold, tightly set letters.
 
 #### 8 · Deliver
 
-- Export with `export("gcode", { download: false })` and hand over the file (named after the design, the needle and
-  the copies: `gateway-topper-110mm_084_1x.gcode`). DXF for choc OS or the plotter's SVG if asked.
-- Give the saved design too, so it can be opened in the app and changed.
-- Say what hasn't been checked, what to look at in the 3D layers view before printing, and the weak spots (on the
-  topper: the arch's top held only by ties).
+- Export with `export("gcode", { download: false })` and hand over its `bundle`: the zip a person gets, with the
+  G-code (named after the design, the needle and the copies: `gateway-topper-110mm_084_1x.gcode`), the design, the
+  original picture or text, and the steps that made it, so it can be gone back to and changed instead of started
+  over (`replay(design, { needle: "1.19" })`). DXF for choc OS or the plotter's SVG if asked. An answer with
+  `ok: false` says why in `error`; with red lines in the ready list (`notReady`) fix them or say why they can't be:
+  never export past them (Rules).
+- Say what hasn't been checked, what to look at in the 3D layers view before printing, and the weak spots (on a
+  centerpiece: a single-bead wall 25 mm high, so long diagonals and thin hooks may sag or lean; on a piece stood on
+  edge: parts held only by ties).
 
-### Two worked requests
+### Three worked requests
 
-**"A cake topper of this logo that can stand on the cake"** (the Gateway City Big Band logo, 1 December 2026):
+**"A cake topper" of a block-letter N** (3 December 2026): a centerpiece, the way Nicolaas means a topper.
+
+```js
+await unbroken.open(url);
+await unbroken.set({ madeFor: "printer", needle: "1.54" });               // the needle first
+await unbroken.set({ style: "outline", fitInside: [120, 120], printHeightMM: 25, baseLayers: 0, ties: false,
+                     name: "n-centerpiece-120mm" });                     // inside the box
+// … the same on the 16G (1.19); 140 mm as the option over the box; one sheet at an angle; export
+```
+
+Result (made at 140 mm on 3 December, before the box rule; at 120 mm it scales down to about 76 × 120 mm): 89 × 140.5 × 24.9 mm, 83 layers, about 55 min, 31 ml on the 14G (24 ml on the 16G); all green. Getting
+there: a 25 mm N stood on edge, then a 100/140 mm solid face, were both wrong ("the cake topper is not a solid print").
+The 0.84 mm needle's single wall looked thin at this height, hence the larger needle.
+
+**"A cake topper of this logo that can stand on the cake"** (the Gateway City Big Band logo, 1 December 2026; made
+flat and stood on edge, before the centerpiece became what a topper means):
 
 ```js
 await unbroken.open(url);                       // or the file input
 await unbroken.set({ madeFor: "printer", style: "outline", widthMM: 110, printHeightMM: 8,
                      ties: true, tiesStandUp: true, name: "gateway-topper-110mm" });
-const above = unbroken.snapshot({ pxPerMM: 6 });          // from above
+const above = await unbroken.snapshot({ pxPerMM: 6 });    // from above
 const angle = await unbroken.snapshot({ view: "3d" });    // at an angle, solid
 const option = await unbroken.save();
 // … the same at 140 mm, and in centerline; one sheet; recommend; refine; export
@@ -866,17 +1042,29 @@ person has to know before printing.
 - v207: 3D shapes through the calls (`make()`, the vase's and morph's settings, `status().shape`); `save()` and
   `load()` for keeping options; a vase's capacity.
 - v208: snapshots as printed: a 3D shape solid, a flat print at an angle.
+- v210: ready means done (the wait before a job counts as working); calls one at a time; `set()` checks every value
+  first, refuses two sizes at once and reports what the app adjusted; every call awaited, with `ok` and an `error`
+  code; `status().box` and `status().layers` as numbers; `set({ molecule })`; Rules and guidelines in one page.
+- v211–v213: boxes as a list in settings.js (a feature module); toppers fit the box; copies 15 mm apart.
+- v214: a code on every ready-list line, the checks in the manual; copies over plates and crossings are notes; no
+  export past a red line for agents.
+- v215: every export keeps what made it (the file, the original, the design, the steps); `replay()`.
+- v216: starting points as data (`start()`), RULES.md's Recommendations written from them.
+- v217: lettering against the needle in the ready list; text pieces by name (`textLines`).
+- v218–v219: the 3D snapshot of one copy facing front (a topper from the side); `compare()`, the option sheet.
+- v220: copies shared evenly over plates; Fill the plate.
+- v221: the agent trials as standing challenges (`source/challenges/agent/trials.js`, on request).
 
 #### Next, biggest first
+0. From trial 2 (`AGENT-TRIAL-2.md`): words in a line apart (the joining strand reads as an underscore). The runner
+   (an MCP server) waits until the app is hosted on our own hardware (docs/manual/agent-system.md).
 1. **A pause for quick layers**: an option in the G-code to wait until a layer has had its 20 s, so small cups and
    feet can print.
-2. **Small parts, before tracing**: measure the picture's smallest letter height and stroke width at the chosen size
-   against the needle, in the ready list and `status()` ("tagline 4 mm tall: too small for the 0.84 mm needle").
-3. **A starting size for lettering**: start a picture with text where its strokes are wide enough (fix 2's measure),
-   not at medium detail.
-4. **An option sheet in the app**: several saved options drawn side by side at one scale, from above and at an
-   angle. The agent builds these sheets itself today.
-5. **A relief's settings by name**: its rows and the inset's taps, so an agent can make one without the screen.
+2. **A starting size for lettering**: start a picture with text where its strokes are wide enough (the ready list's
+   `small-lettering` measure, v217), not at medium detail.
+3. **Check the lettering numbers against prints**: the trial logo at 110 mm (the recommended size) is under them
+   (9.8 mm parts, 1.5 mm strokes in Outline) yet read well on screen.
+4. **A relief's settings by name**: its rows and the inset's taps, so an agent can make one without the screen.
 
 #### Smaller
 6. **Optimize and size**: when the size changes after optimizing, say the smoothing was picked for the old size and
@@ -890,7 +1078,9 @@ person has to know before printing.
 
 - Every size rule here comes from screen previews. A test print of lettering at 8, 10, 13 and 16 mm letter height
   (the test-print matrix), now with no gap, would set them.
-- How strong is an 8 mm topper standing on its legs, and how deep do the legs need to go?
+- How well does a 25 mm single-bead wall stand on the 14G and the 16G: do the long diagonals lean? Could the larger
+  needles take thicker layers (faster prints)?
+- How strong is an 8 mm piece stood on its legs, and how deep do the legs need to go?
 - Is a finer needle available for the choc mate 2? It would change every size rule above.
 
 <a id="agent-system"></a>
@@ -901,6 +1091,10 @@ How an AI agent uses Unbroken to take someone's picture to a file that prints, w
 that grows into a storefront. Planned 30 November 2026. **Status: a plan.** The app's side (the calls in
 [Driving Unbroken as an agent](#agent-calls)) is built and tested; the parts below are not built yet. The
 storefront comes later. This page is the plan to build from, and it changes as each part is built.
+
+**Decided 20 December 2026:** the app stays on GitHub Pages for now. The runner (Step 1) and everything after it wait
+until the app is hosted on our own hardware; then the runner drives the published site. Where an agent's files go
+is still to decide. Until then an agent uses the app through `window.unbroken` in a browser, as in the trials.
 
 ### The parts
 
@@ -972,7 +1166,8 @@ A new folder, `agent/`, in the repo:
 | `status` | `status()` | what's on screen |
 | `read_manual` | `web-app/manual/MANUAL.md` | a page of this manual |
 
-**Rules the runner keeps**, whatever the agent asks:
+**Rules the runner keeps**, whatever the agent asks (the rules for what's made are in [Rules and guidelines](#rules),
+the one place for them):
 - no tool sends anything to a printer (decided 17 October 2026); export only, into the review queue;
 - a time limit on every call, and a cap on calls and options per session;
 - pictures only from `https://` links or an upload, and a size limit;
@@ -1061,41 +1256,43 @@ Applied in this order, each settled before the next. How each is used: [Driving 
 | Name | Control | Note |
 |---|---|---|
 | `madeFor` | `#artForPlot` `#artForPrint` |  |
-| `input` | – | "picture", "text", "pattern", "molecule", "model" |
+| `input` | – |  |
 | `text` | `#textIn` |  |
 | `font` | `#font` |  |
 | `needle` | `#needle` |  |
 | `chocolate` | `#chocolate` |  |
 | `style` | `#modeOutline` `#modeCenter` |  |
 | `threshold` | `#sens` | −60 … 60: higher takes in lighter parts |
-| `smoothing` | `#blur` | the Smoothing slider, 0 … 30 (tenths of a working pixel) |
+| `smoothing` | `#blur` | the Smoothing slider, 0 … 30 |
 | `ignoreSpecks` | `#minLen` | 0 … 200 |
-| `fillNarrowGaps` | `#fillNarrow` | an outline for a printer: gaps too narrow for the needle filled |
+| `fillNarrowGaps` | `#fillNarrow` | an outline for a printer: narrow gaps filled |
 | `dropFarAway` | `#far` | 0 … 40 (% of the picture) |
 | `looseEnds` | `#loose` |  |
-| `cornersMM` | `#corner` | Round corners, radius in mm (0 = off) |
+| `cornersMM` | `#corner` |  |
 | `crossings` | `#uncross` |  |
 | `allowOverlaps` | `#overlaps` |  |
-| `lineGapMM` | `#lineGapMM` | between lines, on top of the line width |
-| `widthMM` | – |  |
-| `pieces` | `#picPieces` | a picture: a file a piece |
-| `splitMM` | `#picSplit` | a picture in pieces: split at gaps of (mm) |
+| `lineGapMM` | `#lineGapMM` |  |
+| `widthMM` | – | (the drawing's width, as it always was; the Width box shows the size as printed since v171) |
+| `pieces` | `#picPieces` |  |
+| `splitMM` | `#picSplit` | pieces: split at gaps of (mm) |
 | `heightMM` | – |  |
 | `letterHeightMM` | `#capH` |  |
 | `fitInside` | `#fitW` `#fitH` `#fitBtn` |  |
 | `terms` | `#auto` `#terms` |  |
 | `copies` | `#copies` |  |
+| `fillPlate` | `#fillPlate` | as many copies as fit the plate |
 | `printHeightMM` | `#printHeightMM` |  |
 | `baseLayers` | `#baseLayers` | 0: none |
 | `baseDensity` | `#baseDensity` | %, 0 … 125 |
 | `basePattern` | `#basePattern` | "lines" or "rings" |
-| `baseCover` | `#baseCover` | "outline" (the whole outline) or "inside" |
-| `baseTurn` | `#baseTurn` | rows turn 90° every … layers |
-| `ties` | `#ties` |  |
+| `baseCover` | `#baseCover` | "outline" or "inside" |
+| `baseTurn` | `#baseTurn` | turn 90° every … layers |
+| `ties` | `#ties` | ties: struts across the gaps between parts, for a large print (Layers: Ties) |
 | `tieMaxMM` | `#tieMax` | the longest tie, 2 … 20 |
-| `tieEveryMM` | `#tieEvery` | ties at least … apart, 4 … 40 |
-| `tiesInsideLetters` | `#tieInside` | ties across a letter's own notch or opening too |
-| `tiesStandUp` | `#tieStand` | a piece that stands up (a cake topper): ties row to row first |
+| `tieEveryMM` | `#tieEvery` | at least … apart |
+| `tiesInsideLetters` | `#tieInside` | across a letter's own notch or opening too |
+| `tiesStandUp` | `#tieStand` | a piece that stands up: ties row to row first |
+| `molecule` | – | a name, an example or a SMILES; before the size (molecule) |
 | `morphLetters` | – |  (morph) |
 | `morphFont` | – |  (morph) |
 | `morphSolid` | `#moSolid` | solid letters (filled) or open (morph) |
@@ -1104,6 +1301,7 @@ Applied in this order, each settled before the next. How each is used: [Driving 
 | `morphMatch` | `#moEven` `#moCorners` | how the ends pair up: corners or evenly (morph) |
 | `morphAutoTurn` | `#moAuto` | find the smallest turn of the top that prints (morph) |
 | `morphTurn` | `#moTurn` | the top's turn, degrees −180 … 180 (with morphAutoTurn off) (morph) |
+| `textLines` | – | a text's lines: "in-place", "each" or "one" (pieces) |
 | `vaseShape` | – | the profile to start from: cylinder, bulb, tulip, footed, bowl (vase) |
 | `vaseProfile` | – | [[t, radius mm], …]: t 0 (the plate) … 1 (the rim) (vase) |
 | `vaseHeightMM` | `#vaseH` | 2 … 500 (vase) |
@@ -1140,7 +1338,7 @@ Applied in this order, each settled before the next. How each is used: [Driving 
 
 ### Calls: `window.unbroken`
 
-`guide` · `status` · `whenReady` · `open` · `set` · `select` · `parts` · `optimize` · `export` · `save` · `load` · `snapshot` · `view` · `make`
+`guide` · `status` · `whenReady` · `open` · `set` · `select` · `parts` · `optimize` · `export` · `save` · `load` · `compare` · `start` · `replay` · `snapshot` · `view` · `make`
 
 ### Examples
 
@@ -1185,8 +1383,51 @@ Each can be switched off in `settings.js` (`features`) or tried off with `?off=`
 | `matrix` | yes | the test matrix |
 | `ties` | yes | ties: more connectors across the gaps between parts, for a large print |
 | `live` | yes | the Live switch: off, changes wait for ▶ Update |
+| `boxes` | yes | which box (settings.js boxes) a print fits; a note when it fits none |
 | `help` | yes | the manual in the app: the ? button (docs/manual/, built by source/tools/manual.js) |
 | `textline` | yes | (not in settings.js: on) |
+
+### The ready list's checks
+
+Each line of the ready list has a code; `status().ready` gives it with the line's words and numbers. A **red** line stops a G-code export (an agent never exports past one: [Rules and guidelines](#rules)); a note doesn't.
+
+| Code | Level | What it means | Usual fix |
+|---|---|---|---|
+| `trace-off` | **red** | Trace is off, so there's no line to print. | Turn Trace on. |
+| `nothing-traced` | **red** | Nothing has been traced yet. | Open a picture, type a text, or pick an example. |
+| `traced` | ok | The line is traced: its terms and its error. |  |
+| `size-picked` | ok | The app picked the size (its medium-detail mark). | Type a size: for lettering the app's pick is usually too small. |
+| `far-parts` | note | Small parts far from the rest of the picture were left out. | Lower Drop far-away parts (Tracing) to keep them. |
+| `coverage` | note | The line misses part of the picture's dark parts: thin or light parts may be missing. | Optimize tracing (Line, Fit), a higher threshold, or a bigger size. |
+| `drift` | note | Part of the line is pushed off the drawing to keep the lines a needle apart. | Make it bigger. |
+| `lines-close` | note | Lines come closer than the needle wants: they may run together. | Make it bigger, or a finer needle. |
+| `line-crosses` | note | The line crosses itself: two strands land on each other there. | Crossings: remove all (Line), or Allow overlaps if it's meant to. |
+| `small-lettering` | note | Part of the picture is smaller than the needle prints well: under 12 needle widths tall, or (in Outline) strokes under 3 (10 mm and 2.5 mm on the 0.84 mm needle). | Bigger, a finer needle, Outline, or drop or retype the small text. |
+| `lines-apart` | ok | Every line is kept a needle apart. |  |
+| `plate` | ok | Every copy (or piece) fits the plate. |  |
+| `copies-dont-fit` | note | Not every copy fits one plate: they need more than one plate. | Print the plate more than once, or fewer copies. |
+| `pieces-dont-fit` | note | Not every piece fits one plate: they need more than one plate. | Print the plate more than once, or fewer copies. |
+| `too-big-for-plate` | **red** | One copy is too big for the plate, or sits off it. | Make it smaller, or Center on plate. |
+| `machine-range` | note | A Fine-tuning box is out of range; the app uses the nearest allowed value. | Change the box (Machine). |
+| `layers-pending` | note | The layers are still being worked out. | Wait: whenReady() does. |
+| `too-tall` | **red** | Taller than the printer can reach. | Fewer layers, or a lower height. |
+| `layer-time` | note | Some layers are too short to take their seconds to set, even at the slowest speed. | A wider piece, a base, or a test print first. |
+| `layer-time-ok` | ok | Every layer takes long enough to set. |  |
+| `cartridge` | ok | Everything on the plate fits one cartridge. |  |
+| `cartridges` | note | The copies need more than one cartridge. | Fewer copies, or refill between them. |
+| `cartridge-one-copy` | **red** | One copy needs more chocolate than a cartridge holds. | Smaller, fewer layers, or centerline in place of outline. |
+| `box` | note | The print fits none of the boxes in settings.js: a bigger piece needs extra handling. | Smaller, to fit a box, or agree it with the owners (docs/RULES.md). |
+| `support` | ok | Support is built into the line for the layers that need it. |  |
+| `overhang` | note | A layer of the model stands out further than the one below can hold. | Turn on Support. |
+| `overhang-ok` | ok | No layer stands out past what a bead can hold. |  |
+| `overhang-in` | note | A layer steps in over the empty inside of a hollow model. | Support: Slope. |
+| `morph` | ok or note or **red** | The morph check's verdict: whether the change from the bottom to the top prints. | What Change says: taller, a bigger letter, or another turn. |
+| `morph-close` | note | Two parts of a morph's lap come closer than the line spacing. | Taller, or a bigger letter. |
+| `vase-steps-out` | note | A lap of the wall stands out further than the one below can hold. | A gentler profile there, a smaller movement or less shift. |
+| `vase-steps-in` | note | A lap of the wall steps in over the empty inside. | A gentler profile there, a smaller movement or less shift. |
+| `vase-laps-ok` | ok | Every lap sits on the one below. |  |
+| `lattice` | ok or note | A lattice's layers bridge gaps between crossings; long ones may sag. | More movements round shorten them. |
+| `tight-turns` | note | Turns tighter than the bead can follow: the chocolate rounds them off. | Fewer or smaller movements. |
 
 ### Tools on the rail
 
@@ -1227,122 +1468,97 @@ Each can be switched off in `settings.js` (`features`) or tried off with `?off=`
 
 The newest versions, from CHANGELOG.md (written by `source/tools/manual.js`).
 
-### v209 · 2026-12-01
+### v222 · 2026-12-21
 
-- **Agents find the playbook from the app** (Nicolaas: "make it easy for agents to find the playbook when they are
-  pointed to the app"): `llms.txt` beside the app (the usual place an AI looks on a site) points to the agent
-  playbook, the calls and the manual, each a plain markdown file (`manual/AGENT-PLAYBOOK.md`, `manual/AGENT.md`,
-  `manual/MANUAL.md`). The page's head links it (a description, `rel="help"`, `rel="alternate"` and a comment), the
-  console says it on load, and `window.unbroken.guide()` gives the links; `status()` names it. All built by
-  `source/tools/manual.js` and held current by E73; A69 reads guide() and fetches its links.
-- **The agent playbook rewritten** for clear instructions: six rules, an eight-step loop (ask little, pick the kind of
-  piece, read the picture, make options, show them as printed, refine, judge, deliver), a table of kinds of piece
-  with their settings, what each warning means, and two worked requests (the Gateway topper, the 25 mL cup).
+A review of everything since v209 (Nicolaas: "look through everything and see if we have missed any big bugs … keep
+our code clean, keep the modules well organized and make sure we not accidentally bloated the app"):
+- **The lettering check no longer slows the size slider**: it measured the picture again at every size, while
+  dragging too. The parts are found at a fixed 100 mm, so they're now measured once a picture (and threshold) and only
+  scaled for the size, needle and style.
+- **An agent's calls stay with the design they made**: a new picture or text after an agent's work, by a person or
+  an agent, starts them again, so they no longer showed up in the next design's steps. A99 checks it.
+- **Fill the plate with a print in pieces** no longer greys out Copies (pieces aren't filled).
+- Dead code: unused variables in readouts.js, layers.js, config.js and the engine (08-shape, 09-plate, 13-patterns,
+  20-morph). A lint of every script in load order finds no undefined names and no unused top-level functions.
+- Size: the app's code (without the manual and fonts) is 1.56 MB, 3.6% more than v209, mostly the agent calls.
+- web-app/README.md's table of files lists the boxes, dims, live, morph and textline features (five were missing),
+  and the manual's build now fails when a script isn't in it.
 
-### v208 · 2026-12-01
+### v221 · 2026-12-20
 
-- **A 3D snapshot shows the print as it will look** (Nicolaas: "the presented images are the printed ones, not the
-  line work, as the other ones are closer to real"): `snapshot()` of a vase, morph or model read the line view's
-  canvas, under the 3D layers view's own, so it came back as thin lines. It now waits for the layers and reads the
-  solid view: each line a lit bead of chocolate. The playbook says to show options as printed.
-- **A flat print at an angle** (Nicolaas: "for things like this it should also show the prints at a slight angle to
-  show depth"): `snapshot({ view: "3d" })` shows a picture or text in layers solid, tilted 65° (from the front, a
-  little above), so a cake topper's height shows; `turn` and `tilt` set the angle. The view is put back after.
-  Tests: A69 takes one, A97 checks a 3D snapshot is solid.
+- **The agent trials as standing challenges** (item 7): `source/challenges/agent/trials.js` makes the three requests
+  of trial 2 through the calls (`start()`, `set()`, `compare()`), writes a report with each option sheet, and compares
+  with `agent/baseline.json`, flagging only a real difference (size or chocolate off by more than 5%, a note added or
+  gone, a red line, a failed export). Run on request; `--save` keeps a new baseline. The bakery logo is in
+  `agent/sweet-haven-logo.svg` (made up for the trials).
 
-### v207 · 2026-12-01
+### v220 · 2026-12-20
 
-- **3D shapes through the agent calls** (Nicolaas: "let's start by building out the app calls", for an agent making a
-  cup 80 mm tall with an interesting shape): `make(what)` taps the 3D menu as a person does ("vase", "morph", "vase
-  from line", "morph from line", "relief", and "2d" / "2.5d" back); `set()` takes 33 vase settings by name (the
-  starting shape or the profile's points, height, the shape from above and at the rim, twist, lean, texture,
-  movement, rim, and `vaseWidthMM` last, scaled until the cup is that wide as printed) and 8 morph settings (two
-  letters, the font, where the change starts and ends, the turn); `status().shape` says what came out; `snapshot()`
-  of a 3D shape is the 3D layers view as printed, with its size. A relief's own rows are still only on screen.
-- **How much a vase holds**, for reference (Nicolaas: a cup that holds 25 mL, "the volume is only for reference"):
-  the vase's hint says "holds about 34 mL" once a base closes the bottom (inside the wall's bead, above the base),
-  and `status().shape.capacityML` gives it to an agent. Without a base the hint says it's open at the bottom.
-- **Options kept and brought back**: `save()` gives the design as data (File → Save design's file) and `load(design)`
-  puts it back, so an agent can hold several options and switch between them.
-- **Features add their own calls**: `addAgentSetting` and `addAgentCall` (state.js), and `on("agentStatus")`, so a
-  feature's settings come and go with it. The manual's Reference lists them with the core's, and E73 holds AGENT.md
-  to every one.
-- **Gap between lines: 0 to start** (was 0.5 mm; Nicolaas): lines start a needle width apart, centre to centre
-  (0.84 mm with the 18G). Raise it in Line → Spacing when neighbouring lines run together.
-- Tests: A97 (a cup and a morph made through the calls). With no gap to start: A01 opens with none; A03 types its
-  0.5 mm; A31 sets 0.5 mm (its checks were measured with it); A25 asks for 30 copies to run past a cartridge (the
-  leaf now starts smaller).
+- **Copies over more than one plate** (item 6): more copies than a plate takes are shared evenly over the plates they
+  need (12 copies, 10 a plate: two plates of 6, one file printed twice). The plate holds one plate's share; the Plate
+  card and the ready list's `copies-dont-fit` note say how many plates and how many on each (`{ asked, plates,
+  perPlate }`). For a picture or text printed as pieces, and a 3D shape, it's as before (a plate's worth).
+- **Fill the plate** (the Plate card; `set({ fillPlate: true })`): as many copies as fit at the spacing; Copies waits
+  while it's on. Saved with the design.
 
-### v206 · 2026-11-30
+### v219 · 2026-12-20
 
-- **A manual, in the app** (Nicolaas: "write a manual to use the app that gets updated every time we make changes and
-  can be accessed from the app"): the **?** at the top right (or the ? key) opens it beside the picture, at the page for
-  the tool that's open; search finds a word across every page. 16 pages: start here, the screen, inputs, tracing, the
-  line and its size, material, printing, 3D shapes, pen plotting, files, the agent pages, a reference and what's new.
-  `?help=page` opens it from the address. A feature (`help`): `?off=help` takes it away.
-- **Written once, read three ways**: the pages are markdown in `docs/manual/` (`manual.json` lists them and the tools
-  each explains); `node source/tools/manual.js` builds `web-app/manual/manual.js` for the app and
-  `web-app/manual/MANUAL.md`, the whole manual in one file for an agent. AGENT.md and the agent playbook are pages of it
-  as they are. The **Reference** (the settings `set()` knows, the calls, the examples, the features, the rail's tools)
-  and **What's new** (the newest entries here) are written from the code, never by hand.
-- **Kept current by the build**: test E73 fails when a setting, call, rail tool, feature or example has no place in
-  the manual, a link between pages goes nowhere, or the built files are behind; `build.js` builds the manual first.
-- **The agent system, planned** (manual: The agent system): the runner (Unbroken in a headless browser behind an MCP
-  server, its tools built from the Reference), the agent for Nicolaas first, then hosted with a review queue, the
-  storefront later, and the browser-free core last; what the app still needs for it.
-- Tests: E73; A61 has the help feature. Two tests brought up to date with v203–v205 (both failed on v205 too): A59
-  opens the Profile tool before dragging the profile, and picks Spiral again on the skull cup (a new example starts
-  from its own settings), where a pair of base layers that pinches in two gets rings; A75 reads the Size header as
-  width × depth, then the height.
+- **An option sheet built in** (item 4): `compare([{ design, label }, …])` draws the saved options on one picture
+  for the owners to choose from: a row each with its name, size and the box it fits, time and chocolate a copy, the
+  ready list's notes, the print from above (every option at one scale) and at an angle. The design on screen is put
+  back after, its steps as they were (`openDesignData(…, { asIs })`). Agents only, as decided. A69 compares two.
 
-### v205 · 2026-11-29
+### v218 · 2026-12-20
 
-- **The whole plate, fast** (Nicolaas picked "a faster whole-plate view"): with 4 copies or more, the 3D layers view's
-  Solid draws one copy's beads once, as a picture, and puts it down at every copy's place, the back ones first
-  (`plateStamp`). 60 copies of the face, 30 layers: a redraw 1.2–1.4 s → about 10–40 ms; the picture is kept while
-  the view pans or the layer stays. It looks as before (A95: under 1 % of pixels apart). Playing the drawing still
-  draws every bead.
-- **Height in the Size card** (picked "one Size box with a height"): on a printer the Size card shows Width × Depth ×
-  Height, the print's whole size in one place, its Height the same as in Layers (either one moves the other), with the
-  layers it makes. The Size step's summary reads W × D × H. None on a plotter's page, nor for a vase or a morph (theirs
-  is in their shape).
-- **Leftover-state sweep, finished** (picked "finish the leftover-state sweep"): all 156 pairs of the 13 examples, the
-  plotter ⇄ printer round trip for each, and saving then reopening a design (also across a plotter and a printer):
-  only the morph's two end marks were left behind after another design; now cleared. Everything else came back as
-  opened fresh.
-- Tests: A95, A96.
+- **The 3D snapshot shows one copy, facing front** (item 5): `snapshot({ view: "3d" })` takes One copy whatever the
+  Whole plate switch says (and puts it back), so options packed differently on the plate no longer come out turned on
+  a sheet. A flat print faces front at 65°, turned back by the angle the plate packs it at (copies that fit best
+  upside down came out upside down before; checked by eye). A print 15 mm or taller, a cake topper, is shown from the side and a little above (25°), as
+  it will stand on the cake. `turn` and `tilt` still set the angle.
 
-### v204 · 2026-11-29
+### v217 · 2026-12-20
 
-- **Height means one thing** (Nicolaas: "I think we are using height multiple ways and it can be confusing"): how tall
-  a print stands, up from the plate: in Layers, the vase and the morph. The other heights are renamed:
-  - Size: Width × **Depth** on a printer's plate (a plotter's page keeps Width × Height); the Fit box W × D.
-  - Text: **Letter size** (was Letter height), Line spacing × letter size.
-  - Machine, chocolate, the test matrix: **Layer thickness** (was Layer height), in labels, hints and messages.
-  - Relief: **Raised from** Smooth · Steps · Shapes (was Height from the source).
-- Tests: A93 checks the words.
+- **Lettering against the needle, before printing** (item 9): the ready list notes a picture's part that's smaller
+  than the needle prints well (`small-lettering`): under 12 needle widths tall or strokes under 3 (10 mm and 2.5 mm
+  on the 0.84 mm needle, the Recommendations' numbers), with the smallest height and stroke in its data. Measured on
+  the picture's parts at the size now (`parts.js` letteringCheck; `pictureParts`, moved from agent.js, is what
+  `parts()` answers), and kept until the picture, size, threshold or needle changes.
+- **Text pieces by name**: `set({ textLines: "in-place" | "each" | "one" })`, and `status().textLines` says how a
+  text's lines print (rule 4: a piece for each line, in place, is the start). Kept in the pieces feature (`addAgentSetting`, and a new
+  `on("agentStatusMore")` for a feature's own part of `status()`), so the core names no feature (E58).
+- Tests: A69 (the mark at 20 mm gets the note), A98 (textLines).
 
-### v203 · 2026-11-29
+### v216 · 2026-12-20
 
-Leftovers from the last design (Nicolaas: "Check for other bugs like this and let's fix some of them"). A sweep opened
-pairs of examples, round trips through 2D and 2.5D, and Undo across examples, and compared each with the same design
-opened fresh. Found and fixed:
-- **The Skull cup opened as the vase or the morph** when one of them came first: the example kept the model in use.
-  It now loads the skull itself.
-- **An open tool kept the last design's parts** after Undo to a different kind of design (back to a vase with the Art
-  tool open, the vase's whole card showed instead of its Kind). The open tool's parts follow the design after Undo and
-  after an example (`mapPartsSync`).
-- **Text's "made from its strokes" mark stayed** after a model or picture: it now holds only while text is the input.
-- Checked and fine: the 2D ⇄ 2.5D round trips from a picture, the lettering, a pattern and a molecule.
-- Tests: A94.
+- **Starting points as data** (item 2 of the agent plan): `settings.js` `starts`, one entry per kind of piece (a
+  logo, lettering in a picture, words, a molecule, a cake topper, a molecule cake topper, a cup), each with its
+  settings by `set()` names, what to aim for and why. For agents only: **`start(kind, more)`** applies the settings
+  (a cup's vase made first) and answers what to aim for; the size stays the agent's call.
+- **RULES.md's Recommendations table is written from that list** by `source/tools/manual.js` (between markers), and
+  the build checks every setting's name is one `set()` knows: a number is changed in one place. Chocolate and copies,
+  which hold for every piece, are now a short list under the table.
+- `status().layers` (and `.ties`) is null while the layers on hand are for an older design: off the Print step they're
+  built only when shown, so after a change they described the print as it was. `view("layers")` builds them.
+- E14 checks each starting point; A98 starts a molecule topper and refuses an unknown kind.
 
-### v202 · 2026-11-29
+### v215 · 2026-12-20
 
-- **Fixed: Layers and Height missing from a 2.5D print** (Nicolaas: "where do I [add] layers on the 2.5d print? … The
-  2.5d is just a 2d line pulled up"). A vase or relief opened earlier left the page marked as a vase, which hides the
-  STL-only rows, Layers and Height among them, for the picture or text that came after. The mark now holds only while
-  the model is the input, and Height and time is shown again whenever the input changes.
-- Tests: A93.
+- **Every export keeps what made it** (Nicolaas: "capture 1) the gcode, 2) the original images or text or design, 3)
+  the instructions that made the gcode, that way we can always go back and fix or update something instead of having
+  to start over"). Every export, from the app or an agent, of every kind (G-code, DXF for choc OS, the plotter's SVG,
+  a model's view), is one zip: the file first, then the design (`.unbroken.json`), the original, and the steps
+  (`…-steps.md`). `export.js` exportBundle and stepsMarkdown.
+- **The original as it came in**: a picture keeps its file byte for byte (`controls.js` originalOf; a logo's SVG, a
+  photo's JPEG, up to 25 MB), with the design and in the zip; a text or a molecule goes in as `original.txt`. A saved
+  design keeps it too (before, only a redrawn PNG or JPEG copy).
+- **The steps**: each undo step since the picture (or text) came in, as what it changed ("Needle: 18G → 16G"), from
+  `history.js` designSteps; an opened design brings its own steps with it. An agent's calls that change the design are
+  kept in order (`agent.js`), and written as code in the steps file.
+- **`replay(design, changes)`**: a design made again with a change, from the design's own settings.
+- The plotter's SVG and a model's view now download as a zip too (the SVG inside it). The engine's `UNB.zip` takes
+  binary files.
+- Tests: A99 (the bundle from the app and from an agent, the SVG byte for byte, the steps, replay, a text's
+  original); the tests that read an export take the file from the zip by name.
 
 <a id="about"></a>
 

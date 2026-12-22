@@ -401,15 +401,13 @@ function photoUI() {
     { drawing: "a drawing", print: "printed art", object: "an object", none: "as taken" }[ph.kind] +
     (ph.corners ? ", straightened" : "");
 }
-let photoTimer = null;
 function photoEdited(change) {
   const p = st.art.picture;
   if (!p || !p.photo) return;
   const photo = { ...(photoPending && photoPending.raw === p.photo.raw ? photoPending : p.photo), ...change };
   photoPending = photo; // the card shows it at once; the cleaned picture follows
   photoUI();
-  clearTimeout(photoTimer);
-  photoTimer = setTimeout(() => photoMake(photo), 150);
+  later("photo", () => photoMake(photo), 150);
 }
 document.querySelectorAll('input[name="photoKind"]').forEach((r) =>
   r.addEventListener("change", () => {
@@ -451,6 +449,7 @@ $("picPhoto").addEventListener("click", () => {
   c.width = Math.round(src.width * k);
   c.height = Math.round(src.height * k);
   c.getContext("2d").drawImage(src, 0, 0, c.width, c.height);
+  c.__original = (p.orig || p.canvas).__original || null; // (the file it came from goes with it)
   $("camKdrawing").checked = true;
   cameraEdit(c, "file");
 });
@@ -489,7 +488,8 @@ $("camFile").addEventListener("change", () => {
   if (!f) return;
   const url = URL.createObjectURL(f),
     img = new Image();
-  img.onload = () => {
+  const kept = originalOf(f); // controls.js: the photo as it came in, kept with the design and its exports
+  img.onload = async () => {
     const k = Math.min(1, CAM_MAX / Math.max(img.naturalWidth, img.naturalHeight)),
       c = document.createElement("canvas");
     c.width = Math.round(img.naturalWidth * k);
@@ -499,6 +499,7 @@ $("camFile").addEventListener("change", () => {
     g.fillRect(0, 0, c.width, c.height);
     g.drawImage(img, 0, 0, c.width, c.height);
     URL.revokeObjectURL(url);
+    c.__original = await kept;
     cameraEdit(c, "file");
   };
   img.onerror = () => {

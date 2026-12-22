@@ -430,6 +430,7 @@ const moleculeName = () => {
 
 // ---------- the Molecule card ----------
 async function moleculeUse(query) {
+  busyFor("molecule", true); // (looking it up, and the chemistry toolkit's first load, count as working: main.js)
   $("molMsg").textContent = window.initRDKitModule ? "Laying it out…" : "Loading the chemistry toolkit (once, ~7 MB)…";
   $("molGo").disabled = true;
   try {
@@ -441,8 +442,33 @@ async function moleculeUse(query) {
     $("molMsg").textContent = "Couldn't draw it: " + ((e && e.message) || e);
   } finally {
     $("molGo").disabled = false;
+    busyFor("molecule", false);
   }
 }
+// for an agent: set({ molecule: "caffeine" }) (a name, one of the examples, or a SMILES), as typed into the card;
+// a name it can't find is refused with the card's reason (window.unbroken.set, AGENT.md)
+async function moleculeAgentSet(v) {
+  artUse("molecule");
+  const q = String(v).trim(),
+    e = MOL_EXAMPLES.find((x) => x.key === q.toLowerCase() || x.name.toLowerCase() === q.toLowerCase());
+  if (e) {
+    moleculeExample(e.key);
+    recordSoon();
+    return;
+  }
+  $("molIn").value = q;
+  moleculeWikiLink();
+  await moleculeUse(q);
+  if (/^Couldn't/.test($("molMsg").textContent)) {
+    const err = new Error($("molMsg").textContent);
+    err.code = "bad-value";
+    throw err;
+  }
+}
+const molAgentCheck = (v) => (typeof v === "string" && v.trim() ? null : "a name or a SMILES");
+// a name, an example or a SMILES; before the size
+addAgentSetting("molecule", moleculeAgentSet, { check: molAgentCheck, early: true });
+
 function moleculeExample(key) {
   const e = MOL_EXAMPLES.find((x) => x.key === key);
   if (!e) return false;
@@ -554,7 +580,16 @@ if ($("molPieces"))
     readyUI();
   });
 
-addExample(100, "theobromine", "Theobromine", "a molecule: chocolate's own", () => moleculeExample("theobromine"), false, "", "molecule");
+addExample(
+  100,
+  "theobromine",
+  "Theobromine",
+  "a molecule: chocolate's own",
+  () => moleculeExample("theobromine"),
+  false,
+  "",
+  "molecule"
+);
 addSaved("molPieces"); // (the Plate card's Molecule: saved with the design)
 
 // ---------- the molecule as the art in use (the Art step, art.js) ----------

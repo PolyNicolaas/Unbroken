@@ -1,8 +1,7 @@
 // Unbroken · web app · engine-bridge.js
 // Background engines: runs core.js functions in Web Workers (worker.js) with cancellation, or on the page when workers
-// aren't allowed.
-// Plain script (not a module) so the app also works opened straight from disk; files share top-level names and load in
-// the order listed in index.html.
+// aren't allowed. Plain script (not a module) so the app also works opened straight from disk; files share top-level
+// names and load in the order listed in index.html.
 "use strict";
 
 // ---------- background engines ----------
@@ -12,7 +11,7 @@
 // still wanted then go to the fresh worker). cancel(pred) drops only the calls pred(call) picks, e.g. the layers of an
 // older setting but not the 2D page's pen line on the same engine. Where workers aren't allowed (opened straight from
 // disk, or a page that blocks them) the same calls run on the page in small slices instead.
-const WORKER_URL = "worker.js?v=v209";
+const WORKER_URL = "worker.js?v=v222";
 const CANCELLED = Object.freeze({ cancelled: true });
 let workersOK = null; // null: not known yet · true · false: run on the page
 function makeEngine(name) {
@@ -127,6 +126,7 @@ function makeEngine(name) {
         const id = ++seq,
           c = { fn, args, res, rej, prog };
         calls.set(id, c);
+        appStir(); // ui.js: the app is working from now
         if (workersOK === false) {
           runHere(id, c);
           return;

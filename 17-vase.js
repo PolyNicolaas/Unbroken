@@ -7,23 +7,26 @@
 (function (root) {
   "use strict";
   const UNB = root.UNB,
-    { segDist2, startNearest, rasterPolyline, resampleLoop, isoContours, cellGrid } = UNB._u; // shared helpers (00-util.js)
+    // shared helpers (00-util.js)
+    { segDist2, startNearest, rasterPolyline, resampleLoop, isoContours, cellGrid } = UNB._u;
 
   // ---------- the vase's settings ----------
   // V = { height (mm), profile: [[t, r], …] (t: share of the height, 0 at the plate to 1 at the rim, rising; r: mm
-  // from the middle to the middle of the bead), texture: { kind: "none" | "ribs" | "rings" | … | "relief" (a picture, text or
-  // pattern standing out: 19-relief.js), count (ribs round),
+  // from the middle to the middle of the bead), texture: { kind: "none" | "ribs" | "rings" | … | "relief" (a picture,
+  // text or pattern standing out: 19-relief.js), count (ribs round),
   // depth (mm, crest to trough), twist (degrees the ribs turn from bottom to top), spacing (mm between rings) },
   // move: { kind: "none" | "wave" | "zigzag" | "loops", size (mm: how far the needle moves off the wall, or a loop's
   // radius), count (how many round each lap), shift (share of one movement each layer moves on: 0 stacks them in
   // columns, 0.5 alternates them), flip (a lattice: layers each way before the movement flips to the other side, 0:
   // none) }, and these, each optional (left out: as before them):
-  //   plan: the shape seen from above, { kind: "circle" | "polygon" | "star" | "flower" | "plaque" | "drawing", sides (corners,
+  // plan: the shape seen from above, { kind: "circle" | "polygon" | "star" | "flower" | "plaque" | "drawing", sides
+  // (corners,
   //     points or petals), depth (star, flower: how far in between them, share of the reach, 0–0.9), round (polygon,
-  //     star: corners rounded off, 0–1), thick (plaque: front to back, share of the reach), loop (drawing: the traced line, [x0, y0, x1, y1, …], from UNB.vaseLineLoop, or an open line's outline from UNB.vaseOutline) }. The
+  // star: corners rounded off, 0–1), thick (plaque: front to back, share of the reach), loop (drawing: the traced line,
+  // [x0, y0, x1, y1, …], from UNB.vaseLineLoop, or an open line's outline from UNB.vaseOutline) }. The
   //     profile is the reach of its furthest point (a polygon's corners, a star's points).
   //   planTop: the shape at the rim (as plan): the wall blends from plan at the bottom to this at the rim; null: plan
-  //   twist: degrees the whole shape turns from the bottom to the rim (the texture's twist turns the ribs on it as well)
+  // twist: degrees the whole shape turns from the bottom to the rim (the texture's twist turns the ribs on it as well)
   //   lean: { size (mm the rim moves sideways), dir (degrees: which way), curve: "straight" | "curve" (bending more
   //     towards the rim) | "bow" (out and back: the rim over the base again) }
   //   strength: { texture, move }: each [[t, k], …] (as the profile: t share of the height; k 0–1, how much of the
@@ -310,7 +313,7 @@
   // with corners (UNB.morphPair: { share(u), pair(s), turn, c, s } or null), and with planTop.keepApart each lap is
   // untangled and kept a spacing apart (UNB.morphKeepApart). Without them, as before: even shares, nothing moved.
   const vaseMorph = (V, A, B) => (B !== undefined && UNB.morphPair ? UNB.morphPair(V, A, B, planAt) : null);
-  const morphShare = (Mo, u) => (Mo && Mo.share ? Mo.share(u) : u);
+  const pairedShare = (Mo, u) => (Mo && Mo.share ? Mo.share(u) : u);
   const keepsApart = (V) => !!(V.planTop && V.planTop.keepApart && UNB.morphKeepApart);
   // how far round the plan is, against a circle of the same reach (for the points a lap needs)
   const planLength = (P) => {
@@ -557,13 +560,14 @@
                   : null;
     const px = new Float64Array(n),
       py = new Float64Array(n),
-      onLine = !!((V.plan && V.plan.kind === "drawing") || (V.planTop && V.planTop.kind === "drawing")), // (either end a drawing: a morph to a letter passes near the middle too)
+      // (either end a drawing: a morph to a letter passes near the middle too)
+      onLine = !!((V.plan && V.plan.kind === "drawing") || (V.planTop && V.planTop.kind === "drawing")),
       // a relief: its depth out from the wall at each point (fitted to the face at the reach halfway up)
       G = UNB.reliefOn(V) && D > 0 ? UNB.reliefGrid(V, UNB.reliefFace(V, UNB.vaseRadius(V.profile, 0.5))) : null,
       pic = G ? new Float64Array(n) : null,
       inMax = G ? UNB.reliefInMax(V, reach) : 0;
     for (let i = 0; i < n; i++) {
-      const [ux, uy] = planPoint(A, B, morphShare(Mo, i / n), tb, Mo);
+      const [ux, uy] = planPoint(A, B, pairedShare(Mo, i / n), tb, Mo);
       px[i] = reach * (ux * cr - uy * sr);
       py[i] = reach * (ux * sr + uy * cr);
       if (G) {
@@ -847,13 +851,13 @@
   // Every layer (generator: yields { done, of } after each). Layer k's nozzle height is z0 + k·h. The first `base`
   // layers are filled (UNB.modelLayer on the bottom's outline, the base settings of UNB.fillPlan); the rest are the
   // wall, one lap each. opt: z0, h, base, w, d, tol, overhang (the step a bead holds, mm), cx, cy (subtracted from
-  // every
-  // point: the middle of the footprint, as the preview's mesh is centred), and UNB.fillPlan's base settings. Returns
-  // { base: [lines] (a spiral base's are open: { x, y, open: true }), walls: [lines], T, N, spiralBase, terms, joins, empty: 0, height, overhang: { worst, at, inWorst, inAt }
-  // (as UNB.modelStack: inWorst is how far a step inwards goes past what a bead holds), support: null,
-  // stacking: { out, outAt, in, inAt }, tightest: { r, at }, points (per lap), morph (a rim shape: null without one;
-  // { kept, crossed (laps kept apart; of them, laps that crossed themselves), moved, movedAt (mm, layer), closest,
-  // closestAt (the closest two parts of a lap come afterwards, mm), match }) }; lines are mm, y up.
+  // every point: the middle of the footprint, as the preview's mesh is centred), and UNB.fillPlan's base settings.
+  // Returns { base: [lines] (a spiral base's are open: { x, y, open: true }), walls: [lines], T, N, spiralBase, terms,
+  // joins, empty: 0, height, overhang: { worst, at, inWorst, inAt } (as UNB.modelStack: inWorst is how far a step
+  // inwards goes past what a bead holds), support: null, stacking: { out, outAt, in, inAt }, tightest: { r, at },
+  // points (per lap), morph (a rim shape: null without one; { kept, crossed (laps kept apart; of them, laps that
+  // crossed themselves), moved, movedAt (mm, layer), closest, closestAt (the closest two parts of a lap come
+  // afterwards, mm), match }) }; lines are mm, y up.
   UNB.vaseStack = function* (V0, opt) {
     const V = vaseClean(V0),
       o = opt || {},

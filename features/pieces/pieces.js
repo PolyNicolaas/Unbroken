@@ -1,10 +1,9 @@
 // Unbroken · web app · pieces.js
 // A text of several lines printed as a piece per line (Print step, Plate card: Lines of text). The Trace and Plot steps
-// keep
-// the text as one drawing, one continuous line; for the printer each line is traced again on its own, so every piece
-// is one continuous line of its own, with no connector strand from one line to the next. The pieces are laid out on
-// the plate together (UNB.plateLayoutPieces), each gets its own layers (layers.js designLayers) and the G-code prints
-// them one after another, like copies.
+// keep the text as one drawing, one continuous line; for the printer each line is traced again on its own, so every
+// piece is one continuous line of its own, with no connector strand from one line to the next. The pieces are laid out
+// on the plate together (UNB.plateLayoutPieces), each gets its own layers (layers.js designLayers) and the G-code
+// prints them one after another, like copies.
 // Plain script (not a module) so the app also works opened straight from disk; files share top-level names and load in
 // the order listed in index.html.
 "use strict";
@@ -14,14 +13,12 @@
 // the automatic term count. Set only here.
 st.pieces = null;
 let piecesJob = null, // { key, promise } while a set of pieces is being traced
-  piecesTimer = null,
   pieceVer = 0;
 
 // A picture printed in pieces (Plate card, Picture: Pieces; docs/PICTURE-PIECES.md): its parts (parts.js inkParts:
 // bands one above the other, groups side by side within them, split at gaps of at least Split at gaps) each traced on
 // its own, all at the picture's one scale, and each exported as its own G-code file. Off by default: a picture stays
-// one
-// line unless pieces are picked.
+// one line unless pieces are picked.
 const picPiecesOn = () =>
   !isModel() &&
   !st.text &&
@@ -260,22 +257,25 @@ async function tracePieces() {
 }
 // trace the pieces when they're wanted and out of date, then show them (plate, mini-map, layers)
 function piecesSoon() {
-  if (piecesTimer) return;
-  piecesTimer = setTimeout(async () => {
-    piecesTimer = null;
-    if (!piecesOn() || piecesNow()) return;
-    try {
-      const P = await tracePieces();
-      if (P.key !== piecesKeyNow()) return piecesSoon(); // the text changed meanwhile: trace the new one
-      st.pieces = P;
-      pieceMenuUI();
-      drawPlate();
-      drawMini();
-      readyUI();
-    } catch (e) {
-      if (e !== CANCELLED) console.error(e);
-    }
-  }, 0);
+  later(
+    "pieces",
+    async () => {
+      if (!piecesOn() || piecesNow()) return;
+      try {
+        const P = await tracePieces();
+        if (P.key !== piecesKeyNow()) return piecesSoon(); // the text changed meanwhile: trace the new one
+        st.pieces = P;
+        pieceMenuUI();
+        drawPlate();
+        drawMini();
+        readyUI();
+      } catch (e) {
+        if (e !== CANCELLED) console.error(e);
+      }
+    },
+    0,
+    true
+  );
 }
 
 // The plate: every piece turned and packed (UNB.plateLayoutPieces), copies = sets of pieces. null while the pieces are
@@ -443,3 +443,16 @@ function piecePlateText(lay, pl, ok) {
 }
 on("piecePlateText", piecePlateText);
 on("pieceShown", pieceShown); // the piece One copy shows
+
+// ---------- for an agent (window.unbroken, AGENT.md) ----------
+// set({ textLines }): a text of several lines as a piece for each line kept where it was typed ("in-place", the
+// start: docs/RULES.md rule 4), a piece for each line packed ("each"), or one piece with the lines joined ("one");
+// status().textLines says which (null for anything but a text)
+const PIECES_LINES = { place: "in-place", each: "each", one: "one" };
+const piecesLinesCheck = (v) => (["in-place", "each", "one"].includes(v) ? null : 'one of: "in-place", "each", "one"');
+async function piecesLinesSet(v) {
+  agentSet("textPieces", v === "in-place" ? "place" : v);
+}
+// a text's lines: "in-place", "each" or "one"
+addAgentSetting("textLines", piecesLinesSet, { check: piecesLinesCheck, early: true });
+on("agentStatusMore", () => ({ textLines: st.text ? PIECES_LINES[$("textPieces").value] || null : null }));

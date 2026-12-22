@@ -46,7 +46,8 @@
   // The pairing: W[i] (i = 0 … N) the share round B paired with share i / N round A, rising, W[N] = W[0] + 1.
   // 1. the offset round B whose points sit nearest A's; 2. dynamic time warping within a band about that offset
   // (a few offsets either side tried), costing distance² + 0.08 × (turning angle difference)², with a small charge
-  // for every step that isn't along both; 3. the warp's offset smoothed over 2/15 of the way round (a B's two slits tangled at 1/20), kept rising.
+  // for every step that isn't along both; 3. the warp's offset smoothed over 2/15 of the way round (a B's two slits
+  // tangled at 1/20), kept rising.
   function morphWarp(A, B, turnDeg, sampleAt) {
     const key = `${A ? A.key : "circle"}>${B ? B.key : "circle"}>${turnDeg}`;
     let R = morphCache.get(key);
@@ -224,7 +225,8 @@
       ry = ey;
     if (crossed || pinched) {
       let u = crossed ? UNB.uncross(ex, ey, true, {}) : { re: ex, im: ey };
-      const sp = UNB.enforceSpacing(u.re, u.im, 0.95 * d, 20, true); // (20 rounds: as good as 80 on every letter morph tried, in half the time)
+      // (20 rounds: as good as 80 on every letter morph tried, in half the time)
+      const sp = UNB.enforceSpacing(u.re, u.im, 0.95 * d, 20, true);
       u = UNB.uncross(sp.re, sp.im, true, {});
       rx = Float64Array.from(u.re);
       ry = Float64Array.from(u.im);
@@ -243,7 +245,8 @@
   };
   // Round off turns tighter than rmin (mm) on a closed line evenly spaced (changed in place): each point whose turn
   // (the circle through it and the points about 0.3 mm either side) is tighter is eased towards its neighbours, with
-  // the points round it, until none is (at most 300 rounds, each looking again only near the last). Returns whether anything moved.
+  // the points round it, until none is (at most 300 rounds, each looking again only near the last). Returns whether
+  // anything moved.
   function morphRoundTight(x, y, rmin) {
     const n = x.length;
     let len = 0;
@@ -320,32 +323,45 @@
     if (f.glyphs.C) out.G = [613, f.glyphs.C[1] + "|" + vstad(497, 95, 330, 63)];
     return out;
   }
-  // ch: one character, or a word of up to UNB.MORPH_MAX (UNB.MORPH_CHARS); font: the Chocolate font (UNB_FONTS.chocolate,
-  // from fonts.js) or a morph font. opt (mm unless noted): cap (letter height, 20), d (line spacing: slits, necks and
-  // rounding follow it), slit (× d, 1.7), neck (× d, 1.5), round (× d, 1), g (grid, 0.06; coarser for a long word),
-  // solid (every counter filled, no slits: an O is a solid shape; what makes word to word print). Returns { x, y }
-  // (the outline, mm, y up, closed, anticlockwise, evenly every 0.15 mm), loops (how many outlines it came to: 1),
-  // slits, filled; or null.
+  // ch: one character, or a word of up to UNB.MORPH_MAX (UNB.MORPH_CHARS); font: the Chocolate font
+  // (UNB_FONTS.chocolate, from fonts.js) or a morph font. opt (mm unless noted): cap (letter height, 20), d (line
+  // spacing: slits, necks and rounding follow it), slit (× d, 1.7), neck (× d, 1.5), round (× d, 1), g (grid, 0.06;
+  // coarser for a long word), solid (every counter filled, no slits: an O is a solid shape; what makes word to word
+  // print). Returns { x, y } (the outline, mm, y up, closed, anticlockwise, evenly every 0.15 mm), loops (how many
+  // outlines it came to: 1), slits, filled; or null.
   // The ways into the letters (Nicolaas picked each, 28 November 2026): for each letter with counters, the direction
   // each counter is cut out to the outside, top counter first (degrees: 0 right, 90 up, 180 left, 270 down), as a
   // stencil opens them, so the letter still reads: A's crossbar split, B and 8 open top and bottom, D through its stem,
   // O, Q and 0 at the top, P and R under the bowl, 9 to the left. 4 and 6 keep their own (the shortest way). The same
   // for the Chocolate lettering, Desert and Grand (by the font's label).
   {
-    const ways = { A: [270], B: [90, 270], D: [180], O: [90], P: [270], Q: [90], R: [270], 0: [90], 8: [90, 270], 9: [180] };
+    const ways = {
+      A: [270],
+      B: [90, 270],
+      D: [180],
+      O: [90],
+      P: [270],
+      Q: [90],
+      R: [270],
+      0: [90],
+      8: [90, 270],
+      9: [180],
+    };
     UNB.MORPH_WAYS = { "Chocolate (choc OS lettering)": ways, Desert: ways, Grand: ways };
   }
   UNB.morphLetter = function (ch, font, opt) {
     const o = opt || {},
       d = o.d || 1.34,
       cap = o.cap || 20,
-      ws = (o.slit || 1.7) * d,
-      neck = (o.neck || 1.5) * d,
-      rc = (o.round || 1) * d,
       F = Object.assign({}, font, { glyphs: Object.assign({}, font.glyphs, morphGlyphs(font)) });
     const lines = String(ch || "").split("\n"),
       count = lines.join("").length;
-    if (!count || lines.length > 2 || lines.some((l) => !l) || count > (lines.length > 1 ? UNB.MORPH_MAX2 : UNB.MORPH_MAX))
+    if (
+      !count ||
+      lines.length > 2 ||
+      lines.some((l) => !l) ||
+      count > (lines.length > 1 ? UNB.MORPH_MAX2 : UNB.MORPH_MAX)
+    )
       return null;
     if ([...lines.join("")].some((c) => !F.glyphs[c])) return null;
     // (two lines touch: the second's capitals just overlap the first's baseline, so the letters meet)
@@ -378,8 +394,8 @@
 
   // A drawing as one printable outline (the morph's own ends, drawn on its canvas): strokes are lines drawn in mm
   // ([x0, y0, x1, y1, …], y up, any origin). Made as a letter is (morphOutline): a closed stroke (its ends within
-  // `close` of each other: 8% of its size, at least 2 mm) is a shape and filled; an open one is a line, made `line` wide
-  // (× d, 2.4) so it prints as a wall of its own. opt as UNB.morphLetter's (d, slit, neck, round, g, solid), plus
+  // `close` of each other: 8% of its size, at least 2 mm) is a shape and filled; an open one is a line, made `line`
+  // wide (× d, 2.4) so it prints as a wall of its own. opt as UNB.morphLetter's (d, slit, neck, round, g, solid), plus
   // close, line. Returns as UNB.morphLetter does, the outline in the strokes' own mm (y up); or null (nothing drawn).
   UNB.morphDrawing = function (strokes, opt) {
     const o = opt || {},
@@ -441,7 +457,8 @@
       ws = (o.slit || 1.7) * d,
       neck = (o.neck || 1.5) * d,
       rc = (o.round || 1) * d;
-    const g = o.g || (o.gk || 1) * Math.max(Math.min(0.06, cap / 250), (Math.max(lay.width, lay.height) + 6 * d) / 1600),
+    const g =
+        o.g || (o.gk || 1) * Math.max(Math.min(0.06, cap / 250), (Math.max(lay.width, lay.height) + 6 * d) / 1600),
       pad = 3 * d,
       w = Math.ceil((lay.width + 2 * pad) / g),
       h = Math.ceil((lay.height + 2 * pad) / g),
@@ -505,8 +522,6 @@
       for (let i = 0; i < N; i++) ink[i] |= add[i];
     }
     const outsideFine = Uint8Array.from(ink, (v) => 1 - v),
-      base = P(lay.baselines[0].y),
-      bandTop = base - (0.35 * cap) / g,
       stats = { slits: 0, filled: 0, joins: 0 };
     const bars = [];
     const bar = (i, j) => {
@@ -607,7 +622,8 @@
               k = y * ww + x;
             if (L.lab[i] !== b || !inBand(i)) continue;
             // (lines joined towards their left end, where the reading starts: not through the middle of a word)
-            const sc = E.dist[k] + (band ? 1.5 * Math.max(0, base - Math.floor(i / w)) : 0) + (cross ? 0.35 * (i % w) : 0);
+            const sc =
+              E.dist[k] + (band ? 1.5 * Math.max(0, base - Math.floor(i / w)) : 0) + (cross ? 0.35 * (i % w) : 0);
             if (sc < best) {
               best = sc;
               bi = i;
@@ -922,10 +938,10 @@
     return { x: L.map((p) => p[0]), y: L.map((p) => p[1]), loops: loops.length, ...stats, bars };
   }
 
-  // Text in a single-stroke font (fonts.js) as one line, made from its strokes (no picture traced): each stroke a ribbon
-  // the line runs round, its two sides d apart (o.line × d); the pieces joined low, left to right (bars o.neck × d wide);
-  // each counter slit open. lay: UNB.textLayout's; opt as morphOutline's. Returns { x, y (mm, y up), loops, slits,
-  // joins, filled } or null. (Bench: source/bench/text-line/.)
+  // Text in a single-stroke font (fonts.js) as one line, made from its strokes (no picture traced): each stroke a
+  // ribbon the line runs round, its two sides d apart (o.line × d); the pieces joined low, left to right (bars o.neck ×
+  // d wide); each counter slit open. lay: UNB.textLayout's; opt as morphOutline's. Returns { x, y (mm, y up), loops,
+  // slits, joins, filled } or null. (Bench: source/bench/text-line/.)
   // a font's polygon made smooth (opt.smooth): Chaikin, 4 rounds, a corner sharper than 40° kept sharp
   function textSmooth(st) {
     let P = [];
@@ -977,7 +993,10 @@
   // outline printed, as a morph's letters are, with the font's ways into its counters (UNB.MORPH_WAYS).
   UNB.textOutline = function (lay, opt) {
     const outline = !!(opt && opt.outline);
-    const o = Object.assign(outline ? { whole: true } : { line: 1, round: 0.25, neck: 1.2, slit: 1.4, ribbon: true, whole: true }, opt || {});
+    const o = Object.assign(
+      outline ? { whole: true } : { line: 1, round: 0.25, neck: 1.2, slit: 1.4, ribbon: true, whole: true },
+      opt || {}
+    );
     const L = Object.assign({}, lay, { open: lay.strokes.map(() => !outline) });
     if (o.smooth && !outline) L.strokes = lay.strokes.map(textSmooth);
     if (outline && o.font && o.ways === undefined) {

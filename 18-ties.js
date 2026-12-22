@@ -22,8 +22,8 @@
         q[n++] = i;
       }
     };
-    for (let x = 0; x < w; x++) push(x), push((h - 1) * w + x);
-    for (let y = 0; y < h; y++) push(y * w), push(y * w + w - 1);
+    for (let x = 0; x < w; x++) (push(x), push((h - 1) * w + x));
+    for (let y = 0; y < h; y++) (push(y * w), push(y * w + w - 1));
     for (let k = 0; k < n; k++) {
       const i = q[k],
         x = i % w,
@@ -78,7 +78,7 @@
   //        first) }
   //   → { re, im (Float64Array), ties: [[x0, y0, x1, y1], …] (px, where each tie leaves and where it lands), tapped
   //       (which of them addAt put there), skipped: [{ t: [x0, y0, x1, y1], why: "inside a letter" | "taken away" }]
-  //       (ties left out, where they'd go), missed (addAt places with no tie possible), count, addedMM (line added, mm) }
+  // (ties left out, where they'd go), missed (addAt places with no tie possible), count, addedMM (line added, mm) }
   // A tie is the shortest way across a gap of open background between two stretches of the line that are far apart
   // along it (two parts, or two ends of one part that the trace reached separately). It's kept when it is at most
   // maxMM long, its middle is in the open background, neither strand crosses the line or another tie, and both its
@@ -98,7 +98,16 @@
       fused = 1.2 * sp,
       short = (o.lineMM || 0.84) / 2,
       n = re.length;
-    const none = { re: Float64Array.from(re), im: Float64Array.from(im), ties: [], tapped: [], skipped: [], missed: 0, count: 0, addedMM: 0 };
+    const none = {
+      re: Float64Array.from(re),
+      im: Float64Array.from(im),
+      ties: [],
+      tapped: [],
+      skipped: [],
+      missed: 0,
+      count: 0,
+      addedMM: 0,
+    };
     if (n < 4 || !(k > 0)) return none;
     const open = openOutside(o.ink, w, h);
     // how far each open pixel is from anything that isn't open (px): the trace's own connectors run out in the open
@@ -157,7 +166,8 @@
         c = nearInk[iy * w + ix];
       return c >= 0 ? part[c] : 0;
     };
-    // places left out (a tie taken away): no tie with its middle within the spacing of ties of one, so none takes its place
+    // places left out (a tie taken away): no tie with its middle within the spacing of ties of one, so none takes its
+    // place
     const out = (o.leaveOut || []).map(([x, y]) => [x * k, y * k]);
     // or only the ties at these places (their middles, px): a set chosen before, on the same line
     const only = o.only ? o.only.map(([x, y]) => [x * k, y * k]) : null;
@@ -274,8 +284,8 @@
       if (keep) acc.push(T);
     };
     const px4 = (T) => [T.p[0] / k, T.p[1] / k, T.q[0] / k, T.q[1] / k];
-    // standing up (a cake topper: the picture's down is down): ties up and down, from one row to the next, go first; one
-    // across counts as three times its length
+    // standing up (a cake topper: the picture's down is down): ties up and down, from one row to the next, go first;
+    // one across counts as three times its length
     if (o.stand) {
       const w_ = ([d, i, j]) => d * (1 + (2 * Math.abs(SX[j] - SX[i])) / d);
       cands.sort((A, B) => w_(A) - w_(B));
@@ -294,7 +304,7 @@
       if (o_ >= 0) {
         if (!takenShown.has(o_) && (out[o_][0] - mx) ** 2 + (out[o_][1] - my) ** 2 < 9) {
           const T = shape(i, j, d);
-          if (T) takenShown.add(o_), skipped.push({ t: px4(T), why: "taken away" });
+          if (T) (takenShown.add(o_), skipped.push({ t: px4(T), why: "taken away" }));
         }
         continue;
       }
@@ -328,7 +338,7 @@
         const T = shape(i, j, d);
         if (T) best = Object.assign(T, { r });
       }
-      if (best) place(best, true), (best.tapped = true);
+      if (best) (place(best, true), (best.tapped = true));
       else missed++;
     }
     // (one a tap brought back isn't shown as left out too)

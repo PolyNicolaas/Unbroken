@@ -1,6 +1,6 @@
 // Unbroken · web app · parts.js
-// The parts of a picture, the way a logo is laid out: its ink's separate shapes, grouped into bands one above the other,
-// then into groups side by side within each band. unbroken.parts() (agent.js) reports them; a picture printed in
+// The parts of a picture, the way a logo is laid out: its ink's separate shapes, grouped into bands one above the
+// other, then into groups side by side within each band. unbroken.parts() (agent.js) reports them; a picture printed in
 // pieces (pieces.js) traces each group as its own piece.
 // Plain script (not a module) so the app also works opened straight from disk.
 "use strict";
@@ -125,4 +125,94 @@ function inkParts(ink, w, h, o = {}) {
     }))
     .sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0);
   return { all, big, groups, lab, comps, mmPerPx, inkArea: big.reduce((s, C) => s + C.area, 0) };
+}
+
+// The picture's parts: the ink's separate shapes (8-connected), grouped into bands and the groups side by side within
+// them (below), each with its box and its size in mm when the whole picture's ink is widthMM wide (default: the size
+// now, without a selection).
+// strokeMM is the parts' typical stroke width (twice the ink's area over its outline), the number to hold against the
+// needle: strokes under about two line spacings wobble or blob when traced (docs/AGENT-PLAYBOOK.md).
+function pictureParts(o = {}) {
+  const src = st.source;
+  if (!src || !src.getContext) return { ok: false, error: { code: "no-picture", message: "no picture" }, parts: [] };
+  const k = Math.min(1, 900 / Math.max(src.width, src.height)),
+    w = Math.max(1, Math.round(src.width * k)),
+    h = Math.max(1, Math.round(src.height * k)),
+    c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const g = c.getContext("2d");
+  g.drawImage(src, 0, 0, w, h);
+  // ink as the trace sees it: the picture's own split between ink and paper (Otsu), moved by the Threshold slider
+  // (source/engine/02-lines.js, UNB.centerline)
+  const d = g.getImageData(0, 0, w, h).data,
+    light = $("invert") && $("invert").checked,
+    grey = new Uint8Array(w * h),
+    ink = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) {
+    const v = (d[4 * i] + d[4 * i + 1] + d[4 * i + 2]) / 3;
+    grey[i] = light ? 255 - v : v;
+  }
+  const thr = UNB.otsu(grey) + (+$("sens").value || 0);
+  for (let i = 0; i < w * h; i++) ink[i] = grey[i] < thr;
+  const P = inkParts(ink, w, h, {
+    widthMM: +o.widthMM || (st.sel ? null : st.outW) || null,
+    bandGapMM: o.bandGapMM,
+    sideGapMM: o.sideGapMM,
+  });
+  if (!P) return { ok: false, error: { code: "no-ink", message: "no ink found" }, parts: [] };
+  const { mmPerPx, big, groups } = P,
+    widthMM = mmPerPx ? +((P.all.x1 - P.all.x0 + 1) * mmPerPx).toFixed(1) : null;
+  const mm = (px) => (mmPerPx ? +(px * mmPerPx).toFixed(1) : null);
+  const parts = groups.map((G) => ({
+    box: [G.x0 / w, G.y0 / h, (G.x1 + 1) / w, (G.y1 + 1) / h].map((v) => +v.toFixed(4)), // fractions of the picture
+    widthMM: mm(G.x1 - G.x0 + 1),
+    heightMM: mm(G.y1 - G.y0 + 1),
+    strokeMM: mm((2 * G.area) / Math.max(1, G.edge)),
+    shapes: G.shapes,
+    share: +(G.area / big.reduce((s, C) => s + C.area, 0)).toFixed(3), // of all the ink
+  }));
+  return {
+    ok: true,
+    widthMM,
+    bandGapMM: mmPerPx ? +o.bandGapMM || 1 : null,
+    sideGapMM: mmPerPx ? +o.sideGapMM || "a fifth of each band's height, at least 4" : null,
+    parts,
+  };
+}
+
+// Lettering against the needle, before tracing (docs/RULES.md, Recommendations: letters at least 10 mm tall and
+// strokes at least 2.5 mm on the 0.84 mm needle, from the November trials; in needle widths, 12 and 3): the picture's
+// parts at the size now, the smallest that's under either. The strokes count only for Outline, which runs two strands
+// inside each stroke; Centerline draws a thin stroke as one strand out and back, so a line drawing's thin lines are
+// what it's for. Only a picture, for a printer, at a size (no selection).
+// null when nothing is too small, else { heightMM, strokeMM, minHeightMM, minStrokeMM, parts }. The parts are found
+// at a fixed 100 mm and scaled (the gaps that split bands are in mm, so at a small size a mark and its word would
+// merge into one band, and the band's height isn't a letter's): so they're measured once a picture (and threshold),
+// and a new size, needle or style only scales them, which keeps dragging the size slider quick.
+let letteringParts = { key: null, parts: null };
+function letteringCheck() {
+  if (artForPlot() || isModel() || !st.final || st.sel || !st.art || st.art.kind !== "picture" || !st.source)
+    return null;
+  const w = lineWidthMM(),
+    key = [st.source.__id, $("sens").value, $("invert") && $("invert").checked].join("|");
+  if (letteringParts.key !== key) letteringParts = { key, parts: pictureParts({ widthMM: 100 }).parts || [] };
+  const k = st.outW / 100,
+    minH = 12 * w,
+    minS = 3 * w,
+    outline = $("modeOutline").checked,
+    parts = letteringParts.parts.map((g) => ({ ...g, heightMM: g.heightMM * k, strokeMM: g.strokeMM * k })),
+    small = parts.filter(
+      (g) => g.share >= 0.02 && g.heightMM != null && (g.heightMM < minH || (outline && g.strokeMM < minS))
+    );
+  const v = small.length
+    ? {
+        heightMM: +Math.min(...small.map((g) => g.heightMM)).toFixed(1),
+        strokeMM: +Math.min(...small.map((g) => g.strokeMM)).toFixed(1),
+        minHeightMM: +minH.toFixed(1),
+        minStrokeMM: +minS.toFixed(1),
+        parts: small.length,
+      }
+    : null;
+  return v;
 }

@@ -9,11 +9,11 @@
 // The filled base and its infill live here, on the Print step: the first layers print with the areas the line encloses
 // filled (Rings or Lines; with Lines the base alternates between the rows as set and the rows turned 90°), the rest
 // are walls: the drawing as the Line step shows it. The filled lines are worked out by their own background engine and
-// kept
-// per drawing, so moving between tabs doesn't redo them.
+// kept per drawing, so moving between tabs doesn't redo them.
 const layerLinesCache = new WeakMap(); // walk → Map(key → { final, filled, skipped, tooFine }, working px)
-let layerTok = 0,
-  layerTimer = null;
+let layerTok = 0;
+// the last layers readout as numbers (layerReadout), for window.unbroken.status().layers
+let layerFacts = null;
 // The layers engine (LAY) also makes the 2D page's pen line and Draw this view. A newer layers run cancels the layer
 // jobs (a filled layer's line, a model's slicing) of the run before it when what it asks for has changed, so nudging a
 // big model's height five times doesn't queue five full slices; an export waiting on the layers is never cancelled.
@@ -57,9 +57,10 @@ function baseUI() {
   $("wallLayers").min = baseCount() ? 0 : 1;
   infillUI();
 }
-// Height leads: the height typed (heightGoal, mm) stays put while the base layers or the layer thickness change, and the
-// layers above the base follow (whole layers). null: take it from the layers as they are (after a restore or settings).
-// lastHeight: the drawing's height as last shown (never a 3D model's, which is the model's own and lives in st.model)
+// Height leads: the height typed (heightGoal, mm) stays put while the base layers or the layer thickness change, and
+// the layers above the base follow (whole layers). null: take it from the layers as they are (after a restore or
+// settings). lastHeight: the drawing's height as last shown (never a 3D model's, which is the model's own and lives in
+// st.model)
 let heightGoal = null,
   lastHeight = null;
 const goalNow = () => {
@@ -114,9 +115,10 @@ $("layerH").addEventListener(
   },
   true
 );
-// Height (mm): the chocolate from the plate to its top = layers × layer thickness (base layers + the layers above them).
-// Typing a height sets the layers above the base (whole layers, so the height shown snaps to the nearest reachable).
-// a switch between a model and a drawing changes what Height and time shows (a drawing's Layers count, or none)
+// Height (mm): the chocolate from the plate to its top = layers × layer thickness (base layers + the layers above
+// them). Typing a height sets the layers above the base (whole layers, so the height shown snaps to the nearest
+// reachable). a switch between a model and a drawing changes what Height and time shows (a drawing's Layers count, or
+// none)
 new MutationObserver(() => showHeight()).observe(document.body, { attributes: true, attributeFilter: ["data-src"] });
 function showHeight() {
   const model = isModel(),
@@ -356,33 +358,36 @@ async function designLayers(D, xf, h) {
 }
 // recompute (debounced) and show: readout, warnings, preview
 function layersSoon(delay = 250) {
-  clearTimeout(layerTimer);
-  layerTimer = setTimeout(async () => {
-    if (!layersWanted() || (!st.final && !isModel())) return;
-    const my = ++layerTok,
-      sig = layerSigNow();
-    if (sig !== layerSig && !layerExports) LAY.cancel(isLayerJob); // the older run's layer jobs aren't wanted now
-    layerSig = sig;
-    $("layerInfo").textContent = "working… (a filled base or many layers can take a few seconds)";
-    try {
-      const L = await buildLayers();
-      if (my !== layerTok || !L) return;
-      // a different print (any setting that changed the layers): the slider goes back to every layer, so a view
-      // left on a few layers doesn't hide the rest of the new print
-      if (!st.layers || st.layers.stack !== L.stack) showEveryLayer();
-      st.layers = L;
-      ask("layersReady"); // (matrix.js: the Test matrix's size, time and chocolate)
-      layerReadout();
-      drawStack();
-      render();
-      if (stageNow() === "plate") paintPlate($("plate"), true);
-    } catch (e) {
-      // the plate's fills and moves need the layers
-      if (e === CANCELLED) return;
-      console.error(e);
-      if (my === layerTok) $("layerInfo").textContent = "couldn't build the layers";
-    }
-  }, delay);
+  later(
+    "layers",
+    async () => {
+      if (!layersWanted() || (!st.final && !isModel())) return;
+      const my = ++layerTok,
+        sig = layerSigNow();
+      if (sig !== layerSig && !layerExports) LAY.cancel(isLayerJob); // the older run's layer jobs aren't wanted now
+      layerSig = sig;
+      $("layerInfo").textContent = "working… (a filled base or many layers can take a few seconds)";
+      try {
+        const L = await buildLayers();
+        if (my !== layerTok || !L) return;
+        // a different print (any setting that changed the layers): the slider goes back to every layer, so a view
+        // left on a few layers doesn't hide the rest of the new print
+        if (!st.layers || st.layers.stack !== L.stack) showEveryLayer();
+        st.layers = L;
+        ask("layersReady"); // (matrix.js: the Test matrix's size, time and chocolate)
+        layerReadout();
+        drawStack();
+        render();
+        if (stageNow() === "plate") paintPlate($("plate"), true);
+      } catch (e) {
+        // the plate's fills and moves need the layers
+        if (e === CANCELLED) return;
+        console.error(e);
+        if (my === layerTok) $("layerInfo").textContent = "couldn't build the layers";
+      }
+    },
+    delay
+  );
 }
 // the feed per point: each layer slowed to take at least the seconds per layer (UNB.lapFeeds)
 const layerTimeS = () => Math.max(0, +$("layerTime").value || 0);
@@ -476,7 +481,6 @@ function layerFixUI(sec) {
 function layerReadout() {
   const L = st.layers,
     S = L.S,
-    laps = L.stack.laps,
     feed = feedMMs();
   // a text's pieces: metres and minutes for all of them, one of each line
   const all = L.pieces || [L],
@@ -495,7 +499,9 @@ function layerReadout() {
   // too short: said in a line, with the one change that fixes it here (the most seconds every layer can take at the
   // slowest speed); bigger, more copies or a filled base are the other ways, said under it
   const vMin = CFG.printer.minPrintSpeed || 5,
-    shortest = Math.min(...all.flatMap((Q) => Q.stack.laps.filter((q) => q.kind !== "wall-finish" && q.length > 0).map((q) => q.length))),
+    shortest = Math.min(
+      ...all.flatMap((Q) => Q.stack.laps.filter((q) => q.kind !== "wall-finish" && q.length > 0).map((q) => q.length))
+    ),
     canTake = Number.isFinite(shortest) ? Math.floor(shortest / vMin) : 0;
   layerFixUI(lf.short && canTake >= 1 && canTake < need ? canTake : 0);
   const timing = lf.short
@@ -510,6 +516,14 @@ function layerReadout() {
   readyUI();
   // (a third of the line width)
   $("fromOver").textContent = `default ${fmt(Math.round((lineWidthMM() / 3) * 100) / 100, 2)}`;
+  layerFacts = {
+    count: layers,
+    heightMM: +tall.toFixed(2),
+    lengthM: +(len / 1000).toFixed(2),
+    minutes: +mins.toFixed(1),
+    tooShort: lf.short || 0, // layers too short to take their seconds even at the slowest speed
+    slowed: slowed || 0,
+  };
   $("layerInfo").textContent =
     `${layers} layer${layers === 1 ? "" : "s"} · ${fmt(tall, 1)} mm · ${L.pieces ? `${all.length} lines: ` : ""}${fmt(len / 1000, len < 10000 ? 2 : 1)} m · ~${fmt(mins, mins < 10 ? 1 : 0)} min`;
   const F = L.fillInfo,
@@ -551,7 +565,9 @@ function layerReadout() {
         : "";
     if (L.vase) {
       how.textContent =
-        (lf.short ? `To take ${need} s: make it bigger, print more copies at once (Plate) or add a filled base. ` : "") +
+        (lf.short
+          ? `To take ${need} s: make it bigger, print more copies at once (Plate) or add a filled base. `
+          : "") +
         `The vase's path is written lap by lap from its profile, texture and movement (no slicing): the profile is the middle of the bead${S.N ? `; the first ${S.N} layer${S.N === 1 ? " is" : "s are"} filled at ${dens}% for the base` : "; no base, so the bottom is open"}. The layers spiral up with no seam; the top is open.` +
         noSpiral;
       return;
@@ -568,7 +584,8 @@ function layerReadout() {
   }
   const h = $("layerHint");
   h.className = lf.short ? "hint warn" : "hint";
-  h.textContent = timing.trim() + (lf.short ? ` Make it bigger, print more copies at once (Plate) or add a filled base.` : "");
+  h.textContent =
+    timing.trim() + (lf.short ? ` Make it bigger, print more copies at once (Plate) or add a filled base.` : "");
   h.hidden = !timing;
   $("layerHow").hidden = true;
   $("layerCount").title =
@@ -581,9 +598,8 @@ function layerReadout() {
     ` The line never stops between layers. Height = ${layers} layer${layers === 1 ? "" : "s"} × ${fmt(S.h, 2)} mm = ${fmt(layers * S.h, 2)} mm.`;
 }
 // The layers in 3D, in the big view: turned about the vertical (stackTurn.az) and tilted (stackTurn.el, 0 = side on,
-// π/2 =
-// from above); drag to turn, double-click to go back. The height is exaggerated so a few layers stay visible. While
-// Play drawing runs on this view, the line grows from the first point with the needle at its tip.
+// π/2 = from above); drag to turn, double-click to go back. The height is exaggerated so a few layers stay visible.
+// While Play drawing runs on this view, the line grows from the first point with the needle at its tip.
 const STACK_TURN0 = { az: -0.55, el: 0.45 },
   stackTurn = { ...STACK_TURN0 };
 // what the views show (the switches at the bottom of the Plate and 3D layers views): walls, fill, travel, purge + wipes
@@ -641,8 +657,7 @@ $("layerUpTo").addEventListener("input", () => {
   drawStack();
 });
 // The 3D layers view: the projection, the beads, the plate (Whole plate: the G-code's path for every copy) or one
-// copy's
-// layers, then the needle and the label. drawStack sets up and runs them.
+// copy's layers, then the needle and the label. drawStack sets up and runs them.
 function drawStack() {
   const cv = $("stackView"),
     L = st.layers;
@@ -677,7 +692,7 @@ function drawStack() {
     }
   const solid = show.solid,
     P = stackProjection(cv, dpr, S, n, all, solid, box),
-    { TP, zx, pad, k } = P;
+    { zx, pad, k } = P;
   const lw = Math.max(0.6, 0.9 * dpr) / zoomOn(g, "layers", cv).z; // zoom.js
   g.lineJoin = g.lineCap = "round";
   // Solid (as printed): each line a chocolate bead the needle's width, at true height (litBeads)

@@ -173,6 +173,21 @@ window.UNB_SETTINGS = {
     // },
   ],
 
+  // ---------- Boxes ----------
+  // (used) The boxes the pieces are packed in (docs/RULES.md: a piece that fits a box is preferred; a bigger one is
+  // fine, but needs extra handling). The app says which box a print fits, the smallest that does; a print bigger than
+  // every box gets a note in the ready list. Sizes are the room inside, in mm; a piece fits either way round. Add a box
+  // by copying an entry; leave heightMM out to check only the footprint. An empty list switches the box checks off.
+  boxes: [
+    {
+      id: "box-5in",                  // short name used inside the app; letters, numbers and - only
+      name: "Box 5 × 5 in",           // shown in the ready list and status()
+      widthMM: 125,                   // the room inside, mm (a 5 in box: 127 mm outside)
+      depthMM: 125,
+      heightMM: 50,                   // a 2 in deep box; leave out to check only the footprint
+    },
+  ],
+
   // ---------- Features ----------
   // (used) What the app includes. Set one to false and it's as if it was never built: its scripts aren't loaded and
   // its buttons and cards aren't on the page. To try one without editing this file, add ?off=vase,plotter (or
@@ -195,6 +210,7 @@ window.UNB_SETTINGS = {
     matrix: true,                     // the test matrix
     ties: true,                       // ties: more connectors across the gaps between parts, for a large print
     live: true,                       // the Live switch: off, changes wait for ▶ Update
+    boxes: true,                      // which box (settings.js boxes) a print fits; a note when it fits none
     help: true,                       // the manual in the app: the ? button (docs/manual/, built by source/tools/manual.js)
   },
 
@@ -283,7 +299,7 @@ window.UNB_SETTINGS = {
     // --- the plate (3D tab)
     chocolate: "dark",                // an id from the chocolate list
     copies: 1,
-    copySpacing: 5,                   // mm between copies on the plate
+    copySpacing: 15,                  // mm between copies on the plate
     rotation: "auto",                 // "auto" (rotate to fit) or "straight"
     textLines: "in-place",            // a text of several lines: "in-place" (a piece for each line, the layout as typed), "each" (a piece for each line, packed to save room) or "one" (one piece, lines joined)
 
@@ -309,6 +325,70 @@ window.UNB_SETTINGS = {
     drawPen: 6,                       // "Draw your own" pen, px (2–24)
     selectShape: "rect",              // "rect" or "lasso"
   },
+
+  // ---------- Starting points for agents ----------
+  // (used) What an agent starts each kind of piece with: window.unbroken.start("cake-topper") applies the settings (by
+  // their unbroken.set() names) and answers the rest as advice. The size is left to the agent (the boxes above; the
+  // "start" words say what to aim for). The Recommendations table in docs/RULES.md is written from this list by
+  // source/tools/manual.js: change a number here, then build the manual. Not on the app's screen.
+  starts: [
+    {
+      id: "logo",
+      name: "A logo",
+      make: null,                     // a 3D shape to make first ("vase", "morph"), or null
+      settings: { madeFor: "printer", style: "outline", printHeightMM: 3 },
+      start: "Outline, about 110 mm wide (inside the box), 3 mm thick, after `optimize()` at that size",
+      why: "Centerline garbled the letters of three logos out of three; the app's own picked size (34–79 mm) is too small for lettering",
+    },
+    {
+      id: "lettering",
+      name: "Lettering in a picture",
+      make: null,
+      settings: {},
+      start: "Letters at least **10 mm** tall, strokes at least **2.5 mm** (0.84 mm needle)",
+      why: "Smaller wobbled or blobbed; drop a tagline that small, or retype it as text",
+    },
+    {
+      id: "words",
+      name: "Words",
+      make: null,
+      settings: { madeFor: "printer", input: "text", font: "sans", printHeightMM: 2 },
+      start: "The Text source, **Sans** and **Script (joined)** first, fitted inside the box, 2 mm thick",
+      why: "They read best; Script's smallest readable size can be over the box: show it as the bigger option",
+    },
+    {
+      id: "molecule",
+      name: "A molecule",
+      make: null,
+      settings: { madeFor: "printer", style: "centerline", needle: "1.19" },
+      start: "**Centerline**, on the **16G**",
+      why: "Outline goes round every bond and label: twice the chocolate, and the labels turn into zigzags",
+    },
+    {
+      id: "cake-topper",
+      name: "A cake topper",
+      make: null,
+      settings: { madeFor: "printer", needle: "1.54", style: "outline", printHeightMM: 25, baseLayers: 0, ties: false },
+      start: "Outline, **about 120 mm** on its longest side (`fitInside: [120, 120]`), **25 mm** tall, no base, no ties, on the **14G or 16G**",
+      why: "Fits the box; a single bead looks thin at that height on the 0.84 mm needle",
+    },
+    {
+      id: "molecule-topper",
+      name: "A molecule cake topper",
+      make: null,
+      settings: { madeFor: "printer", needle: "1.19", style: "centerline", printHeightMM: 25, baseLayers: 0, ties: false },
+      start: "The topper in **centerline** on the **16G**, about 120 mm; 15 mm tall when one copy needs more than a cartridge",
+      why: "About 37 ml and 87 min for caffeine at 25 mm; outline needed 72 ml, more than a cartridge",
+    },
+    {
+      id: "cup",
+      name: "A cup",
+      make: "vase",
+      settings: { baseLayers: 4, baseDensity: 100 },
+      start: "At least about **32 mm** across at its narrowest; a solid base (4 layers) for a cup that holds something",
+      why: "Narrower laps can't take their 20 s to set, even at the slowest speed",
+    },
+  ],
 
   // ---------- Starting points ----------
   // (used) The "Start from" buttons. Each sets these tracing values; size, needle, painted areas and the image stay as they are.

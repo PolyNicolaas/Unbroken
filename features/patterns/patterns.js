@@ -3,9 +3,8 @@
 // source/engine/13-patterns.js). Each style lists its own settings (params: sliders, choices and switches, some shown
 // only with others); the card builds its controls from that list, so a new setting in the engine needs nothing here.
 // The pattern itself, and drawing it, belong to art.js; this file shows its settings and hands every change back
-// (patternEdited).
-// Plain script (not a module) so the app also works opened straight from disk; files share top-level names and load in
-// the order listed in index.html.
+// (patternEdited). Plain script (not a module) so the app also works opened straight from disk; files share top-level
+// names and load in the order listed in index.html.
 "use strict";
 
 const artStyle = () => UNB.PATTERNS[$("artStyle").value] || UNB.PATTERNS.labyrinth;
@@ -208,9 +207,36 @@ $("overlaps").addEventListener("change", () => {
 });
 patternControls(UNB.patternDefaults("labyrinth")); // (art.js shows the pattern in use once it loads)
 
-addExample(60, "labyrinth", "Labyrinth", "a pattern, one closed line", () => artExamplePattern("labyrinth"), false, "", "M12 20a8 8 0 1 1 8-8 M12 16a4 4 0 1 1 4-4 M12 12h.01");
-addExample(70, "spirograph", "Spirograph", "a pattern that crosses itself", () => artExamplePattern("spirograph"), false, "", "M12 12c-7-9 7-9 0 0s7 9 0 0 M12 12c-9-7-9 7 0 0s9 7 0 0");
-addExample(80, "portrait", "Wave portrait", "the face in wave rows", () => artExamplePattern("wavesTone"), false, "", "M3 7c2-2 4 2 6 0s4 2 6 0 4 2 6 0 M3 12c2-3 4 3 6 0s4 3 6 0 4 3 6 0 M3 17c2-2 4 2 6 0s4 2 6 0 4 2 6 0");
+addExample(
+  60,
+  "labyrinth",
+  "Labyrinth",
+  "a pattern, one closed line",
+  () => artExamplePattern("labyrinth"),
+  false,
+  "",
+  "M12 20a8 8 0 1 1 8-8 M12 16a4 4 0 1 1 4-4 M12 12h.01"
+);
+addExample(
+  70,
+  "spirograph",
+  "Spirograph",
+  "a pattern that crosses itself",
+  () => artExamplePattern("spirograph"),
+  false,
+  "",
+  "M12 12c-7-9 7-9 0 0s7 9 0 0 M12 12c-9-7-9 7 0 0s9 7 0 0"
+);
+addExample(
+  80,
+  "portrait",
+  "Wave portrait",
+  "the face in wave rows",
+  () => artExamplePattern("wavesTone"),
+  false,
+  "",
+  "M3 7c2-2 4 2 6 0s4 2 6 0 4 2 6 0 M3 12c2-3 4 3 6 0s4 3 6 0 4 3 6 0 M3 17c2-2 4 2 6 0s4 2 6 0 4 2 6 0"
+);
 
 // ---------- the pattern as the art in use (the Art step, art.js) ----------
 // { style, seed, and the style's own settings (UNB.PATTERNS params) }

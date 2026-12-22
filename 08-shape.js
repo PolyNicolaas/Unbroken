@@ -117,8 +117,7 @@
   // Drift: where making room for the spacing moved the line away from the drawing. For every point of the fitted series
   // (where the line should be), the distance to the nearest point of the final line among those at about the same place
   // along it (within 3% of its length, so a strand that runs past from elsewhere doesn't count). Points further than
-  // tol
-  // are drift; returns the drifted stretches as polylines on the fitted series, and their share of it.
+  // tol are drift; returns the drifted stretches as polylines on the fitted series, and their share of it.
   UNB.drift = function (re, im, fre, fim, closed, tol) {
     const n = re.length,
       m = fre.length;
@@ -203,8 +202,7 @@
   };
 
   // All self-crossings of a polyline: [a, b, angleDeg, x, y] where segment a→a+1 crosses segment b→b+1 (a < b), at (x,
-  // y).
-  // Segments are bucketed in cells of 8 × the mean segment length, so it works the same in px or mm.
+  // y). Segments are bucketed in cells of 8 × the mean segment length, so it works the same in px or mm.
   UNB.findCrossings = function (re, im, closed) {
     closed = closed !== false;
     const S = re.length,
@@ -262,8 +260,7 @@
       passes = opt.passes || 60;
     const allow = opt.allow || null; // (x, y) → true where a crossing is allowed to stay
     const re = Float64Array.from(re0),
-      im = Float64Array.from(im0),
-      S = re.length;
+      im = Float64Array.from(im0);
     // per-sample arrays (e.g. connector flags) that move with the points
     const carry = (opt.carry || []).map((a) => a.slice());
     const before = UNB.findCrossings(re, im, closed).length;

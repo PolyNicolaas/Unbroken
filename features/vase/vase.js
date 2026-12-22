@@ -3,7 +3,8 @@
 // curve, tap beside it to add one), the height, the shape from above (a circle, polygon, star, flower or a traced
 // drawing's outline; another at the rim; turned and leaning as it rises), the surface texture (ribs, rings, a grid, a
 // weave, diamonds), the movement along the path (wave, zigzag, loops, shifted from layer to layer, or flipped into a
-// lattice), the strength of each up the wall (small curve editors), and the rim (flared or rolled). Every change goes to model.js (useVase), which makes the vase the
+// lattice), the strength of each up the wall (small curve editors), and the rim (flared or rolled). Every change goes
+// to model.js (useVase), which makes the vase the
 // model in use; the Print step writes its path (UNB.vaseStack) and checks it.
 // Plain script (not a module) so the app also works opened straight from disk; files share top-level names and load in
 // the order listed in index.html.
@@ -119,7 +120,8 @@ const VASE_RADIO = {
 const vaseThickMM = (V) => (+V.plan.thick || 0.1) * UNB.vaseRadius(V.profile, 0.5);
 function vasePlanWords(P, V = vaseCur) {
   if (!P || P.kind === "circle") return "circle";
-  if (P.kind === "plaque") return `flat, ${fmt(2 * UNB.vaseRadius(V.profile, 0.5), 0)} mm wide, ${fmt(vaseThickMM(V), 1)} mm front to back`;
+  if (P.kind === "plaque")
+    return `flat, ${fmt(2 * UNB.vaseRadius(V.profile, 0.5), 0)} mm wide, ${fmt(vaseThickMM(V), 1)} mm front to back`;
   if (P.kind === "drawing" && P.letter) return `the letters ${P.letter}${P.solid ? ", solid" : ""}`;
   if (P.kind === "drawing")
     return P.loop
@@ -265,7 +267,8 @@ function vaseHint() {
   // how much it holds, for reference (Nicolaas, 1 December 2026): with a base, inside the wall, above the base
   const cap = vaseCapacityML();
   if (cap != null) parts.push(`holds about ${cap < 10 ? fmt(cap, 1) : Math.round(cap)} mL`);
-  else if (st.model && st.model.vase && !(+$("baseLayers").value > 0)) parts.push("open at the bottom (a base closes it)");
+  else if (st.model && st.model.vase && !(+$("baseLayers").value > 0))
+    parts.push("open at the bottom (a base closes it)");
   el.textContent = parts.join(" · ") + ".";
   el.className = warn ? "hint warn" : "hint";
 }
@@ -297,7 +300,8 @@ function vaseCapacityML() {
   return ml / 1000; // mm³ → mL
 }
 // (the base closes the bottom: the hint's capacity follows it)
-for (const id of ["baseLayers", "layerH"]) if ($(id)) $(id).addEventListener("change", () => st.model && st.model.vase && vaseHint());
+for (const id of ["baseLayers", "layerH"])
+  if ($(id)) $(id).addEventListener("change", () => st.model && st.model.vase && vaseHint());
 
 // ---------- the profile editor ----------
 // The vase's outline seen from the side, both halves (the profile mirrored), the plate at the bottom, the middle
@@ -852,7 +856,16 @@ $("mfStl").addEventListener("change", () => {
 new ResizeObserver(() => vaseDraw()).observe($("vaseProfile"));
 onPrintSettings(() => vaseHint()); // state.js: the needle changes what a bead holds
 
-addExample(120, "wavyvase", "Wavy vase", "a vase made here: profile, texture, movement", () => vaseExample(), true, "3d", "M9 3h6M10 3c0 4-5 6-5 11a7 7 0 0 0 14 0c0-5-5-7-5-11 M6 12c2-1.5 4 1.5 6 0s4 1.5 6 0");
+addExample(
+  120,
+  "wavyvase",
+  "Wavy vase",
+  "a vase made here: profile, texture, movement",
+  () => vaseExample(),
+  true,
+  "3d",
+  "M9 3h6M10 3c0 4-5 6-5 11a7 7 0 0 0 14 0c0-5-5-7-5-11 M6 12c2-1.5 4 1.5 6 0s4 1.5 6 0"
+);
 
 // on the map: a vase's parts are chips under Art; each opens the 3D model card at its part
 addMapNode("vprofile", {
@@ -901,6 +914,31 @@ MAP_SHAPERS.push((S) => {
 });
 
 // the ready list (export.js): does each lap sit on the one below, and can the bead follow its turns?
+addReadyCheck(
+  "vase-steps-out",
+  "warn",
+  "A lap of the wall stands out further than the one below can hold.",
+  "A gentler profile there, a smaller movement or less shift."
+);
+addReadyCheck(
+  "vase-steps-in",
+  "warn",
+  "A lap of the wall steps in over the empty inside.",
+  "A gentler profile there, a smaller movement or less shift."
+);
+addReadyCheck("vase-laps-ok", "ok", "Every lap sits on the one below.", "");
+addReadyCheck(
+  "lattice",
+  "ok/warn",
+  "A lattice's layers bridge gaps between crossings; long ones may sag.",
+  "More movements round shorten them."
+);
+addReadyCheck(
+  "tight-turns",
+  "warn",
+  "Turns tighter than the bead can follow: the chocolate rounds them off.",
+  "Fewer or smaller movements."
+);
 on("ready", (L, add) => {
   if (!(L.vase && L.overhang)) return;
   const step = overhangMM(),
@@ -910,21 +948,27 @@ on("ready", (L, add) => {
     add(
       "warn",
       `The wall steps out ${fmt(L.overhang.worst, 2)} mm in a layer at ${zAt(L.overhang.at)} mm (a bead holds ${fmt(step, 2)}): ${fix}`,
-      "h-model"
+      "h-model",
+      "vase-steps-out",
+      { stepMM: +L.overhang.worst.toFixed(2), holdsMM: +step.toFixed(2) }
     );
   if (L.overhang.inWorst > 0.02)
     add(
       "warn",
       `The wall steps in ${fmt(L.overhang.inWorst + step, 2)} mm in a layer at ${zAt(L.overhang.inAt)} mm, over the empty inside (a bead holds ${fmt(step, 2)}): ${fix}`,
-      "h-model"
+      "h-model",
+      "vase-steps-in",
+      { stepMM: +(L.overhang.inWorst + step).toFixed(2), holdsMM: +step.toFixed(2) }
     );
   if (!(L.overhang.worst > step + 0.02) && !(L.overhang.inWorst > 0.02))
-    add("ok", `Every lap sits on the one below (within ${fmt(step, 2)} mm)`, "h-layers");
+    add("ok", `Every lap sits on the one below (within ${fmt(step, 2)} mm)`, "h-layers", "vase-laps-ok");
   if (L.lattice && L.lattice.bridges)
     add(
       L.lattice.span > 6 * lineWidthMM() ? "warn" : "ok",
       `Lattice: ${L.lattice.bridges} layer${L.lattice.bridges === 1 ? "" : "s"} bridge gaps up to ${fmt(L.lattice.span, 1)} mm between crossings${L.lattice.span > 6 * lineWidthMM() ? ": long for chocolate (more movements round shorten them)" : ""}`,
-      "h-model"
+      "h-model",
+      "lattice",
+      { layers: L.lattice.bridges, spanMM: +L.lattice.span.toFixed(1) }
     );
   const T = L.tightest,
     half = lineWidthMM() / 2;
@@ -932,7 +976,9 @@ on("ready", (L, add) => {
     add(
       "warn",
       `Turns as tight as a ${fmt(T.r, 2)} mm radius at ${zAt(T.at)} mm, for a bead ${fmt(2 * half, 2)} mm wide: the chocolate rounds them off (fewer or smaller movements keep their shape)`,
-      "h-model"
+      "h-model",
+      "tight-turns",
+      { radiusMM: +T.r.toFixed(2) }
     );
 });
 
@@ -959,7 +1005,11 @@ function vaseAgentRadio(group, v) {
     alias = { flat: "plaque", plain: "none", off: "none", diamonds: "diamond", zig: "zigzag", loop: "loops" },
     id = VASE_RADIO[group][k] || VASE_RADIO[group][alias[k]];
   if (!id || !$(id) || $(id).hidden || $(id).disabled)
-    throw new Error(`no ${group} "${v}" (one of: ${Object.keys(VASE_RADIO[group]).filter((x) => $(VASE_RADIO[group][x]) && !$(VASE_RADIO[group][x]).hidden).join(", ")})`);
+    throw new Error(
+      `no ${group} "${v}" (one of: ${Object.keys(VASE_RADIO[group])
+        .filter((x) => $(VASE_RADIO[group][x]) && !$(VASE_RADIO[group][x]).hidden)
+        .join(", ")})`
+    );
   agentSet(id, true);
 }
 const vaseAgentVal = (id) => (v) => (vaseAgentOn(), agentSet(id, v));
@@ -995,15 +1045,18 @@ function vaseAgentShape(v) {
   if (!b) throw new Error(`vaseShape: one of ${Object.keys(UNB.VASE_SHAPES).join(", ")}`);
   b.click();
 }
-addAgentSetting("vaseShape", (v) => vaseAgentShape(v)); // the profile to start from: cylinder, bulb, tulip, footed, bowl
+// the profile to start from: cylinder, bulb, tulip, footed, bowl
+addAgentSetting("vaseShape", (v) => vaseAgentShape(v));
 addAgentSetting("vaseProfile", (v) => vaseAgentProfile(v)); // [[t, radius mm], …]: t 0 (the plate) … 1 (the rim)
 addAgentSetting("vaseHeightMM", vaseAgentVal("vaseH")); // 2 … 500
-addAgentSetting("vasePlan", (v) => vaseAgentRadio("plan", v)); // from above: circle, polygon, star, flower, flat, drawing
+// from above: circle, polygon, star, flower, flat, drawing
+addAgentSetting("vasePlan", (v) => vaseAgentRadio("plan", v));
 addAgentSetting("vaseSides", vaseAgentVal("vpSides")); // sides, points or petals: 2 … 24
 addAgentSetting("vaseDepth", vaseAgentVal("vpDepth")); // a star's or flower's depth, % 0 … 90
 addAgentSetting("vaseRound", vaseAgentVal("vpRound")); // corners rounded, % 0 … 100
 addAgentSetting("vaseFrontToBackMM", vaseAgentVal("vpThick")); // a flat vase (a plaque): 10 … 40
-addAgentSetting("vaseTop", (v) => vaseAgentRadio("top", v)); // the shape at the rim: same, circle, polygon, star, flower
+// the shape at the rim: same, circle, polygon, star, flower
+addAgentSetting("vaseTop", (v) => vaseAgentRadio("top", v));
 addAgentSetting("vaseTopSides", vaseAgentVal("vrSides")); // 2 … 24
 addAgentSetting("vaseTopDepth", vaseAgentVal("vrDepth")); // % 0 … 90
 addAgentSetting("vaseTopRound", vaseAgentVal("vrRound")); // % 0 … 100
@@ -1013,10 +1066,14 @@ addAgentSetting("vaseLeanDir", vaseAgentVal("vlDir")); // which way, degrees 0 �
 addAgentSetting("vaseLeanCurve", (v) => vaseAgentRadio("lean", v)); // straight, curve (more towards the rim), bow
 addAgentSetting("vaseTexture", (v) => vaseAgentRadio("tex", v)); // none, ribs, rings, grid, weave, diamond
 addAgentSetting("vaseTextureCount", vaseAgentVal("vtCount")); // ribs round: 2 … 60
-addAgentSetting("vaseTextureTwist", vaseAgentVal("vtTwist")); // the ribs' turn, bottom to rim: −360 … 360 (a weave needs one)
+// the ribs' turn, bottom to rim: −360 … 360 (a weave needs one)
+addAgentSetting("vaseTextureTwist", vaseAgentVal("vtTwist"));
 addAgentSetting("vaseTextureSpacingMM", vaseAgentVal("vtSpacing")); // rings apart: 1 … 20
 addAgentSetting("vaseTextureDepthMM", vaseAgentVal("vtDepth")); // 0.2 … 6
-addAgentSetting("vaseTextureDir", (v) => (vaseAgentOn(), agentSet({ in: "vtDirIn", both: "vtDirBoth" }[String(v).toLowerCase()] || "vtDirOut", true))); // out, in, both
+addAgentSetting(
+  "vaseTextureDir",
+  (v) => (vaseAgentOn(), agentSet({ in: "vtDirIn", both: "vtDirBoth" }[String(v).toLowerCase()] || "vtDirOut", true))
+); // out, in, both
 addAgentSetting("vaseMove", (v) => vaseAgentRadio("move", v)); // the needle's movement: none, wave, zigzag, loops
 addAgentSetting("vaseMoveSizeMM", vaseAgentVal("vmSize")); // 0.1 … 4
 addAgentSetting("vaseMoveCount", vaseAgentVal("vmCount")); // how many round: 2 … 120
@@ -1026,7 +1083,8 @@ addAgentSetting("vaseRim", (v) => vaseAgentRadio("rim", v)); // plain, flare, ro
 addAgentSetting("vaseRimSizeMM", vaseAgentVal("vrimSize")); // a flare's reach, a scallop's rise: 0.5 … 10
 addAgentSetting("vaseRimHeightMM", vaseAgentVal("vrimHeight")); // how far down the rim goes: 1 … 30
 addAgentSetting("vaseRimCount", vaseAgentVal("vrimCount")); // scallops round: 3 … 24
-addAgentSetting("vaseWidthMM", (v) => vaseAgentWidth(v)); // the width as printed (after the shape, texture and rim): the profile scaled to it
+// the width as printed (after the shape, texture and rim): the profile scaled to it
+addAgentSetting("vaseWidthMM", (v) => vaseAgentWidth(v));
 
 // what the vase is, for status().shape (the morph's and relief's features add theirs: "agentShape")
 on("agentStatus", () => {
@@ -1039,7 +1097,9 @@ on("agentStatus", () => {
     heightMM: V.height,
     profile: V.profile,
     plan: { kind: V.plan.kind, sides: V.plan.sides, depth: V.plan.depth, round: V.plan.round },
-    top: V.planTop ? { kind: V.planTop.kind, sides: V.planTop.sides, depth: V.planTop.depth, round: V.planTop.round } : null,
+    top: V.planTop
+      ? { kind: V.planTop.kind, sides: V.planTop.sides, depth: V.planTop.depth, round: V.planTop.round }
+      : null,
     twist: V.twist,
     lean: V.lean,
     texture: V.texture,

@@ -124,11 +124,9 @@
 
   // A page for a pen plotter (the AxiDraw through Saxi): the paper at its size in mm, the drawing (mm, y down) moved by
   // (ox, oy) onto it. opt: paperW, paperH, ox, oy, pen (width), color, closed, smooth, extra (pen 1 strokes [x0, y0,
-  // x1,
-  // y1], e.g. drawn gap bridges), and fills: [{ label, color, width,
+  // x1, y1], e.g. drawn gap bridges), and fills: [{ label, color, width,
   // strokes: [[x0, y0, x1, y1], …] }]. Each pen is its own layer: an Inkscape layer group with its own stroke colour,
-  // so
-  // Saxi can split them either way (by group or by stroke colour) and the pens can be changed between layers.
+  // so Saxi can split them either way (by group or by stroke colour) and the pens can be changed between layers.
   UNB.exportPlotSVG = function (p, opt) {
     const o = opt || {},
       X = (v) => f3(v + o.ox),
@@ -183,9 +181,8 @@
   };
 
   // G-code for the chocolate printer. paths: [{ x, y, z?, e? }] in bed mm, y up, one per copy, each printed start to
-  // end
-  // (a closed lap repeats its first point at the end, as UNB.layerStack writes it). Bed position = (g.ox + x, g.oy +
-  // y).
+  // end (a closed lap repeats its first point at the end, as UNB.layerStack writes it). Bed position = (g.ox + x, g.oy
+  // + y).
   // A path may carry f: the feed (mm/min) per point, for the move ending there (UNB.lapFeeds slows small layers), and
   // laps (UNB.layerStack's), which mark each layer in the file ("; layer 3 of 12 (wall)") for reading it back.
   // g: ox, oy, z (first layer height), lift (travel height above the tallest point so far), feed (mm/min), e (plunger
@@ -255,8 +252,8 @@
       );
     // Z: the print height plus the path's own z per point (layers); a move carries Z only when it changes.
     // E: g.e per mm of line, times the path's flow multiplier per point when it has one (layers ramp the flow in and
-    // out).
-    // Travel between paths goes up to the lift above the tallest point printed so far, so it clears finished copies.
+    // out). Travel between paths goes up to the lift above the tallest point printed so far, so it clears finished
+    // copies.
     const Z = (p, i) => g.z + (p.z ? p.z[i] : 0),
       F = (p, i) => (p.e ? p.e[i] : 1);
     let top = g.z,
@@ -436,14 +433,14 @@
   })();
 
   UNB.zip = function (name, text) {
-    // one file (name, text), or several: [{ name, text }]
+    // one file (name, text), or several: [{ name, text }] (or { name, data: Uint8Array } for a binary file)
     const files = Array.isArray(name) ? name : [{ name, text }],
       enc = new TextEncoder(),
       parts = [],
       central = [];
     let off = 0;
     for (const f of files) {
-      const data = enc.encode(f.text),
+      const data = f.data instanceof Uint8Array ? f.data : enc.encode(f.text),
         fn = enc.encode(f.name);
       let crc = 0xffffffff;
       for (let i = 0; i < data.length; i++) crc = CRC[(crc ^ data[i]) & 0xff] ^ (crc >>> 8);

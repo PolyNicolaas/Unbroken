@@ -1,8 +1,7 @@
 // Unbroken · web app · views.js
 // Layout and views: the printer menu, plate and copies, the mini-map, the View menu, the Trace / 2D / Print steps, and
-// collapsible sections.
-// Plain script (not a module) so the app also works opened straight from disk; files share top-level names and load in
-// the order listed in index.html.
+// collapsible sections. Plain script (not a module) so the app also works opened straight from disk; files share
+// top-level names and load in the order listed in index.html.
 "use strict";
 
 // Every section is one card that folds (no groups inside groups); see "collapsible control sections" below.
@@ -48,7 +47,9 @@ function applyPrinter(resetFields = true) {
       "Its own lines",
       ["layerGcode", "copyStartGcode", "copyEndGcode"]
         .filter((k) => (P[k] || []).length)
-        .map((k) => ({ layerGcode: "each layer", copyStartGcode: "before each copy", copyEndGcode: "after each copy" })[k])
+        .map(
+          (k) => ({ layerGcode: "each layer", copyStartGcode: "before each copy", copyEndGcode: "after each copy" })[k]
+        )
         .join(", ") || "none",
     ],
     ["Coordinates", "absolute, mm"],
@@ -73,7 +74,10 @@ $("printer").addEventListener("change", () => {
   if (!st.needleCustom) {
     const L = CFG.needles,
       keep = L.find((n) => n.id === was) || L.find((n) => n.id === CFG.printer.defaultNozzle);
-    const near = L.reduce((a, n) => (Math.abs(n.insideDiameter - wasD) < Math.abs(a.insideDiameter - wasD) ? n : a), L[0]);
+    const near = L.reduce(
+      (a, n) => (Math.abs(n.insideDiameter - wasD) < Math.abs(a.insideDiameter - wasD) ? n : a),
+      L[0]
+    );
     selectNeedle((keep || near).id);
     $("needle").dispatchEvent(new Event("change", { bubbles: true }));
   } else $("needle").value = "custom";
@@ -106,7 +110,8 @@ function plateNow() {
   if (pieces) return pieces;
   const d = designMM();
   if (!d) return null;
-  const key = [st.finalVer, d.k, n, gap, straight, lineWidthMM(), BED.w, BED.h].join("|");
+  const fill = $("fillPlate") && $("fillPlate").checked,
+    key = [st.finalVer, d.k, n, gap, straight, lineWidthMM(), BED.w, BED.h, fill].join("|");
   if (plateCache && plateCache.key === key) return plateCache.lay;
   const m = st.final.re.length,
     x = new Float64Array(m),
@@ -116,15 +121,27 @@ function plateNow() {
     y[i] = (d.b.y1 - st.final.im[i]) * d.k;
   }
   const ang = st.mbox ? st.mbox.angle : 0;
-  const lay = UNB.plateLayout(x, y, {
-    bedW: BED.w,
-    bedH: BED.h,
-    copies: n,
-    gap,
-    pad: 0.5 * lineWidthMM(),
-    straight,
-    extraAngles: [ang, -ang],
-  });
+  const layout = (copies) =>
+    UNB.plateLayout(x, y, {
+      bedW: BED.w,
+      bedH: BED.h,
+      copies,
+      gap,
+      pad: 0.5 * lineWidthMM(),
+      straight,
+      extraAngles: [ang, -ang],
+    });
+  let lay = layout(fill ? 200 : n);
+  // Fill the plate: as many copies as fit (Nicolaas, 20 December 2026)
+  if (fill && lay.fits) lay = { ...layout(lay.fits), filled: true };
+  // More copies than a plate takes: shared evenly over the plates they need (12 copies, 10 a plate: two plates of 6,
+  // one file printed twice), and the plate holds one plate's share. lay.asked and lay.plates say so (the ready list's
+  // copies-dont-fit note, the Plate card).
+  else if (!fill && n > 1 && lay.fits && lay.fits < n) {
+    const plates = Math.ceil(n / lay.fits),
+      per = Math.ceil(n / plates);
+    lay = { ...layout(per), asked: n, plates };
+  }
   plateCache = { key, lay };
   return lay;
 }
@@ -349,9 +366,10 @@ function drawPlate() {
         ? `Off the plate at this position.${rot} Use Center on plate.`
         : `Too big for the plate even rotated: the footprint is ${fmt(lay.w, 1)} × ${fmt(lay.h, 1)} mm. Make the design smaller.`;
   else
-    $("plateHint").textContent =
-      lay.fits >= lay.copies
-        ? `${lay.copies} copies fit, ${fmt(+$("copyGap").value || 0, 1)} mm apart (room for ${lay.capacity}).${rot}`
+    $("plateHint").textContent = lay.asked
+      ? `${lay.asked} copies need ${lay.plates} plates: ${lay.copies} on this one, ${fmt(+$("copyGap").value || 0, 1)} mm apart. Print the file ${lay.plates} times${lay.copies * lay.plates > lay.asked ? ` (${lay.copies * lay.plates - lay.asked} spare)` : ""}.${rot}`
+      : lay.fits >= lay.copies
+        ? `${lay.copies} copies ${lay.filled ? "fill the plate" : "fit"}, ${fmt(+$("copyGap").value || 0, 1)} mm apart (room for ${lay.capacity}).${rot}`
         : `Only ${lay.fits} of ${lay.copies} copies fit at ${fmt(+$("copyGap").value || 0, 1)} mm spacing.${rot} Lower the copies or spacing, or make the design smaller.`;
   layersSoon(); // layers.js: the stack follows the design and the plate
 }
@@ -401,7 +419,8 @@ for (const m of MENUS) {
       });
     placeMenu(m);
   });
-  m.querySelectorAll(".mitem:not(.keep)").forEach((b) => // (keep: Start over asks first, the menu open)
+  m.querySelectorAll(".mitem:not(.keep)").forEach((b) =>
+    // (keep: Start over asks first, the menu open)
     b.addEventListener("click", () => {
       m.open = false;
     })
@@ -450,6 +469,17 @@ for (const id of ["copies", "copyGap"])
     drawPlate();
     drawMini();
   });
+// Fill the plate: as many copies as fit; Copies waits while it's on
+// (a print in pieces packs its own way and isn't filled: Copies stays)
+const fillPlateOn = () => $("fillPlate").checked && !(heard("piecesOn") && answer("piecesOn"));
+$("fillPlate").addEventListener("change", () => {
+  $("copies").disabled = fillPlateOn();
+  drawPlate();
+  drawMini();
+  cartridgeUI();
+  readyUI();
+  recordSoon();
+});
 $("plateRot").addEventListener("change", () => {
   drawPlate();
   drawMini();
@@ -474,10 +504,8 @@ document.querySelectorAll('input[name="view"]').forEach((r) => r.addEventListene
 
 // ---------- the big view: Line, 2D page, Plate, 3D layers ----------
 // The settings tabs (Art, Trace, 2D, 3D) are on the side; the big view above shows the line, the pen plotter's page
-// (click
-// shapes to fill), the plate with every copy, or the layers in 3D (drag to turn). Picking a settings tab brings its
-// view;
-// Play drawing plays whichever view is showing.
+// (click shapes to fill), the plate with every copy, or the layers in 3D (drag to turn). Picking a settings tab brings
+// its view; Play drawing plays whichever view is showing.
 const stageNow = () => document.body.dataset.stage;
 const STAGE_IDS = { line: "stLine", page: "stPage", plate: "stPlate", layers: "stLayers" };
 // the pen line and fills are needed

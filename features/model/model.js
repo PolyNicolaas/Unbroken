@@ -1,10 +1,8 @@
 // Unbroken · web app · model.js
 // 3D models as a source: load an STL (or the sample skull cup), turn it to the side it should print on, look at it in
-// the
-// preview, and hand it to the Print step, where it is sliced and every layer is fitted with a Fourier series
-// (layers.js).
-// Plain script (not a module) so the app also works opened straight from disk; files share top-level names and load in
-// the order listed in index.html.
+// the preview, and hand it to the Print step, where it is sliced and every layer is fitted with a Fourier series
+// (layers.js). Plain script (not a module) so the app also works opened straight from disk; files share top-level names
+// and load in the order listed in index.html.
 "use strict";
 
 // ---------- the model ----------
@@ -64,8 +62,7 @@ const modelScale = () => (st.model ? st.model.heightMM / Math.max(st.model.om.si
 const modelCut = () => (st.model && st.model.cut) || { bottom: 0, top: 0 };
 const printedMM = () => (st.model ? st.model.heightMM * (1 - modelCut().bottom - modelCut().top) : 0);
 // the printed height (mm), from the Height field on the Print step: the model is scaled so the part left after cutting
-// is
-// that tall
+// is that tall
 function setModelHeight(H) {
   if (st.model.vase) {
     // a vase grows taller, its radii kept (the profile's heights are shares of the height)
@@ -688,13 +685,32 @@ async function modelViewSVG() {
 }
 $("drawSvg").addEventListener("click", () => exportAs("viewsvg", $("drawMsg")));
 
-addExample(110, "skull", "Skull cup", "a 3D model", () => {
-  // the skull itself, even with a vase, a morph or another STL in use (they kept the model: Nicolaas, 29 November 2026)
-  useSampleModel();
-  artUse("model");
-}, true, "3d", "M12 3c4.5 0 7 3 7 7 0 2.5-1 4-2.5 5v3h-9v-3C6 14 5 12.5 5 10c0-4 2.5-7 7-7z M9.5 10h.01M14.5 10h.01 M10.5 18v3M13.5 18v3");
+addExample(
+  110,
+  "skull",
+  "Skull cup",
+  "a 3D model",
+  () => {
+    // the skull itself, even with a vase, a morph or another STL in use (they kept the model: Nicolaas, 29 November
+    // 2026)
+    useSampleModel();
+    artUse("model");
+  },
+  true,
+  "3d",
+  "M12 3c4.5 0 7 3 7 7 0 2.5-1 4-2.5 5v3h-9v-3C6 14 5 12.5 5 10c0-4 2.5-7 7-7z M9.5 10h.01M14.5 10h.01 M10.5 18v3M13.5 18v3"
+);
 
 // the ready list (export.js): does any part of the model reach out past what a bead can hold?
+addReadyCheck("support", "ok", "Support is built into the line for the layers that need it.", "");
+addReadyCheck(
+  "overhang",
+  "warn",
+  "A layer of the model stands out further than the one below can hold.",
+  "Turn on Support."
+);
+addReadyCheck("overhang-ok", "ok", "No layer stands out past what a bead can hold.", "");
+addReadyCheck("overhang-in", "warn", "A layer steps in over the empty inside of a hollow model.", "Support: Slope.");
 on("ready", (L, add) => {
   if (!(L.model && L.overhang) || L.vase) return;
   const step = overhangMM(),
@@ -707,20 +723,26 @@ on("ready", (L, add) => {
     add(
       "ok",
       `Support (${kind}): ${S.layers} layer${S.layers === 1 ? "" : "s"} ${$("support").value === "slope" ? "sloped" : "widened"}, from ${zAt(S.from)} mm`,
-      "h-layers"
+      "h-layers",
+      "support",
+      { layers: S.layers }
     );
   else if (L.overhang.worst > step + 0.02)
     add(
       "warn",
       `Overhang: a layer steps out ${fmt(L.overhang.worst, 2)} mm at ${zAt(L.overhang.at)} mm (a bead holds ${fmt(step, 2)}): turn on Support`,
-      "h-layers"
+      "h-layers",
+      "overhang",
+      { stepMM: +L.overhang.worst.toFixed(2), holdsMM: +step.toFixed(2) }
     );
-  else if (!inward) add("ok", `No overhang past ${fmt(step, 2)} mm a layer`, "h-layers");
+  else if (!inward) add("ok", `No overhang past ${fmt(step, 2)} mm a layer`, "h-layers", "overhang-ok");
   if (inward)
     add(
       "warn",
       `A layer steps in ${fmt(L.overhang.inWorst, 2)} mm at ${zAt(L.overhang.inAt)} mm, over the empty inside (the wall holds ${fmt(step, 2)}): Support: Slope`,
-      "h-layers"
+      "h-layers",
+      "overhang-in",
+      { stepMM: +L.overhang.inWorst.toFixed(2), holdsMM: +step.toFixed(2) }
     );
 });
 on("buildFile", (fmtName) => (fmtName === "viewsvg" ? modelViewSVG() : undefined)); // the line drawing of a view

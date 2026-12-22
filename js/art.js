@@ -62,14 +62,12 @@ const tagged = (c) => {
 };
 
 // ---------- what the trace starts from ----------
-let applyTimer = null;
 function artApplySoon(delay = 250) {
-  clearTimeout(applyTimer);
-  applyTimer = setTimeout(artApply, delay);
+  later("art", artApply, delay);
 }
 // A kind whose line is As drawn (the Line step, workflow.js) isn't traced at all: its exact lines go to the page.
 function artApply() {
-  clearTimeout(applyTimer);
+  laterCancel("art");
   const A = st.art;
   if (!kindRadio(A.kind)) A.kind = "picture"; // (a kind whose feature is off: the picture instead)
   const K = artKind();
@@ -311,7 +309,6 @@ function turnedCanvas(src, deg) {
   }
   return out;
 }
-let turnTimer = null;
 function pictureTurnUI(t, a) {
   $("picAngle").value = a;
   $("picAngleVal").textContent = `${a > 0 ? "+" : ""}${a}°` + (t ? ` · ${t * 90}° turned` : "");
@@ -336,8 +333,7 @@ $("picUnturn").addEventListener("click", () => {
 });
 $("picAngle").addEventListener("input", () => {
   $("picAngleVal").textContent = `${+$("picAngle").value > 0 ? "+" : ""}${+$("picAngle").value}°`;
-  clearTimeout(turnTimer);
-  turnTimer = setTimeout(() => pictureTurn(undefined, +$("picAngle").value), 200);
+  later("pictureTurn", () => pictureTurn(undefined, +$("picAngle").value), 200);
 });
 
 // the picture card
@@ -367,9 +363,27 @@ document.querySelectorAll('input[name="artFor"]').forEach((r) =>
 // each becomes the input in use just as choosing it by hand would. The pictures and the lettering are added here;
 // a pattern, a molecule, a model and the vase by their own scripts (state.js addExample).
 addExample(10, "leaf", "Leaf", "a line drawing", () => artExamplePicture("leaf"), false, "", "leaf");
-addExample(20, "still", "Still life", "flat greys: try Grey levels", () => artExamplePicture("still"), false, "", "still");
+addExample(
+  20,
+  "still",
+  "Still life",
+  "flat greys: try Grey levels",
+  () => artExamplePicture("still"),
+  false,
+  "",
+  "still"
+);
 addExample(30, "face", "Face", "soft greys: try a picture pattern", () => artExamplePicture("face"), false, "", "face");
-addExample(40, "shapes", "Shapes & text", "outlines and letters", () => artExamplePicture("shapes"), false, "", "shapes");
+addExample(
+  40,
+  "shapes",
+  "Shapes & text",
+  "outlines and letters",
+  () => artExamplePicture("shapes"),
+  false,
+  "",
+  "shapes"
+);
 addExample(50, "smiley", "Smiley", "a simple drawing", () => artExamplePicture("smiley"), false, "", "smiley");
 addExample(90, "lettering", "Lettering", "text in a single-stroke font", () => artUse("text"), false, "", "lettering");
 function useExample(key) {

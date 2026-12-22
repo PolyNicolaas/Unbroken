@@ -1,86 +1,88 @@
-Unbroken · web app build v209
-Built:  2026-12-01T18:02:58.971Z
+Unbroken · web app build v222
+Built:  2026-12-22T16:14:35.944Z
 Tests:  untested (--no-tests)
 Check:  opened and traced the sample: 332 terms · error 0.02 mm
 
 Files (sha1, first 12):
   5870f0ac0b43  00-util.js
-  2584db84594f  01-image.js
-  825b635d53a8  02-lines.js
+  45e5ea3ffa1a  01-image.js
+  122567286049  02-lines.js
   e12fde15d834  03-text.js
-  4fe601a46001  04-walk.js
-  2d93067cb3b1  05-fill.js
+  7393d1eb092d  04-walk.js
+  d1e7a9b4fc1d  05-fill.js
   340aeaecfe87  06-fourier.js
   b867178253c0  07-measure.js
-  d0cc374de0d6  08-shape.js
-  096d9ec88b4a  09-plate.js
-  a796bfda9ef6  10-export.js
-  58efe288b328  11-stages.js
-  402917eb1019  12-models.js
-  3e3d05c682f5  13-patterns.js
+  6e0975419335  08-shape.js
+  71c079e1e741  09-plate.js
+  ed9cbdb9927d  10-export.js
+  5a2ba508f407  11-stages.js
+  378a47fc667f  12-models.js
+  0bf1149d7bf2  13-patterns.js
   421f32f99e03  14-photo.js
-  db42a3da56bd  15-cutout.js
-  755c4b83e7df  16-molecule.js
-  72c979f5aed6  17-vase.js
-  0e52c6f85462  18-ties.js
+  ffc1a2804104  15-cutout.js
+  cee4a8b4dfb0  16-molecule.js
+  c4ac7d39ed60  17-vase.js
+  b4451d5cb064  18-ties.js
   6005b41c00a4  19-relief.js
-  30710c1e0ea5  20-morph.js
-  febcd52ca682  core.js
+  a85ed4dbf791  20-morph.js
+  b966463c04f0  core.js
   99b9089b0568  css/app.css
   67d8e8c2f3e7  css/theme.css
-  8ddfb3bb0b15  features/camera/camera.js
+  fac3ce501950  features/boxes/boxes.js
+  80df8576ca83  features/camera/camera.js
   91b174b409e5  features/cutout/cutout.js
-  13bccd64849c  features/dims/dims.js
-  3226391929b3  features/help/help.js
+  01ee0e45f26f  features/dims/dims.js
+  886b71f901a3  features/help/help.js
   c78689907075  features/levels/levels.js
   7a423fe6c786  features/live/live.js
-  47186368b822  features/matrix/matrix.js
-  5ebcec914c8b  features/model/model.js
+  2c29200da502  features/matrix/matrix.js
+  74ba4b1342f0  features/model/model.js
   ce0678154019  features/model/sample-skull.js
-  31931ac2933c  features/molecule/molecule.js
+  3318e6fc1429  features/molecule/molecule.js
   add9b908520a  features/molecule/moleditor.js
-  e58b185c2a4b  features/morph/morph.js
+  745f18c2d36c  features/morph/morph.js
   993de1d0b4b7  features/optimize/optimize.js
   035f0cc17156  features/patterns/pathpad.js
-  0c27cc58beb8  features/patterns/patterns.js
-  a5060cf57a98  features/pieces/pieces.js
-  fb9a4a693551  features/plotter/plot.js
-  de10f840fddd  features/relief/relief.js
-  585a0a95645f  features/testprint/testprint.js
-  8a8e53b52e1d  features/textline/textline.js
-  265c82ae5c9b  features/ties/ties.js
-  1085bd7cf4dd  features/vase/vase.js
+  6983838ed8d1  features/patterns/patterns.js
+  a63c2ecf58e1  features/pieces/pieces.js
+  6ef438ca0911  features/plotter/plot.js
+  5c90403ae9d5  features/relief/relief.js
+  6a34b64f924e  features/testprint/testprint.js
+  6894e724bc8f  features/textline/textline.js
+  6729a041881d  features/ties/ties.js
+  3e48085b9224  features/vase/vase.js
   a928a1520059  fonts.js
-  03eeafff2565  index.html
-  bc27fd282287  js/agent.js
-  98fdea24c854  js/art.js
-  3625279ea0cc  js/config.js
-  cd18672e90a3  js/controls.js
-  91e86c87de85  js/engine-bridge.js
-  e69ca72037b8  js/export.js
-  9857d074995c  js/history.js
-  0fd0983d79e7  js/layers.js
-  f0e0c037d497  js/main.js
-  530a0487861f  js/map.js
-  620f87a5cad0  js/parts.js
-  36e3a054ba86  js/pipeline.js
+  58b54e8d5bc7  index.html
+  b0e5a3c250ec  js/agent.js
+  93fa9554fcfb  js/art.js
+  8254c4672a19  js/config.js
+  cae7dcff6a11  js/controls.js
+  6311d8fc47c0  js/engine-bridge.js
+  1acda9fce6ac  js/export.js
+  f60de18bd475  js/history.js
+  5e804670eb76  js/layers.js
+  60669548d287  js/main.js
+  fdf274bc1a14  js/map.js
+  50aa95211e54  js/parts.js
+  281a4f379857  js/pipeline.js
   2e48d2a66bf6  js/preview.js
-  6da715462e92  js/readouts.js
+  413f57829ce7  js/readouts.js
   01f3cf4a980c  js/scroll.js
-  d24e4ba6d814  js/showall.js
-  a15b0d09a806  js/source.js
-  e2837c22ce09  js/state.js
+  13d8564d2ce8  js/showall.js
+  c8c551fee016  js/source.js
+  81edb1cca7c4  js/state.js
   49125f92bd01  js/steppers.js
-  0bf9b2f05b44  js/tools.js
-  217858df3a5d  js/ui.js
-  065162e14416  js/views.js
+  1b8546f83cc0  js/tools.js
+  fb743dd7fdc2  js/ui.js
+  daa86b37845c  js/views.js
   94965d8d695b  js/workflow.js
-  cb0c999d9f14  js/zoom.js
-  f085692460bc  llms.txt
-  4222dc1fa01e  manual/AGENT-PLAYBOOK.md
-  ce55691856df  manual/AGENT.md
-  d7c623783cd2  manual/MANUAL.md
-  7a4f0f46a758  manual/manual.js
+  90ca237c0301  js/zoom.js
+  5924e736c028  llms.txt
+  8cbaff1952e1  manual/AGENT-PLAYBOOK.md
+  348dd4c8ea63  manual/AGENT.md
+  ee984e1907a6  manual/MANUAL.md
+  2de35fbd54eb  manual/RULES.md
+  d7c1ddc4fe5c  manual/manual.js
   47c5167ec9c2  morph-fonts.js
-  eca977a825f7  settings.js
-  2dc77f5d5cb4  worker.js
+  d4bfa1ed7ead  settings.js
+  01be7087080e  worker.js

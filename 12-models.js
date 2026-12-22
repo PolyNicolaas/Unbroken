@@ -375,9 +375,8 @@
 
   // One layer's fill: the base's or the infill's pattern, row spacing and angle. density 0–1: 1 puts the rows a line
   // width w apart (touching, solid), lower spreads them to w ÷ density, 0 is no fill. Lines turn 90° every `turn`
-  // layers
-  // (1: every layer; k layers the same, then the next k across them, for strength). j: the layer's number within its
-  // part (base or infill). opt: w, base* / infill* (Density, Pattern, Angle, Turn). Returns { pattern (null: none),
+  // layers (1: every layer; k layers the same, then the next k across them, for strength). j: the layer's number within
+  // its part (base or infill). opt: w, base* / infill* (Density, Pattern, Angle, Turn). Returns { pattern (null: none),
   // spacing, angle }.
   UNB.fillPlan = function (opt, base, j) {
     const p = base ? "base" : "infill",
@@ -659,17 +658,15 @@
   //            wall, v88: the same chocolate, since only outsides print, but the letter or arm keeps its shape.)
   // Whatever a pulled-back layer still can't hold is kept a bead wide (opt.w) and carried down, so no layer ends in
   // the air. Notches narrower than a bead, where a support meets the model, are closed, and holes filled (only
-  // outsides print).
-  // Worked on a grid (cells g mm): each layer's outside contours filled, grown or shrunk with distance transforms,
-  // and widened layers traced back to outlines (marching squares on a signed distance, so the edge is smooth).
-  // outs: per layer, outside loops (mm). opt: mode, step (mm), w (line width), d (spacing), g (mm, default: ~700 cells
-  // across).
+  // outsides print). Worked on a grid (cells g mm): each layer's outside contours filled, grown or shrunk with distance
+  // transforms, and widened layers traced back to outlines (marching squares on a signed distance, so the edge is
+  // smooth). outs: per layer, outside loops (mm). opt: mode, step (mm), w (line width), d (spacing), g (mm, default:
+  // ~700 cells across).
   // Returns { outlines (per layer: flat outline arrays [x0, y0, x1, y1, …] for UNB.modelLayer, or null when the
   // layer is unchanged), layers (how many widened), from (the lowest widened layer, -1: none), area (mm² added in all)
-  // }.
-  // Support "slope" (UNB.modelSupport): every layer within `step` of the one above (top down) and within opt.inReach of
-  // the one below (bottom up), on the same grid as the other supports. Returns the same { outlines, layers, from, area
-  // }.
+  // }. Support "slope" (UNB.modelSupport): every layer within `step` of the one above (top down) and within opt.inReach
+  // of the one below (bottom up), on the same grid as the other supports. Returns the same { outlines, layers, from,
+  // area }.
   function modelSlope(outs, opt) {
     const T = outs.length,
       step = Math.max(0.01, opt.step || 0.3),
@@ -908,11 +905,10 @@
   // infill at infillDensity (0: none, hollow and open at the top). Lines rows turn 90° every baseTurn / infillTurn
   // layers. Every layer starts at its point nearest the previous layer's start, so the walls spiral up without a jump.
   // opt: scale (mm per model unit), z0, h, base, w, d, walls, tol, cutBottom, cutTop (mm), support ("skirt" | "wall" |
-  // none: see
-  // UNB.modelSupport), overhang (mm a layer may step out; default a third of w), fillMinArea, baseDensity, basePattern,
-  // baseAngle,
-  // baseTurn, infillDensity, infillPattern, infillAngle, infillTurn (densities 0–1). Returns { base: [lines],
-  // walls: [lines], T (layers), N (filled), terms: [per layer], empty (layers with nothing to cut), joins (per layer:
+  // none: see UNB.modelSupport), overhang (mm a layer may step out; default a third of w), fillMinArea, baseDensity,
+  // basePattern, baseAngle, baseTurn, infillDensity, infillPattern, infillAngle, infillTurn (densities 0–1). Returns {
+  // base: [lines], walls: [lines], T (layers), N (filled), terms: [per layer], empty (layers with nothing to cut),
+  // joins (per layer:
   // connector pairs joining separate outlines), overhang ({ worst mm, at layer }:
   // the model's own), support ({ layers, from, area mm², after: the worst overhang left } or null) }; lines are mm, y
   // up.
@@ -1080,9 +1076,8 @@
   };
 
   // A model drawn as lines, the way a pen plotter would (after plotter.vision): seen from (yaw, pitch) like the
-  // preview,
-  // orthographic. Drawn edges: outlines (an edge between a face turned towards you and one turned away), open edges
-  // (only one face) and folds sharper than `crease` degrees (crease near 0: every edge except between faces lying
+  // preview, orthographic. Drawn edges: outlines (an edge between a face turned towards you and one turned away), open
+  // edges (only one face) and folds sharper than `crease` degrees (crease near 0: every edge except between faces lying
   // flat together, a wireframe). Hidden parts are removed with a depth buffer: every face is filled in, then each edge
   // is walked in half-pixel steps and kept where nothing lies in front of it.
   // opt: yaw, pitch (radians), size (px, the longer side), crease (degrees), pad (px). Returns { w, h, segs: [x0, y0,

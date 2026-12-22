@@ -7,8 +7,7 @@
 // ---------- export ----------
 
 // Plunger (E) per mm of line: the volume of one line (line width = needle inside diameter × layer thickness) over the
-// cartridge's
-// cross-section, so the plunger speed follows the needle. Shown read-only in Fine-tuning.
+// cartridge's cross-section, so the plunger speed follows the needle. Shown read-only in Fine-tuning.
 function ePerMM() {
   const d = CFG.printer.cartridgeDiameter || 26.5,
     h = layerHmm();
@@ -370,27 +369,134 @@ let readyOverride = false;
 // a printer with Trace off: there's no line to print (st.final is the last trace's, not the art's now)
 const printTraceOff = () => !isModel() && !artForPlot() && ["drawn", "none"].includes(lineModeNow());
 const TRACE_OFF_PRINT = "Trace is off: turn it on to print.";
+addReadyCheck("trace-off", "bad", "Trace is off, so there's no line to print.", "Turn Trace on.");
+addReadyCheck(
+  "nothing-traced",
+  "bad",
+  "Nothing has been traced yet.",
+  "Open a picture, type a text, or pick an example."
+);
+addReadyCheck("traced", "ok", "The line is traced: its terms and its error.", "");
+addReadyCheck(
+  "size-picked",
+  "ok",
+  "The app picked the size (its medium-detail mark).",
+  "Type a size: for lettering the app's pick is usually too small."
+);
+addReadyCheck(
+  "far-parts",
+  "warn",
+  "Small parts far from the rest of the picture were left out.",
+  "Lower Drop far-away parts (Tracing) to keep them."
+);
+addReadyCheck(
+  "coverage",
+  "warn",
+  "The line misses part of the picture's dark parts: thin or light parts may be missing.",
+  "Optimize tracing (Line, Fit), a higher threshold, or a bigger size."
+);
+addReadyCheck(
+  "drift",
+  "warn",
+  "Part of the line is pushed off the drawing to keep the lines a needle apart.",
+  "Make it bigger."
+);
+addReadyCheck(
+  "lines-close",
+  "warn",
+  "Lines come closer than the needle wants: they may run together.",
+  "Make it bigger, or a finer needle."
+);
+addReadyCheck(
+  "line-crosses",
+  "warn",
+  "The line crosses itself: two strands land on each other there.",
+  "Crossings: remove all (Line), or Allow overlaps if it's meant to."
+);
+addReadyCheck(
+  "small-lettering",
+  "warn",
+  "Part of the picture is smaller than the needle prints well: under 12 needle widths tall, or (in Outline) strokes under 3 (10 mm and 2.5 mm on the 0.84 mm needle).",
+  "Bigger, a finer needle, Outline, or drop or retype the small text."
+);
+addReadyCheck("lines-apart", "ok", "Every line is kept a needle apart.", "");
+addReadyCheck("plate", "ok", "Every copy (or piece) fits the plate.", "");
+addReadyCheck(
+  "copies-dont-fit",
+  "warn",
+  "Not every copy fits one plate: they need more than one plate.",
+  "Print the plate more than once, or fewer copies."
+);
+addReadyCheck(
+  "pieces-dont-fit",
+  "warn",
+  "Not every piece fits one plate: they need more than one plate.",
+  "Print the plate more than once, or fewer copies."
+);
+addReadyCheck(
+  "too-big-for-plate",
+  "bad",
+  "One copy is too big for the plate, or sits off it.",
+  "Make it smaller, or Center on plate."
+);
+addReadyCheck(
+  "machine-range",
+  "warn",
+  "A Fine-tuning box is out of range; the app uses the nearest allowed value.",
+  "Change the box (Machine)."
+);
+addReadyCheck("layers-pending", "warn", "The layers are still being worked out.", "Wait: whenReady() does.");
+addReadyCheck("too-tall", "bad", "Taller than the printer can reach.", "Fewer layers, or a lower height.");
+addReadyCheck(
+  "layer-time",
+  "warn",
+  "Some layers are too short to take their seconds to set, even at the slowest speed.",
+  "A wider piece, a base, or a test print first."
+);
+addReadyCheck("layer-time-ok", "ok", "Every layer takes long enough to set.", "");
+addReadyCheck("cartridge", "ok", "Everything on the plate fits one cartridge.", "");
+addReadyCheck(
+  "cartridges",
+  "warn",
+  "The copies need more than one cartridge.",
+  "Fewer copies, or refill between them."
+);
+addReadyCheck(
+  "cartridge-one-copy",
+  "bad",
+  "One copy needs more chocolate than a cartridge holds.",
+  "Smaller, fewer layers, or centerline in place of outline."
+);
+// the ready list's lines: { lvl, text, card (the setting's card), code (READY_CHECKS), data (its numbers) }
 function readyItems() {
   const out = [],
-    add = (lvl, text, card) => out.push({ lvl, text, card });
+    add = (lvl, text, card, code, data) => {
+      if (!READY_CHECKS[code]) console.error(`ready list: "${text}" has no registered code (${code})`);
+      out.push({ lvl, text, card, code, data: data || null });
+    };
   if (printTraceOff()) {
-    add("bad", TRACE_OFF_PRINT, "h-fit");
+    add("bad", TRACE_OFF_PRINT, "h-fit", "trace-off");
     return out;
   }
   if (isModel() ? !st.model : !st.final) {
-    add("bad", "Nothing traced yet", "h-src");
+    add("bad", "Nothing traced yet", "h-src", "nothing-traced");
     return out;
   }
   if (!isModel()) {
     const sc = scale(),
       d = st.spacing,
       gap = st.gap * sc;
-    add("ok", `Traced: ${st.N} terms, error ${fmt(st.err ? st.err.score * sc : 0)} mm`, "h-fit");
+    add("ok", `Traced: ${st.N} terms, error ${fmt(st.err ? st.err.score * sc : 0)} mm`, "h-fit", "traced", {
+      terms: st.N,
+      errorMM: +(st.err ? st.err.score * sc : 0).toFixed(3),
+    });
     if (sizePicked && Math.abs(sizePicked.widthMM - st.outW) < 0.2)
       add(
         "ok",
         `Size picked for you: ${sizePicked.mark}, ${fmt(printedW(sizePicked.widthMM), 1)} mm wide (change it under Size)`,
-        "h-size"
+        "h-size",
+        "size-picked",
+        { widthMM: +printedW(sizePicked.widthMM).toFixed(1) }
       );
     // what the trace left out of the picture
     const far = st.walk && st.walk.dropped;
@@ -398,70 +504,128 @@ function readyItems() {
       add(
         "warn",
         `${far} far-away part${far === 1 ? "" : "s"} of the picture left out (Drop far-away parts, under Tracing)`,
-        "h-trace"
+        "h-trace",
+        "far-parts",
+        { parts: far }
       );
     const cv = coverageNow();
     if (cv && cv.share >= COVER_WARN)
       add(
         "warn",
         `About ${fmt(100 * cv.share, 0)}% of the picture's dark parts are more than ${fmt(st.spacing, 1)} mm from the line: thin or light parts may be missing. Try Optimize tracing (Line, Fit)`,
-        "h-fit"
+        "h-fit",
+        "coverage",
+        { share: +cv.share.toFixed(3) }
+      );
+    // lettering against the needle, before anyone prints it (parts.js letteringCheck)
+    const lc = typeof letteringCheck === "function" ? letteringCheck() : null;
+    if (lc)
+      add(
+        "warn",
+        `${lc.parts === 1 ? "A part" : `${lc.parts} parts`} of the picture as small as ${fmt(lc.heightMM, 1)} mm tall, strokes as thin as ${fmt(lc.strokeMM, 1)} mm: the ${fmt(lineWidthMM(), 2)} mm needle wants about ${fmt(lc.minHeightMM, 0)} mm and ${fmt(lc.minStrokeMM, 1)} mm (bigger, or Outline)`,
+        "h-size",
+        "small-lettering",
+        lc
       );
     const drift = (st.problems && st.problems.driftShare) || 0;
     if (drift >= 0.025)
       add(
         "warn",
         `${fmt(100 * drift, 0)}% of the line is pushed off the drawing to keep the spacing (bigger keeps it)`,
-        "h-size"
+        "h-size",
+        "drift",
+        { share: +drift.toFixed(3) }
       );
     if (d > 0 && Number.isFinite(st.gap) && gap < d * 0.8)
+      // (a line that crosses itself is a note, not a red line: Nicolaas, 20 December 2026)
       add(
-        st.gap < 0.05 ? "bad" : "warn",
+        "warn",
         st.gap < 0.05
           ? "The line crosses itself"
           : `Lines as close as ${fmt(gap, 2)} mm (the needle wants ${fmt(d, 2)})`,
-        "h-line"
+        "h-line",
+        st.gap < 0.05 ? "line-crosses" : "lines-close",
+        st.gap < 0.05 ? null : { closestMM: +gap.toFixed(2), wantMM: +d.toFixed(2) }
       );
-    else add("ok", `Lines kept apart for the ${fmt(lineWidthMM(), 2)} mm needle`, "h-line");
+    else add("ok", `Lines kept apart for the ${fmt(lineWidthMM(), 2)} mm needle`, "h-line", "lines-apart");
   }
   const lay = plateNow();
   if (lay) {
     const pl = placements(lay),
       ok = plateFits(lay, pl);
+    // Not every copy fitting one plate is a note, not a red line: the plate can be printed again (Nicolaas,
+    // 20 December 2026). One copy that doesn't fit at all stays red.
+    const plates = (fit, n) => Math.ceil(n / Math.max(1, fit));
     if (lay.pieces)
       // a text printed as a piece per line
+      ok
+        ? add(
+            "ok",
+            `${pl.length} pieces on the plate, ${answer("piecesApart") ? "a G-code file for each part of the picture" : st.text ? "one for each line" : "one for each part"}`,
+            "h-plate",
+            "plate",
+            { onPlate: pl.length }
+          )
+        : lay.fits
+          ? add(
+              "warn",
+              `Only ${lay.fits} of ${lay.copies} pieces fit a plate: they need ${plates(lay.fits, lay.copies)} plates`,
+              "h-plate",
+              "pieces-dont-fit",
+              { fit: lay.fits, asked: lay.copies, plates: plates(lay.fits, lay.copies) }
+            )
+          : add("bad", "Too big for the plate", "h-plate", "too-big-for-plate");
+    else if (ok && lay.asked)
+      // more copies than a plate takes, shared evenly over the plates (views.js plateNow)
       add(
-        ok ? "ok" : "bad",
-        ok
-          ? `${pl.length} pieces on the plate, ${answer("piecesApart") ? "a G-code file for each part of the picture" : st.text ? "one for each line" : "one for each part"}`
-          : `Only ${lay.fits} of ${lay.copies} pieces fit`,
-        "h-plate"
+        "warn",
+        `${lay.asked} copies need ${lay.plates} plates: ${pl.length} on each, so print the file ${lay.plates} times`,
+        "h-plate",
+        "copies-dont-fit",
+        { asked: lay.asked, plates: lay.plates, perPlate: pl.length, fit: pl.length }
       );
-    else
+    else if (ok)
       add(
-        ok ? "ok" : "bad",
-        ok
-          ? `${pl.length} cop${pl.length === 1 ? "y" : "ies"} on the plate`
-          : lay.fits
-            ? lay.copies > 1
-              ? `Only ${lay.fits} of ${lay.copies} copies fit`
-              : "Off the plate"
-            : "Too big for the plate",
-        "h-plate"
+        "ok",
+        `${pl.length} cop${pl.length === 1 ? "y" : "ies"} on the plate${lay.filled ? " (the plate filled)" : ""}`,
+        "h-plate",
+        "plate",
+        {
+          onPlate: pl.length,
+          filled: !!lay.filled,
+        }
       );
+    else if (lay.fits && lay.copies > 1)
+      add(
+        "warn",
+        `Only ${lay.fits} of ${lay.copies} copies fit a plate: they need ${plates(lay.fits, lay.copies)} plates (the file has ${lay.fits})`,
+        "h-plate",
+        "copies-dont-fit",
+        { fit: lay.fits, asked: lay.copies, plates: plates(lay.fits, lay.copies) }
+      );
+    else add("bad", lay.fits ? "Off the plate" : "Too big for the plate", "h-plate", "too-big-for-plate");
   }
+  ask("readyDesign", add); // what a feature checks about the design itself (features/boxes: which box it fits)
   const mi = machineIssues();
   if (mi.length)
-    add("warn", `Fine-tuning box${mi.length > 1 ? "es" : ""} out of range, using: ${mi.join(", ")}`, "h-machine");
+    add(
+      "warn",
+      `Fine-tuning box${mi.length > 1 ? "es" : ""} out of range, using: ${mi.join(", ")}`,
+      "h-machine",
+      "machine-range"
+    );
   const L = st.layers;
   if (!L) {
-    add("warn", "Layers still being worked out", "h-layers");
+    add("warn", "Layers still being worked out", "h-layers", "layers-pending");
     return out;
   }
   const tall = L.S.h + L.stack.height,
     P = CFG.printer;
   if (P.buildHeight && tall > P.buildHeight)
-    add("bad", `${fmt(tall, 1)} mm tall: more than the printer's ${P.buildHeight} mm`, "h-layers");
+    add("bad", `${fmt(tall, 1)} mm tall: more than the printer's ${P.buildHeight} mm`, "h-layers", "too-tall", {
+      heightMM: +tall.toFixed(1),
+      maxMM: P.buildHeight,
+    });
   // (a text's pieces: the piece with the most layers too short to set)
   const lf = (L.pieces || [L])
       .map((Q) => stackFeeds(Q.stack))
@@ -471,9 +635,11 @@ function readyItems() {
     add(
       "warn",
       `${lf.short} layer${lf.short === 1 ? "" : "s"} can't take ${need} s even at the slowest speed`,
-      "h-layers"
+      "h-layers",
+      "layer-time",
+      { layers: lf.short, seconds: need }
     );
-  else add("ok", `Every layer takes at least ${need} s to set`, "h-layers");
+  else add("ok", `Every layer takes at least ${need} s to set`, "h-layers", "layer-time-ok", { seconds: need });
   ask("ready", L, add); // what a feature checks about its own layers (a vase's laps, a model's overhangs)
   const c = cartridgeUse();
   if (c)
@@ -486,15 +652,17 @@ function readyItems() {
           : c.pieces
             ? "The first piece needs more than a cartridge"
             : "One copy needs more than a cartridge",
-      c.fit && !c.ok ? "h-plate" : "h-layers"
+      c.fit && !c.ok ? "h-plate" : "h-layers",
+      c.ok ? "cartridge" : c.fit ? "cartridges" : "cartridge-one-copy",
+      { totalML: +c.total.toFixed(1), cartridgeML: +c.V.toFixed(0), fit: c.fit, of: c.n }
     );
   return out;
 }
 // How much of the picture the line reaches: the picture's dark parts read the neutral way Optimize tracing scores
 // against (its inkReference: threshold 0, light smoothing), and the share of them more than one line spacing from the
-// line.
-// The error readout can't tell: it measures the line against the strokes that were traced, not against the picture,
-// so a light or thin part the threshold missed doesn't count there. Worked out once per trace, after it's on screen.
+// line. The error readout can't tell: it measures the line against the strokes that were traced, not against the
+// picture, so a light or thin part the threshold missed doesn't count there. Worked out once per trace, after it's on
+// screen.
 const COVER_WARN = 0.08;
 let cover = { ver: -1, share: 0 },
   coverJob = null;
@@ -591,6 +759,64 @@ function readyUI() {
   $("readyVal").className = "hval " + (bad ? "bad" : warn ? "warn" : "ok");
   return items;
 }
+// ---------- every export keeps what made it (Nicolaas, 20 December 2026) ----------
+// "When you export … capture 1) the gcode, 2) the original images or text or design, 3) the instructions that made
+// the gcode, that way we can always go back and fix or update something instead of having to start over."
+// Every export (G-code, DXF for choc OS, the plotter's SVG, a model's view) is one zip: the file(s) first, then the
+// design (.unbroken.json: every setting, the original and the steps, so it opens in the app as it was), the original
+// as it came in (the picture file, or the text or molecule), and the steps as a readable file.
+const dataURLBytes = (u) => Uint8Array.from(atob(String(u).split(",")[1] || ""), (c) => c.charCodeAt(0));
+function exportBundle(f, items) {
+  const main = f.files ? f.files : [{ name: f.text ? f.inner : f.name, text: f.text != null ? f.text : f.data }],
+    design = designFile(),
+    slug = designSlug(),
+    files = [...main];
+  if (design) files.push({ name: `${slug}.unbroken.json`, text: JSON.stringify(design) });
+  const o = design && design.original,
+    M = st.art && st.art.kind === "molecule" && st.art.molecule,
+    origText = st.text ? $("textIn").value : M ? `${M.name || "molecule"}\nSMILES: ${M.smiles || ""}\n` : null;
+  if (o)
+    files.push({
+      name: "original-" + o.name.replace(/[^\w. -]+/g, "_"),
+      data: dataURLBytes(o.dataURL),
+      dataURL: o.dataURL,
+    });
+  else if (origText != null) files.push({ name: "original.txt", text: origText });
+  files.push({ name: `${slug}-steps.md`, text: stepsMarkdown(design, f, main, files, items || []) });
+  const name = /\.zip$/i.test(f.name) ? f.name : f.name.replace(/\.[a-z0-9]+$/i, "") + ".zip";
+  return { name, files };
+}
+// the steps as a person (or an agent) reads them: what's in the zip, the original, each step, an agent's calls as
+// code, the ready list at export, and how to change something
+function stepsMarkdown(design, f, main, files, items) {
+  const name = $("designName").value.trim() || designSlug(),
+    steps = design ? design.steps.list : designSteps(),
+    calls = design ? design.steps.calls : typeof agentCallsNow === "function" ? agentCallsNow() : [],
+    json = files.find((x) => /\.unbroken\.json$/.test(x.name)),
+    orig = files.find((x) => /^original/.test(x.name));
+  let md = `# How ${name} was made\n\nExported ${new Date().toISOString().slice(0, 16).replace("T", " ")} from Unbroken ${$("appVersion").textContent}: ${f.info || ""}.\n\n## In this zip\n\n`;
+  md += main.map((m) => `- \`${m.name}\`: the file to ${/\.svg$/.test(m.name) ? "plot" : "print"}`).join("\n") + "\n";
+  if (json)
+    md += `- \`${json.name}\`: the design, every setting: open it in Unbroken (File → Open design…) to change it and export again\n`;
+  if (orig)
+    md += `- \`${orig.name}\`: ${orig.data ? "the picture exactly as it came in" : "the text or molecule it was made from"}\n`;
+  md += "- this file: the steps that made it\n\n## Steps\n\n";
+  md += steps.length ? steps.map((x, i) => `${i + 1}. ${x.text}`).join("\n") + "\n" : "(none kept)\n";
+  if (calls.length) {
+    md += "\n## Calls (made by an agent)\n\n```js\n";
+    md += calls
+      .map((c) => `await unbroken.${c.call}(${(c.args || []).map((a) => JSON.stringify(a)).join(", ")});`)
+      .join("\n");
+    md += "\n```\n";
+  }
+  const notes = items.filter((r) => r.lvl !== "ok");
+  md += "\n## The ready list at export\n\n";
+  md += notes.length
+    ? notes.map((r) => `- ${r.lvl === "bad" ? "**red**" : "note"}: ${r.text} (\`${r.code}\`)`).join("\n") + "\n"
+    : "All green.\n";
+  md += `\n## To change something\n\nIn the app: File → Open design… with \`${json ? json.name : "the design"}\`, change it, and export again. An agent: \`await unbroken.replay(design, { needle: "1.19" })\` (the design file's contents, and the change).\n`;
+  return md;
+}
 async function exportAs(fmtName, msg) {
   if (fmtName === "viewsvg" && !st.model) {
     setStatus(msg, "bad", "Load a model first.");
@@ -630,7 +856,9 @@ async function exportAs(fmtName, msg) {
     setStatus(msg, "bad", `Export failed: ${(e && e.message) || "unknown error"}`);
     return;
   }
-  const data = f.files ? UNB.zip(f.files) : f.text ? UNB.zip(f.inner, f.text) : f.data;
+  const B = exportBundle(f, readyItems()),
+    data = UNB.zip(B.files);
+  f = { ...f, name: B.name };
   try {
     await saveFile(f.name, data);
     setStatus(msg, "ok", `Exported ${f.name} · ${f.info}`);

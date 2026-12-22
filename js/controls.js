@@ -1,8 +1,7 @@
 // Unbroken · web app · controls.js
 // Control wiring: the run scheduler (launch / schedule / cancel), sliders, image loading, size and units, line spacing
-// and needles.
-// Plain script (not a module) so the app also works opened straight from disk; files share top-level names and load in
-// the order listed in index.html.
+// and needles. Plain script (not a module) so the app also works opened straight from disk; files share top-level names
+// and load in the order listed in index.html.
 "use strict";
 
 // ---------- controls ----------
@@ -78,6 +77,7 @@ function schedule(fn) {
   if (!pendingFn || ORDER.indexOf(fn) < ORDER.indexOf(pendingFn)) pendingFn = fn;
   clearTimeout(pending);
   setBusy(true);
+  appStir(); // ui.js
   pending = setTimeout(() => launch(pendingFn), 90);
 }
 
@@ -196,6 +196,22 @@ document.querySelectorAll('input[name="mode"], input[name="loop"]').forEach((r) 
 $("bg").addEventListener("change", render);
 $("showConn").addEventListener("change", render);
 
+// a file as it came in: { name, type, dataURL } (null past 25 MB: too big to carry in a design)
+async function originalOf(f) {
+  try {
+    if (!f || f.size > 25 * 1048576) return null;
+    const b = new Uint8Array(await f.arrayBuffer());
+    let bin = "";
+    for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+    return {
+      name: f.name || "picture",
+      type: f.type || "application/octet-stream",
+      dataURL: `data:${f.type || "application/octet-stream"};base64,${btoa(bin)}`,
+    };
+  } catch {
+    return null;
+  }
+}
 function loadFile(f, label) {
   if (!f) return;
   if (f.type && !f.type.startsWith("image/")) {
@@ -232,6 +248,9 @@ function loadFile(f, label) {
     g.drawImage(img, 0, 0, c.width, c.height);
     keepClear(c, img); // a picture with a transparent background keeps it beside the white one (a relief reads it)
     URL.revokeObjectURL(url);
+    // the file exactly as it came in (a logo's own SVG, a photo's own JPEG), kept with the design and every export
+    // (history.js designFile, export.js exportBundle) so the print can always be gone back to
+    c.__original = await originalOf(f);
     const name = label || f.name || "image";
     artUsePicture(c, name.length > 22 ? name.slice(0, 20) + "…" : name); // art.js: into the chosen picture layer
     toolText("selectBtn", "Select");
@@ -263,9 +282,8 @@ function keepClear(c, img) {
     }
 }
 // A picture from a link (the Picture card's link box, a pasted link, or ?src= in the page's address): fetched and
-// opened
-// like a chosen file. Works when the site allows other pages to load its pictures (most image hosts and Wikimedia do);
-// when it doesn't, the message says to save the picture and choose the file.
+// opened like a chosen file. Works when the site allows other pages to load its pictures (most image hosts and
+// Wikimedia do); when it doesn't, the message says to save the picture and choose the file.
 async function loadURL(url) {
   url = String(url || "").trim();
   if (!/^https?:\/\/\S+$/i.test(url)) {
@@ -300,8 +318,8 @@ function syncSpacingUI() {
   $("simplifyVal").textContent = st.simplify ? `${fmt(st.simplify, 3)} mm tolerance` : "off";
 }
 // typed sizes apply when the box is left (or Enter), so typing "25" doesn't pass through 2 mm; never below the smallest
-// that fits
-// (the boxes are the size as printed: the drawing width that prints it is worked out from the line laid out now)
+// that fits (the boxes are the size as printed: the drawing width that prints it is worked out from the line laid out
+// now)
 $("outW").addEventListener("change", () => {
   const v = +$("outW").value;
   if (!(v > 0)) {
@@ -352,8 +370,7 @@ function afterSize() {
   }
 }
 // The line: spacing (centre to centre) = line width + gap (edge to edge). The Print step's needle sets the width;
-// typing a
-// width picks the needle that matches, or Custom.
+// typing a width picks the needle that matches, or Custom.
 // The line spacing or width changed: text is laid out again, a model's layers rebuilt, an image's line re-fitted.
 function spacingChanged() {
   if (textMode()) textChanged();

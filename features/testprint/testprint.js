@@ -1,9 +1,8 @@
 // Unbroken · web app · testprint.js
 // Test print (Print step): one G-code of numbered strips with one setting stepped from strip to strip (UNB.testStrips),
 // to find the layer thickness, speed, gap or flow that suits a chocolate; then the best strip's value goes into the
-// setting.
-// Plain script (not a module) so the app also works opened straight from disk; files share top-level names and load in
-// the order listed in index.html.
+// setting. Plain script (not a module) so the app also works opened straight from disk; files share top-level names and
+// load in the order listed in index.html.
 "use strict";
 
 const TEST_KIND = {

@@ -242,7 +242,7 @@ function resetHandEdits(keepCut) {
 }
 let srcCounter = 0;
 function setSource(canvas, label) {
-  clearTimeout(textTimer);
+  laterCancel("text");
   ask("sourceChanged"); // a new picture: pending text and a running Optimize are for the old one
   if (document.body.dataset.src === "text") {
     document.body.dataset.src = "image";
@@ -365,7 +365,11 @@ function buildText() {
     // change (not just sitting at the smallest), a note says so, once per new size
     if (cap < minCap - 0.5 && Math.abs(minCap - textRaisedTo) > 0.05) {
       textRaisedTo = minCap;
-      toast(`Letters made bigger, ${fmt(cap, 1)} → ${fmt(minCap, 1)} mm tall: the smallest readable size ${L.measured ? "for these letters" : "in this font"} with this needle`, false, 4500);
+      toast(
+        `Letters made bigger, ${fmt(cap, 1)} → ${fmt(minCap, 1)} mm tall: the smallest readable size ${L.measured ? "for these letters" : "in this font"} with this needle`,
+        false,
+        4500
+      );
     }
     cap = minCap;
     $("capH").value = +minCap.toFixed(2);
@@ -386,22 +390,23 @@ function buildText() {
   const ribbon = !artForPlot() ? answer("textGap", font) || 0 : 0;
   const gap = Math.max(gapIn, TR.minLetterGap * lw, ribbon);
   const wordIn = $("wordGap").value === "" ? TR.wordGapShare * cap : +$("wordGap").value;
-  const layAt = (cap) => UNB.textLayout(text, font, {
-    cap,
-    spacing: mode,
-    gap,
-    track: 0,
-    word: Math.max(wordIn, TR.minWordGap * lw, 1.5 * ribbon),
-    lineGap: Math.max(1, +$("lineGap").value || 1.7),
-    align: document.querySelector('input[name="align"]:checked').value,
-    // (made from its letters' outlines, a font like the Chocolate lettering is joined as a morph's letters are)
-    join: L.join && !(font.outlined && !artForPlot() && heard("textWalk")),
-    snap: L.snap ? band : 0, // an end within a stroke's width would run into it in chocolate anyway
-    dots: L.dots,
-  });
+  const layAt = (cap) =>
+    UNB.textLayout(text, font, {
+      cap,
+      spacing: mode,
+      gap,
+      track: 0,
+      word: Math.max(wordIn, TR.minWordGap * lw, 1.5 * ribbon),
+      lineGap: Math.max(1, +$("lineGap").value || 1.7),
+      align: document.querySelector('input[name="align"]:checked').value,
+      // (made from its letters' outlines, a font like the Chocolate lettering is joined as a morph's letters are)
+      join: L.join && !(font.outlined && !artForPlot() && heard("textWalk")),
+      snap: L.snap ? band : 0, // an end within a stroke's width would run into it in chocolate anyway
+      dots: L.dots,
+    });
   let lay = layAt(cap);
-  // a size typed or fitted (scaleText): the gaps that are set in mm (a line spacing or two) don't grow with the letters,
-  // so the letter size is found again for the width asked for (width = a × letter size + the fixed gaps)
+  // a size typed or fitted (scaleText): the gaps that are set in mm (a line spacing or two) don't grow with the
+  // letters, so the letter size is found again for the width asked for (width = a × letter size + the fixed gaps)
   const want = textWant;
   textWant = null;
   if (want && want.cap0 !== cap && lay.width > 0) {
@@ -451,29 +456,31 @@ function buildText() {
   st.text = { ...R, cap, layout: lay, lineNames };
   return c;
 }
-let textTimer = null;
 function textChanged() {
   fontMenu(); // config.js: the font list follows the text (fonts missing one of its letters set apart)
-  clearTimeout(textTimer);
-  textTimer = setTimeout(() => {
-    if (!textMode()) return artTextChanged(); // art.js: the text is one of several layers, drawn into the art
-    const c = buildText();
-    if (!c) return lineGone(); // (no text: the old one's line goes, buildText says what to do)
-    c.__id = ++srcCounter;
-    st.source = c;
-    st.sel = null;
-    st.wk = null;
-    st.srcLabel = `${UNB_FONTS[$("font").value].label.split(" (")[0]} · ${fmt(st.text.cap, 1)} mm`;
-    $("srcinfo").textContent = st.srcLabel;
-    st.autoPending = true;
-    schedule(extract);
-  }, 150);
+  later(
+    "text",
+    () => {
+      if (!textMode()) return artTextChanged(); // art.js: the text is one of several layers, drawn into the art
+      const c = buildText();
+      if (!c) return lineGone(); // (no text: the old one's line goes, buildText says what to do)
+      c.__id = ++srcCounter;
+      st.source = c;
+      st.sel = null;
+      st.wk = null;
+      st.srcLabel = `${UNB_FONTS[$("font").value].label.split(" (")[0]} · ${fmt(st.text.cap, 1)} mm`;
+      $("srcinfo").textContent = st.srcLabel;
+      st.autoPending = true;
+      schedule(extract);
+    },
+    150
+  );
 }
 // What the trace starts from, as the Art step's Input switch decides it (art.js sets the switch first): "picture" (a
 // picture to trace: an image, or a pattern drawn as one), "text" (traced from its font strokes) or "model" (a 3D model,
 // sliced on the Print step)
 function useSource(kind, canvas, label) {
-  clearTimeout(textTimer);
+  laterCancel("text");
   ask("sourceChanged"); // a text change or an Optimize run still going is for the old source
   if (st.tool) exitTool();
   if (kind === "model") {

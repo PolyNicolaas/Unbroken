@@ -29,11 +29,10 @@
   // The edges count from the centre of the printed line, so with a gap of 0 (spacing = line width) the fill is solid;
   // with a gap the fill keeps it, like the rest of the print.
   // path: { x, y, idx } (offsetDoubled), closed. d: spacing (px), which sets what counts as an area (the channels
-  // between
-  // a stroke's two strands don't). opt: rows (spacing of the fill's rows and rings, centre to centre, default d: a line
-  // width makes the fill solid, more than d sparse; the first ring sits at least 0.7 d from the printed line), pattern,
-  // angle (lines, degrees), bridge (width of the joins, default d: a sparse fill keeps them one line spacing), minArea
-  // (px²: smaller
+  // between a stroke's two strands don't). opt: rows (spacing of the fill's rows and rings, centre to centre, default
+  // d: a line width makes the fill solid, more than d sparse; the first ring sits at least 0.7 d from the printed
+  // line), pattern, angle (lines, degrees), bridge (width of the joins, default d: a sparse fill keeps them one line
+  // spacing), minArea (px²: smaller
   // areas are left open), areaMask ({ mask, w, h, share }: only areas at least share (0.5) on the mask are filled),
   // fixed(i) → true
   // for path points a fill may not join at. Returns { x, y, idx } with the fills spliced in (fill points have idx -1)
@@ -65,7 +64,8 @@
     const H0 = hull(P),
       G = [];
     for (const [x, y] of H0)
-      for (let k = 0; k < K; k++) G.push([x + r * Math.cos((2 * Math.PI * k) / K), y + r * Math.sin((2 * Math.PI * k) / K)]);
+      for (let k = 0; k < K; k++)
+        G.push([x + r * Math.cos((2 * Math.PI * k) / K), y + r * Math.sin((2 * Math.PI * k) / K)]);
     const H = hull(G);
     return H.length < 3 ? null : { x: H.map((p) => p[0]), y: H.map((p) => p[1]) };
   }
@@ -78,10 +78,9 @@
     // the joins (bridges, splice) are this wide: one line spacing, even when sparse rows are further apart
     const bw = Math.min(d, o.bridge || d);
     // row / ring spacing, and the first ring's distance from the line. Rings step in a row spacing at a time. Lines
-    // keep
-    // their one ring a line spacing in, as at 100%, whatever the density: the ring is the fill's edge, and a sparse
-    // fill starting a whole row spacing in (and its rows another row spacing inside that) left a small part with a
-    // ring and no rows.
+    // keep their one ring a line spacing in, as at 100%, whatever the density: the ring is the fill's edge, and a
+    // sparse fill starting a whole row spacing in (and its rows another row spacing inside that) left a small part with
+    // a ring and no rows.
     const rs = o.rows > 0 ? o.rows : d,
       first = pattern === "lines" ? Math.max(Math.min(rs, d), 0.7 * d) : Math.max(rs, 0.7 * d);
     const step = Math.min(Math.max(0.5, Math.min(d, rs) / 4), bw / 2); // spacing of points along fill loops
@@ -507,12 +506,10 @@
   // pen's width count as touching, so a gap the ink would close anyway doesn't join two areas.
   // line: { x, y } in mm (y down), closed. opt: pen (outline pen width, mm), cell (grid, mm; default from the size),
   // gap (mm: close gaps this wide between a stroke end and the line ahead of it), minShape (mm²: smaller areas join a
-  // neighbour),
-  // fills: [{ seeds: [[x, y], …] (mm, points inside the areas to fill), width (this pen's width), spacing (between
-  // strokes, centre to centre; = width for solid), style ("hatch" or "contours": rings stepping in from the edge),
-  // angle (degrees), cross (bool: a second pass at 90°), tone (bool: spacing follows opt.tone, the image's darkness)
-  // }].
-  // A stroke ends where its ink would touch the outline's ink: (pen + width) / 2 from the line's centre.
+  // neighbour), fills: [{ seeds: [[x, y], …] (mm, points inside the areas to fill), width (this pen's width), spacing
+  // (between strokes, centre to centre; = width for solid), style ("hatch" or "contours": rings stepping in from the
+  // edge), angle (degrees), cross (bool: a second pass at 90°), tone (bool: spacing follows opt.tone, the image's
+  // darkness) }]. A stroke ends where its ink would touch the outline's ink: (pen + width) / 2 from the line's centre.
   // Returns { g, ox, oy, w, h, lab (Int32Array, area per grid cell; -1 on the line), outside (the area round the
   // drawing), count (label range), shapes (how many fillable areas), bridges ([x0, y0, x1, y1] mm), seedAreas: per
   // fill, the area each seed landed in (-1: none), fills: per fill, a list of strokes
@@ -827,8 +824,8 @@
         return flat;
       });
     // Tone: opt.tone = { w, h, d (darkness 0–1 per pixel), a, bx, by } with pixel = (x·a + bx, y·a + by). A pen with
-    // tone on
-    // draws every stroke where the image is darkest, every other one at half darkness, every fourth at a quarter …:
+    // tone on draws every stroke where the image is darkest, every other one at half darkness, every fourth at a
+    // quarter …:
     // stroke k is kept where the darkness is above its threshold, the van der Corput sequence 0, ½, ¼, ¾, ⅛ …
     const T = o.tone && o.tone.d ? o.tone : null;
     const darkAt = (X, Y) => (T ? bilinear(T.d, T.w, T.h, X * T.a + T.bx, Y * T.a + T.by) : 1);
@@ -952,8 +949,7 @@
   // lab: level per pixel (UNB.levels), w, h. fills: [{ level, style ("hatch" | "cross" | "rings" | "pattern"), spacing
   // (px between strokes), angle (degrees), inset (px: strokes keep this far inside the block, half the pen), pattern
   // ({ paths, closed, box }: a pattern to clip, for style "pattern") }]. The blocks are exactly the level's pixels, so
-  // a
-  // level that isn't traced still stops its fill at its edges. Returns, per fill, strokes as [x, y, …] in px, in an
+  // a level that isn't traced still stops its fill at its edges. Returns, per fill, strokes as [x, y, …] in px, in an
   // order that keeps the pen's travel short.
   UNB.levelFills = function (lab, w, h, fills) {
     return fills.map((F) => {

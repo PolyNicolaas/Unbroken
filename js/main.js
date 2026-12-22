@@ -1,8 +1,7 @@
 // Unbroken · web app · main.js
 // Start-up: redraw on resize and theme change, apply the starting defaults from settings.js, then load the first
-// design.
-// Plain script (not a module) so the app also works opened straight from disk; files share top-level names and load in
-// the order listed in index.html.
+// design. Plain script (not a module) so the app also works opened straight from disk; files share top-level names and
+// load in the order listed in index.html.
 "use strict";
 
 // theme + resize (the chocolate's preview colour is re-checked against the new background)
@@ -66,12 +65,12 @@ zoomUI(); // zoom.js: the buttons for the view that opens
 // ---------- the app's state, for anyone watching from outside: a screen reader, an agent, a test ----------
 // <body data-state>: "loading" (start-up), "empty" (nothing to trace yet), "working" (a trace, a size search, layers,
 // Optimize tracing …) or "ready" (everything finished and on screen). Ready only after the app has been quiet for half
-// a
-// second, so the short pauses between one job and the next don't read as done. The corner label is a live region, so
+// a second, so the short pauses between one job and the next don't read as done. The corner label is a live region, so
 // its readout is announced when it changes.
-const APP_ENGINES = () => [PIPE, AUX, OPT, LAY, ...ask("engines")]; // (a feature's own engine: the photo's, the cut-out's)
-const appWorking = () => busyReasons.size > 0 || !!pendingFn || !!coverJob || APP_ENGINES().some((e) => e.busy);
-let appCalm = 0;
+// (a feature's own engine: the photo's, the cut-out's)
+const APP_ENGINES = () => [PIPE, AUX, OPT, LAY, ...ask("engines")];
+const appWorking = () =>
+  busyReasons.size > 0 || laterTimers.size > 0 || !!pendingFn || !!coverJob || APP_ENGINES().some((e) => e.busy);
 function appStateTick() {
   if (st.final && !appWorking()) coverageNow(); // export.js: how much of the picture the new line reaches
   appCalm = appWorking() ? 0 : appCalm + 1;

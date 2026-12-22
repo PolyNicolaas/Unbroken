@@ -171,8 +171,7 @@
   }
   // Grey levels (posterize): the picture as `count` flat greys (2–6). The greys are found by k-means on the picture's
   // histogram (starting spread evenly from its darkest to its lightest greys, so a mostly white picture still gets its
-  // darker
-  // greys); smooth (0–10 px)
+  // darker greys); smooth (0–10 px)
   // then gives every pixel the level most of its neighbours within that radius have (twice), which removes specks and
   // rounds each block's edges. Returns { lab (Uint8Array: level per pixel, 0 = darkest), tones (each level's grey,
   // darkest first), cuts (the greys between levels), count (pixels per level) }.
