@@ -124,6 +124,7 @@ function labels() {
   if (on.length) $("h-prep").closest("section").classList.add("open"); // (in use: shown open)
   bgPickUI();
   ask("prepUI"); // (levels.js: its greys and their shares)
+  if (typeof traceUI === "function") traceUI(); // trace.js: what's changed from standard (loads after this file)
 }
 // Image prep folds away while it's all off (most pictures need none of it): its heading opens and closes it
 {
@@ -282,11 +283,11 @@ function keepClear(c, img) {
     }
 }
 // A picture from a link (the Picture card's link box, a pasted link, or ?src= in the page's address): fetched and
-// opened like a chosen file. Works when the site allows other pages to load its pictures (most image hosts and
+// opened like a chosen file. An agent's own drawing comes in the same way, as a data: picture. Works when the site allows other pages to load its pictures (most image hosts and
 // Wikimedia do); when it doesn't, the message says to save the picture and choose the file.
 async function loadURL(url) {
   url = String(url || "").trim();
-  if (!/^https?:\/\/\S+$/i.test(url)) {
+  if (!/^(https?:\/\/|data:image\/|blob:)\S+$/i.test(url)) {
     setChip("That isn't a link to a picture: it should start with https://");
     return false;
   }
@@ -296,7 +297,9 @@ async function loadURL(url) {
     const r = await fetch(url);
     if (!r.ok) throw new Error(`the site answered ${r.status}`);
     const b = await r.blob(),
-      name = decodeURIComponent(new URL(url).pathname.split("/").pop() || "linked picture"),
+      name = /^https?:/i.test(url)
+        ? decodeURIComponent(new URL(url).pathname.split("/").pop() || "linked picture")
+        : `drawing.${/svg/i.test(b.type) ? "svg" : "png"}`, // (a data: or blob: picture has no name of its own)
       type =
         b.type && b.type !== "application/octet-stream" ? b.type : /\.svg$/i.test(name) ? "image/svg+xml" : "image/png";
     if (!type.startsWith("image/")) throw new Error("the link isn't a picture");
@@ -310,6 +313,17 @@ async function loadURL(url) {
   } finally {
     busyFor("link", false);
   }
+}
+
+// the line traced again from its source, the number of terms picked again (trace.js: back to standard)
+function retrace() {
+  st.autoPending = true;
+  schedule(extract);
+}
+// the export simplification, mm (trace.js)
+function simplifyIs(mm) {
+  st.simplify = +mm;
+  syncSpacingUI();
 }
 
 // size + units

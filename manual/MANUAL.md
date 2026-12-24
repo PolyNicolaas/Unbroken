@@ -1,4 +1,4 @@
-# The Unbroken manual · v222
+# The Unbroken manual · v223
 
 Built by `source/tools/manual.js` from `docs/manual/` (don't edit this file). The same manual is in the app (the **?** button).
 
@@ -94,7 +94,7 @@ that choice and the kind of art.
 | **Examples** | A small menu of examples (2D · 2.5D, 3D), and Open… and Start over |
 | **Input** | Picture, Text, Pattern or Molecule: where the line comes from |
 | **Picture / Text / Pattern / Molecule** | The settings of the input in use (the tool's name and icon follow it) |
-| **Grey levels**, **Tracing** | For a picture: how it's read and traced ([Tracing a picture](#tracing)) |
+| **Grey levels**, **Tracing** | For a picture (Tracing also for a molecule or a pattern): how it's read and traced ([Tracing a picture](#tracing)) |
 | **Line**, **Size** | The line and how big it is ([The line and its size](#line-and-size)) |
 | **Drawing**, **Math** | Play the circles drawing the line; the series behind it |
 | **Layers** | How tall, a base, infill ([Printing](#printing)) |
@@ -285,6 +285,11 @@ gap in the line now.
 | **Export simplification** | How far the exported path may stray to drop points (0.05 mm) |
 | **Crossings** | Keep them (the pure Fourier curve), remove where the line doubles back, or remove all |
 | **Allow overlaps** | Lets the line cross itself: needed for patterns like the spirograph |
+
+**Back to standard** (at the top of the Line and Tracing panels): puts the tracing settings back and says how many
+are changed; a ↺ beside a setting puts back that one. The needle, size, copies and material stay as they are. A
+molecule or a pattern starts with standard settings of its own, and keeps its changes to itself: the picture's
+settings are as you left them when you go back to it.
 
 **Fit** (the same panel):
 - **Optimize tracing** ([Tracing a picture](#tracing)).
@@ -592,10 +597,11 @@ changes, change it here, with the date and who decided it, and nowhere else.
    into the Text source (`set({ input: "text", text })`) rather than tracing a picture of the lettering: its
    single-line fonts give better results. A molecule goes through the Molecule source (`set({ molecule: "caffeine" })`),
    not a picture of the structure. Trace a picture only when the lettering or drawing is itself the design, such as
-   a logo's own type. (The owners, 20 December 2026)
+   a logo's own type. (The owners, 20 December 2026) **Except in a badge** (Words): a name or number that is part of
+   one designed piece is drawn with it, its letters from the app's own single-line fonts. (Nicolaas, 24 December 2026)
 4. **Each line of text is its own piece.** A text of several lines prints a piece per line, kept where it was typed
    (`settings.js` defaults `textLines: "in-place"`, the app's start); don't join the lines into one. (The owners,
-   20 December 2026)
+   20 December 2026) A badge is one piece, whatever its lines. (Nicolaas, 24 December 2026)
 5. **Say what hasn't been checked.** Nothing an agent makes has been printed yet, and the size rules in the playbook
    come from screen previews. Say so when you deliver. (1 December 2026)
 
@@ -608,6 +614,12 @@ changes, change it here, with the date and who decided it, and nowhere else.
 4. **Keep every option.** `save()` each one, so you can go back to it with `load()` when the person picks.
 5. **Recommend one.** End every set of options with the one you'd pick and why: the one that fits a box, unless
    the person asked for something bigger.
+
+6. **The app's own tools first, your own drawing second.** Text, Molecule, Patterns and any other module know how to
+   make a line that prints. Draw a picture yourself only for what none of them makes, and draw it for the needle: the
+   playbook, "Making your own picture". (Nicolaas, 24 December 2026)
+7. **A person's logo is theirs to give.** Ask for the file rather than drawing it from memory, and don't draw someone
+   else's logo or character.
 
 ### Recommendations
 
@@ -622,6 +634,7 @@ its own call (the boxes). The table is kept in `web-app/settings.js` (`starts`):
 | **Lettering in a picture** | Letters at least **10 mm** tall, strokes at least **2.5 mm** (0.84 mm needle) | Smaller wobbled or blobbed; drop a tagline that small, or retype it as text |
 | **Words** | The Text source, **Sans** and **Script (joined)** first, fitted inside the box, 2 mm thick · `start("words")` | They read best; Script's smallest readable size can be over the box: show it as the bigger option |
 | **A molecule** | **Centerline**, on the **16G** · `start("molecule")` | Outline goes round every bond and label: twice the chocolate, and the labels turn into zigzags |
+| **A picture you draw yourself** | Solid black on white, one connected shape, thin strokes **one needle wide** (0.88 mm on the 0.84 mm needle), drawn in mm at the size it prints; Outline, about 44–60 mm wide, 8 mm tall (the playbook, Making your own picture) · `start("drawing")` | The line follows the edge of the black: 0.5 mm strokes pinched, 1.3 mm and wider came out hollow, and floating parts and holes are joined wherever is shortest |
 | **A cake topper** | Outline, **about 120 mm** on its longest side (`fitInside: [120, 120]`), **25 mm** tall, no base, no ties, on the **14G or 16G** · `start("cake-topper")` | Fits the box; a single bead looks thin at that height on the 0.84 mm needle |
 | **A molecule cake topper** | The topper in **centerline** on the **16G**, about 120 mm; 15 mm tall when one copy needs more than a cartridge · `start("molecule-topper")` | About 37 ml and 87 min for caffeine at 25 mm; outline needed 72 ml, more than a cartridge |
 | **A cup** | At least about **32 mm** across at its narrowest; a solid base (4 layers) for a cup that holds something · `start("cup")` | Narrower laps can't take their 20 s to set, even at the slowest speed |
@@ -640,6 +653,8 @@ For every piece:
   comes off the plate. Not solid, no ties. About 25 mm tall, on a larger needle (14G or 16G), and sized to fit the
   box: about 120 mm on its longest side (a soft size: a bigger one is a conversation with the owners, rule 2).
   (Nicolaas, 3 December 2026; the box, 20 December 2026)
+- **Badge**: words and numbers held together by a shape and printed as one line, such as a name standing on a box with
+  a number inside. (Nicolaas, 24 December 2026)
 - **A box**: one of Melt and Molds' boxes, listed in `settings.js` (`boxes`). Today one: 5 × 5 in and 2 in deep; a
   piece up to 125 × 125 mm fits it (rule 2).
 
@@ -700,10 +715,10 @@ How every call answers (since v210):
 
 | Call | Does |
 |---|---|
-| `await open(url)` | Opens a picture from a link. Answers `status()`, or `ok: false` (`open-failed`) when it didn't load. Something that isn't a link is refused (`bad-value`). |
+| `await open(url)` | Opens a picture from a link, or one you made yourself, as a `data:` picture (an SVG or PNG). Answers `status()`, or `ok: false` (`open-failed`) when it didn't load. Something that isn't a link is refused (`bad-value`). |
 | `await parts({ widthMM, bandGapMM = 1, sideGapMM })` | The picture's parts, the way a logo is laid out: bands one above the other, then groups side by side within a band, split where the gap is wider than `sideGapMM` (default: a fifth of the band's height, at least 4 mm, so letters stay together and a mark beside a word doesn't); a dot over an i joins its line. Each: `box` (fractions of the picture, for `select`), `widthMM`, `heightMM`, `strokeMM` (typical stroke width), `shapes`, `share` of the ink. Sizes are for the whole picture's ink at `widthMM` (default: the width now, with no selection). The ink is read with the trace's own threshold (the picture's split between ink and paper, moved by `threshold`). |
 | `await select(box \| null)` | Traces only that part (`[x0, y0, x1, y1]`, fractions), or the whole picture again. A new selection starts at the app's size: set the width after. |
-| `await set({ … })` | Settings by name, applied in this order, each settled before the next: `madeFor` ("printer" / "plotter"), `input`, `text`, `font`, `textLines` (a text of several lines: `"in-place"`, a piece for each line as typed, the start and RULES.md rule 4; `"each"`, packed; `"one"`, joined), `needle`, `chocolate` (by value or part of the name: "0.84", "Dark"), `style` ("centerline" / "outline"), `threshold` (−60 … 60), `smoothing` (the slider, 0 … 30), `ignoreSpecks` (0 … 200), `fillNarrowGaps` (an outline for a printer: gaps narrower than the needle can draw filled before tracing; on), `dropFarAway` (0 … 40), `looseEnds`, `cornersMM`, `crossings`, `allowOverlaps`, `lineGapMM`, `widthMM`, `pieces` (a picture: true for a G-code file a part), `splitMM`, `heightMM`, `letterHeightMM`, `fitInside` ([w, h]), `terms` (a number or "auto"), `copies` (more than a plate takes are shared evenly over the plates: the note `copies-dont-fit` says how many plates and how many on each), `fillPlate` (true: as many copies as fit the plate), `printHeightMM`, a base (`baseLayers`, `baseDensity` %, `basePattern` "lines" / "rings", `baseCover` "outline" / "inside", `baseTurn`), ties (`ties` true / false, `tieMaxMM` 2 … 20, `tieEveryMM` 4 … 40, `tiesInsideLetters` true / false, `tiesStandUp` true / false: a cake topper, ties row to row first), `name`. A feature's settings follow (3D shapes, below); `molecule` (a name, one of the examples, or a SMILES, looked up as typed into the Molecule card) comes with what the design is, before the needle. Every name and value is checked first, so a mistake changes nothing: an unknown name (`unknown-setting`), a value out of its control's range or not one of its options (`bad-value`), or more than one of `widthMM`, `heightMM`, `fitInside` and `letterHeightMM` (`conflict`: give one, the other follows). Answers `status()` with `adjusted`: each number the app changed from what was asked, `{ name, asked, got }` (a letter height raised to the smallest readable, a size grown to keep the lines apart). |
+| `await set({ … })` | Settings by name, applied in this order, each settled before the next: `madeFor` ("printer" / "plotter"), `input`, `text`, `font`, `textLines` (a text of several lines: `"in-place"`, a piece for each line as typed, the start and RULES.md rule 4; `"each"`, packed; `"one"`, joined), `needle`, `chocolate` (by value or part of the name: "0.84", "Dark"), `tracing` ("standard": every tracing setting back to the input's own standard, before any set with it), `style` ("centerline" / "outline"), `threshold` (−60 … 60), `smoothing` (the slider, 0 … 30), `ignoreSpecks` (0 … 200), `fillNarrowGaps` (an outline for a printer: gaps narrower than the needle can draw filled before tracing; on), `dropFarAway` (0 … 40), `looseEnds`, `cornersMM`, `crossings`, `allowOverlaps`, `lineGapMM`, `widthMM`, `pieces` (a picture: true for a G-code file a part), `splitMM`, `heightMM`, `letterHeightMM`, `fitInside` ([w, h]), `terms` (a number or "auto"), `copies` (more than a plate takes are shared evenly over the plates: the note `copies-dont-fit` says how many plates and how many on each), `fillPlate` (true: as many copies as fit the plate), `printHeightMM`, a base (`baseLayers`, `baseDensity` %, `basePattern` "lines" / "rings", `baseCover` "outline" / "inside", `baseTurn`), ties (`ties` true / false, `tieMaxMM` 2 … 20, `tieEveryMM` 4 … 40, `tiesInsideLetters` true / false, `tiesStandUp` true / false: a cake topper, ties row to row first), `name`. A feature's settings follow (3D shapes, below); `molecule` (a name, one of the examples, or a SMILES, looked up as typed into the Molecule card) comes with what the design is, before the needle. Every name and value is checked first, so a mistake changes nothing: an unknown name (`unknown-setting`), a value out of its control's range or not one of its options (`bad-value`), or more than one of `widthMM`, `heightMM`, `fitInside` and `letterHeightMM` (`conflict`: give one, the other follows). Answers `status()` with `adjusted`: each number the app changed from what was asked, `{ name, asked, got }` (a letter height raised to the smallest readable, a size grown to keep the lines apart). |
 | `await optimize({ keep = true })` | Optimize tracing at the size now. Answers `{ ok, kept, changed: { sens: { from, to }, … }, message, status }`; `keep: false` shows what it would change and puts the settings back. Run it after the last size change. |
 | `await snapshot({ pxPerMM = 8 })` | The printed line from above at a fixed scale, as `{ png (data URL), widthMM, heightMM }`. Snapshots at the same `pxPerMM` compare truly: use them for option sheets. `await snapshot({ view: "3d", turn, tilt })`: the print at a slight angle, solid, so its depth shows (a flat print: show it from above and like this; `turn` and `tilt` in degrees, tilt 0 side on, 90 straight down; a flat print starts at 0 and 65). A 3D shape: `await snapshot()` answers the 3D layers view as printed (solid: each line a lit bead of chocolate, once the layers are built; show people this, not the line work), `{ png, view: "3d", sizeMM: [width, depth, height] }`, fitted to the view (not to a fixed scale: compare by `sizeMM`). |
 | `await export(kind, { download = true, anyway })` | `"gcode"`, `"dxf"` (for choc OS) or `"svg"` (the plotter's page). `download: false` answers the file's text instead (a picture in pieces: `files`, a `{ name, text }` each), and `bundle`: the zip a person gets, `{ name, files }`: the file(s), the design (`.unbroken.json`), the original (a picture as `dataURL`, or `original.txt`) and the steps (`…-steps.md`, with this session's calls as code). A red line in the ready list stops a G-code export: answers `{ ok: false, error, notReady: [{ code, text, data }] }`. An agent never exports past one (`anyway` is refused, `not-allowed`): fix it, or tell the person why it can't be. |
@@ -726,7 +741,7 @@ How every call answers (since v210):
 {
   state, version, textLines, madeFor: "printer" | "pen plotter", input: "picture" | "text" | …, source, selection, name,
   pieces: [{ name, widthMM, terms, open }] | null,   // a picture in pieces, a text's lines …
-  trace: { style: "centerline" | "outline", terms, errorMM, connectors, threshold, smoothing, smoothingSlider },
+  trace: { style: "centerline" | "outline", changed (the tracing settings that aren't the input's standard), terms, errorMM, connectors, threshold, smoothing, smoothingSlider },
   size: { widthMM, heightMM, asPrintedMM: [w, h], pickedByApp: { mark: "medium detail", widthMM } | null },
   box: { fits, box: { id, name, widthMM, depthMM, heightMM } | null, fitsIn: [ids], sizeMM: [w, d, h] } | null,
                                                      // the smallest box it fits (settings.js boxes; docs/RULES.md)
@@ -841,7 +856,7 @@ How an agent takes someone's request ("a cake topper of this logo", "a small cup
 prints, using Unbroken through `window.unbroken` without the screen. The calls are in `web-app/AGENT.md`; this page
 says how to use them with a person. Written from the trials: the Polimeks and +Jakarta logos (23–24 November), the
 Gateway City Big Band topper and the 25 mL cups (1 December), the N centerpiece topper (3 December), a logo, a text
-and a molecule topper (20 December). The trials are in `AGENT-TRIAL.md` and `AGENT-TRIAL-2.md`.
+and a molecule topper (20 December), and FRED / 80, sixty small badges (22 December). The trials are in `AGENT-TRIAL.md` and `AGENT-TRIAL-2.md`.
 
 ### The rules
 
@@ -876,6 +891,7 @@ says the same in full.
 | A **molecule cake topper** | The topper, but **centerline on the 16G**: outline goes round every bond and label (twice the chocolate, labels in zigzags) | `set({ molecule, needle: "1.19", style: "centerline", fitInside: [120, 120], printHeightMM: 25, baseLayers: 0, ties: false })`: about 37 ml, 87 min for caffeine |
 | A logo or picture, flat, as one piece | One line traced from the picture, built up in layers (2.5D) | `open()` or the file, `set({ … })` |
 | A set of small pieces (a logo's mark and word, names for a box) | Picture pieces: split at the gaps, every piece at the picture's own scale, a G-code file each | `set({ pieces: true, splitMM })` |
+| Something simple nobody has a picture of (a cup, a cat, a sign), or a **badge** (Rules: words) | A picture you draw yourself, solid black on white, traced in Outline | "Making your own picture" below; `start("drawing")`, `open("data:image/svg+xml;base64,…")` |
 | A **cake topper** (Rules: words) | A centerpiece: the outline built up tall in layers, printed upright and set on the cake as it comes off the plate. Not solid, no ties. About **120 mm** across its longest side, so it fits the box, and **25 mm** tall, on a **larger needle** (14G, 1.54 mm, or 16G, 1.19 mm) | `set({ needle: "1.54" })`, then `set({ style: "outline", fitInside: [120, 120], printHeightMM: 25, baseLayers: 0, ties: false })` |
 | A flat piece stood on edge (only when asked for one) | One line, printed flat, stood on edge; **ties** hold the rows together | `set({ ties: true, tiesStandUp: true, printHeightMM: 8 })` |
 | A cup, a vase, a bowl | A vase: a profile turned round, one spiralling line | `make("vase")`, then the vase's settings |
@@ -896,6 +912,48 @@ says the same in full.
   - these numbers were measured with the old gap: with no gap, smaller lettering may work. Check against a print.
 - **Don't take the app's picked size for lettering.** It picked 51–79 mm for the November logos; both needed about
   90 mm or more. The Gateway logo read well at 110 mm wide.
+
+**Many copies: work out the cartridge first.** Copies in one run = (50 ml − 0.5 ml for the purge line) ÷ the ml a copy
+(`status().layers.chocolateML`), rounded down with a little to spare; the plate is rarely what runs out. If it divides
+badly, offer the piece a little smaller or lower, with the runs and hours for each: sixty FRED badges went from 10 runs
+at 76 mm wide and 12.9 mm tall to 4 at 44 mm and 7.8 mm. Always give a one-copy file to print first.
+
+#### Making your own picture
+
+For what no module makes. Write an SVG and open it: `await unbroken.start("drawing")`, then
+`await unbroken.open("data:image/svg+xml;base64," + btoa(svg))`, then the width. The line follows the **edge** of
+whatever is black, so draw the solid piece, not its lines.
+
+**Draw it so it prints**
+
+- **Solid black on white, no greys.** Shading, gradients and textures are lost: a shaded ball traced as a plain circle.
+- **One connected shape.** Joined parts stay where you put them. A part that floats gets a connector, and so does every
+  hole, wherever the app finds the shortest way: a cat's two eyes were joined through its nose, and the nose was gone.
+  Few holes, well apart, and **draw the join yourself** where it matters: a white cut one needle wide from a hole to the
+  nearest edge, a short black leg from a part to the shape.
+- **Work in millimetres.** Make the viewBox the size in mm it will print at, with a white margin all round, so a stroke
+  of 0.88 in the file is 0.88 mm of chocolate. Changing the size afterwards changes every stroke: draw it again instead.
+- **Thin strokes one needle wide** (about 0.88 mm for the 0.84 mm needle; the needle's width + 5%). The line goes up one
+  side and down the other, so the two strands touch and the stroke looks solid. At 0.5 mm the ends pinched; at 1.3 mm
+  and wider it came out hollow. Anything meant to be hollow: 3 mm or more.
+- **Cut-outs narrower than about two needles** (letters, slits): set `fillNarrowGaps: false`, or they may be filled in.
+  It ruined four of six badges with letters cut out of them.
+- **Rounded corners and few details.** At 44 mm wide, nothing smaller than about 3 mm.
+
+**Letters in it** (a badge): use the app's own strokes, `UNB.textLayout(char, UNB_FONTS.sans, { cap })` in the page gives
+them in mm, drawn one needle wide, about 10 mm tall or more. Leave one strand of air between the letters' feet and a
+shape under them, with a short leg down from each stem: without it an E's bottom arm melts into the shape and an F reads
+as an E.
+
+**Then look at it.** `snapshot()` and check it against what you meant: is every part and hole still there, does each
+letter read, did a connector cross something? The ready list doesn't know what it was supposed to be: hollow letters
+and the cat without its nose were all green.
+
+**Don't** trace a finished single line as a picture (it doubles it), trace in Centerline when the drawing is solid, or
+use a photo-like generated image: if you make a picture with an image model, ask for a flat black silhouette on white
+with no shading, no outline and no text, and hold it to the same list. (An image model's pictures haven't been tried.)
+
+If you keep drawing the same kind of thing, say so: it's a sign the app should have a module for it.
 
 #### 4 · Make 3–4 options that differ in kind
 
@@ -1256,11 +1314,12 @@ Applied in this order, each settled before the next. How each is used: [Driving 
 | Name | Control | Note |
 |---|---|---|
 | `madeFor` | `#artForPlot` `#artForPrint` |  |
-| `input` | – |  |
+| `input` | – | (the one in use already: left alone, so a starting point that names it doesn't load it again) |
 | `text` | `#textIn` |  |
 | `font` | `#font` |  |
 | `needle` | `#needle` |  |
 | `chocolate` | `#chocolate` |  |
+| `tracing` | – | every tracing setting back to the input's standard (trace.js), before any set with it |
 | `style` | `#modeOutline` `#modeCenter` |  |
 | `threshold` | `#sens` | −60 … 60: higher takes in lighter parts |
 | `smoothing` | `#blur` | the Smoothing slider, 0 … 30 |
@@ -1468,6 +1527,27 @@ Each line of the ready list has a code; `status().ready` gives it with the line'
 
 The newest versions, from CHANGELOG.md (written by `source/tools/manual.js`).
 
+### v223 · 2026-12-24
+
+Getting ready for modules that make drawings (badges first; plan agreed with Nicolaas, 24 December):
+- **An input pushes its own standard tracing settings, and nothing is locked.** A molecule or a pattern used to tick the
+  Line panel's own controls, and they stayed that way for the next picture (a spirograph left Allow overlaps on). Now
+  each keeps its own set, saved with the design, and a picture's settings are as they were when it's back.
+- **Back to standard**, at the top of the Line and Tracing panels: how many tracing settings are changed, one button for
+  all of them and a ↺ beside each. It leaves the needle, size, copies and material alone, and Undo brings them back.
+- **Tracing** is on the rail for a molecule and a pattern too, so what they push can be changed.
+- **`open()` takes an agent's own drawing** (a `data:` picture): it was refused by the link check.
+- For an agent: `set({ tracing: "standard" })` and `status().trace.changed`. `start("logo")` goes to the picture first.
+- The core no longer names the molecule or the pattern in the inputs an agent can pick, the Line step's words, the
+  panel's title, the original in an export or the trace: each says it itself (`label`, `trace`, `original`,
+  `doubleAll`).
+- **An agent making its own picture** (Nicolaas: "update the agent instructions with guidelines for how it can make its
+  own images"): the playbook's new section, `start("drawing")`, and in RULES.md the app's own tools first, a person's
+  logo from them, and what a badge is (an exception to rules 3 and 4). Written from six drawings and the FRED / 80
+  trials. Also: copies worked out from the cartridge.
+- `source/bench/badge/`: the badge prototype the shared step will be built from.
+- New test A100 goes through every input that pushes settings, so a new module is covered as it's added.
+
 ### v222 · 2026-12-21
 
 A review of everything since v209 (Nicolaas: "look through everything and see if we have missed any big bugs … keep
@@ -1540,25 +1620,6 @@ our code clean, keep the modules well organized and make sure we not accidentall
 - `status().layers` (and `.ties`) is null while the layers on hand are for an older design: off the Print step they're
   built only when shown, so after a change they described the print as it was. `view("layers")` builds them.
 - E14 checks each starting point; A98 starts a molecule topper and refuses an unknown kind.
-
-### v215 · 2026-12-20
-
-- **Every export keeps what made it** (Nicolaas: "capture 1) the gcode, 2) the original images or text or design, 3)
-  the instructions that made the gcode, that way we can always go back and fix or update something instead of having
-  to start over"). Every export, from the app or an agent, of every kind (G-code, DXF for choc OS, the plotter's SVG,
-  a model's view), is one zip: the file first, then the design (`.unbroken.json`), the original, and the steps
-  (`…-steps.md`). `export.js` exportBundle and stepsMarkdown.
-- **The original as it came in**: a picture keeps its file byte for byte (`controls.js` originalOf; a logo's SVG, a
-  photo's JPEG, up to 25 MB), with the design and in the zip; a text or a molecule goes in as `original.txt`. A saved
-  design keeps it too (before, only a redrawn PNG or JPEG copy).
-- **The steps**: each undo step since the picture (or text) came in, as what it changed ("Needle: 18G → 16G"), from
-  `history.js` designSteps; an opened design brings its own steps with it. An agent's calls that change the design are
-  kept in order (`agent.js`), and written as code in the steps file.
-- **`replay(design, changes)`**: a design made again with a change, from the design's own settings.
-- The plotter's SVG and a model's view now download as a zip too (the SVG inside it). The engine's `UNB.zip` takes
-  binary files.
-- Tests: A99 (the bundle from the app and from an agent, the SVG byte for byte, the steps, replay, a text's
-  original); the tests that read an export take the file from the zip by name.
 
 <a id="about"></a>
 

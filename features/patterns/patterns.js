@@ -383,6 +383,7 @@ function artExamplePattern(style) {
   artUse("pattern");
 }
 addArtKind("pattern", {
+  label: "Pattern",
   radio: "srcPattern",
   name: () => patternName(st.art.pattern),
   note: () => `The ${patternName(st.art.pattern)} pattern, traced into one line.`,
@@ -392,34 +393,34 @@ addArtKind("pattern", {
   sized(W) {
     st.art.width = W;
   },
-  // traced as drawn: its picture, centreline, and the closed or open line it is
-  apply(A) {
+  // traced as drawn: centreline, the closed or open line it is. One that crosses itself: Allow overlaps on, or every
+  // crossing is undone, which is slow and bends the pattern out of shape
+  trace() {
+    const P = UNB.PATTERNS[st.art.pattern.style] || {};
+    return {
+      style: "centerline",
+      invert: false,
+      path: P.line === "open" ? "open" : "closed",
+      ...(P.crosses ? { allowOverlaps: true } : {}),
+    };
+  },
+  apply(A, given) {
     const D = patternDrawn(),
-      c = D.r ? linesPicture(D) : null,
-      P = UNB.PATTERNS[A.pattern.style];
+      c = D.r ? linesPicture(D) : null;
     if (!c) {
       $("artMsg").textContent = "Nothing left inside that shape: try more detail or another shape.";
       return;
     }
-    // a pattern that crosses itself, for printing: Allow overlaps on (once per style, so unticking it sticks), or
-    // every crossing is undone, which is slow and bends the pattern out of shape
-    let note = "";
-    if (P.crosses && !$("overlaps").checked && A.overlapsFor !== A.pattern.style) {
-      $("overlaps").checked = true;
-      note =
-        "Allow overlaps is on now (Line step, Line card): the needle prints over each crossing. Untick it to undo every crossing instead (slow, and the pattern bends).";
-    }
-    if (P.crosses) A.overlapsFor = A.pattern.style;
-    $("modeCenter").checked = true;
-    $("invert").checked = false;
-    $(P.line === "open" ? "loopOpen" : "loopClosed").checked = true;
     labels();
     useSource("picture", c, patternName(A.pattern));
     // the width set in the Pattern card, or the width where the closest lines are the line spacing apart (so it
     // prints as drawn, nothing pushed apart)
     const W = A.width || patternFitWidth();
     if (W) startSize(W, D.r.box[0] / Math.max(1e-9, D.r.box[1]));
-    $("artMsg").textContent = note;
+    $("artMsg").textContent =
+      given.includes("allowOverlaps") && $("overlaps").checked
+        ? "Allow overlaps is on now (Line step, Line card): the needle prints over each crossing. Untick it to undo every crossing instead (slow, and the pattern bends)."
+        : "";
   },
   // its lines exactly as made, in px of its own picture (the Plot step's Art as drawn)
   vectors(pen) {

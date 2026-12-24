@@ -1,10 +1,10 @@
-# Agent playbook · 20 December 2026 (v221)
+# Agent playbook · 24 December 2026 (v223)
 
 How an agent takes someone's request ("a cake topper of this logo", "a small cup that holds 25 mL") to a file that
 prints, using Unbroken through `window.unbroken` without the screen. The calls are in `web-app/AGENT.md`; this page
 says how to use them with a person. Written from the trials: the Polimeks and +Jakarta logos (23–24 November), the
 Gateway City Big Band topper and the 25 mL cups (1 December), the N centerpiece topper (3 December), a logo, a text
-and a molecule topper (20 December). The trials are in `AGENT-TRIAL.md` and `AGENT-TRIAL-2.md`.
+and a molecule topper (20 December), and FRED / 80, sixty small badges (22 December). The trials are in `AGENT-TRIAL.md` and `AGENT-TRIAL-2.md`.
 
 ## The rules
 
@@ -39,6 +39,7 @@ says the same in full.
 | A **molecule cake topper** | The topper, but **centerline on the 16G**: outline goes round every bond and label (twice the chocolate, labels in zigzags) | `set({ molecule, needle: "1.19", style: "centerline", fitInside: [120, 120], printHeightMM: 25, baseLayers: 0, ties: false })`: about 37 ml, 87 min for caffeine |
 | A logo or picture, flat, as one piece | One line traced from the picture, built up in layers (2.5D) | `open()` or the file, `set({ … })` |
 | A set of small pieces (a logo's mark and word, names for a box) | Picture pieces: split at the gaps, every piece at the picture's own scale, a G-code file each | `set({ pieces: true, splitMM })` |
+| Something simple nobody has a picture of (a cup, a cat, a sign), or a **badge** (Rules: words) | A picture you draw yourself, solid black on white, traced in Outline | "Making your own picture" below; `start("drawing")`, `open("data:image/svg+xml;base64,…")` |
 | A **cake topper** (Rules: words) | A centerpiece: the outline built up tall in layers, printed upright and set on the cake as it comes off the plate. Not solid, no ties. About **120 mm** across its longest side, so it fits the box, and **25 mm** tall, on a **larger needle** (14G, 1.54 mm, or 16G, 1.19 mm) | `set({ needle: "1.54" })`, then `set({ style: "outline", fitInside: [120, 120], printHeightMM: 25, baseLayers: 0, ties: false })` |
 | A flat piece stood on edge (only when asked for one) | One line, printed flat, stood on edge; **ties** hold the rows together | `set({ ties: true, tiesStandUp: true, printHeightMM: 8 })` |
 | A cup, a vase, a bowl | A vase: a profile turned round, one spiralling line | `make("vase")`, then the vase's settings |
@@ -59,6 +60,48 @@ says the same in full.
   - these numbers were measured with the old gap: with no gap, smaller lettering may work. Check against a print.
 - **Don't take the app's picked size for lettering.** It picked 51–79 mm for the November logos; both needed about
   90 mm or more. The Gateway logo read well at 110 mm wide.
+
+**Many copies: work out the cartridge first.** Copies in one run = (50 ml − 0.5 ml for the purge line) ÷ the ml a copy
+(`status().layers.chocolateML`), rounded down with a little to spare; the plate is rarely what runs out. If it divides
+badly, offer the piece a little smaller or lower, with the runs and hours for each: sixty FRED badges went from 10 runs
+at 76 mm wide and 12.9 mm tall to 4 at 44 mm and 7.8 mm. Always give a one-copy file to print first.
+
+### Making your own picture
+
+For what no module makes. Write an SVG and open it: `await unbroken.start("drawing")`, then
+`await unbroken.open("data:image/svg+xml;base64," + btoa(svg))`, then the width. The line follows the **edge** of
+whatever is black, so draw the solid piece, not its lines.
+
+**Draw it so it prints**
+
+- **Solid black on white, no greys.** Shading, gradients and textures are lost: a shaded ball traced as a plain circle.
+- **One connected shape.** Joined parts stay where you put them. A part that floats gets a connector, and so does every
+  hole, wherever the app finds the shortest way: a cat's two eyes were joined through its nose, and the nose was gone.
+  Few holes, well apart, and **draw the join yourself** where it matters: a white cut one needle wide from a hole to the
+  nearest edge, a short black leg from a part to the shape.
+- **Work in millimetres.** Make the viewBox the size in mm it will print at, with a white margin all round, so a stroke
+  of 0.88 in the file is 0.88 mm of chocolate. Changing the size afterwards changes every stroke: draw it again instead.
+- **Thin strokes one needle wide** (about 0.88 mm for the 0.84 mm needle; the needle's width + 5%). The line goes up one
+  side and down the other, so the two strands touch and the stroke looks solid. At 0.5 mm the ends pinched; at 1.3 mm
+  and wider it came out hollow. Anything meant to be hollow: 3 mm or more.
+- **Cut-outs narrower than about two needles** (letters, slits): set `fillNarrowGaps: false`, or they may be filled in.
+  It ruined four of six badges with letters cut out of them.
+- **Rounded corners and few details.** At 44 mm wide, nothing smaller than about 3 mm.
+
+**Letters in it** (a badge): use the app's own strokes, `UNB.textLayout(char, UNB_FONTS.sans, { cap })` in the page gives
+them in mm, drawn one needle wide, about 10 mm tall or more. Leave one strand of air between the letters' feet and a
+shape under them, with a short leg down from each stem: without it an E's bottom arm melts into the shape and an F reads
+as an E.
+
+**Then look at it.** `snapshot()` and check it against what you meant: is every part and hole still there, does each
+letter read, did a connector cross something? The ready list doesn't know what it was supposed to be: hollow letters
+and the cat without its nose were all green.
+
+**Don't** trace a finished single line as a picture (it doubles it), trace in Centerline when the drawing is solid, or
+use a photo-like generated image: if you make a picture with an image model, ask for a flat black silhouette on white
+with no shading, no outline and no text, and hold it to the same list. (An image model's pictures haven't been tried.)
+
+If you keep drawing the same kind of thing, say so: it's a sign the app should have a module for it.
 
 ### 4 · Make 3–4 options that differ in kind
 

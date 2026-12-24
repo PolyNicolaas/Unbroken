@@ -53,7 +53,10 @@ if (start === "lettering")
   ask("preset", "lettering"); // (optimize.js: the starting points) starts on the text
 else if (CFG.defaults.source === "text") artUse("text");
 else {
-  if (start) ask("preset", start, true);
+  if (start) {
+    ask("preset", start, true);
+    traceAppIsNow(); // trace.js: the starting point's settings are the standard ones
+  }
   startInput(); // art.js: empty, or the sample settings.js or the address names
 }
 viewChanged(); // the tab that opens (Art) brings its view

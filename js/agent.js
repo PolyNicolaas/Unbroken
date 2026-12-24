@@ -106,17 +106,22 @@ const agentVal =
   (id, scale = 1) =>
   () =>
     +$(id).value / scale;
+// the inputs: a picture, the text and what the features added
+const artKinds = () => ["picture", "text", ...Object.keys(ART_KINDS)];
 const AGENT_SETTINGS = [
   [
     "madeFor",
     (v) => agentSet(/plot/i.test(v) ? "artForPlot" : "artForPrint", true),
     (v) => (typeof v === "string" && /print|plot/i.test(v) ? null : '"printer" or "plotter"'),
   ],
-  ["input", (v) => artUse(v), agentOneOf("picture", "text", "pattern", "molecule", "model")],
+  // (the one in use already: left alone, so a starting point that names it doesn't load it again)
+  ["input", (v) => v !== st.art.kind && artUse(v), (v) => agentOneOf(...artKinds())(v)],
   ["text", (v) => agentSet("textIn", v), agentText],
   ["font", (v) => agentPick("font", v), agentPickable("font")],
   ["needle", (v) => agentPick("needle", v), agentPickable("needle")],
   ["chocolate", (v) => agentPick("chocolate", v), agentPickable("chocolate")],
+  // every tracing setting back to the input's standard (trace.js), before any set with it
+  ["tracing", () => traceReset(), agentOneOf("standard")],
   [
     "style",
     (v) => agentSet(/outline|edge/i.test(v) ? "modeOutline" : "modeCenter", true),
@@ -508,6 +513,7 @@ window.unbroken = {
       trace: st.final
         ? {
             style: $("modeOutline").checked ? "outline" : "centerline",
+            changed: traceChanged(), // the tracing settings that aren't the input's standard (trace.js)
             terms: st.N,
             errorMM: e ? +(e.score * sc).toFixed(3) : null,
             connectors: Math.max(0, (st.connRuns || 0) - (lifted ? lifted.n : 0)),
@@ -577,7 +583,7 @@ window.unbroken = {
   // a picture from a link (the site must let other pages load it)
   open: agentQueued(async (url) => {
     if (typeof url !== "string" || !/^(https?:|data:|blob:)/i.test(url))
-      throw agentError("bad-value", "open(url): an https:// link to a picture");
+      throw agentError("bad-value", "open(url): an https:// link to a picture, or a data: picture");
     const ok = await loadURL(url);
     if (ok) agentCallsFrom([{ call: "open", args: [url] }]); // (a new picture: a new design)
     return ok ? agentReady() : agentFail("open-failed", $("chip").textContent.trim() || "the picture didn't load");

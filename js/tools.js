@@ -287,6 +287,7 @@ $("drawDone").addEventListener("click", () => {
     if (sk.pts.length === 1) g.lineTo(sk.pts[0][0] * DRAW_W + 0.1, sk.pts[0][1] * DRAW_H);
     g.stroke();
   }
+  traceUse(artKeepKind()); // (the picture's own tracing settings, before one is changed)
   $("modeCenter").checked = true;
   labels();
   exitTool();

@@ -17,6 +17,8 @@ const ART_LONG = 1600; // px: the long side a drawing of exact lines is laid out
 const kindRadio = (k) => (ART_KINDS[k] ? ART_KINDS[k].radio : { picture: "srcImage", text: "srcText" }[k]);
 // a new picture becomes the Picture in use, unless the kind in use draws from the picture (it stays, and draws it)
 const artKeepKind = () => (artKind() && artKind().keepsPicture && artKind().keepsPicture() ? st.art.kind : "picture");
+// the input in a word, in a sentence: "picture", "text", or an added kind's own ("molecule")
+const artWord = () => (artKind() ? artKind().label.toLowerCase() : st.art.kind);
 let artSeq = 0; // tags each picture canvas, so undo can tell a new picture from the same one
 
 // a drawing of exact lines (a pattern, a molecule: { r, L }) as a picture to trace: black strokes on white
@@ -74,11 +76,12 @@ function artApply() {
   $(kindRadio(A.kind)).checked = true;
   document.body.dataset.art = A.kind;
   lineDefault(); // workflow.js: the line that suits this input, until one is picked
+  const given = traceUse(A.kind); // trace.js: the input's own tracing settings
   A.untraced = asDrawnOK() && lineModeNow() === "drawn";
   if (A.untraced) {
     $("artMsg").textContent = (K && K.nothing && K.nothing()) || "";
     ask("lineReady", 0); // (the preview shows the page, the art as drawn: workflow.js)
-  } else if (K) K.apply(A);
+  } else if (K) K.apply(A, given);
   else if (A.kind === "text") useSource("text");
   else {
     // no picture yet: a blank page to trace (the preview shows how to start)
@@ -199,6 +202,7 @@ function artSaved() {
   return {
     kind: st.art.kind,
     ...Object.assign({}, ...ask("artSave")), // what each added kind keeps (a pattern's settings, a molecule)
+    trace: traceSaved(), // trace.js: the tracing settings of the inputs not in use
     picture: P
       ? { label: P.label, sample: P.sample, key: P.canvas.__art, turn: P.turn || 0, angle: P.angle || 0 }
       : null,
@@ -241,6 +245,7 @@ function artRestore(a, pic, more) {
   const P = st.art.picture;
   pictureTurnUI((P && P.turn) || 0, (P && P.angle) || 0);
   ask("artRestore", a); // what each added kind kept
+  traceRestore(a.trace);
 }
 // a design from before the Art step (v100 and older): its source as it was
 function artFromOld(kind, canvas, label, pattern) {
@@ -253,6 +258,7 @@ function artFromOld(kind, canvas, label, pattern) {
   ask("artRestore", {
     pattern: { style: "labyrinth", detail: 12, twist: 30, sides: 4, shape: "square", seed: 1, ...(pat ? pattern : {}) },
   });
+  traceRestore(null);
 }
 
 // ---------- the cards ----------
