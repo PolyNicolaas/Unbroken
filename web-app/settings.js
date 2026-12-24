@@ -336,7 +336,7 @@ window.UNB_SETTINGS = {
       id: "logo",
       name: "A logo",
       make: null,                     // a 3D shape to make first ("vase", "morph"), or null
-      settings: { madeFor: "printer", style: "outline", printHeightMM: 3 },
+      settings: { madeFor: "printer", input: "picture", style: "outline", printHeightMM: 3 },
       start: "Outline, about 110 mm wide (inside the box), 3 mm thick, after `optimize()` at that size",
       why: "Centerline garbled the letters of three logos out of three; the app's own picked size (34–79 mm) is too small for lettering",
     },
@@ -363,6 +363,14 @@ window.UNB_SETTINGS = {
       settings: { madeFor: "printer", style: "centerline", needle: "1.19" },
       start: "**Centerline**, on the **16G**",
       why: "Outline goes round every bond and label: twice the chocolate, and the labels turn into zigzags",
+    },
+    {
+      id: "drawing",
+      name: "A picture you draw yourself",
+      make: null,
+      settings: { madeFor: "printer", input: "picture", style: "outline", printHeightMM: 8 },
+      start: "Solid black on white, one connected shape, thin strokes **one needle wide** (0.88 mm on the 0.84 mm needle), drawn in mm at the size it prints; Outline, about 44–60 mm wide, 8 mm tall (the playbook, Making your own picture)",
+      why: "The line follows the edge of the black: 0.5 mm strokes pinched, 1.3 mm and wider came out hollow, and floating parts and holes are joined wherever is shortest",
     },
     {
       id: "cake-topper",

@@ -608,10 +608,19 @@ function artUseMolecule(M, keepTurn) {
   artUse("molecule");
 }
 addArtKind("molecule", {
+  label: "Molecule",
   radio: "srcMolecule",
   name: () => moleculeName(),
   note: () => `${moleculeName() || "The molecule"}, traced into one line.`,
   drawnOK: true,
+  // every bond out and back, a matching pair of strands (a ring's bonds too, not once round), so the line ends where it
+  // starts
+  doubleAll: true,
+  trace: () => ({ style: "centerline", path: "closed", invert: false }),
+  original: () => {
+    const M = st.art.molecule;
+    return M && `${M.name || "molecule"}\nSMILES: ${M.smiles || ""}\n`;
+  },
   sized(W) {
     st.art.molWidth = W;
   },
@@ -620,9 +629,6 @@ addArtKind("molecule", {
     const D = moleculeDrawn(),
       c = D.r ? linesPicture(D) : null;
     if (!c) return useSource("picture", blankPicture(), "no molecule yet");
-    $("modeCenter").checked = true;
-    $("invert").checked = false;
-    $("loopClosed").checked = true; // (every bond out and back: the line ends where it starts)
     labels();
     useSource("picture", c, moleculeName());
     const W = A.molWidth || moleculeWidth();

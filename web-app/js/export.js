@@ -773,8 +773,8 @@ function exportBundle(f, items) {
     files = [...main];
   if (design) files.push({ name: `${slug}.unbroken.json`, text: JSON.stringify(design) });
   const o = design && design.original,
-    M = st.art && st.art.kind === "molecule" && st.art.molecule,
-    origText = st.text ? $("textIn").value : M ? `${M.name || "molecule"}\nSMILES: ${M.smiles || ""}\n` : null;
+    K = artKind(),
+    origText = st.text ? $("textIn").value : (K && K.original && K.original()) || null;
   if (o)
     files.push({
       name: "original-" + o.name.replace(/[^\w. -]+/g, "_"),

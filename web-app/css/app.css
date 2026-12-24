@@ -681,6 +681,9 @@ body[data-screen="out"] .map-node[data-rail="design"], body[data-screen="out"] :
 .map-group > label.field.changed::before { content: ""; position: absolute; left: 6px; top: 14px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .map-reset { display: none; grid-column: 3; grid-row: 1; width: 24px; height: 24px; border: none; background: none; color: var(--accent); font-size: 15px; cursor: pointer; padding: 0; }
 label.field.changed > .map-reset { display: block; }
+/* a tracing setting changed from standard: ↺ beside its name (trace.js) */
+.lab > .trace-back { margin-right: auto; }
+.trace-back { border: none; background: none; color: var(--accent); font-size: 15px; line-height: 1; cursor: pointer; padding: 0 6px; }
 .map-group > .choc-pick { display: flex; align-items: center; gap: 10px; }
 .map-group > .choc-pick label.field { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; margin: 0; }
 .map-calc .val { font: 400 13px var(--font-mono); color: var(--muted); grid-column: 2 / 4; justify-self: end; padding-right: 4px; }
@@ -735,6 +738,7 @@ body:not([data-art="model"]) #dropZone, body[data-empty="1"] #dropZone { display
   .ready li button { min-height: 36px; display: inline-flex; align-items: center; }
   .notice-x { width: 40px; height: 40px; }
   .map-reset { width: 36px; height: 36px; }
+  .trace-back { min-width: 36px; min-height: 36px; margin: -10px 0; }
 }
 /* the Print and Plot screens have no trace tools at all (the greyed bar is for the design's screens only) */
 body[data-screen="out"] .toolbar.tools { display: none; }

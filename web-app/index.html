@@ -282,6 +282,10 @@
         <span class="map-recipe-t"><b id="mapRecipeName"></b><span class="hint" id="mapRecipeNote"></span></span>
         <button class="btn mini" type="button" id="mapRecipeReset" title="Every setting back to the chocolate's and printer's values">Back to the recipe</button>
       </div>
+      <div class="map-recipe" id="mapTrace" hidden>
+        <span class="map-recipe-t"><b id="traceStdName">Tracing settings</b><span class="hint" id="traceStdNote">standard</span></span>
+        <button class="btn mini" type="button" id="traceReset" title="The tracing settings back to standard; the needle, size, copies and material stay" disabled>Back to standard</button>
+      </div>
     </div>
     <section class="map-rows" id="mapRows" aria-label="Settings" hidden>
       <div id="mapRowsBody"></div>
@@ -1143,6 +1147,7 @@
 <script>feature("patterns", "features/patterns/patterns.js");</script>
 <script src="js/readouts.js"></script>
 <script src="js/controls.js"></script>
+<script src="js/trace.js"></script>
 <script>feature("levels", "features/levels/levels.js");</script>
 <script>feature("cutout", "features/cutout/cutout.js");</script>
 <script src="js/export.js"></script>

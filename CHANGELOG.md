@@ -3,6 +3,27 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v223 · 2026-12-24
+
+Getting ready for modules that make drawings (badges first; plan agreed with Nicolaas, 24 December):
+- **An input pushes its own standard tracing settings, and nothing is locked.** A molecule or a pattern used to tick the
+  Line panel's own controls, and they stayed that way for the next picture (a spirograph left Allow overlaps on). Now
+  each keeps its own set, saved with the design, and a picture's settings are as they were when it's back.
+- **Back to standard**, at the top of the Line and Tracing panels: how many tracing settings are changed, one button for
+  all of them and a ↺ beside each. It leaves the needle, size, copies and material alone, and Undo brings them back.
+- **Tracing** is on the rail for a molecule and a pattern too, so what they push can be changed.
+- **`open()` takes an agent's own drawing** (a `data:` picture): it was refused by the link check.
+- For an agent: `set({ tracing: "standard" })` and `status().trace.changed`. `start("logo")` goes to the picture first.
+- The core no longer names the molecule or the pattern in the inputs an agent can pick, the Line step's words, the
+  panel's title, the original in an export or the trace: each says it itself (`label`, `trace`, `original`,
+  `doubleAll`).
+- **An agent making its own picture** (Nicolaas: "update the agent instructions with guidelines for how it can make its
+  own images"): the playbook's new section, `start("drawing")`, and in RULES.md the app's own tools first, a person's
+  logo from them, and what a badge is (an exception to rules 3 and 4). Written from six drawings and the FRED / 80
+  trials. Also: copies worked out from the cartridge.
+- `source/bench/badge/`: the badge prototype the shared step will be built from.
+- New test A100 goes through every input that pushes settings, so a new module is covered as it's added.
+
 ## v222 · 2026-12-21
 
 A review of everything since v209 (Nicolaas: "look through everything and see if we have missed any big bugs … keep

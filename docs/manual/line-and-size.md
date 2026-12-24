@@ -20,6 +20,11 @@ gap in the line now.
 | **Crossings** | Keep them (the pure Fourier curve), remove where the line doubles back, or remove all |
 | **Allow overlaps** | Lets the line cross itself: needed for patterns like the spirograph |
 
+**Back to standard** (at the top of the Line and Tracing panels): puts the tracing settings back and says how many
+are changed; a ↺ beside a setting puts back that one. The needle, size, copies and material stay as they are. A
+molecule or a pattern starts with standard settings of its own, and keeps its changes to itself: the picture's
+settings are as you left them when you go back to it.
+
 **Fit** (the same panel):
 - **Optimize tracing** ([Tracing a picture](tracing.md)).
 - **Complexity (terms)**: how many terms of the Fourier series draw the line. More follows the picture more closely;

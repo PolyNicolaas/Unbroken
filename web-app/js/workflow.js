@@ -46,12 +46,10 @@ function workflowUI() {
   $("traceOffNote").hidden = !off;
   $("traceOffWhat").textContent =
     mode === "drawn"
-      ? `the ${{ text: "text's", molecule: "molecule's" }[st.art.kind] || "pattern's"} own lines, exactly as drawn.` +
+      ? `the ${artWord()}'s own lines, exactly as drawn.` +
         (plot ? "" : " A printer needs it traced: turn Trace on to print.")
       : "the picture as it is. Turn Trace on to make it into lines.";
-  const kind = { picture: "picture", text: "text", pattern: "pattern", molecule: "molecule", model: "model" }[
-    st.art.kind
-  ];
+  const kind = artWord();
   $("lineModeHint").textContent = !plot
     ? "A printer makes one continuous line. (Making it for a pen plotter, at the top, also offers separate strokes and as drawn.)"
     : st.art.kind === "model"

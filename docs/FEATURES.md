@@ -10,13 +10,13 @@ work on one, its folder, its marked parts of the page and its tests are everythi
 | Feature | What it is | Scripts | Lines | Parts of the page | Tests |
 |---|---|---|---|---|---|
 | **plotter** | made for a pen plotter: the Plot step, pens, fills, SVG | `plot.js` | 1081 | 6 | E22, A15, A16, A32 |
-| **model** | a 3D model (STL) sliced into layers | `model.js`, `sample-skull.js` | 867 | 9 | E23, E30, E50, A17, A28 |
+| **model** | a 3D model (STL) sliced into layers | `model.js`, `sample-skull.js` | 869 | 9 | E23, E30, E50, A17, A28 |
 | **vase** | Make a vase (needs model) | `vase.js` | 1117 | 2 | E57, E59, E62, A59, A62, A66, A93 |
 | **relief** | a picture, text or pattern standing out from a wall (needs vase) | `relief.js` | 638 | 14 | E65, E66, E67, A72, A77 |
 | **morph** | a vase whose shape changes into another up the wall: a letter, a drawing (needs vase) | `morph.js` | 1181 | 14 | E68, E70, E71, A85, A87 |
 | **dims** | 2D · 2.5D · 3D in the header in place of "For": what it is decides the tools shown | `dims.js` | 452 | 0 | A83 |
-| **patterns** | the pattern styles (labyrinth, spirograph, wave portrait …) | `pathpad.js`, `patterns.js` | 618 | 4 | E33, A31 |
-| **molecule** | a molecule drawn from its name | `molecule.js`, `moleditor.js` | 974 | 5 | E39, E40, E44, A40, A45, A50 |
+| **patterns** | the pattern styles (labyrinth, spirograph, wave portrait …) | `pathpad.js`, `patterns.js` | 619 | 4 | E33, A31 |
+| **molecule** | a molecule drawn from its name | `molecule.js`, `moleditor.js` | 980 | 5 | E39, E40, E44, A40, A45, A50 |
 | **pieces** | a text printed as a piece per line | `pieces.js` | 459 | 1 | E31, A29, A70 |
 | **camera** | a photo of a drawing, straightened | `camera.js` | 513 | 5 | E37, E43, A36, A44 |
 | **cutout** | cut the subject out of a picture | `cutout.js` | 312 | 2 | E38, E43, A39 |

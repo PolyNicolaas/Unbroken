@@ -39,7 +39,7 @@ In practice:
 - **Background workers with cancellation** keep the page responsive. That is real complexity, but it's justified:
   tracing and slicing take seconds.
 - **The tests describe intent.** Each one says why it exists, how it checks and what counts as passing (71 engine
-  tests, 94 app tests on 21 December). App tests wait on the app's own "settled" signal, not the clock.
+  tests, 95 app tests on 24 December). App tests wait on the app's own "settled" signal, not the clock.
 - **Challenges** (`source/challenges/`): practical prints taken through the app with every version, their renders
   reviewed. `compare.js` checks two runs file by file, so a change that shouldn't change the output (a refactor, a
   rename) is proved byte for byte: the v91 clean-up left all 35 files of 30 jobs, and the screenshots, identical.
@@ -102,13 +102,19 @@ files, its parts of the page, what it joins and its tests; `node source/tools/fe
 | an example | `addExample(order, key, name, what, use)` | the Examples tray (map.js) |
 | a step or chip of the map | `addMapNode(id, node)`; `MAP_SHAPERS.push(fn)` for chips that depend on the design | the map (map.js) |
 | something to make the line for | `addOutput(key, { name, radio, before, step, up, down })` | the map's line and the For chips |
-| a kind of art | `addArtKind(key, { radio, name, note, apply, drawnOK, vectors, sized, … })` | the Art step (art.js) |
+| a kind of art, with its name and the standard tracing settings it pushes | `addArtKind(key, { radio, label, name, note, trace, apply, drawnOK, vectors, sized, original, … })` | the Art step (art.js) |
 | controls saved with a design | `addSaved(...ids)` | history.js |
 | an answer to a moment | `on(moment, fn)` | whoever announces it: `ask(moment, …)` for every answer, `answer(moment, …)` for the first |
 
 The core announces a moment and doesn't know who answers: `ask("redraw")`, `answer("fitWidth")`. With no feature
 listening, `ask` gives an empty list and `answer` gives null, and the core carries on. FEATURES.md lists the
 moments each feature answers.
+
+**The tracing settings an input pushes** (`web-app/js/trace.js`; Nicolaas, 24 December 2026): `trace()` names the
+standards that differ from the app's (`{ style: "outline", path: "closed" }`). They're filled in when the input comes
+into use, nothing is locked, and they stay with it: the picture's settings are as they were when it's back. **Back to
+standard** (Line and Tracing panels) puts back the tracing settings only. Test A100 runs through every input that has
+a `trace()`, so a new one is covered as it's added.
 
 **The rules, and the tests that hold them:**
 

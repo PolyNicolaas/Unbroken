@@ -92,11 +92,12 @@ const MAP_CORE = {
       return what ? `${kind} · ${what}` : kind;
     },
   },
-  tracing: { cap: "Tracing", step: "design", cards: ["h-trace"], quiet: () => true, val: () => "" },
+  tracing: { cap: "Tracing", step: "design", cards: ["h-trace"], trace: true, quiet: () => true, val: () => "" },
   line: {
     cap: "Line",
     step: "design",
     cards: ["h-src", "h-line", "h-fit"],
+    trace: true,
     val: () => {
       if (mapNothing()) return "nothing yet";
       const m = lineModeNow(),
@@ -241,7 +242,7 @@ function mapShape() {
   if (!model) spine.push("line", "size");
   spine.push(O.step);
   const S = { spine, up: { art: ["examples"], [O.step]: [...(O.up || [])] }, down: { [O.step]: [...(O.down || [])] } };
-  if (!model && picture) S.up.line = ["tracing"];
+  if (!model && (picture || (artKind() && artKind().trace))) S.up.line = ["tracing"];
   if (!model) S.down.line = ["watch", "math"];
   for (const shaper of MAP_SHAPERS) shaper(S);
   // a chip whose node no script added (its feature is off) isn't on the map
@@ -328,9 +329,8 @@ const mapIcon = (id) => (id === "art" ? mapArtKind() : MAP_NODES[id].icon || id)
 const mapCap = (id) =>
   id === "art"
     ? (mapArtOwn() || {}).cap ||
-      { picture: "Picture", text: "Text", pattern: "Pattern", molecule: "Molecule", model: "3D object", vase: "Vase" }[
-        mapArtKind()
-      ] ||
+      { picture: "Picture", text: "Text", vase: "Vase" }[mapArtKind()] ||
+      (artKind() || {}).label ||
       "Art"
     : MAP_NODES[id].cap;
 // a tool that has nothing to show for this design (Math and Size for separate strokes, the plotter's Fills for the
@@ -640,6 +640,8 @@ function mapPanelHead() {
     v = mapVal(N) || "";
   $("mapHeadSub").textContent = v.startsWith(t + " · ") ? v.slice(t.length + 3) : v === t ? "" : v;
   $("mapRecipe").hidden = !N.recipe;
+  // the tracing settings: standard, or how many are changed, and back to standard (trace.js)
+  $("mapTrace").hidden = !N.trace || document.body.dataset.line === "drawn" || document.body.dataset.line === "none";
   if (N.recipe) {
     $("mapRecipeSwatch").style.background = $("chocSwatch").style.background;
     $("mapRecipeName").textContent = `Recipe: ${selText("chocolate")} · ${selText("needle").split(" · ")[0]}`;

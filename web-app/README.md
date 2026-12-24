@@ -32,6 +32,7 @@ It loads the engine parts from `../source/engine/` (listed in `index.html`) and 
 | `js/workflow.js` | The workflow: made for a printer or a pen plotter, the steps Art → Line → Print or Plot, the Line step's switch (one continuous line, separate strokes, as drawn), and tracing separate strokes. |
 | `features/levels/levels.js` | The Image prep card's grey levels (a row per grey: Trace or Skip) and the Tap the background tool. |
 | `js/controls.js` | The run scheduler (start, debounce and cancel traces) and the control wiring: sliders, size, line spacing and needles. |
+| `js/trace.js` | The tracing settings and their standards: what an input pushes (`trace()`), each input's own set kept while another is in use (`traceUse`), and Back to standard. |
 | `js/export.js` | The Export buttons: 2D files (through `plot.js`) and the 3D file (G-code) for every copy on the plate, each in one zip with the design, the original and the steps (`exportBundle`, `stepsMarkdown`); the ready list (`readyItems`), every line with a code registered by `addReadyCheck` |
 | `features/optimize/optimize.js` | Starting-point presets and Optimize tracing. |
 | `js/views.js` | The printer menu, the plate, copies and mini-map, the View menu, the Trace / 2D / 3D tabs, the big view's tabs and collapsible sections. |

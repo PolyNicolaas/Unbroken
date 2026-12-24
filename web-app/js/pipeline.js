@@ -203,7 +203,7 @@ function traceArgs(W, s, textMask, region) {
       startAt,
       jumpCost: s.loose,
       // a molecule: every bond out and back, a matching pair of strands (a ring's bonds too, not once round)
-      doubleAll: st.art.kind === "molecule" && !textMask,
+      doubleAll: !!(artKind() && artKind().doubleAll) && !textMask,
       // a text for a printer: every letter stroke out and back, its loops (o, e) once round (textEven)
       doubleOpen: textEven(),
       lanes: zoneMask("lane", w, h, W.crop) || textLanes(w, h, W.crop),

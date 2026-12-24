@@ -92,7 +92,11 @@ const MAP_SHAPERS = [];
 // What the art can be beyond a picture and a text (the Art step's Input switch, art.js): key → { radio: its input,
 // name(): its label now, note(): the Art card's line about it, apply(A): hand it to the trace, drawnOK: its exact
 // lines can go to the page untraced, vectors(pen): those lines, nothing(): what to say when it draws nothing,
-// sized(W): its width set by hand, keepsPicture(): it draws from the Art step's picture, so a new picture stays it }
+// sized(W): its width set by hand, keepsPicture(): it draws from the Art step's picture, so a new picture stays it,
+// label: its name on the page ("Molecule"), trace(): the standard tracing settings it pushes, by trace.js's names (only
+// those that differ from the app's; none: it shares the picture's), doubleAll: every stroke traced out and back,
+// original(): what it was made from, as text, for the export's zip }. apply also gets the names of the tracing
+// settings it was just given.
 const ART_KINDS = {};
 function addArtKind(key, kind) {
   ART_KINDS[key] = kind;
