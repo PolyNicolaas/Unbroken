@@ -4,7 +4,7 @@
    helpers that more than one part needs live in 00-util.js (UNB._u). UNB.name = public; plain names are helpers inside
    their own part.
 
-    00-util.js Shared helpers (UNB._u): labelComponents, label4, labelBoxes, rasterPolyline, isoContours, cellGrid,
+    00-util.js Shared helpers (UNB._u): labelComponents, label4, dilate, labelBoxes, rasterPolyline, isoContours, cellGrid,
     bbox,
                       cumLength, resampleLoop, makeUF, makeHeap, gaussKernel, plotLine, bilinear, f3, svgPolylines,
                       segParam, segDist2, startNearest, smoothLine

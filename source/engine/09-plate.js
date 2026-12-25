@@ -35,12 +35,16 @@
       for (let i = 0; i < bx.length; i++) G.add(bx[i], by[i], i);
       const all = new Float64Array(ax.length);
       for (let i = 0; i < ax.length; i++) {
-        let best = cell * 2;
-        G.near(ax[i], ay[i], (j) => {
-          const dd = Math.hypot(bx[j] - ax[i], by[j] - ay[i]);
+        const x = ax[i],
+          y = ay[i];
+        let best = 4 * cell * cell; // (squared)
+        G.near(x, y, (j) => {
+          const dx = bx[j] - x,
+            dy = by[j] - y,
+            dd = dx * dx + dy * dy;
           if (dd < best) best = dd;
         });
-        all[i] = best;
+        all[i] = Math.sqrt(best);
       }
       all.sort();
       return all[Math.floor(0.98 * (all.length - 1))] || 0;
