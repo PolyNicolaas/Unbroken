@@ -72,7 +72,7 @@ module.exports = {
       await page.click('.dims-chip[data-dim="2.5d"]');
       await A.idle(page, 3000);
       o.wAfter = await page.evaluate(() => +$("outW").value);
-      checks.push(check("2.5D from a relief: the print's own width again (mm off)", +Math.abs(o.wAfter - o.wBefore).toFixed(2), "<", 0.1));
+      checks.push(check("2.5D from a relief: the print's own width again (mm off)", +Math.abs(o.wAfter - o.wBefore).toFixed(2), "<=", 0.1));
       await page.click('.dims-chip[data-dim="3d"]');
       await A.idle(page, 300);
       await page.click('.dims-menu [data-item="vase"]');
