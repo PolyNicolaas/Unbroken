@@ -3,6 +3,18 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v225 · 2026-12-24
+
+- **Only the smallest size is looked for** (Nicolaas: "it is really only important to find the smallest size"): the
+  searches for medium and high detail are gone, with their marks. The Size panel says bigger keeps more detail.
+- **A new picture opens inside 40 × 40 mm, as printed** (Nicolaas: "that way you can fit 9 pieces on a layer in the
+  box"), or at the smallest that fits when that's bigger; it was medium detail. Patterns, molecules, text and badges
+  start at their own sizes, as before.
+- The width slider's first half is the smallest to four times it, where most prints are.
+- For an agent: `status().size.pickedByApp.mark` is now "inside 40 × 40 mm" or "the smallest that fits".
+- settings.js: `defaults.size` takes a box in mm ([40, 40]), "smallest" or a width ("medium" and "high" in an older file: the box);
+  `engine.sizeDetail` is now `sizeTolerance` and `movedTolerance`.
+
 ## v224 · 2026-12-24
 
 The first module that only makes a drawing, and a faster app (Nicolaas: "build it, leave it on, and then let's see how

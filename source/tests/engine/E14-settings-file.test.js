@@ -82,7 +82,7 @@ module.exports = {
       looseEnds: oneOf("loop-back", "jump-much-shorter", "jump-shorter"), workingResolution: (x) => num(x, 200, 1500), lightLinesOnDark: isBool,
       imagePrep: (x) => x && rng(-100, 100)(x.brightness) && rng(-80, 150)(x.contrast) && rng(0, 60)(x.backgroundTolerance) && isBool(x.evenOutLighting),
       crossings: oneOf("remove-all", "remove-doubling-back", "keep"), allowOverlaps: isBool,
-      cornerRounding: rng(0, 5), baseLayers: rng(0, 50), wallLayers: rng(0, 500), baseDensity: rng(0, 100), basePattern: oneOf("rings", "lines"), baseCover: oneOf("outline", "inside"), baseAngle: rng(-90, 90), baseTurn: rng(1, 50), infillDensity: rng(0, 100), infillPattern: oneOf("rings", "lines"), infillAngle: rng(-90, 90), infillTurn: rng(1, 50), baseMinArea: rng(0, 400), infillMinArea: rng(0, 400), size: (x) => oneOf("smallest", "medium", "high")(x) || rng(1, 5000)(x),
+      cornerRounding: rng(0, 5), baseLayers: rng(0, 50), wallLayers: rng(0, 500), baseDensity: rng(0, 100), basePattern: oneOf("rings", "lines"), baseCover: oneOf("outline", "inside"), baseAngle: rng(-90, 90), baseTurn: rng(1, 50), infillDensity: rng(0, 100), infillPattern: oneOf("rings", "lines"), infillAngle: rng(-90, 90), infillTurn: rng(1, 50), baseMinArea: rng(0, 400), infillMinArea: rng(0, 400), size: (x) => oneOf("smallest")(x) || (Array.isArray(x) && x.length === 2 && x.every(rng(5, 1000))) || rng(1, 5000)(x),
       needle: (x) => nIds.has(x), lineWidth: rng(0.05, 5), gapBetweenLines: rng(0, 20), limitToPlate: isBool,
       text: (x) => typeof x === "string", font: (x) => !!FONTS[x], letterHeight: rng(1, 500), letterSpacing: oneOf("font-default", "even", "joined"),
       letterGap: nullOr(rng(0, 100)), wordGap: nullOr(rng(0, 200)), lineGap: rng(1, 5), align: oneOf("left", "center", "right"), joinLetters: isBool, closeNearMisses: isBool, leaveOutIJDots: isBool, measuredHeight: isBool,
@@ -104,9 +104,7 @@ module.exports = {
     if (!R.minLetterHeight || !num(R.minLetterHeight.default, 1, 50)) bad.push("rules.minLetterHeight needs a default (line widths)");
     else for (const [f, v] of Object.entries(R.minLetterHeight)) if (f !== "default" && (!FONTS[f] || !num(v, 1, 50))) bad.push(`rules.minLetterHeight.${f}: unknown font or not a number`);
     const E = S.engine || {};
-    for (const [k, lo, hi] of [["termTolerance", 0.05, 5], ["minStrandGap", 0, 5], ["packedStrokeSplit", 0, 1], ["farGroupShare", 0, 1], ["loopRadius", 0.5, 3], ["maxWorkingResolution", 320, 6000]]) if (!num(E[k], lo, hi)) bad.push(`engine.${k} should be a number from ${lo} to ${hi}`);
-    const SD = E.sizeDetail || {};
-    if (!["smallest", "medium", "high"].every((k) => num(SD[k], 0.001, 0.2)) || !(SD.smallest >= SD.medium && SD.medium >= SD.high)) bad.push("engine.sizeDetail needs smallest ≥ medium ≥ high, each 0.001–0.2");
+    for (const [k, lo, hi] of [["termTolerance", 0.05, 5], ["minStrandGap", 0, 5], ["packedStrokeSplit", 0, 1], ["farGroupShare", 0, 1], ["loopRadius", 0.5, 3], ["sizeTolerance", 0.001, 0.2], ["movedTolerance", 0.001, 0.2], ["maxWorkingResolution", 320, 6000]]) if (!num(E[k], lo, hi)) bad.push(`engine.${k} should be a number from ${lo} to ${hi}`);
     return { checks: [check("settings.js loads", 1, "==", 1), check("chocolates", chocs.length, ">=", 1), check("nozzles (shared or the first printer's)", ((S.printers && S.printers[0] && S.printers[0].nozzles) || needles).length, ">=", 1), check("problems found", bad.length, "==", 0)], notes: bad.length ? bad.join("  \n") : `${chocs.length} chocolates, ${needles.length} needles, printer "${p.name}", defaults ok` };
   },
 };

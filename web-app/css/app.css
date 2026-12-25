@@ -199,7 +199,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: calc(2px
 .link-row { margin-top: calc(6px * var(--space)); }
 .link-row input[type="url"] { flex: 1 1 auto; min-width: 0; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: calc(7px * var(--corner)); padding: calc(6px * var(--space)) calc(8px * var(--space)); }
 .inline input[type="range"] { flex: 1; }
-/* size slider: ticks at the detail marks (smallest, medium, high) and the plate width, taking turns below and above
+/* size slider: ticks at the smallest that fits and the plate width, taking turns below and above
    the track (.up) so neighbouring labels have a row each */
 .size-track { --mark-h: calc(32px * var(--text)); position: relative; padding-bottom: var(--mark-h); }
 .size-track.has-up { padding-top: var(--mark-h); }

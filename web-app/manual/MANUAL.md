@@ -1,4 +1,4 @@
-# The Unbroken manual · v224
+# The Unbroken manual · v225
 
 Built by `source/tools/manual.js` from `docs/manual/` (don't edit this file). The same manual is in the app (the **?** button).
 
@@ -317,9 +317,9 @@ settings are as you left them when you go back to it.
 
 One size everywhere: the print's outside **as printed**, square to the plate.
 
-- The **width slider** has marks: **smallest** (every line still a line spacing apart), **medium** and **high** detail,
-  and the **plate**. A new picture starts at medium detail, and the ready list says "Size picked for you" until you
-  type a size.
+- The **width slider** runs from the **smallest** that keeps every line a line spacing apart, with a mark for the **plate**.
+  A new picture starts inside 40 × 40 mm (nine to the 5 × 5 in box; at the smallest when that's bigger), and the ready list says "Size picked for you" until you type a size. Bigger
+  keeps more detail; where the line had to move off the drawing it's shaded orange (**View**, Moved lines).
 - **Width** × **Depth** × **Height** (mm) on a printer; Width × Height on a plotter's page. Height is how tall the
   print stands; it's the same box as Layers' Height, and either one moves the other.
 - **Letter size** (text): the letters' size, linked to the width. The panel says the smallest readable size for
@@ -607,7 +607,8 @@ changes, change it here, with the date and who decided it, and nowhere else.
    pieces need extra handling, so they're a conversation with the owners of Melt and Molds. A soft limit: bigger is
    allowed, but say so when you show it. The boxes are a list in `web-app/settings.js` (`boxes`, the room inside
    each); add a size there and the app checks it too. The ready list notes a piece that fits no box, and
-   `status().box` names the smallest box it fits. (The owners, 20 December 2026)
+   `status().box` names the smallest box it fits. (The owners, 20 December 2026) A piece of 40 × 40 mm or
+   less fits nine to a layer, so a new picture starts at that size. (Nicolaas, 24 December 2026)
 3. **Words and molecules use their own generators.** When someone wants words (a name, a message, a date), type them
    into the Text source (`set({ input: "text", text })`) rather than tracing a picture of the lettering: its
    single-line fonts give better results. A molecule goes through the Molecule source (`set({ molecule: "caffeine" })`),
@@ -758,7 +759,7 @@ How every call answers (since v210):
   state, version, textLines, madeFor: "printer" | "pen plotter", input: "picture" | "text" | …, source, selection, name,
   pieces: [{ name, widthMM, terms, open }] | null,   // a picture in pieces, a text's lines …
   trace: { style: "centerline" | "outline", changed (the tracing settings that aren't the input's standard), terms, errorMM, connectors, threshold, smoothing, smoothingSlider },
-  size: { widthMM, heightMM, asPrintedMM: [w, h], pickedByApp: { mark: "medium detail", widthMM } | null },
+  size: { widthMM, heightMM, asPrintedMM: [w, h], pickedByApp: { mark: "inside 40 × 40 mm" | "the smallest that fits", widthMM } | null },
   box: { fits, box: { id, name, widthMM, depthMM, heightMM } | null, fitsIn: [ids], sizeMM: [w, d, h] } | null,
                                                      // the smallest box it fits (settings.js boxes; docs/RULES.md)
   line: { widthMM, spacingMM, needle },
@@ -781,7 +782,7 @@ How every call answers (since v210):
 - The ready list's **coverage** line catches some of that: the share of the picture's dark parts more than one line
   spacing from the line. It reads the picture with the trace's own threshold, so a part too light for the threshold
   doesn't count: compare `parts()` with a `snapshot()` to see what's missing.
-- **pickedByApp**: the app sets the size of a new picture to its medium-detail mark. It's null once a size is typed.
+- **pickedByApp**: the app sets the size of a new picture to fit inside 40 × 40 mm (nine to a box), or to the smallest that fits when that's bigger: set the size you want. It's null once a size is typed.
 
 ### 3D shapes
 
@@ -929,7 +930,8 @@ says the same in full.
   - small text (a 4 mm tagline) can't be traced at a sensible size: drop it, or retype it as its own piece (the Text
     card says the smallest readable height for each font);
   - these numbers were measured with the old gap: with no gap, smaller lettering may work. Check against a print.
-- **Don't take the app's picked size for lettering.** It picked 51–79 mm for the November logos; both needed about
+- **Always set the size; don't keep the app's.** Since v225 a picture opens inside 40 × 40 mm (nine to a
+  box), and lettering usually needs more: the app picked 51–79 mm for the November logos; both needed about
   90 mm or more. The Gateway logo read well at 110 mm wide.
 
 **Many copies: work out the cartridge first.** Copies in one run = (50 ml − 0.5 ml for the purge line) ÷ the ml a copy
@@ -1142,7 +1144,7 @@ person has to know before printing.
 1. **A pause for quick layers**: an option in the G-code to wait until a layer has had its 20 s, so small cups and
    feet can print.
 2. **A starting size for lettering**: start a picture with text where its strokes are wide enough (the ready list's
-   `small-lettering` measure, v217), not at medium detail.
+   `small-lettering` measure, v217), not at 40 mm.
 3. **Check the lettering numbers against prints**: the trial logo at 110 mm (the recommended size) is under them
    (9.8 mm parts, 1.5 mm strokes in Outline) yet read well on screen.
 4. **A relief's settings by name**: its rows and the inset's taps, so an agent can make one without the screen.
@@ -1481,7 +1483,7 @@ Each line of the ready list has a code; `status().ready` gives it with the line'
 | `trace-off` | **red** | Trace is off, so there's no line to print. | Turn Trace on. |
 | `nothing-traced` | **red** | Nothing has been traced yet. | Open a picture, type a text, or pick an example. |
 | `traced` | ok | The line is traced: its terms and its error. |  |
-| `size-picked` | ok | The app picked the size (its medium-detail mark). | Type a size: for lettering the app's pick is usually too small. |
+| `size-picked` | ok | The app picked the size (inside 40 × 40 mm, settings.js defaults.size, or the smallest that fits when that's bigger). | Type a size: for lettering the app's pick is usually too small. |
 | `far-parts` | note | Small parts far from the rest of the picture were left out. | Lower Drop far-away parts (Tracing) to keep them. |
 | `coverage` | note | The line misses part of the picture's dark parts: thin or light parts may be missing. | Optimize tracing (Line, Fit), a higher threshold, or a bigger size. |
 | `drift` | note | Part of the line is pushed off the drawing to keep the lines a needle apart. | Make it bigger. |
@@ -1554,6 +1556,18 @@ Each line of the ready list has a code; `status().ready` gives it with the line'
 ## What's new
 
 The newest versions, from CHANGELOG.md (written by `source/tools/manual.js`).
+
+### v225 · 2026-12-24
+
+- **Only the smallest size is looked for** (Nicolaas: "it is really only important to find the smallest size"): the
+  searches for medium and high detail are gone, with their marks. The Size panel says bigger keeps more detail.
+- **A new picture opens inside 40 × 40 mm, as printed** (Nicolaas: "that way you can fit 9 pieces on a layer in the
+  box"), or at the smallest that fits when that's bigger; it was medium detail. Patterns, molecules, text and badges
+  start at their own sizes, as before.
+- The width slider's first half is the smallest to four times it, where most prints are.
+- For an agent: `status().size.pickedByApp.mark` is now "inside 40 × 40 mm" or "the smallest that fits".
+- settings.js: `defaults.size` takes a box in mm ([40, 40]), "smallest" or a width ("medium" and "high" in an older file: the box);
+  `engine.sizeDetail` is now `sizeTolerance` and `movedTolerance`.
 
 ### v224 · 2026-12-24
 
@@ -1642,18 +1656,6 @@ our code clean, keep the modules well organized and make sure we not accidentall
   a sheet. A flat print faces front at 65°, turned back by the angle the plate packs it at (copies that fit best
   upside down came out upside down before; checked by eye). A print 15 mm or taller, a cake topper, is shown from the side and a little above (25°), as
   it will stand on the cake. `turn` and `tilt` still set the angle.
-
-### v217 · 2026-12-20
-
-- **Lettering against the needle, before printing** (item 9): the ready list notes a picture's part that's smaller
-  than the needle prints well (`small-lettering`): under 12 needle widths tall or strokes under 3 (10 mm and 2.5 mm
-  on the 0.84 mm needle, the Recommendations' numbers), with the smallest height and stroke in its data. Measured on
-  the picture's parts at the size now (`parts.js` letteringCheck; `pictureParts`, moved from agent.js, is what
-  `parts()` answers), and kept until the picture, size, threshold or needle changes.
-- **Text pieces by name**: `set({ textLines: "in-place" | "each" | "one" })`, and `status().textLines` says how a
-  text's lines print (rule 4: a piece for each line, in place, is the start). Kept in the pieces feature (`addAgentSetting`, and a new
-  `on("agentStatusMore")` for a feature's own part of `status()`), so the core names no feature (E58).
-- Tests: A69 (the mark at 20 mm gets the note), A98 (textLines).
 
 <a id="about"></a>
 

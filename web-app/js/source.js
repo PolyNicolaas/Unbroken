@@ -254,8 +254,8 @@ function setSource(canvas, label) {
   if (!canvas.__id) canvas.__id = ++srcCounter;
   st.source = canvas;
   st.rr = 0;
-  st.sizeUser = false;
-  st.sel = null; // a new image: proportions unknown, size back to the starting mark
+  newSize(); // pipeline.js
+  st.sel = null; // a new image: proportions unknown, size back to the starting one
   resetHandEdits(!!answer("keepCut", canvas)); // (cutout.js: the same picture again keeps its cut-out)
   if (st.penFill) st.penFill.areas = [];
   st.srcLabel = label;

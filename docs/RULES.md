@@ -17,7 +17,8 @@ changes, change it here, with the date and who decided it, and nowhere else.
    pieces need extra handling, so they're a conversation with the owners of Melt and Molds. A soft limit: bigger is
    allowed, but say so when you show it. The boxes are a list in `web-app/settings.js` (`boxes`, the room inside
    each); add a size there and the app checks it too. The ready list notes a piece that fits no box, and
-   `status().box` names the smallest box it fits. (The owners, 20 December 2026)
+   `status().box` names the smallest box it fits. (The owners, 20 December 2026) A piece of 40 × 40 mm or
+   less fits nine to a layer, so a new picture starts at that size. (Nicolaas, 24 December 2026)
 3. **Words and molecules use their own generators.** When someone wants words (a name, a message, a date), type them
    into the Text source (`set({ input: "text", text })`) rather than tracing a picture of the lettering: its
    single-line fonts give better results. A molecule goes through the Molecule source (`set({ molecule: "caffeine" })`),

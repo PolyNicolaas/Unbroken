@@ -36,9 +36,9 @@ settings are as you left them when you go back to it.
 
 One size everywhere: the print's outside **as printed**, square to the plate.
 
-- The **width slider** has marks: **smallest** (every line still a line spacing apart), **medium** and **high** detail,
-  and the **plate**. A new picture starts at medium detail, and the ready list says "Size picked for you" until you
-  type a size.
+- The **width slider** runs from the **smallest** that keeps every line a line spacing apart, with a mark for the **plate**.
+  A new picture starts inside 40 × 40 mm (nine to the 5 × 5 in box; at the smallest when that's bigger), and the ready list says "Size picked for you" until you type a size. Bigger
+  keeps more detail; where the line had to move off the drawing it's shaded orange (**View**, Moved lines).
 - **Width** × **Depth** × **Height** (mm) on a printer; Width × Height on a plotter's page. Height is how tall the
   print stands; it's the same box as Layers' Height, and either one moves the other.
 - **Letter size** (text): the letters' size, linked to the width. The panel says the smallest readable size for

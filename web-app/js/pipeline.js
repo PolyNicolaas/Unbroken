@@ -297,6 +297,9 @@ async function extract(g, P = Object.create(st), again = false) {
     st.rr = old; // the page sees the new value when this run is committed
   }
   if (st.text) P.outW = P.bw / st.text.ppm;
+  // (the starting size before the first layout: placeSize puts the last tenths right)
+  else if (startBox() && !st.sizeUser)
+    P.outW = Math.min(CFG.defaults.size[0] - lineWidthMM(), ((CFG.defaults.size[1] - lineWidthMM()) * P.bw) / P.bh);
   P.fitinfo = `${walk.nParts} part${walk.nParts === 1 ? "" : "s"}${walk.dropped ? ` · ${walk.dropped} far part${walk.dropped === 1 ? "" : "s"} dropped` : ""}`;
   await signal(g, P);
 }
@@ -495,16 +498,11 @@ async function fit(g, P = Object.create(st), newSignal = false) {
 // ---------- size: one slider from the smallest size that fits up to the plate (Keep within the plate, Print step) or 1
 // m
 // ----------
-// The slider's marks are the smallest widths where the finished print (strands, a loop at each stroke end, crossings
-// removed) keeps the spacing, at three detail levels: how far lines may move from the drawing to make room
-// (settings.js engine.sizeDetail). They're found on the trace at the base working resolution, the one every print up
-// to about 100 mm uses; bigger prints are traced finer (workRes), so they keep finer detail from the image.
-const SIZE_MARKS = [
-  ["smallest", "smallest"],
-  ["medium", "medium detail"],
-  ["high", "high detail"],
-];
-st.marks = null; // { smallest, medium, high, fits } in mm, or null (no spacing, or text)
+// Its low end is the smallest width where the finished print (strands, a loop at each stroke end, crossings removed)
+// keeps the spacing with the line near the drawing (settings.js engine.sizeTolerance). It's found on the trace at the
+// base working resolution, the one every print up to about 100 mm uses; bigger prints are traced finer (workRes), so
+// they keep finer detail from the image. (Until v225 two more searches found where medium and high detail start.)
+st.marks = null; // { smallest, fits } in mm, or null (no spacing, or text)
 let marksKey = null;
 const marksCache = new Map(); // marks for recent inputs, so undo / redo don't search again
 const baseRes = () => CFG.baseResolution; // settings.js defaults.workingResolution
@@ -525,17 +523,14 @@ const plateW = () => (st.bh ? Math.min(BED.w, (BED.h * st.bw) / st.bh) : BED.w);
 const SIZE_TOP = 1000; // mm: the slider's top when the size isn't kept to the plate
 const limitToPlate = () => $("limitPlate").checked;
 function sizeAnchors() {
-  // [width mm, slider position 0–1]: the marks evenly spread, then up to the top
+  // [width mm, slider position 0–1]: the smallest, four times that halfway (the sizes most prints are), then the top
   const m = st.marks,
     hi = limitToPlate() ? plateW() : Math.max(SIZE_TOP, plateW(), st.outW || 0),
     a = [];
-  if (m && m.fits)
-    for (const [k] of SIZE_MARKS) if (m[k] < hi && (!a.length || m[k] > a[a.length - 1][0] * 1.005)) a.push([m[k], 0]);
-  if (!a.length) a.push([Math.min(5, hi / 2), 0]);
-  a.push([hi * 1.0001, 0]);
-  const n = a.length - 1;
-  // marks a quarter of the track apart, the rest of the track up to the plate
-  a.forEach((p, i) => (p[1] = n === 1 ? i : i < n ? i * 0.25 : 1));
+  const lo = m && m.fits && m.smallest < hi ? m.smallest : Math.min(5, hi / 2);
+  a.push([lo, 0]);
+  if (m && m.fits && 8 * lo < hi) a.push([4 * lo, 0.5]);
+  a.push([hi * 1.0001, 1]);
   return a;
 }
 function sliderFromW(W) {
@@ -581,12 +576,11 @@ function syncSizeUI() {
     if (box.children.length % 2) el.classList.add("up"); // every other mark above the track, so labels don't collide
     box.appendChild(el);
   };
-  // marks at (nearly) the same width share one label ("smallest · high"), so their labels don't print over each other
+  // marks at (nearly) the same width share one label ("smallest · plate"), so their labels don't print over each other
   const list = [];
   if (m && m.fits)
-    for (const [k, name] of SIZE_MARKS)
-      if (a.some(([w]) => w === m[k]))
-        list.push([m[k], k, `${name[0].toUpperCase() + name.slice(1)}: ${fmt(printedW(m[k]), 1)} mm wide, as printed`]);
+    if (a[0][0] === m.smallest)
+      list.push([m.smallest, "smallest", `Smallest: ${fmt(printedW(m.smallest), 1)} mm wide, as printed`]);
   list.push([plateW(), "plate", `Widest that fits on the ${BED.w} × ${BED.h} mm plate`]);
   const merged = [];
   for (const it of list) {
@@ -610,12 +604,8 @@ function syncSizeUI() {
     h.className = "hint warn";
     h.textContent = `Even at the plate size some lines can't be kept ${fmt(st.spacing, 2)} ${u} apart. Lower the spacing, or simplify the image.`;
   } else {
-    const more = SIZE_MARKS.slice(1)
-      .filter(([k]) => Number.isFinite(m[k]))
-      .map(([k, name]) => `${name} from ${fmt(printedW(m[k]), 1)} ${u}`)
-      .join(", ");
     h.className = "hint";
-    h.textContent = `Smallest that keeps every line ${fmt(st.spacing, 2)} ${u} apart: ${fmt(printedW(m.smallest), 1)} ${u} wide${more ? `; ${more}` : ""}.`;
+    h.textContent = `Smallest that keeps every line ${fmt(st.spacing, 2)} ${u} apart: ${fmt(printedW(m.smallest), 1)} ${u} wide. Bigger keeps more detail.`;
   }
 }
 // ---------- the size as printed ----------
@@ -652,8 +642,15 @@ function showSize() {
   $("outW").value = +printedW(st.outW).toFixed(1);
   $("outH").value = +printedH(st.outW).toFixed(1);
 }
+// The box a new picture starts in (settings.js defaults.size [width, depth], mm): its width, or null
+const startBox = () => (Array.isArray(CFG.defaults.size) ? CFG.defaults.size[0] : null);
+// A new picture, or another part of one: its size is the app's to pick again (placeSize)
+function newSize() {
+  st.sizeUser = false;
+  if (startBox()) st.outW = startBox(); // (at most this: extract knows its proportions)
+}
 // A new picture that knows its own best width (geometric art: where its gaps between neighbouring lines are the line
-// spacing, so nothing needs pushing apart) starts there instead of on the starting mark. Call it right after setSource,
+// spacing, so nothing needs pushing apart) starts there instead of at the starting size. Call it right after setSource,
 // before the trace starts. aspect: the drawing's width ÷ height, to keep it on the plate.
 function startSize(W, aspect) {
   if (!(W > 0)) return;
@@ -683,7 +680,7 @@ function setSize(W, byUser) {
   if (!byUser) {
     amendHistory();
     autoRun = true;
-  } // part of the change that moved the marks, not an undo step
+  } // part of the change that moved the smallest, not an undo step
   afterSize();
 }
 function marksKeyNow() {
@@ -700,7 +697,7 @@ function marksKeyNow() {
     st.spacing,
     lineRatio(),
     endLoop(),
-    CFG.engine.sizeDetail,
+    CFG.engine.sizeTolerance,
     +$("uncross").value,
     $("overlaps").checked,
     cornerMM(),
@@ -724,7 +721,7 @@ async function sizeMarks(g) {
   if (K && K.smallest) {
     const own = await K.smallest();
     guard(g);
-    st.marks = own ? { fits: true, smallest: own.W, medium: NaN, high: NaN, own } : { fits: false };
+    st.marks = own ? { fits: true, smallest: own.W, own } : { fits: false };
     marksKey = key;
     return placeSize();
   }
@@ -760,69 +757,61 @@ async function sizeMarks(g) {
     }
   }
   const bw = Math.max(1, walk.bbox.maxX - walk.bbox.minX),
-    m = { fits: true },
     maxW = BED.w * 1.5;
-  let cur = st.outW;
-  for (const [k] of SIZE_MARKS) {
-    const res = await PIPE.call(
-      "smallestPrintSteps",
-      [
-        walk,
-        w,
-        h,
-        {
-          spacing: st.spacing,
-          bboxW: bw,
-          lineRatio: lineRatio(),
-          loop: endLoop(),
-          roundMM: cornerMM(),
-          termTol: CFG.engine.termTolerance,
-          current: cur,
-          maxW,
-          minW: 2,
-          maxShift: CFG.engine.sizeDetail[k],
-          maxAngle: +$("uncross").value,
-          minGap: MIN_GAP_PX,
-          ...(allow || allowSpec(w, h)),
-        },
-      ],
-      (v) => {
-        if (g === gen) $("sizeInfo").textContent = `finding sizes… ${fmt(v.width, 1)} mm`;
-      }
-    );
-    guard(g);
-    m[k] = res.width;
-    cur = res.width;
-    if (!res.fits) {
-      if (k === "smallest") {
-        m.fits = false;
-        break;
-      }
-      m[k] = Infinity;
-    } // a level that never fits gets no mark
-  }
+  const res = await PIPE.call(
+    "smallestPrintSteps",
+    [
+      walk,
+      w,
+      h,
+      {
+        spacing: st.spacing,
+        bboxW: bw,
+        lineRatio: lineRatio(),
+        loop: endLoop(),
+        roundMM: cornerMM(),
+        termTol: CFG.engine.termTolerance,
+        current: st.outW,
+        maxW,
+        minW: 2,
+        maxShift: CFG.engine.sizeTolerance,
+        maxAngle: +$("uncross").value,
+        minGap: MIN_GAP_PX,
+        ...(allow || allowSpec(w, h)),
+      },
+    ],
+    (v) => {
+      if (g === gen) $("sizeInfo").textContent = `finding the smallest size… ${fmt(v.width, 1)} mm`;
+    }
+  );
+  guard(g);
+  const m = { fits: res.fits, smallest: res.width };
   st.marks = m;
   marksKey = key;
   marksCache.set(key, m);
   if (marksCache.size > 30) marksCache.delete(marksCache.keys().next().value);
   placeSize();
 }
-// After the marks change. A new picture starts on the starting mark (settings.js defaults.size), once; from then on the
-// size stays where it is when the line width, gap or anything else moves the marks, so changing the gap doesn't change
+// After the smallest size changes. A new picture starts inside the starting box (settings.js defaults.size; at the
+// smallest when that's bigger), once; from then on the size stays where it is when the line width, gap or anything else moves the smallest, so changing the gap doesn't change
 // the print's size. Only when the size has become too small to keep the lines apart does it grow, to the new smallest,
 // and says so.
-// The size the app picked for a new picture (its starting mark), until a size is set by hand: said in the ready list
+// The size the app picked for a new picture (its starting size), until a size is set by hand: said in the ready list
 // and window.unbroken.status(), so nobody wonders why the print shrank. { mark, widthMM } or null.
 let sizePicked = null;
 function placeSize() {
   const m = st.marks,
     pref = CFG.defaults.size,
     first = !st.sizeUser;
-  let target = first && m.fits && typeof pref === "string" ? m[pref] : st.outW;
-  if (!Number.isFinite(target)) target = st.outW;
+  const pick = first && m.fits && typeof pref !== "number",
+    inBox = startBox() ? Math.min(widthForPrinted(pref[0]), widthForPrintedH(pref[1])) : 0;
+  let target = pick ? Math.max(inBox, m.smallest) : st.outW;
   if (first) sizePicked = null;
-  if (first && m.fits && typeof pref === "string" && Number.isFinite(m[pref]))
-    sizePicked = { mark: (SIZE_MARKS.find(([k]) => k === pref) || [pref, pref])[1], widthMM: +target.toFixed(1) };
+  if (pick)
+    sizePicked = {
+      mark: inBox >= m.smallest ? `inside ${pref[0]} × ${pref[1]} mm` : "the smallest that fits",
+      widthMM: +target.toFixed(1),
+    };
   const page = ask("fitWidth").find(Boolean); // (plot.js: made for plotting, it fills the page)
   if (page) target = page;
   if (first && m.fits) st.sizeUser = true; // placed once: the size is yours now
@@ -864,7 +853,7 @@ async function finalize(g, P = Object.create(st), newSignal = false) {
       pad: (0.5 * lineWidthMM()) / (P.outW / P.bw),
       walk: P.walk,
       path: P.path,
-      driftTol: d > 0 ? CFG.engine.sizeDetail.medium * P.bw : 0,
+      driftTol: d > 0 ? CFG.engine.movedTolerance * P.bw : 0,
     },
   ]);
   guard(g);
@@ -934,9 +923,9 @@ function finalizeReadout() {
   info.title = info.dataset.title + (tilted ? ` Its tightest box,${tilted.slice(2)}.` : "");
   const share = (st.problems && st.problems.driftShare) || 0,
     dh = $("driftHint"); // the line pushed off the drawing (shaded in the preview)
-  dh.hidden = share < 0.025; // the marks allow 2%: say so only past that
+  dh.hidden = share < 0.025; // a little is normal: say so only past that
   if (!dh.hidden)
-    dh.textContent = `At this size ${fmt(100 * share, 0)}% of the line is pushed more than ${fmt(CFG.engine.sizeDetail.medium * st.outW, 1)} mm off the drawing to keep the spacing${$("showDrift").checked ? " (shaded orange)" : ""}.${m && m.fits && Number.isFinite(m.medium) && st.outW < m.medium ? ` Medium detail from ${fmt(printedW(m.medium), 1)} mm wide.` : " Make it bigger to bring it back."}`;
+    dh.textContent = `At this size ${fmt(100 * share, 0)}% of the line is pushed more than ${fmt(CFG.engine.movedTolerance * st.outW, 1)} mm off the drawing to keep the spacing${$("showDrift").checked ? " (shaded orange)" : ""}. Make it bigger to bring it back.`;
   syncSizeUI();
   ask("sized"); // (patterns.js: the Pattern card's width and gap)
 }

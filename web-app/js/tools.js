@@ -183,7 +183,7 @@ function updateSelHint() {
 function applySel(poly) {
   st.sel = poly;
   st.autoPending = true;
-  st.sizeUser = false;
+  newSize(); // pipeline.js
   exitTool(); // a new selection is a new drawing: back to the starting size
   $("srcinfo").textContent = (st.srcLabel || "") + (poly ? " · selection" : "");
   schedule(extract);

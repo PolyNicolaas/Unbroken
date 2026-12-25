@@ -10,7 +10,7 @@ module.exports = {
     const { page, errors, close } = await A.open(ctx, { url: ctx.url + "?src=" + encodeURIComponent(src), clean: true });
     const s = await page.evaluate(() => window.unbroken.whenReady());
     const shape = await page.evaluate(() => [st.source.width, st.source.height]);
-    const picked = s.ready.some((r) => /Size picked for you: medium detail/.test(r.text));
+    const picked = s.ready.some((r) => /Size picked for you: inside 40 × 40 mm/.test(r.text));
     const live = await page.$eval("#chip", (c) => c.getAttribute("role") + " " + c.getAttribute("aria-live"));
     const optInTracing = await page.$eval("#optBtn", (b) => !!b.closest("section.card") && b.closest("section.card").querySelector("h2").id === "h-fit" && !(b.closest(".inline").previousElementSibling || { matches: () => false }).matches(".row, .readouts, canvas"));
     // Optimize tracing: busy and showing no old result from the moment it's clicked, then stopped

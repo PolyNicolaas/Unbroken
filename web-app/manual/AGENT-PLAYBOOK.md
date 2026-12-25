@@ -1,4 +1,4 @@
-# Agent playbook · 24 December 2026 (v224)
+# Agent playbook · 24 December 2026 (v225)
 
 How an agent takes someone's request ("a cake topper of this logo", "a small cup that holds 25 mL") to a file that
 prints, using Unbroken through `window.unbroken` without the screen. The calls are in `web-app/AGENT.md`; this page
@@ -59,7 +59,8 @@ says the same in full.
   - small text (a 4 mm tagline) can't be traced at a sensible size: drop it, or retype it as its own piece (the Text
     card says the smallest readable height for each font);
   - these numbers were measured with the old gap: with no gap, smaller lettering may work. Check against a print.
-- **Don't take the app's picked size for lettering.** It picked 51–79 mm for the November logos; both needed about
+- **Always set the size; don't keep the app's.** Since v225 a picture opens inside 40 × 40 mm (nine to a
+  box), and lettering usually needs more: the app picked 51–79 mm for the November logos; both needed about
   90 mm or more. The Gateway logo read well at 110 mm wide.
 
 **Many copies: work out the cartridge first.** Copies in one run = (50 ml − 0.5 ml for the purge line) ÷ the ml a copy
@@ -272,7 +273,7 @@ person has to know before printing.
 1. **A pause for quick layers**: an option in the G-code to wait until a layer has had its 20 s, so small cups and
    feet can print.
 2. **A starting size for lettering**: start a picture with text where its strokes are wide enough (the ready list's
-   `small-lettering` measure, v217), not at medium detail.
+   `small-lettering` measure, v217), not at 40 mm.
 3. **Check the lettering numbers against prints**: the trial logo at 110 mm (the recommended size) is under them
    (9.8 mm parts, 1.5 mm strokes in Outline) yet read well on screen.
 4. **A relief's settings by name**: its rows and the inset's taps, so an agent can make one without the screen.
