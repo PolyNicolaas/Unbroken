@@ -14,10 +14,12 @@ python3 check.py jobs-*.json                        one closed line, no crossing
 - The step knows no letters: a part may say which ways its join may go (`legs`), which side it leaves from (`from`),
   and where its closed loops open (`open`; one for each, top down: an 8 opens at its free end and on its side, as an
   opening at its waist reads as an a).
-- **join**, Hidden to Strong: 0 one short join a part · 0.33 the parts sit against the edge · 0.67 a band along the
-  edge behind the parts · 1 the band all the way round. A band is out and back from a part's own join, one line's
-  width from everything it passes, so it touches without joining. Under 0.33 it slides; above, it steps.
+- **join**, three levels: 0 Hidden, one short join a part · 1 Touching, the parts sit against the edge · 2 Strong, a band
+  all the way round for them to stand on. The band is out and back from a part's own join, one line's width from
+  everything it passes, so it touches without joining. (A band only behind the parts was a fourth: dropped.)
 - Extra stubs beside each join, and dashes between letters, were tried first: a comb, and 80 read as 8-0.
 - **notes** say what's wrong: `parts-touch`, `loop-closes`, `too-close`, `no-join`, `not-one-line`.
   `fitDesign.smallest` finds the smallest scale with none.
-- About 2 s a design at 0.12 mm: to be made quicker before it goes in the app.
+- **Speed**: about 50 ms a badge, 8 ms a letter (it was 1.5 s and 140 ms). Distances are kept only in a window round
+  each part, a part that moves takes its window with it, and notches are rounded from the edge's own cells instead of
+  over the whole grid. On the same grid the line is the old one to 1e-7 mm.
