@@ -380,7 +380,7 @@ addReadyCheck("traced", "ok", "The line is traced: its terms and its error.", ""
 addReadyCheck(
   "size-picked",
   "ok",
-  "The app picked the size (its medium-detail mark).",
+  "The app picked the size (inside 40 × 40 mm, settings.js defaults.size, or the smallest that fits when that's bigger).",
   "Type a size: for lettering the app's pick is usually too small."
 );
 addReadyCheck(
@@ -493,7 +493,7 @@ function readyItems() {
     if (sizePicked && Math.abs(sizePicked.widthMM - st.outW) < 0.2)
       add(
         "ok",
-        `Size picked for you: ${sizePicked.mark}, ${fmt(printedW(sizePicked.widthMM), 1)} mm wide (change it under Size)`,
+        `Size picked for you: ${sizePicked.mark}, ${fmt(printedW(sizePicked.widthMM), 1)} mm wide. Bigger keeps more detail (Size)`,
         "h-size",
         "size-picked",
         { widthMM: +printedW(sizePicked.widthMM).toFixed(1) }

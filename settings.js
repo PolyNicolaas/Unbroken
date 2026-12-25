@@ -239,7 +239,7 @@ window.UNB_SETTINGS = {
 
     // --- Lines and size
     cornerRounding: 0,                // mm: rounds the drawing's sharp corners to at least this radius (0 = off, up to 5)
-    size: "medium",                   // where the size slider starts: "smallest", "medium" or "high" (its detail marks), or a width in mm
+    size: [40, 40],                   // where a new picture starts: [width, depth] in mm to fit inside, as printed (40 × 40: nine to a 5 × 5 in box), "smallest" (that keeps the lines apart), or a width in mm
     needle: "18G",                    // the needle on the 3D tab; it sets the line width (wins over the chocolate's needle)
     // lineWidth: 0.84,               // mm: a line width that isn't a needle's (wins over the needle)
     gapBetweenLines: 0,               // mm edge to edge; line spacing = line width + gap (0: lines a needle width apart, centre to centre)
@@ -438,7 +438,8 @@ window.UNB_SETTINGS = {
     packedStrokeSplit: 0.1,           // how readily strokes drawn close together are split apart (0 = never; share of ink↔paper contrast)
     farGroupShare: 0.2,               // a far-away group is dropped only if its line is shorter than this × the main group's
     loopRadius: 0.5,                  // × line spacing: radius of the turn at each stroke end, the Line card's Stroke ends to start with (0.5 = a smooth U-turn, 1 = a round loop)
-    sizeDetail: { smallest: 0.022, medium: 0.013, high: 0.007 },   // size slider marks: how far (× drawing width) lines may move from the drawing to keep the spacing
+    sizeTolerance: 0.022,             // × drawing width: how far lines may move from the drawing to keep the spacing, at the smallest size that fits
+    movedTolerance: 0.013,            // × drawing width: a line moved further than this is shaded orange (Moved lines)
     maxWorkingResolution: 2000,       // px: the most a big print is traced at
   },
 };

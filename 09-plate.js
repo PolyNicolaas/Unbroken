@@ -13,8 +13,7 @@
   // spacing the app applies (stageFinal's first step). A width fits when
   //   · the closest gap anywhere, junctions included, is at least 90% of the spacing, and
   //   · that last step didn't have to move the line: 98% of the final line lies within maxShift × drawing width of the
-  //     fitted series and 98% of the series within that of the final line (maxShift is the detail level: ~0.022 low,
-  //     0.013 medium, 0.007 high), and
+  //     fitted series and 98% of the series within that of the final line (maxShift: settings.js engine.sizeTolerance), and
   //   · with Allow overlaps, the crossings aren't crowded: their zones (UNB.overlapAllow) add up to no more than the
   //     drawing's box. Below the smallest fitting size, strands crowd and get pushed out of shape; the
   //     preview shows where (UNB.drift, run by stageFinal).

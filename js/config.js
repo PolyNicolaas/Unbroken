@@ -63,7 +63,7 @@ const BUILTIN = {
       endGcode: [],
     },
   ],
-  defaults: { chocolate: "dark", startFrom: "", source: "image", sample: "none", size: "medium" },
+  defaults: { chocolate: "dark", startFrom: "", source: "image", sample: "none", size: [40, 40] },
   presets: {
     drawing: {
       label: "Line drawing",
@@ -111,7 +111,8 @@ const BUILTIN = {
     packedStrokeSplit: 0.1,
     farGroupShare: 0.2,
     loopRadius: 0.5,
-    sizeDetail: { smallest: 0.022, medium: 0.013, high: 0.007 },
+    sizeTolerance: 0.022,
+    movedTolerance: 0.013,
     maxWorkingResolution: 2000,
   },
 };
@@ -128,6 +129,7 @@ const MAP = {
 };
 
 const num = (v, lo, hi) => typeof v === "number" && Number.isFinite(v) && v >= lo && v <= hi;
+const sizeBox = (v) => Array.isArray(v) && v.length === 2 && v.every((x) => num(x, 5, 1000)); // [width, depth], mm
 const hexColor = (v) => typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v);
 
 // printer fields an entry can leave out (an older settings.js, or a new printer kept short): the built-in value,
@@ -382,22 +384,14 @@ const CFG = (() => {
     ["packedStrokeSplit", 0, 1],
     ["farGroupShare", 0, 1],
     ["loopRadius", 0.5, 3],
+    ["sizeTolerance", 0.001, 0.2],
+    ["movedTolerance", 0.001, 0.2],
     ["maxWorkingResolution", 320, 6000],
   ])
     if (!num(e[k], lo, hi)) {
       notes.push(`engine.${k} isn't a sensible number (${lo}–${hi}); using ${be[k]}`);
       e[k] = be[k];
     }
-  const sd = e.sizeDetail;
-  if (
-    !sd ||
-    typeof sd !== "object" ||
-    !["smallest", "medium", "high"].every((k) => num(sd[k], 0.001, 0.2)) ||
-    !(sd.smallest >= sd.medium && sd.medium >= sd.high)
-  ) {
-    notes.push("engine.sizeDetail needs smallest ≥ medium ≥ high, each 0.001–0.2; using the built-in values");
-    e.sizeDetail = be.sizeDetail;
-  }
   out.engine = e;
   // defaults: checked and applied one by one below; these few are read elsewhere in the code
   const d = raw.defaults || {};
@@ -409,7 +403,7 @@ const CFG = (() => {
       : (notes.push(`defaults.startFrom "${d.startFrom}" isn't a starting point; none used`), ""),
     source: d.source === "text" ? "text" : "image",
     sample: ["none", "leaf", "shapes", "smiley", "face", "still"].includes(d.sample) ? d.sample : "none",
-    size: ["smallest", "medium", "high"].includes(d.size) || num(d.size, 1, 5000) ? d.size : "medium",
+    size: d.size === "smallest" || num(d.size, 1, 5000) || sizeBox(d.size) ? d.size : BUILTIN.defaults.size,
     penColors:
       Array.isArray(d.penColors) && d.penColors.length && d.penColors.every((c) => /^#[0-9a-f]{6}$/i.test(c))
         ? d.penColors.slice(0, 8)
@@ -670,7 +664,7 @@ for (const q of CFG.printers) {
     ["cornerRounding", range(0, 5), (v) => set("corner", Math.round(v * 10))],
     [
       "size",
-      (v) => ["smallest", "medium", "high"].includes(v) || num(v, 1, 5000),
+      (v) => ["smallest", "medium", "high"].includes(v) || num(v, 1, 5000) || sizeBox(v), // (medium, high: before v225, now the box)
       (v) => {
         if (typeof v === "number") {
           set("outW", v);

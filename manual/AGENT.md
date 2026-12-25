@@ -73,7 +73,7 @@ How every call answers (since v210):
   state, version, textLines, madeFor: "printer" | "pen plotter", input: "picture" | "text" | …, source, selection, name,
   pieces: [{ name, widthMM, terms, open }] | null,   // a picture in pieces, a text's lines …
   trace: { style: "centerline" | "outline", changed (the tracing settings that aren't the input's standard), terms, errorMM, connectors, threshold, smoothing, smoothingSlider },
-  size: { widthMM, heightMM, asPrintedMM: [w, h], pickedByApp: { mark: "medium detail", widthMM } | null },
+  size: { widthMM, heightMM, asPrintedMM: [w, h], pickedByApp: { mark: "inside 40 × 40 mm" | "the smallest that fits", widthMM } | null },
   box: { fits, box: { id, name, widthMM, depthMM, heightMM } | null, fitsIn: [ids], sizeMM: [w, d, h] } | null,
                                                      // the smallest box it fits (settings.js boxes; docs/RULES.md)
   line: { widthMM, spacingMM, needle },
@@ -96,7 +96,7 @@ How every call answers (since v210):
 - The ready list's **coverage** line catches some of that: the share of the picture's dark parts more than one line
   spacing from the line. It reads the picture with the trace's own threshold, so a part too light for the threshold
   doesn't count: compare `parts()` with a `snapshot()` to see what's missing.
-- **pickedByApp**: the app sets the size of a new picture to its medium-detail mark. It's null once a size is typed.
+- **pickedByApp**: the app sets the size of a new picture to fit inside 40 × 40 mm (nine to a box), or to the smallest that fits when that's bigger: set the size you want. It's null once a size is typed.
 
 ## 3D shapes
 
