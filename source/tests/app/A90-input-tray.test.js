@@ -6,7 +6,7 @@ module.exports = {
   guards: "js/map.js (MAP_NODES.input, inputTray: the Input card in a tray of its own, picking closes it and opens Art), css/app.css (the tiles) and js/source.js (a text made from its strokes shown sharp and thin, features/textline)",
   why: "Nicolaas (29 November 2026): \"The input tile should have its own toolbar icon and tray. Why does text not use the font vectors, it seems like it makes an image and then draws it.\"",
   how: "Opens the leaf; taps Input on the rail; picks Text in the tray; reads the Art tool and the text's picture. Opens the skull (3D).",
-  pass: "Input is on the rail under Examples; its tray shows Picture, Text, Pattern and Molecule; picking Text closes it and opens the Text tool; the Art tool no longer holds the Input card; the text's picture is drawn at 12 px a mm (or as fine as 1600 px across allows; was 4); 3D has no Input. No page errors.",
+  pass: "Input is on the rail under Examples; its tray shows Picture, Text, Pattern, Molecule and Badge; picking Text closes it and opens the Text tool; the Art tool no longer holds the Input card; the text's picture is drawn at 12 px a mm (or as fine as 1600 px across allows; was 4); 3D has no Input. No page errors.",
   slow: true,
   async run(ctx) {
     const checks = [],
@@ -19,7 +19,7 @@ module.exports = {
       await page.click("#mapNodes .map-node[data-node=input]");
       await A.idle(page, 400);
       o.tiles = await page.evaluate(() => [...document.querySelectorAll("#inputTray .seg > label")].filter((l) => l.offsetParent).map((l) => l.textContent.trim()).join());
-      checks.push(check("its tray: Picture, Text, Pattern, Molecule", +(o.tiles === "Picture,Text,Pattern,Molecule"), "==", 1));
+      checks.push(check("its tray: Picture, Text, Pattern, Molecule, Badge", +(o.tiles === "Picture,Text,Pattern,Molecule,Badge"), "==", 1));
       await page.click("#inputTray label[for=srcText]");
       await A.idle(page, 2500);
       o.after = await page.evaluate(() => ({ tray: !$("inputTray").hidden, tool: mapOpenId, text: !!$("textIn").offsetParent, input: !!document.querySelector(".map-panel #h-input, .panel #h-input") && !!$("h-input").offsetParent, ppm: st.text && st.text.ppm }));
