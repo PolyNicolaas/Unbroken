@@ -107,9 +107,9 @@
         if (t <= s) return;
         const sep = closed ? Math.min(t - s, S - (t - s)) : t - s;
         if (sep <= win) return;
-        if (skip && skipPair(skip, re, im, s, t)) return;
         const dd = Math.hypot(re[t] - re[s], im[t] - im[s]);
-        if (dd < best) best = dd;
+        // (whether the pair may be close is the slow question: asked only when the answer matters)
+        if (dd < best && !(skip && skipPair(skip, re, im, s, t))) best = dd;
       });
     return best;
   };

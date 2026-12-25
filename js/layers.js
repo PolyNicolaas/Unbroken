@@ -678,11 +678,11 @@ function drawStack() {
   // separate pieces of one molecule, so one piece alone looks like the labels went missing)
   const lay1 = L.pieces && !copiesShown() ? plateNow() : null,
     together = !!(lay1 && lay1.frame),
-    all = copiesShown() ? printPath() : together ? printPath(moleculeSet(lay1, placements(lay1))) : null;
+    all = copiesShown() ? printPath() : together ? printPath(piecesSet(lay1, placements(lay1))) : null;
   // (a molecule's One copy: framed on the molecule, not the whole plate)
   let box = null;
   if (together)
-    for (const p of moleculeSet(lay1, placements(lay1))) {
+    for (const p of piecesSet(lay1, placements(lay1))) {
       const f = footOf(lay1, p);
       box = box || { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
       box.x0 = Math.min(box.x0, p.x);

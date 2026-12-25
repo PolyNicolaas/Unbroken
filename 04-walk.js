@@ -10,55 +10,56 @@
   // Exact Euclidean distance transform (Felzenszwalb): for every cell, dist = the distance (cells) to the nearest set
   // cell of mask, and near = that cell's index.
   UNB.edt = function (mask, w, h) {
-    const INF = 1e20,
-      N = w * h,
-      n = Math.max(w, h);
-    const cd = new Float64Array(N),
+    const N = w * h,
+      FAR = 1e20,
+      // down each column, the row of the nearest mask cell (the upper of two as near), or −1: two sweeps over the rows
       cy = new Int32Array(N);
-    const f = new Float64Array(n),
-      d = new Float64Array(n),
-      v = new Int32Array(n),
-      z = new Float64Array(n + 1),
-      arg = new Int32Array(n);
-    function dt1(len) {
-      let k = 0;
-      v[0] = 0;
-      z[0] = -INF;
-      z[1] = INF;
-      for (let q = 1; q < len; q++) {
-        let s = (f[q] + q * q - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
-        while (s <= z[k]) {
+    for (let x = 0; x < w; x++) cy[x] = mask[x] ? 0 : -1;
+    for (let y = 1, q = w; y < h; y++) for (let x = 0; x < w; x++, q++) cy[q] = mask[q] ? y : cy[q - w];
+    for (let y = h - 2, q = N - w - 1; y >= 0; y--)
+      for (let x = w - 1; x >= 0; x--, q--) {
+        const below = cy[q + w];
+        if (below > y && (cy[q] < 0 || below - y < y - cy[q])) cy[q] = below;
+      }
+    // along each row, the lower envelope of the columns' parabolas (only columns that have a mask cell)
+    const dist = new Float32Array(N),
+      near = new Int32Array(N),
+      f = new Float64Array(w),
+      v = new Int32Array(w + 1),
+      z = new Float64Array(w + 2);
+    for (let y = 0; y < h; y++) {
+      const row = y * w;
+      let k = -1;
+      for (let q = 0; q < w; q++) {
+        const c = cy[row + q];
+        if (c < 0) continue;
+        f[q] = (y - c) * (y - c);
+        let s = -FAR;
+        while (k >= 0) {
+          const p = v[k];
+          s = (f[q] + q * q - (f[p] + p * p)) / (2 * q - 2 * p);
+          if (s > z[k]) break;
           k--;
-          s = (f[q] + q * q - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
         }
+        if (k < 0) s = -FAR;
         k++;
         v[k] = q;
         z[k] = s;
-        z[k + 1] = INF;
       }
-      k = 0;
-      for (let q = 0; q < len; q++) {
-        while (z[k + 1] < q) k++;
-        d[q] = (q - v[k]) * (q - v[k]) + f[v[k]];
-        arg[q] = v[k];
+      if (k < 0) {
+        // (nothing in the mask at all)
+        for (let x = 0; x < w; x++) {
+          dist[row + x] = 1e10;
+          near[row + x] = row + x;
+        }
+        continue;
       }
-    }
-    for (let x = 0; x < w; x++) {
-      for (let y = 0; y < h; y++) f[y] = mask[y * w + x] ? 0 : INF;
-      dt1(h);
-      for (let y = 0; y < h; y++) {
-        cd[y * w + x] = d[y];
-        cy[y * w + x] = arg[y];
-      }
-    }
-    const dist = new Float32Array(N),
-      near = new Int32Array(N);
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) f[x] = cd[y * w + x];
-      dt1(w);
-      for (let x = 0; x < w; x++) {
-        dist[y * w + x] = Math.sqrt(d[x]);
-        near[y * w + x] = cy[y * w + arg[x]] * w + arg[x];
+      z[k + 1] = FAR;
+      for (let x = 0, i = 0; x < w; x++) {
+        while (z[i + 1] < x) i++;
+        const p = v[i];
+        dist[row + x] = Math.sqrt((x - p) * (x - p) + f[p]);
+        near[row + x] = cy[row + p] * w + p;
       }
     }
     return { dist, near };

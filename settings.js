@@ -201,6 +201,7 @@ window.UNB_SETTINGS = {
     dims: true,                       // 2D · 2.5D · 3D in the header in place of "For": what it is decides the tools shown
     patterns: true,                   // the pattern styles (labyrinth, spirograph, wave portrait …)
     molecule: true,                   // a molecule drawn from its name
+    badge: true,                      // a name and a number on a shape, fitted to the needle
     pieces: true,                     // a text printed as a piece per line
     camera: true,                     // a photo of a drawing, straightened
     cutout: true,                     // cut the subject out of a picture
@@ -363,6 +364,14 @@ window.UNB_SETTINGS = {
       settings: { madeFor: "printer", style: "centerline", needle: "1.19" },
       start: "**Centerline**, on the **16G**",
       why: "Outline goes round every bond and label: twice the chocolate, and the labels turn into zigzags",
+    },
+    {
+      id: "badge",
+      name: "A badge: a name and a number on a shape",
+      make: null,
+      settings: { madeFor: "printer", input: "badge", printHeightMM: 8 },
+      start: "The Badge input, letters **11 mm** tall on the 0.84 mm needle, 8 mm tall, **Touching**; show the box and the oval, and **Strong** beside it",
+      why: "It joins every letter by itself and says when they're too small; Strong adds about 4 mm each way and half as much chocolate again (no print has compared the three yet)",
     },
     {
       id: "drawing",

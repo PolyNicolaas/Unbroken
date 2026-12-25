@@ -607,6 +607,7 @@ function artUseMolecule(M, keepTurn) {
   moleculeTurnUI();
   artUse("molecule");
 }
+addMapNode("art", { cards: ["h-mol"] }); // (its card is on the Art tool)
 addArtKind("molecule", {
   label: "Molecule",
   radio: "srcMolecule",

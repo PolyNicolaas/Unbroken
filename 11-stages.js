@@ -269,6 +269,17 @@
         }
       return false;
     };
+    // is strand t among those round (x, y)?
+    const near = (x, y, t) => {
+      const gx = Math.floor(x / cell),
+        gy = Math.floor(y / cell);
+      for (let ox = -1; ox <= 1; ox++)
+        for (let oy = -1; oy <= 1; oy++) {
+          const set = cells.get(key(gx + ox, gy + oy));
+          if (set && set.has(t)) return true;
+        }
+      return false;
+    };
     const within = (x, y, r) => {
       let hit = false;
       C.near(x, y, (i) => {
@@ -283,9 +294,7 @@
     f.zone = (x, y) => (allow && allow(x, y)) || within(x, y, (i) => rad[i]);
     f.pair = (x1, y1, x2, y2) => {
       if (allow && (allow(x1, y1) || allow(x2, y2))) return true;
-      const a = new Set();
-      around(x1, y1, (t) => void a.add(t));
-      return a.size > 0 && around(x2, y2, (t) => a.has(t ^ 1)); // the other strand of the same crossing
+      return around(x1, y1, (t) => near(x2, y2, t ^ 1)); // the other strand of the same crossing
     };
     return f;
   };
@@ -399,19 +408,21 @@
       n0 = open ? S / 2 + 1 : S,
       z = UNB.synth(ax, order),
       out = [],
-      d = [];
+      all = new Float64Array(n0);
     for (const n of Ns) {
       const c = UNB.synth(ax, order.slice(0, n));
-      d.length = 0;
-      let sum = 0;
+      let sum = 0,
+        m = 0;
       for (let i = 0; i < n0; i++) {
         if (jumps && jumps[i]) continue;
-        const e = Math.hypot(c.re[i] - z.re[i], c.im[i] - z.im[i]);
-        d.push(e);
+        const dx = c.re[i] - z.re[i],
+          dy = c.im[i] - z.im[i],
+          e = Math.sqrt(dx * dx + dy * dy);
+        all[m++] = e;
         sum += e;
       }
-      d.sort((a, b) => a - b);
-      out.push({ n, e: sum / Math.max(1, d.length), p95: d.length ? d[Math.floor(0.95 * (d.length - 1))] : 0 });
+      const d = all.subarray(0, m).sort();
+      out.push({ n, e: sum / Math.max(1, m), p95: m ? d[Math.floor(0.95 * (m - 1))] : 0 });
       yield out[out.length - 1];
     }
     return out;
@@ -424,17 +435,19 @@
 
   UNB.TERM_TOL = 0.35; // px: the default for pickTerms
 
-  // The automatic term count in one call: sweep term counts from 8 up to Nmax (each `growth` × the last) and pick the
-  // fewest within tol. Returns { N, sweep, curve } (curve: the series with N terms).
+  // The automatic term count in one call: try term counts from 8 up to Nmax (each `growth` × the last), stopping at the
+  // first within tol (all of them when none is: then Nmax). Returns { N, curve } (curve: the series with N terms).
   UNB.autoTerms = function (ax, order, Nmax, jumps, open, tol, growth) {
     const Ns = [];
     for (let n = 8; n < Nmax; n = Math.max(n + 1, Math.round(n * (growth || 1.35)))) Ns.push(n);
     Ns.push(Nmax);
-    const it = UNB.sweepSteps(ax, order, Ns, jumps, open);
-    let r = it.next();
-    while (!r.done) r = it.next();
-    const N = UNB.pickTerms(r.value, tol || UNB.TERM_TOL);
-    return { N, sweep: r.value, curve: UNB.synth(ax, order.slice(0, N)) };
+    let N = Nmax;
+    for (const p of UNB.sweepSteps(ax, order, Ns, jumps, open))
+      if (p.p95 <= (tol || UNB.TERM_TOL)) {
+        N = p.n;
+        break;
+      }
+    return { N, curve: UNB.synth(ax, order.slice(0, N)) };
   };
 
   // Fitted series → the drawn line's shape: with unx > 0, remove crossings up to unx degrees (90: all) and keep

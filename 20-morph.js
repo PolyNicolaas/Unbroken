@@ -12,7 +12,7 @@
 (function (root) {
   "use strict";
   const UNB = root.UNB,
-    { label4, plotLine, isoContours, resampleLoop } = UNB._u; // shared helpers (00-util.js)
+    { label4, plotLine, isoContours, resampleLoop, smoothLine, dilate } = UNB._u; // shared helpers (00-util.js)
 
   // ---------- pairing the two outlines ----------
   // planTop.match: "even" (by share of the way round, both from where the outline crosses +x: the vase as before) or
@@ -464,20 +464,13 @@
       h = Math.ceil((lay.height + 2 * pad) / g),
       N = w * h,
       P = (v) => (v + pad) / g;
-    const fat = (m, r) => {
-      const D = UNB.edt(m, w, h).dist,
-        out = new Uint8Array(N),
-        rr = r / g;
-      for (let i = 0; i < N; i++) out[i] = D[i] <= rr ? 1 : 0;
-      return out;
-    };
+    // (every cell within r mm of the mask; and the mask less every cell within r mm of its outside)
+    const fat = (m, r) => dilate(m, w, h, r / g);
     const thin = (m, r) => {
       const inv = new Uint8Array(N);
       for (let i = 0; i < N; i++) inv[i] = 1 - m[i];
-      const D = UNB.edt(inv, w, h).dist,
-        out = new Uint8Array(N),
-        rr = r / g;
-      for (let i = 0; i < N; i++) out[i] = D[i] > rr ? 1 : 0;
+      const out = dilate(inv, w, h, r / g);
+      for (let i = 0; i < N; i++) out[i] = 1 - out[i];
       return out;
     };
     // a thick straight line (round ends) stamped into m: every cell within rr cells of the segment. (What fat() of a
@@ -506,7 +499,7 @@
       for (let i = 2; i < st.length; i += 2) plotLine(line, w, h, P(st[i - 2]), P(st[i - 1]), P(st[i]), P(st[i + 1]));
       if (st.length === 2) plotLine(line, w, h, P(st[0]), P(st[1]), P(st[0]), P(st[1]));
     }
-    const B0 = label4(w, h, (q) => line[q] === 0);
+    const B0 = label4(w, h, line, 0);
     let ink = new Uint8Array(N);
     // (o.ribbon: single-stroke lettering, nothing flooded: each stroke is a ribbon round it, below)
     if (!o.ribbon) for (let i = 0; i < N; i++) ink[i] = B0.lab[i] === B0.lab[0] ? 0 : 1;
@@ -539,22 +532,21 @@
       };
     const joinAll = () => {
       for (let guard = 0; guard < 60; guard++) {
-        const L = label4(w, h, (q) => ink[q] === 1);
+        const L = label4(w, h, ink, 1);
         if (L.count <= 1) return;
         const info = Array.from({ length: L.count }, () => ({ n: 0, x0: w, x1: 0, y0: h, y1: 0, sy: 0 }));
-        for (let i = 0; i < N; i++) {
-          const l = L.lab[i];
-          if (l < 0) continue;
-          const I = info[l],
-            x = i % w,
-            y = Math.floor(i / w);
-          I.n++;
-          I.sy += y;
-          I.x0 = Math.min(I.x0, x);
-          I.x1 = Math.max(I.x1, x);
-          I.y0 = Math.min(I.y0, y);
-          I.y1 = Math.max(I.y1, y);
-        }
+        for (let y = 0, i = 0; y < h; y++)
+          for (let x = 0; x < w; x++, i++) {
+            const l = L.lab[i];
+            if (l < 0) continue;
+            const I = info[l];
+            I.n++;
+            I.sy += y;
+            if (x < I.x0) I.x0 = x;
+            if (x > I.x1) I.x1 = x;
+            if (y < I.y0) I.y0 = y;
+            if (y > I.y1) I.y1 = y;
+          }
         for (const I of info) I.line = lineOfY(I.sy / Math.max(1, I.n));
         // (lettering joins lower still, on the baseline: a join part way up an o reads as part of a letter)
         const top = (k) => bases[k] - ((o.whole ? 0.1 : 0.35) * cap) / g;
@@ -656,11 +648,11 @@
       return capsule(new Uint8Array(N), ax - ux * ext, ay - uy * ext, bx + ux * ext, by + uy * ext, ws / 2 / g);
     };
     // (lettering, o.whole: a slit through a stroke can cut a piece off: such a slit isn't made)
-    const pieces = (m) => label4(w, h, (q) => m[q] === 1).count;
+    const pieces = (m) => label4(w, h, m, 1).count;
     const splits = (trial) => o.whole && pieces(trial) > pieces(ink);
     const holes = () => {
       for (let guard = 0; guard < 40; guard++) {
-        const B = label4(w, h, (q) => ink[q] === 0),
+        const B = label4(w, h, ink, 0),
           outside = B.lab[0];
         let hole = -1;
         for (let i = 0; i < N; i++)
@@ -669,23 +661,30 @@
             break;
           }
         if (hole < 0) return;
-        const holeM = new Uint8Array(N),
-          notHole = new Uint8Array(N);
-        for (let i = 0; i < N; i++) {
-          holeM[i] = B.lab[i] === hole ? 1 : 0;
-          notHole[i] = 1 - holeM[i];
-        }
-        const Din = UNB.edt(notHole, w, h).dist;
-        let deep = 0,
-          y0 = h,
-          y1 = 0;
+        const holeM = new Uint8Array(N);
+        let y0 = h,
+          y1 = 0,
+          x0 = w,
+          x1 = 0;
         for (let i = 0; i < N; i++)
-          if (holeM[i]) {
-            deep = Math.max(deep, Din[i]);
-            const y = Math.floor(i / w);
+          if (B.lab[i] === hole) {
+            holeM[i] = 1;
+            const y = Math.floor(i / w),
+              x = i % w;
             y0 = Math.min(y0, y);
             y1 = Math.max(y1, y);
+            x0 = Math.min(x0, x);
+            x1 = Math.max(x1, x);
           }
+        // (how deep it is: worked out in its own box, a cell wider each way)
+        const bw = x1 - x0 + 3,
+          bh = y1 - y0 + 3,
+          not = new Uint8Array(bw * bh);
+        for (let y = 0; y < bh; y++)
+          for (let x = 0; x < bw; x++) not[y * bw + x] = 1 - holeM[(y0 - 1 + y) * w + x0 - 1 + x];
+        const Din = UNB.edt(not, bw, bh).dist;
+        let deep = 0;
+        for (let i = 0; i < Din.length; i++) if (Din[i] > deep) deep = Din[i];
         if (o.solid || deep * g < 0.6 * d) {
           for (let i = 0; i < N; i++) if (holeM[i]) ink[i] = 1;
           stats.filled++;
@@ -696,7 +695,7 @@
         const ch = new Uint8Array(N);
         for (let i = 0; i < N; i++) ch[i] = outsideFine[i] && ink[i] ? 1 : 0;
         const near = fat(holeM, 2 * g),
-          C = label4(w, h, (q) => ch[q] === 1),
+          C = label4(w, h, ch, 1),
           touch = new Set();
         for (let i = 0; i < N; i++) if (ch[i] && near[i]) touch.add(C.lab[i]);
         let done = false;
@@ -733,7 +732,7 @@
             const cut = cutLine(mx, my, bh % w, Math.floor(bh / w)),
               trial = Uint8Array.from(ink);
             for (let i = 0; i < N; i++) if (cut[i]) trial[i] = 0;
-            const T = label4(w, h, (q) => trial[q] === 0);
+            const T = label4(w, h, trial, 0);
             if (T.lab[bh] === T.lab[0] && !splits(trial)) {
               ink = trial;
               done = true;
@@ -810,7 +809,7 @@
           }
         return { x0: P(x0), x1: P(x1), y0: P(y0), y1: P(y1), cuts, holes: [] };
       });
-      const B = label4(w, h, (q) => ink[q] === 0),
+      const B = label4(w, h, ink, 0),
         outside = B.lab[0],
         acc = new Map();
       for (let i = 0; i < N; i++) {
@@ -885,22 +884,23 @@
     if (o.debug) Object.assign(o.debug, { ink, w, h, g, pad });
     // 5. the outline: marching squares on a lightly blurred copy, smoothed along its length
     const sm = new Float32Array(N),
-      K = 2;
+      K = 2,
+      across = new Uint8Array(N); // (the box it's averaged over, across and then down)
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++) {
-        let v = 0,
-          c = 0;
-        for (let dy = -K; dy <= K; dy++)
-          for (let dx = -K; dx <= K; dx++) {
-            const X = x + dx,
-              Y = y + dy;
-            if (X >= 0 && Y >= 0 && X < w && Y < h) {
-              v += ink[Y * w + X];
-              c++;
-            }
-          }
-        sm[y * w + x] = v / c;
+        let v = 0;
+        for (let X = Math.max(0, x - K); X <= Math.min(w - 1, x + K); X++) v += ink[y * w + X];
+        across[y * w + x] = v;
       }
+    for (let y = 0; y < h; y++) {
+      const y0 = Math.max(0, y - K),
+        y1 = Math.min(h - 1, y + K);
+      for (let x = 0; x < w; x++) {
+        let v = 0;
+        for (let Y = y0; Y <= y1; Y++) v += across[Y * w + x];
+        if (v) sm[y * w + x] = v / ((Math.min(w - 1, x + K) - Math.max(0, x - K) + 1) * (y1 - y0 + 1));
+      }
+    }
     const loops = isoContours(
       sm,
       new Int32Array(N),
@@ -942,51 +942,6 @@
   // ribbon the line runs round, its two sides d apart (o.line × d); the pieces joined low, left to right (bars o.neck ×
   // d wide); each counter slit open. lay: UNB.textLayout's; opt as morphOutline's. Returns { x, y (mm, y up), loops,
   // slits, joins, filled } or null. (Bench: source/bench/text-line/.)
-  // a font's polygon made smooth (opt.smooth): Chaikin, 4 rounds, a corner sharper than 40° kept sharp
-  function textSmooth(st) {
-    let P = [];
-    for (let i = 0; i < st.length; i += 2) P.push([st[i], st[i + 1]]);
-    if (P.length < 3) return st;
-    const closed = Math.hypot(P[0][0] - P[P.length - 1][0], P[0][1] - P[P.length - 1][1]) < 1e-6;
-    const corner = (Q, i) => {
-      if (i === 0 || i === Q.length - 1) return !closed;
-      const a = Q[i - 1],
-        b = Q[i],
-        c = Q[i + 1];
-      const t = Math.abs(
-        Math.atan2(
-          (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]),
-          (b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1])
-        )
-      );
-      return t > (40 * Math.PI) / 180;
-    };
-    let fixed = P.map((_, i) => corner(P, i));
-    for (let r = 0; r < 4; r++) {
-      const Q = [],
-        F = [];
-      for (let i = 0; i < P.length; i++) {
-        if (fixed[i]) {
-          Q.push(P[i]);
-          F.push(true);
-        }
-        if (i === P.length - 1) break;
-        const a = P[i],
-          b = P[i + 1];
-        Q.push([0.75 * a[0] + 0.25 * b[0], 0.75 * a[1] + 0.25 * b[1]]);
-        F.push(false);
-        Q.push([0.25 * a[0] + 0.75 * b[0], 0.25 * a[1] + 0.75 * b[1]]);
-        F.push(false);
-      }
-      if (closed && !fixed[0]) {
-        Q.push(Q[0]);
-        F.push(false);
-      }
-      P = Q;
-      fixed = F;
-    }
-    return P.flat();
-  }
   // opt.ways, opt.text, opt.font: the ways into the counters, { char: cuts } as UNB.MORPH_WAYS (needs the text and font
   // laid out without joins, so each letter's strokes are its glyph's, in order).
   // opt.outline: a font whose letters are closed outlines (the Chocolate lettering, Desert): each letter filled and its
@@ -998,7 +953,7 @@
       opt || {}
     );
     const L = Object.assign({}, lay, { open: lay.strokes.map(() => !outline) });
-    if (o.smooth && !outline) L.strokes = lay.strokes.map(textSmooth);
+    if (o.smooth && !outline) L.strokes = lay.strokes.map((l) => smoothLine(l));
     if (outline && o.font && o.ways === undefined) {
       const W = UNB.MORPH_WAYS || {};
       o.ways = W[o.font.label] || W[o.font.family] || null;

@@ -79,15 +79,18 @@ const MAP_CORE = {
     cap: "Art",
     step: "art",
     // (a picture's brightness, contrast and background are with the picture: Image prep)
-    cards: ["h-pic", "h-prep", "h-text", "h-art", "h-mol", "h-model"],
+    cards: ["h-pic", "h-prep", "h-text"], // (and each added input's own: addMapNode)
     // (a vase or a morph: its Kind and size only; its profile, shape and the rest are its own tools)
     part: () => (st.art.kind === "model" && st.model && st.model.vase ? "whole" : null),
     val: () => {
       const own = mapArtOwn(),
         kind =
           (own && own.cap) ||
-          { picture: "Picture", text: "Text", pattern: "Pattern", molecule: "Molecule" }[st.art.kind] ||
-          (st.model && st.model.vase ? "Vase" : "3D model");
+          (st.art.kind === "model"
+            ? st.model && st.model.vase
+              ? "Vase"
+              : "3D model"
+            : artWord().replace(/^./, (c) => c.toUpperCase()));
       const what = st.art.kind === "model" ? (st.model && !st.model.vase && st.model.name) || "" : st.srcLabel || "";
       return what ? `${kind} · ${what}` : kind;
     },
@@ -317,21 +320,13 @@ const mapArtOwn = () => ask("artKind").find((a) => a && a.kind);
 const mapArtKind = () => {
   const own = mapArtOwn();
   if (own) return own.kind;
-  return st.art.kind === "model"
-    ? st.model && st.model.vase
-      ? "vase"
-      : "model"
-    : st.art.kind in MAP_ICONS
-      ? st.art.kind
-      : "picture";
+  return st.art.kind === "model" ? (st.model && st.model.vase ? "vase" : "model") : artIcon();
 };
 const mapIcon = (id) => (id === "art" ? mapArtKind() : MAP_NODES[id].icon || id);
 const mapCap = (id) =>
   id === "art"
     ? (mapArtOwn() || {}).cap ||
-      { picture: "Picture", text: "Text", vase: "Vase" }[mapArtKind()] ||
-      (artKind() || {}).label ||
-      "Art"
+      (mapArtKind() === "vase" ? "Vase" : (artKind() || {}).label || artWord().replace(/^./, (c) => c.toUpperCase()))
     : MAP_NODES[id].cap;
 // a tool that has nothing to show for this design (Math and Size for separate strokes, the plotter's Fills for the
 // art as drawn): its node's off()

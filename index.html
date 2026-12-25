@@ -12,15 +12,15 @@
      printer. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,750&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/theme.css?v=v223">
-<link rel="stylesheet" href="css/app.css?v=v223">
+<link rel="stylesheet" href="css/theme.css?v=v224">
+<link rel="stylesheet" href="css/app.css?v=v224">
 <style>[hidden]{display:none!important} body{margin:0}</style>
 </head>
 <body data-state="loading" data-view="art" data-stage="line" data-art="picture" data-copies="one">
 
 <header class="top">
   <h1>Unbroken</h1>
-  <p>One continuous line. <span class="version" id="appVersion" title="Version (CHANGELOG.md)">v223</span></p>
+  <p>One continuous line. <span class="version" id="appVersion" title="Version (CHANGELOG.md)">v224</span></p>
   <label class="design-name" title="The print's name: every file you save or export is named after it (G-code, the saved design, SVG, DXF). Empty: named after the text, pattern or picture, shown here in grey."><span>Name</span><input type="text" id="designName" maxlength="60" spellcheck="false" autocomplete="off" placeholder="Name this print"></label>
   <button data-feature="help" type="button" class="help-btn" id="helpBtn" aria-expanded="false" aria-controls="helpBox" title="The manual (?): opens at the page for the tool you have open">?</button>
 </header>
@@ -494,11 +494,12 @@
     </section>
     <section class="card art-only" aria-labelledby="h-input">
       <h2 id="h-input">Input <span id="inputVal"></span></h2>
-      <div class="seg five" role="radiogroup" aria-label="What to start from">
+      <div class="seg inputs" role="radiogroup" aria-label="What to start from">
         <input type="radio" name="srcType" id="srcImage" value="picture" checked><label for="srcImage" title="Trace an image"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v13H3z M12 10.5a3 3 0 1 0 0 6a3 3 0 1 0 0-6 M8 7l2-3h4l2 3"/></svg>Picture</label>
         <input type="radio" name="srcType" id="srcText" value="text"><label for="srcText" title="Type words"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M12 5v14"/></svg>Text</label>
         <input data-feature="patterns" type="radio" name="srcType" id="srcPattern" value="pattern"><label data-feature="patterns" for="srcPattern" title="Geometric art"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z"/></svg>Pattern</label>
         <input data-feature="molecule" type="radio" name="srcType" id="srcMolecule" value="molecule"><label data-feature="molecule" for="srcMolecule" title="A molecule's structure"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 4v8l-7 4-7-4V7z M12 9v4"/></svg>Molecule</label>
+        <input data-feature="badge" type="radio" name="srcType" id="srcBadge" value="badge"><label data-feature="badge" for="srcBadge" title="A name and a number on a shape"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z M8 15v-6l4 6v-6 M15 9h2v6h-2z"/></svg>Badge</label>
         <input data-feature="model" type="radio" name="srcType" id="srcModel" value="model"><label data-feature="model" for="srcModel" title="An STL file"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z M12 12l8-4.5M12 12L4 7.5M12 12v9"/></svg>3D model</label>
       </div>
       <div class="dropzone" id="dropZone" role="button" tabindex="0" aria-label="Choose or drop a file: an image, an STL model or a saved design">
@@ -626,6 +627,27 @@
       <p class="status" id="molMsg" role="status"></p>
       <div class="examples"><span class="name">Examples</span><div class="chips" id="molChips"></div></div>
       <p class="hint help">A chemical structure drawn as a skeletal formula: bonds as lines (double and triple bonds as parallel lines, a ring's double bonds inside the ring), carbons implied, every other atom as its letters with its hydrogens, in the single-stroke font. Type a SMILES (CCO, c1ccccc1) or a name (caffeine, theobromine), or Draw or edit… to draw one by hand or change the one shown (tap to place an atom, drag from an atom for a bond, tap a bond for double or triple; rings; elements and charges; Clean up tidies the layout). Names are looked up on PubChem, and RDKit, the chemistry toolkit, lays it out (loaded the first time, about 7 MB; both need the internet; the examples don't). Like text and patterns it is exact lines: plotted as drawn with Trace off, or traced into one line for chocolate. Its bonds start long enough that a double bond's two lines are the line spacing apart.</p>
+    </section>
+    <section data-feature="badge" class="card art-only art-badge" aria-labelledby="h-badge">
+      <h2 id="h-badge">Badge <span id="badgeVal"></span></h2>
+      <label class="field"><span>Name</span><input type="text" id="badgeName" maxlength="24" autocomplete="off" spellcheck="false" value="Anna"></label>
+      <label class="field"><span>Number</span><input type="text" id="badgeNumber" maxlength="12" autocomplete="off" spellcheck="false" value="30"></label>
+      <div class="lab"><span class="name">Shape</span></div>
+      <div class="seg small" role="radiogroup" aria-label="The badge's shape">
+        <input type="radio" name="badgeShape" id="badgeBox" value="box" checked><label for="badgeBox" title="The words inside, held by its top and bottom edges">Box</label>
+        <input type="radio" name="badgeShape" id="badgeOval" value="oval"><label for="badgeOval" title="The words round the outside, the name on top">Oval</label>
+      </div>
+      <div class="lab"><span class="name">Joins</span></div>
+      <div class="seg small" role="radiogroup" aria-label="How the letters are joined to the shape">
+        <input type="radio" name="badgeJoins" id="badgeJoin0" value="0"><label for="badgeJoin0" title="One short join a letter: the neatest, and the weakest">Hidden</label>
+        <input type="radio" name="badgeJoins" id="badgeJoin1" value="1" checked><label for="badgeJoin1" title="The letters sit against the edge, so their lines touch it">Touching</label>
+        <input type="radio" name="badgeJoins" id="badgeJoin2" value="2"><label for="badgeJoin2" title="A thick border all the way round for the letters to stand on: a little bigger, about half as much chocolate again">Strong</label>
+      </div>
+      <label class="field"><span>Font</span><select id="badgeFont"><option value="sans">Sans</option><option value="pebble">Rounded (accents, Greek, Cyrillic)</option></select></label>
+      <label class="field"><span>Letter height (mm)</span><input type="number" id="badgeCap" min="1" max="200" step="0.5" value="11"></label>
+      <div class="inline"><button class="btn mini" type="button" id="badgeFit" title="The smallest letters that read well with this needle" disabled>Smallest that fits</button></div>
+      <p class="status" id="badgeMsg" role="status"></p>
+      <p class="hint help">A name, a number, or both, drawn in capitals on a shape as one line that never crosses itself. The app fits it to the needle: every letter is joined to the shape once, and the insides of letters such as A and O are opened with a cut whose sides touch, so it hardly shows. Hidden joins are the neatest. Touching brings the letters against the edge. Strong adds a thick border for them to stand on. A badge is drawn again for another needle or size, not stretched, so its lines always touch. For a pen plotter it goes to the page as drawn.</p>
     </section>
     <section data-feature="model" class="card art-only art-model" aria-labelledby="h-model">
       <h2 id="h-model">3D model</h2>
@@ -1110,79 +1132,82 @@
 </div>
 
 <!-- the engine, part by part (source/engine/core.js lists them and what each holds; test E25 checks this list) -->
-<script src="00-util.js?v=v223"></script>
-<script src="01-image.js?v=v223"></script>
-<script src="02-lines.js?v=v223"></script>
-<script src="03-text.js?v=v223"></script>
-<script src="04-walk.js?v=v223"></script>
-<script src="05-fill.js?v=v223"></script>
-<script src="06-fourier.js?v=v223"></script>
-<script src="07-measure.js?v=v223"></script>
-<script src="08-shape.js?v=v223"></script>
-<script src="09-plate.js?v=v223"></script>
-<script src="10-export.js?v=v223"></script>
-<script src="11-stages.js?v=v223"></script>
-<script src="12-models.js?v=v223"></script>
-<script src="13-patterns.js?v=v223"></script>
-<script src="14-photo.js?v=v223"></script>
-<script src="15-cutout.js?v=v223"></script>
-<script src="16-molecule.js?v=v223"></script>
-<script src="17-vase.js?v=v223"></script>
-<script src="18-ties.js?v=v223"></script>
-<script src="19-relief.js?v=v223"></script>
-<script src="20-morph.js?v=v223"></script>
-<script src="core.js?v=v223"></script>
-<script src="fonts.js?v=v223"></script>
-<script src="morph-fonts.js?v=v223"></script>
-<script src="settings.js?v=v223"></script>
-<script src="js/state.js?v=v223"></script>
-<script src="js/ui.js?v=v223"></script>
-<script src="js/config.js?v=v223"></script>
-<script src="js/engine-bridge.js?v=v223"></script>
-<script src="js/source.js?v=v223"></script>
-<script src="js/pipeline.js?v=v223"></script>
-<script src="js/preview.js?v=v223"></script>
-<script src="js/tools.js?v=v223"></script>
-<script src="js/art.js?v=v223"></script>
-<script>feature("patterns", "features/patterns/patterns.js?v=v223");</script>
-<script src="js/readouts.js?v=v223"></script>
-<script src="js/controls.js?v=v223"></script>
-<script src="js/trace.js?v=v223"></script>
-<script>feature("levels", "features/levels/levels.js?v=v223");</script>
-<script>feature("cutout", "features/cutout/cutout.js?v=v223");</script>
-<script src="js/export.js?v=v223"></script>
-<script>feature("boxes", "features/boxes/boxes.js?v=v223");</script>
-<script>feature("optimize", "features/optimize/optimize.js?v=v223");</script>
-<script>feature("pieces", "features/pieces/pieces.js?v=v223");</script>
-<script>feature("textline", "features/textline/textline.js?v=v223");</script>
-<script>feature("live", "features/live/live.js?v=v223");</script>
-<script>feature("ties", "features/ties/ties.js?v=v223");</script>
-<script src="js/views.js?v=v223"></script>
-<script src="js/zoom.js?v=v223"></script>
-<script src="js/layers.js?v=v223"></script>
-<script>feature("testprint", "features/testprint/testprint.js?v=v223");</script>
-<script>feature("matrix", "features/matrix/matrix.js?v=v223");</script>
-<script>feature("plotter", "features/plotter/plot.js?v=v223");</script>
-<script src="js/workflow.js?v=v223"></script>
-<script>feature("molecule", "features/molecule/molecule.js?v=v223");</script>
-<script>feature("molecule", "features/molecule/moleditor.js?v=v223");</script>
-<script>feature("patterns", "features/patterns/pathpad.js?v=v223");</script>
-<script>feature("camera", "features/camera/camera.js?v=v223");</script>
-<script src="js/steppers.js?v=v223"></script>
-<script src="js/scroll.js?v=v223"></script>
-<script>feature("model", "features/model/sample-skull.js?v=v223");</script>
-<script>feature("model", "features/model/model.js?v=v223");</script>
-<script>feature("vase", "features/vase/vase.js?v=v223");</script>
-<script>feature("relief", "features/relief/relief.js?v=v223");</script>
-<script>feature("morph", "features/morph/morph.js?v=v223");</script>
-<script src="js/history.js?v=v223"></script>
-<script src="js/map.js?v=v223"></script>
-<script>feature("dims", "features/dims/dims.js?v=v223");</script>
-<script>feature("help", "features/help/help.js?v=v223");</script>
-<script src="js/showall.js?v=v223"></script>
-<script src="js/main.js?v=v223"></script>
-<script src="js/parts.js?v=v223"></script>
-<script src="js/agent.js?v=v223"></script>
+<script src="00-util.js?v=v224"></script>
+<script src="01-image.js?v=v224"></script>
+<script src="02-lines.js?v=v224"></script>
+<script src="03-text.js?v=v224"></script>
+<script src="04-walk.js?v=v224"></script>
+<script src="05-fill.js?v=v224"></script>
+<script src="06-fourier.js?v=v224"></script>
+<script src="07-measure.js?v=v224"></script>
+<script src="08-shape.js?v=v224"></script>
+<script src="09-plate.js?v=v224"></script>
+<script src="10-export.js?v=v224"></script>
+<script src="11-stages.js?v=v224"></script>
+<script src="12-models.js?v=v224"></script>
+<script src="13-patterns.js?v=v224"></script>
+<script src="14-photo.js?v=v224"></script>
+<script src="15-cutout.js?v=v224"></script>
+<script src="16-molecule.js?v=v224"></script>
+<script src="17-vase.js?v=v224"></script>
+<script src="18-ties.js?v=v224"></script>
+<script src="19-relief.js?v=v224"></script>
+<script src="20-morph.js?v=v224"></script>
+<script src="21-fit.js?v=v224"></script>
+<script src="22-badge.js?v=v224"></script>
+<script src="core.js?v=v224"></script>
+<script src="fonts.js?v=v224"></script>
+<script src="morph-fonts.js?v=v224"></script>
+<script src="settings.js?v=v224"></script>
+<script src="js/state.js?v=v224"></script>
+<script src="js/ui.js?v=v224"></script>
+<script src="js/config.js?v=v224"></script>
+<script src="js/engine-bridge.js?v=v224"></script>
+<script src="js/source.js?v=v224"></script>
+<script src="js/pipeline.js?v=v224"></script>
+<script src="js/preview.js?v=v224"></script>
+<script src="js/tools.js?v=v224"></script>
+<script src="js/art.js?v=v224"></script>
+<script>feature("patterns", "features/patterns/patterns.js?v=v224");</script>
+<script src="js/readouts.js?v=v224"></script>
+<script src="js/controls.js?v=v224"></script>
+<script src="js/trace.js?v=v224"></script>
+<script>feature("levels", "features/levels/levels.js?v=v224");</script>
+<script>feature("cutout", "features/cutout/cutout.js?v=v224");</script>
+<script src="js/export.js?v=v224"></script>
+<script>feature("boxes", "features/boxes/boxes.js?v=v224");</script>
+<script>feature("optimize", "features/optimize/optimize.js?v=v224");</script>
+<script>feature("pieces", "features/pieces/pieces.js?v=v224");</script>
+<script>feature("textline", "features/textline/textline.js?v=v224");</script>
+<script>feature("live", "features/live/live.js?v=v224");</script>
+<script>feature("ties", "features/ties/ties.js?v=v224");</script>
+<script src="js/views.js?v=v224"></script>
+<script src="js/zoom.js?v=v224"></script>
+<script src="js/layers.js?v=v224"></script>
+<script>feature("testprint", "features/testprint/testprint.js?v=v224");</script>
+<script>feature("matrix", "features/matrix/matrix.js?v=v224");</script>
+<script>feature("plotter", "features/plotter/plot.js?v=v224");</script>
+<script src="js/workflow.js?v=v224"></script>
+<script>feature("molecule", "features/molecule/molecule.js?v=v224");</script>
+<script>feature("molecule", "features/molecule/moleditor.js?v=v224");</script>
+<script>feature("badge", "features/badge/badge.js?v=v224");</script>
+<script>feature("patterns", "features/patterns/pathpad.js?v=v224");</script>
+<script>feature("camera", "features/camera/camera.js?v=v224");</script>
+<script src="js/steppers.js?v=v224"></script>
+<script src="js/scroll.js?v=v224"></script>
+<script>feature("model", "features/model/sample-skull.js?v=v224");</script>
+<script>feature("model", "features/model/model.js?v=v224");</script>
+<script>feature("vase", "features/vase/vase.js?v=v224");</script>
+<script>feature("relief", "features/relief/relief.js?v=v224");</script>
+<script>feature("morph", "features/morph/morph.js?v=v224");</script>
+<script src="js/history.js?v=v224"></script>
+<script src="js/map.js?v=v224"></script>
+<script>feature("dims", "features/dims/dims.js?v=v224");</script>
+<script>feature("help", "features/help/help.js?v=v224");</script>
+<script src="js/showall.js?v=v224"></script>
+<script src="js/main.js?v=v224"></script>
+<script src="js/parts.js?v=v224"></script>
+<script src="js/agent.js?v=v224"></script>
 
 </body>
 </html>

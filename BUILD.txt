@@ -1,21 +1,21 @@
-Unbroken · web app build v223
-Built:  2026-12-24T19:15:40.618Z
+Unbroken · web app build v224
+Built:  2026-12-25T03:12:32.837Z
 Tests:  untested (--no-tests)
 Check:  opened and traced the sample: 332 terms · error 0.02 mm
 
 Files (sha1, first 12):
-  5870f0ac0b43  00-util.js
+  d3d42053bcf2  00-util.js
   45e5ea3ffa1a  01-image.js
   122567286049  02-lines.js
   e12fde15d834  03-text.js
-  7393d1eb092d  04-walk.js
+  2e34db08005b  04-walk.js
   d1e7a9b4fc1d  05-fill.js
   340aeaecfe87  06-fourier.js
   b867178253c0  07-measure.js
-  6e0975419335  08-shape.js
-  71c079e1e741  09-plate.js
+  af5ac932899a  08-shape.js
+  c9f80751ab74  09-plate.js
   ed9cbdb9927d  10-export.js
-  5a2ba508f407  11-stages.js
+  eb1f0cf62e88  11-stages.js
   378a47fc667f  12-models.js
   0bf1149d7bf2  13-patterns.js
   421f32f99e03  14-photo.js
@@ -24,26 +24,29 @@ Files (sha1, first 12):
   c4ac7d39ed60  17-vase.js
   b4451d5cb064  18-ties.js
   6005b41c00a4  19-relief.js
-  a85ed4dbf791  20-morph.js
-  84c36ca62af2  core.js
-  94a12c3d5ff1  css/app.css
+  38e2dcc92add  20-morph.js
+  2372f1805179  21-fit.js
+  1e158e6e4bc5  22-badge.js
+  e3ab854c8c23  core.js
+  816ef397fe62  css/app.css
   67d8e8c2f3e7  css/theme.css
+  191b38f1053b  features/badge/badge.js
   fac3ce501950  features/boxes/boxes.js
   80df8576ca83  features/camera/camera.js
   91b174b409e5  features/cutout/cutout.js
-  01ee0e45f26f  features/dims/dims.js
+  128e7082ec24  features/dims/dims.js
   886b71f901a3  features/help/help.js
   c78689907075  features/levels/levels.js
   7a423fe6c786  features/live/live.js
   2c29200da502  features/matrix/matrix.js
-  fc9111921aee  features/model/model.js
+  0e53c0c44b22  features/model/model.js
   ce0678154019  features/model/sample-skull.js
-  66446d71aca1  features/molecule/molecule.js
+  3b83060c0d0c  features/molecule/molecule.js
   add9b908520a  features/molecule/moleditor.js
   745f18c2d36c  features/morph/morph.js
   993de1d0b4b7  features/optimize/optimize.js
   035f0cc17156  features/patterns/pathpad.js
-  c05a6b5a0025  features/patterns/patterns.js
+  0b60333bc14d  features/patterns/patterns.js
   a63c2ecf58e1  features/pieces/pieces.js
   6ef438ca0911  features/plotter/plot.js
   5c90403ae9d5  features/relief/relief.js
@@ -52,38 +55,38 @@ Files (sha1, first 12):
   6729a041881d  features/ties/ties.js
   3e48085b9224  features/vase/vase.js
   a928a1520059  fonts.js
-  5977ef512d76  index.html
-  918c7a9b7511  js/agent.js
-  aa0cef1f5484  js/art.js
+  69a9f5640b7b  index.html
+  7d71afba47ec  js/agent.js
+  27c696223600  js/art.js
   8254c4672a19  js/config.js
   6ba83562e57a  js/controls.js
-  499b40411976  js/engine-bridge.js
+  1e8ccbb57806  js/engine-bridge.js
   236c663afcc6  js/export.js
   f60de18bd475  js/history.js
-  5e804670eb76  js/layers.js
+  4830e20e0275  js/layers.js
   587f32f42d5c  js/main.js
-  fc86d78dd0b0  js/map.js
+  a6eeeef8eb50  js/map.js
   50aa95211e54  js/parts.js
-  7e41592f19bd  js/pipeline.js
+  0b3d445b3547  js/pipeline.js
   2e48d2a66bf6  js/preview.js
   413f57829ce7  js/readouts.js
   01f3cf4a980c  js/scroll.js
   13d8564d2ce8  js/showall.js
   c8c551fee016  js/source.js
-  69681df6fb34  js/state.js
+  5f96f0108a00  js/state.js
   49125f92bd01  js/steppers.js
   b1cc236a312f  js/tools.js
   ee3acc880fd0  js/trace.js
   fb743dd7fdc2  js/ui.js
-  daa86b37845c  js/views.js
+  f34d11a76e83  js/views.js
   665a91e84629  js/workflow.js
   90ca237c0301  js/zoom.js
-  91ae3df24b66  llms.txt
-  e927b3d03f96  manual/AGENT-PLAYBOOK.md
-  009443d77023  manual/AGENT.md
-  780a3fe615e8  manual/MANUAL.md
-  7c52c50d1b45  manual/RULES.md
-  de3a7920e8fd  manual/manual.js
+  dda8c4ae9cb4  llms.txt
+  d43b605f5a02  manual/AGENT-PLAYBOOK.md
+  4291a8892b10  manual/AGENT.md
+  005453c2cf16  manual/MANUAL.md
+  cfae20c855ac  manual/RULES.md
+  7cd8d9a2ef00  manual/manual.js
   47c5167ec9c2  morph-fonts.js
-  b4f37f2973c4  settings.js
-  a6f382eaf8c3  worker.js
+  4019c1cfbd2e  settings.js
+  d1a664d8e312  worker.js

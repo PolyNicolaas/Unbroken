@@ -748,6 +748,7 @@ on("ready", (L, add) => {
 });
 on("buildFile", (fmtName) => (fmtName === "viewsvg" ? modelViewSVG() : undefined)); // the line drawing of a view
 // a 3D model as the art in use (the Art step, art.js): sliced on the Print step, not traced
+addMapNode("art", { cards: ["h-model"] }); // (its card is on the Art tool)
 addArtKind("model", {
   label: "3D object",
   radio: "srcModel",

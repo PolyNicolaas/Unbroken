@@ -39,39 +39,82 @@
 
   // 4-connected regions of the cells where open(i) is true: lab[i] = region number (−1 elsewhere), count regions.
   // Used for areas a line closes off (infill, pen fills), so a region can't slip through a diagonal gap in the line.
-  function label4(w, h, open) {
+  // (row by row in runs of open cells, runs that touch the row above joined to it; then numbered by which comes first)
+  // (open: a cell's number → whether it's open; or a mask, and the value (is) that's open: the same, sooner)
+  function label4(w, h, open, is = 1) {
+    let m = open;
+    if (typeof open === "function") {
+      m = new Uint8Array(w * h);
+      for (let q = 0; q < m.length; q++) m[q] = open(q) ? 1 : 0;
+      is = 1;
+    }
     const lab = new Int32Array(w * h).fill(-1),
-      stack = [];
+      up = []; // run → the run it's joined to (itself: the first of its region)
+    const top = (r) => {
+      while (up[r] !== r) r = up[r] = up[up[r]];
+      return r;
+    };
+    for (let y = 0, q = 0; y < h; y++) {
+      let run = -1;
+      for (let x = 0; x < w; x++, q++) {
+        if (m[q] !== is) {
+          run = -1;
+          continue;
+        }
+        const above = y ? lab[q - w] : -1;
+        if (run < 0) {
+          if (above >= 0) run = top(above);
+          else up.push((run = up.length));
+        } else if (above >= 0 && above !== run) {
+          const a = top(above),
+            b = top(run);
+          if (a < b) up[b] = a;
+          else up[a] = b;
+          run = a < b ? a : b;
+        }
+        lab[q] = run;
+      }
+    }
+    // (a run's number is always from a cell at or after its region's first: in order, each region gets its count)
+    const name = new Int32Array(up.length);
     let count = 0;
-    const free = (q) => lab[q] < 0 && open(q);
-    for (let s = 0; s < w * h; s++) {
-      if (!free(s)) continue;
-      lab[s] = count;
-      stack.push(s);
-      while (stack.length) {
-        const p = stack.pop(),
-          px = p % w,
-          py = (p / w) | 0;
-        if (px > 0 && free(p - 1)) {
-          lab[p - 1] = count;
-          stack.push(p - 1);
+    for (let r = 0; r < up.length; r++) name[r] = up[r] === r ? count++ : name[top(r)];
+    for (let q = 0; q < lab.length; q++) if (lab[q] >= 0) lab[q] = name[lab[q]];
+    return { lab, count };
+  }
+  // The cells within r cells of a mask's (m: 0 or 1): what a distance transform and a limit give, from the mask's runs
+  // widened row by row, for a small r much sooner.
+  function dilate(m, w, h, r) {
+    const out = new Uint8Array(w * h),
+      R = Math.floor(r),
+      half = [];
+    for (let dy = 0; dy <= R; dy++) {
+      let x = 0;
+      while (Math.fround(Math.sqrt((x + 1) * (x + 1) + dy * dy)) <= r) x++;
+      half.push(x);
+    }
+    const ends = new Int32Array((w + 1) * h); // where widened runs start (+1) and stop (−1), a row at a time
+    for (let y = 0; y < h; y++)
+      for (let x = 0, q = y * w; x < w; x++, q++) {
+        if (!m[q]) continue;
+        const a = x;
+        while (x < w && m[q]) {
+          x++;
+          q++;
         }
-        if (px < w - 1 && free(p + 1)) {
-          lab[p + 1] = count;
-          stack.push(p + 1);
-        }
-        if (py > 0 && free(p - w)) {
-          lab[p - w] = count;
-          stack.push(p - w);
-        }
-        if (py < h - 1 && free(p + w)) {
-          lab[p + w] = count;
-          stack.push(p + w);
+        for (let j = Math.max(0, y - R); j <= Math.min(h - 1, y + R); j++) {
+          const e = half[Math.abs(j - y)],
+            row = j * (w + 1);
+          ends[row + Math.max(0, a - e)]++;
+          ends[row + Math.min(w, x + e)]--;
         }
       }
-      count++;
-    }
-    return { lab, count };
+    for (let y = 0; y < h; y++)
+      for (let x = 0, n = 0; x < w; x++) {
+        n += ends[y * (w + 1) + x];
+        if (n) out[y * w + x] = 1;
+      }
+    return out;
   }
   // every labelled region's bounding box in cells (x0, y0, x1, y1 arrays; x1 = −1 for an empty region)
   function labelBoxes(lab, count, w, h) {
@@ -135,15 +178,16 @@
     };
     for (let y = Math.max(0, box.y0[id] - 1); y < Math.min(h - 1, box.y1[id] + 1); y++)
       for (let x = Math.max(0, box.x0[id] - 1); x < Math.min(w - 1, box.x1[id] + 1); x++) {
+        const q = y * w + x,
+          nIn = inside(q) + inside(q + 1) + inside(q + w) + inside(q + w + 1);
+        if (nIn === 0 || nIn === 4) continue;
         const c = [
             [x, y],
             [x + 1, y],
             [x + 1, y + 1],
             [x, y + 1],
           ],
-          v = c.map(([cx, cy]) => inside(cy * w + cx)),
-          nIn = v[0] + v[1] + v[2] + v[3];
-        if (nIn === 0 || nIn === 4) continue;
+          v = c.map(([cx, cy]) => inside(cy * w + cx));
         const E = [];
         for (let e = 0; e < 4; e++)
           if (v[e] !== v[(e + 1) % 4]) {
@@ -430,9 +474,55 @@
     return out;
   }
 
+  // a font's polygon ([x, y, x, y …]) made smooth: Chaikin's corner cutting, a corner sharper than 40° kept sharp
+  function smoothLine(st, rounds = 4) {
+    let P = [];
+    for (let i = 0; i < st.length; i += 2) P.push([st[i], st[i + 1]]);
+    if (P.length < 3) return st;
+    const closed = Math.hypot(P[0][0] - P[P.length - 1][0], P[0][1] - P[P.length - 1][1]) < 1e-6;
+    const corner = (Q, i) => {
+      if (i === 0 || i === Q.length - 1) return !closed;
+      const a = Q[i - 1],
+        b = Q[i],
+        c = Q[i + 1];
+      const t = Math.abs(
+        Math.atan2(
+          (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]),
+          (b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1])
+        )
+      );
+      return t > (40 * Math.PI) / 180;
+    };
+    let fixed = P.map((_, i) => corner(P, i));
+    for (let r = 0; r < rounds; r++) {
+      const Q = [],
+        F = [];
+      for (let i = 0; i < P.length; i++) {
+        if (fixed[i]) {
+          Q.push(P[i]);
+          F.push(true);
+        }
+        if (i === P.length - 1) break;
+        const a = P[i],
+          b = P[i + 1];
+        Q.push([0.75 * a[0] + 0.25 * b[0], 0.75 * a[1] + 0.25 * b[1]]);
+        F.push(false);
+        Q.push([0.25 * a[0] + 0.75 * b[0], 0.25 * a[1] + 0.75 * b[1]]);
+        F.push(false);
+      }
+      if (closed && !fixed[0]) {
+        Q.push(Q[0]);
+        F.push(false);
+      }
+      P = Q;
+      fixed = F;
+    }
+    return P.flat();
+  }
   Object.assign(U, {
     labelComponents,
     label4,
+    dilate,
     labelBoxes,
     rasterPolyline,
     isoContours,
@@ -450,5 +540,6 @@
     segParam,
     segDist2,
     startNearest,
+    smoothLine,
   });
 })(typeof window !== "undefined" ? window : globalThis);

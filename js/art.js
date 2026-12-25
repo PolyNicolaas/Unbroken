@@ -17,8 +17,11 @@ const ART_LONG = 1600; // px: the long side a drawing of exact lines is laid out
 const kindRadio = (k) => (ART_KINDS[k] ? ART_KINDS[k].radio : { picture: "srcImage", text: "srcText" }[k]);
 // a new picture becomes the Picture in use, unless the kind in use draws from the picture (it stays, and draws it)
 const artKeepKind = () => (artKind() && artKind().keepsPicture && artKind().keepsPicture() ? st.art.kind : "picture");
-// the input in a word, in a sentence: "picture", "text", or an added kind's own ("molecule")
-const artWord = () => (artKind() ? artKind().label.toLowerCase() : st.art.kind);
+// an input in a word, in a sentence: "picture", "text", or an added kind's own ("molecule"); and as a thing ("lettering",
+// "a molecule"); and its icon (map.js mapSvg)
+const artWord = (k = st.art.kind) => (ART_KINDS[k] ? ART_KINDS[k].label.toLowerCase() : k);
+const artThing = (k = st.art.kind) => (k === "text" ? "lettering" : `a ${artWord(k)}`);
+const artIcon = (k = st.art.kind) => (ART_KINDS[k] && ART_KINDS[k].icon) || k;
 let artSeq = 0; // tags each picture canvas, so undo can tell a new picture from the same one
 
 // a drawing of exact lines (a pattern, a molecule: { r, L }) as a picture to trace: black strokes on white
