@@ -12,7 +12,7 @@
 (function (root) {
   "use strict";
   const UNB = root.UNB,
-    { label4, plotLine, isoContours, resampleLoop } = UNB._u; // shared helpers (00-util.js)
+    { label4, plotLine, isoContours, resampleLoop, smoothLine } = UNB._u; // shared helpers (00-util.js)
 
   // ---------- pairing the two outlines ----------
   // planTop.match: "even" (by share of the way round, both from where the outline crosses +x: the vase as before) or
@@ -942,51 +942,6 @@
   // ribbon the line runs round, its two sides d apart (o.line × d); the pieces joined low, left to right (bars o.neck ×
   // d wide); each counter slit open. lay: UNB.textLayout's; opt as morphOutline's. Returns { x, y (mm, y up), loops,
   // slits, joins, filled } or null. (Bench: source/bench/text-line/.)
-  // a font's polygon made smooth (opt.smooth): Chaikin, 4 rounds, a corner sharper than 40° kept sharp
-  function textSmooth(st) {
-    let P = [];
-    for (let i = 0; i < st.length; i += 2) P.push([st[i], st[i + 1]]);
-    if (P.length < 3) return st;
-    const closed = Math.hypot(P[0][0] - P[P.length - 1][0], P[0][1] - P[P.length - 1][1]) < 1e-6;
-    const corner = (Q, i) => {
-      if (i === 0 || i === Q.length - 1) return !closed;
-      const a = Q[i - 1],
-        b = Q[i],
-        c = Q[i + 1];
-      const t = Math.abs(
-        Math.atan2(
-          (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]),
-          (b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1])
-        )
-      );
-      return t > (40 * Math.PI) / 180;
-    };
-    let fixed = P.map((_, i) => corner(P, i));
-    for (let r = 0; r < 4; r++) {
-      const Q = [],
-        F = [];
-      for (let i = 0; i < P.length; i++) {
-        if (fixed[i]) {
-          Q.push(P[i]);
-          F.push(true);
-        }
-        if (i === P.length - 1) break;
-        const a = P[i],
-          b = P[i + 1];
-        Q.push([0.75 * a[0] + 0.25 * b[0], 0.75 * a[1] + 0.25 * b[1]]);
-        F.push(false);
-        Q.push([0.25 * a[0] + 0.75 * b[0], 0.25 * a[1] + 0.75 * b[1]]);
-        F.push(false);
-      }
-      if (closed && !fixed[0]) {
-        Q.push(Q[0]);
-        F.push(false);
-      }
-      P = Q;
-      fixed = F;
-    }
-    return P.flat();
-  }
   // opt.ways, opt.text, opt.font: the ways into the counters, { char: cuts } as UNB.MORPH_WAYS (needs the text and font
   // laid out without joins, so each letter's strokes are its glyph's, in order).
   // opt.outline: a font whose letters are closed outlines (the Chocolate lettering, Desert): each letter filled and its
@@ -998,7 +953,7 @@
       opt || {}
     );
     const L = Object.assign({}, lay, { open: lay.strokes.map(() => !outline) });
-    if (o.smooth && !outline) L.strokes = lay.strokes.map(textSmooth);
+    if (o.smooth && !outline) L.strokes = lay.strokes.map((l) => smoothLine(l));
     if (outline && o.font && o.ways === undefined) {
       const W = UNB.MORPH_WAYS || {};
       o.ways = W[o.font.label] || W[o.font.family] || null;

@@ -659,6 +659,7 @@ function startSize(W, aspect) {
   if (!(W > 0)) return;
   st.outW = limitToPlate() ? Math.min(W, BED.w, BED.h * (aspect || 1)) : W;
   st.sizeUser = true;
+  sizePicked = null;
   showSize();
 }
 // a new width (slider, a mark, the boxes, or the marks moving): trace again finer if the print got bigger, else lay out
@@ -675,7 +676,8 @@ function setSize(W, byUser) {
     if (artForPlot()) st.pageFit = false; // a size set by hand: no longer fitted to the page (Fit the page)
     recordSoon();
     artSized(W); // art.js: a pattern keeps the width set by hand
-  } // an undo step even when nothing needs tracing again
+  } else if ((artKind() || {}).smallest) artSized(W); // (drawn again at the size the app moved it to)
+  // an undo step even when nothing needs tracing again
   showSize();
   syncSizeUI();
   if (!byUser) {
@@ -717,6 +719,15 @@ async function sizeMarks(g) {
   }
   const key = marksKeyNow();
   if (key === marksKey) return;
+  // an input that's drawn again at every size, not stretched, knows its own smallest (state.js addArtKind smallest)
+  const K = artKind();
+  if (K && K.smallest) {
+    const own = await K.smallest();
+    guard(g);
+    st.marks = own ? { fits: true, smallest: own.W, medium: NaN, high: NaN, own } : { fits: false };
+    marksKey = key;
+    return placeSize();
+  }
   const known = marksCache.get(key);
   if (known) {
     st.marks = known;

@@ -129,8 +129,7 @@ function dimsGo(key, chip) {
   const flat = key === "2d" || key === "2.5d";
   if (now === "3d" && flat && wasFor === key) return; // (a second tap closes it)
   if (now === "3d" && flat && !dimsChoosing && st.model && st.model.om && $("drawView")) {
-    const back =
-      { picture: "picture", text: "lettering", pattern: "pattern", molecule: "molecule" }[dimsLast2D] || "picture";
+    const back = dimsLast2D === "text" ? "lettering" : artWord(dimsLast2D || "picture");
     // (back only when there was a line before 3D: an example or STL opened straight into 3D has none)
     const had = dimsLast2D !== "picture" || !!st.art.picture;
     // (2.5D: the line goes back to the printer: the line traced in layers)
@@ -169,7 +168,7 @@ function dimsGo(key, chip) {
           `Back to the ${back} you had before 3D`,
           () => ((dimsChoosing = true), dimsGo(key, chip), (dimsChoosing = false)),
           "plot",
-          { picture: "picture", text: "text", pattern: "pattern", molecule: "molecule" }[dimsLast2D] || "picture",
+          artIcon(dimsLast2D || "picture"),
           "back",
         ],
       ].filter(Boolean)
@@ -214,9 +213,7 @@ function dimsMenu(open, chip, own) {
   m.className = "dims-menu";
   m.setAttribute("role", "menu");
   m.dataset.for = own ? (chip && chip.dataset && chip.dataset.dim) || "2d" : "3d";
-  const src = dimsSource()
-    ? { picture: "picture", text: "text", pattern: "pattern", molecule: "molecule" }[st.art.kind] || "drawing"
-    : "";
+  const src = dimsSource() ? artWord() : "";
   // tiles: an icon and a word or two; what each makes is its tooltip (Nicolaas: icons and few words, menus clean)
   const items = [];
   // from what's here: the line (vase, morph) and the source (relief)
@@ -382,11 +379,7 @@ function dimsTell() {
     D = DIMS.find((x) => x.key === now),
     b = dimsBar.querySelector(`[data-dim="${now}"]`);
   if (!D || !b) return;
-  const name =
-      st.art.kind === "model"
-        ? (st.model && st.model.name) || "a 3D model"
-        : { picture: "a picture", text: "lettering", pattern: "a pattern", molecule: "a molecule" }[st.art.kind] ||
-          "a drawing",
+  const name = st.art.kind === "model" ? (st.model && st.model.name) || "a 3D model" : artThing(),
     layers = now === "2.5d" && $("layerCount") ? $("layerCount").textContent.trim() : "",
     page = now === "2d" && $("pageHint") ? $("pageHint").textContent.trim().split(/[.:]/)[0] : "";
   b.title = `${D.cap}: ${D.sub}. Now: ${name}${layers ? ", " + layers : ""}${page ? ", " + page : ""}`;

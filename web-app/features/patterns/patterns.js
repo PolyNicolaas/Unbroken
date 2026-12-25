@@ -382,6 +382,7 @@ function artExamplePattern(style) {
   patternControls(st.art.pattern); // patterns.js
   artUse("pattern");
 }
+addMapNode("art", { cards: ["h-art"] }); // (its card is on the Art tool)
 addArtKind("pattern", {
   label: "Pattern",
   radio: "srcPattern",

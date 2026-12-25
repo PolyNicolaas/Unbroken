@@ -200,9 +200,17 @@ const AGENT_SIZES = ["widthMM", "heightMM", "fitInside", "letterHeightMM"];
 const agentSettingsAll = () => {
   const core = AGENT_SETTINGS.filter(([n]) => n !== "name"),
     at = core.findIndex(([n]) => n === "needle"),
-    early = AGENT_MORE.settings.filter((x) => x[4] && x[4].early),
-    late = AGENT_MORE.settings.filter((x) => !(x[4] && x[4].early));
-  return [...core.slice(0, at), ...early, ...core.slice(at), ...late, ...AGENT_SETTINGS.filter(([n]) => n === "name")];
+    when = (e) => AGENT_MORE.settings.filter((x) => ((x[4] && x[4].early) || false) === e),
+    k = at + 2; // (the needle and the chocolate)
+  return [
+    ...core.slice(0, at),
+    ...when(true),
+    ...core.slice(at, k),
+    ...when("needle"),
+    ...core.slice(k),
+    ...when(false),
+    ...AGENT_SETTINGS.filter(([n]) => n === "name"),
+  ];
 };
 // the Complexity slider's position for a term count (controls.js maps it back the same way)
 const agentTermsSlider = (n) =>
@@ -527,7 +535,7 @@ window.unbroken = {
             widthMM: +st.outW.toFixed(1),
             heightMM: +(st.bw ? (st.outW * st.bh) / st.bw : 0).toFixed(1),
             asPrintedMM: [+printedW(st.outW).toFixed(1), +printedH(st.outW).toFixed(1)],
-            pickedByApp: sizePicked,
+            pickedByApp: sizePicked && Math.abs(sizePicked.widthMM - st.outW) < 0.2 ? sizePicked : null,
           }
         : null,
       // which box it fits (features/boxes, the boxes in settings.js), or null with the feature off

@@ -95,7 +95,9 @@ const MAP_SHAPERS = [];
 // sized(W): its width set by hand, keepsPicture(): it draws from the Art step's picture, so a new picture stays it,
 // label: its name on the page ("Molecule"), trace(): the standard tracing settings it pushes, by trace.js's names (only
 // those that differ from the app's; none: it shares the picture's), doubleAll: every stroke traced out and back,
-// original(): what it was made from, as text, for the export's zip }. apply also gets the names of the tracing
+// original(): what it was made from, as text, for the export's zip, icon: its icon on the map (a name in map.js
+// MAP_ICONS or a path; none: its key), smallest(): it's drawn again at every size instead of stretched, and this is the
+// smallest it can be with this needle: { W (the line's width, mm), … } or null, maybe later (async) }. apply also gets the names of the tracing
 // settings it was just given.
 const ART_KINDS = {};
 function addArtKind(key, kind) {
@@ -111,7 +113,8 @@ function addSaved(...ids) {
 // core's in the order added (apply(v) works the feature's own controls, and may be async), and calls of its own. Its
 // part of status() answers on("agentStatus"). o: { check (v → null, or what the value should be: checked before
 // anything changes), read (() → what the app has after, to report a value it changed), early (applied with what the
-// design is, before the needle, the trace and the size: a molecule) }.
+// design is, before the needle, the trace and the size: a molecule; "needle": right after the needle, for one fitted to
+// it: a badge) }.
 const AGENT_MORE = { settings: [], calls: {} };
 // The ready list's checks (export.js readyItems, and a feature's on("ready") / on("readyDesign")): each line has a
 // code an agent reads (status().ready) instead of its words, so the words can change. Every code is registered here

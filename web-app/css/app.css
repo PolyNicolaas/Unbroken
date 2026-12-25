@@ -333,7 +333,7 @@ p.hint.help { border-left: 2px solid var(--rule); padding-left: 0.6em; }
 .card-head .hval.warn, .card-head .hval.bad { color: var(--warn); }
 
 /* the Art tab: the input in use shows its own card (art.js sets data-art) */
-body:not([data-art="picture"]) .art-picture, body:not([data-art="text"]) .art-text, body:not([data-art="pattern"]) .art-pattern, body:not([data-art="model"]) .art-model, body:not([data-art="molecule"]) .art-molecule { display: none !important; }
+body:not([data-art="picture"]) .art-picture, body:not([data-art="text"]) .art-text, body:not([data-art="pattern"]) .art-pattern, body:not([data-art="model"]) .art-model, body:not([data-art="molecule"]) .art-molecule, body:not([data-art="badge"]) .art-badge { display: none !important; }
 .seg.four { grid-template-columns: repeat(4, 1fr); }
 
 /* Image prep: grey levels, one row per grey (levels.js) */
@@ -513,14 +513,18 @@ body[data-view="art"] .toolbar.tools { opacity: .35; pointer-events: none; }
 @media (min-width: 1400px) { header.top { max-width: 1760px; } }
 
 /* ---------- v116: the Molecule input ---------- */
-.seg.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.seg.five label { padding-inline: calc(4px * var(--space)); }
+/* the inputs, three to a row, however many the features add */
+.seg.inputs { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.seg.inputs label { padding-inline: calc(4px * var(--space)); }
 .mol-tip a { color: var(--accent); }
 .mol-turn { align-items: center; gap: calc(6px * var(--space)); }
 .mol-turn input[type="range"] { flex: 1; min-width: 80px; }
 .mol-turn .lab-inline { color: var(--muted); font-size: calc(13px * var(--text)); }
 .mol-form { display: flex; gap: calc(6px * var(--space)); margin: 0; }
 .mol-form input { flex: 1; min-width: 0; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: calc(7px * var(--corner)); padding: calc(7px * var(--space)) calc(9px * var(--space)); }
+
+/* the Badge input */
+.art-badge input[type="text"] { width: 200px; min-width: 0; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: calc(7px * var(--corner)); padding: calc(5px * var(--space)) calc(9px * var(--space)); }
 
 /* ---------- v117: the structure editor (moleditor.js) ---------- */
 .moled { position: absolute; inset: 0; z-index: 6; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; overflow: hidden; background: var(--surface); }

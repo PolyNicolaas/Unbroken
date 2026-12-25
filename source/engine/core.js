@@ -7,7 +7,7 @@
     00-util.js Shared helpers (UNB._u): labelComponents, label4, labelBoxes, rasterPolyline, isoContours, cellGrid,
     bbox,
                       cumLength, resampleLoop, makeUF, makeHeap, gaussKernel, plotLine, bilinear, f3, svgPolylines,
-                      segParam, segDist2, startNearest
+                      segParam, segDist2, startNearest, smoothLine
     01-image.js    1. Image in — RGBA pixels → a clean grayscale image.
                       UNB.toGray, UNB.blur, boxBlur, UNB.prep, smoothLabels, UNB.levels, toLab, UNB.colourLevels,
                       boxSum,
@@ -95,6 +95,12 @@
                       MORPH_N, morphTurning, morphWarp, morphShare, morphWarpAt, UNB.morphPair, UNB.morphKeepApart, morphRoundTight,
                       UNB.MORPH_CHARS, morphGlyphs, UNB.morphLetter, UNB.MORPH_TURNS, morphBad, morphFlip,
                       UNB.morphCheck
+    21-fit.js     20. Fitting a design to the needle — closed shapes and thin lines → one closed line for a line this wide:
+                      each part joined once, its closed loops opened, notches rounded; three strengths of join; what's
+                      too small, and the smallest that isn't. For any module that draws.
+                      outlines, pts, UNB.fitDesign, UNB.scaleDesign, UNB.fitSmallest
+    22-badge.js   21. Badges — a name and a number on a shape, as a plain design for 21-fit.js.
+                      UNB.BADGE_SHAPES, UNB.badgeMissing, badgeGlyph, badgeRow, boxShape, ovalShape, UNB.badge
 
    Typical run (11-stages.js): stageLines → stageWalk → stageSignal → sweepSteps + pickTerms
    → synth → stageFinal.
@@ -126,6 +132,8 @@
     "18-ties.js",
     "19-relief.js",
     "20-morph.js",
+    "21-fit.js",
+    "22-badge.js",
   ];
   if (typeof module !== "undefined" && module.exports) {
     // Node
