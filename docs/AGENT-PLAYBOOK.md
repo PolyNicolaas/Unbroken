@@ -1,4 +1,4 @@
-# Agent playbook · 24 December 2026 (v223)
+# Agent playbook · 24 December 2026 (v224)
 
 How an agent takes someone's request ("a cake topper of this logo", "a small cup that holds 25 mL") to a file that
 prints, using Unbroken through `window.unbroken` without the screen. The calls are in `web-app/AGENT.md`; this page
@@ -39,7 +39,8 @@ says the same in full.
 | A **molecule cake topper** | The topper, but **centerline on the 16G**: outline goes round every bond and label (twice the chocolate, labels in zigzags) | `set({ molecule, needle: "1.19", style: "centerline", fitInside: [120, 120], printHeightMM: 25, baseLayers: 0, ties: false })`: about 37 ml, 87 min for caffeine |
 | A logo or picture, flat, as one piece | One line traced from the picture, built up in layers (2.5D) | `open()` or the file, `set({ … })` |
 | A set of small pieces (a logo's mark and word, names for a box) | Picture pieces: split at the gaps, every piece at the picture's own scale, a G-code file each | `set({ pieces: true, splitMM })` |
-| Something simple nobody has a picture of (a cup, a cat, a sign), or a **badge** (Rules: words) | A picture you draw yourself, solid black on white, traced in Outline | "Making your own picture" below; `start("drawing")`, `open("data:image/svg+xml;base64,…")` |
+| A **badge**: a name, a number or both on a shape, as one piece (Rules: words) | The Badge input: a **box** with the words inside, or an **oval** with them round the outside | `start("badge")`, then `set({ badge: { name: "Fred", number: "80", shape: "oval", joins: "touching", letterHeightMM: 11 } })` |
+| Something simple nobody has a picture of (a cup, a cat, a sign) | A picture you draw yourself, solid black on white, traced in Outline | "Making your own picture" below; `start("drawing")`, `open("data:image/svg+xml;base64,…")` |
 | A **cake topper** (Rules: words) | A centerpiece: the outline built up tall in layers, printed upright and set on the cake as it comes off the plate. Not solid, no ties. About **120 mm** across its longest side, so it fits the box, and **25 mm** tall, on a **larger needle** (14G, 1.54 mm, or 16G, 1.19 mm) | `set({ needle: "1.54" })`, then `set({ style: "outline", fitInside: [120, 120], printHeightMM: 25, baseLayers: 0, ties: false })` |
 | A flat piece stood on edge (only when asked for one) | One line, printed flat, stood on edge; **ties** hold the rows together | `set({ ties: true, tiesStandUp: true, printHeightMM: 8 })` |
 | A cup, a vase, a bowl | A vase: a profile turned round, one spiralling line | `make("vase")`, then the vase's settings |
@@ -88,7 +89,7 @@ whatever is black, so draw the solid piece, not its lines.
   It ruined four of six badges with letters cut out of them.
 - **Rounded corners and few details.** At 44 mm wide, nothing smaller than about 3 mm.
 
-**Letters in it** (a badge): use the app's own strokes, `UNB.textLayout(char, UNB_FONTS.sans, { cap })` in the page gives
+**Letters in it** (a plain badge is the Badge input's; this is for letters in a drawing of your own): use the app's own strokes, `UNB.textLayout(char, UNB_FONTS.sans, { cap })` in the page gives
 them in mm, drawn one needle wide, about 10 mm tall or more. Leave one strand of air between the letters' feet and a
 shape under them, with a short leg down from each stem: without it an E's bottom arm melts into the shape and an F reads
 as an E.
@@ -122,6 +123,9 @@ pieces, plain and textured. Keep at least one inside the box (`status().box.fits
   about 35 mm long at 110 mm wide.
 - **Molecule topper**: centerline on the 16G at 25 mm and at 15 mm (less chocolate, quicker), inside 120 mm. Read
   `status().layers.chocolateML` against the 50 ml cartridge.
+- **Badge**: the box and the oval, **Touching**, then **Strong** beside the one they like; one a size smaller when they
+  want many. Read `status().badge`: `smallestLetterMM`, `notes` (what reads badly) and `missing` (characters the font
+  hasn't got: try `font: "pebble"`).
 - **Cup or vase**: one plain (a tulip or footed profile), one shaped from above (a flower or star, with a twist), one
   with a texture, one with a moving wall (a wave or zigzag) or a shaped rim. Set the height, then `vaseWidthMM` last.
   For a cup that holds something, add a base (`baseLayers: 4, baseDensity: 100, basePattern: "spiral"`) and read
@@ -259,6 +263,7 @@ person has to know before printing.
 - v217: lettering against the needle in the ready list; text pieces by name (`textLines`).
 - v218–v219: the 3D snapshot of one copy facing front (a topper from the side); `compare()`, the option sheet.
 - v220: copies shared evenly over plates; Fill the plate.
+- v224: the Badge input (`set({ badge })`), instead of drawing one.
 - v221: the agent trials as standing challenges (`source/challenges/agent/trials.js`, on request).
 
 ### Next, biggest first

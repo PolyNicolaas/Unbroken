@@ -22,8 +22,8 @@ changes, change it here, with the date and who decided it, and nowhere else.
    into the Text source (`set({ input: "text", text })`) rather than tracing a picture of the lettering: its
    single-line fonts give better results. A molecule goes through the Molecule source (`set({ molecule: "caffeine" })`),
    not a picture of the structure. Trace a picture only when the lettering or drawing is itself the design, such as
-   a logo's own type. (The owners, 20 December 2026) **Except in a badge** (Words): a name or number that is part of
-   one designed piece is drawn with it, its letters from the app's own single-line fonts. (Nicolaas, 24 December 2026)
+   a logo's own type. (The owners, 20 December 2026) **A badge** (Words) goes through the Badge input
+   (`set({ badge: { name, number } })`), not the Text source or a picture of it. (Nicolaas, 24 December 2026)
 4. **Each line of text is its own piece.** A text of several lines prints a piece per line, kept where it was typed
    (`settings.js` defaults `textLines: "in-place"`, the app's start); don't join the lines into one. (The owners,
    20 December 2026) A badge is one piece, whatever its lines. (Nicolaas, 24 December 2026)
@@ -40,7 +40,7 @@ changes, change it here, with the date and who decided it, and nowhere else.
 5. **Recommend one.** End every set of options with the one you'd pick and why: the one that fits a box, unless
    the person asked for something bigger.
 
-6. **The app's own tools first, your own drawing second.** Text, Molecule, Patterns and any other module know how to
+6. **The app's own tools first, your own drawing second.** Text, Molecule, Patterns, Badge and any other module know how to
    make a line that prints. Draw a picture yourself only for what none of them makes, and draw it for the needle: the
    playbook, "Making your own picture". (Nicolaas, 24 December 2026)
 7. **A person's logo is theirs to give.** Ask for the file rather than drawing it from memory, and don't draw someone
@@ -59,6 +59,7 @@ its own call (the boxes). The table is kept in `web-app/settings.js` (`starts`):
 | **Lettering in a picture** | Letters at least **10 mm** tall, strokes at least **2.5 mm** (0.84 mm needle) | Smaller wobbled or blobbed; drop a tagline that small, or retype it as text |
 | **Words** | The Text source, **Sans** and **Script (joined)** first, fitted inside the box, 2 mm thick · `start("words")` | They read best; Script's smallest readable size can be over the box: show it as the bigger option |
 | **A molecule** | **Centerline**, on the **16G** · `start("molecule")` | Outline goes round every bond and label: twice the chocolate, and the labels turn into zigzags |
+| **A badge: a name and a number on a shape** | The Badge input, letters **11 mm** tall on the 0.84 mm needle, 8 mm tall, **Touching**; show the box and the oval, and **Strong** beside it · `start("badge")` | It joins every letter by itself and says when they're too small; Strong adds about 4 mm each way and half as much chocolate again (no print has compared the three yet) |
 | **A picture you draw yourself** | Solid black on white, one connected shape, thin strokes **one needle wide** (0.88 mm on the 0.84 mm needle), drawn in mm at the size it prints; Outline, about 44–60 mm wide, 8 mm tall (the playbook, Making your own picture) · `start("drawing")` | The line follows the edge of the black: 0.5 mm strokes pinched, 1.3 mm and wider came out hollow, and floating parts and holes are joined wherever is shortest |
 | **A cake topper** | Outline, **about 120 mm** on its longest side (`fitInside: [120, 120]`), **25 mm** tall, no base, no ties, on the **14G or 16G** · `start("cake-topper")` | Fits the box; a single bead looks thin at that height on the 0.84 mm needle |
 | **A molecule cake topper** | The topper in **centerline** on the **16G**, about 120 mm; 15 mm tall when one copy needs more than a cartridge · `start("molecule-topper")` | About 37 ml and 87 min for caffeine at 25 mm; outline needed 72 ml, more than a cartridge |
@@ -79,7 +80,7 @@ For every piece:
   box: about 120 mm on its longest side (a soft size: a bigger one is a conversation with the owners, rule 2).
   (Nicolaas, 3 December 2026; the box, 20 December 2026)
 - **Badge**: words and numbers held together by a shape and printed as one line, such as a name standing on a box with
-  a number inside. (Nicolaas, 24 December 2026)
+  a number inside. The Badge input makes them. (Nicolaas, 24 December 2026)
 - **A box**: one of Melt and Molds' boxes, listed in `settings.js` (`boxes`). Today one: 5 × 5 in and 2 in deep; a
   piece up to 125 × 125 mm fits it (rule 2).
 

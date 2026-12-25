@@ -1,8 +1,8 @@
 # Inputs
 
-**Input** on the rail picks where the line comes from, one at a time: **Picture**, **Text**, **Pattern** or
-**Molecule**. Each keeps its own settings while another is in use. A 3D shape comes in through the **3D** button
-instead ([3D shapes](shapes-3d.md)).
+**Input** on the rail picks where the line comes from, one at a time: **Picture**, **Text**, **Pattern**,
+**Molecule** or **Badge**. Each keeps its own settings while another is in use. A 3D shape comes in through the **3D**
+button instead ([3D shapes](shapes-3d.md)).
 
 ## Picture
 
@@ -48,9 +48,24 @@ Type a name or a SMILES and it's drawn as its structure (from PubChem, laid out 
 it's needed). **Draw or edit…** opens a structure editor on the preview. The Plate can print it as one piece or with
 its bonds and labels apart. Example: Theobromine, chocolate's own.
 
+## Badge
+
+A name, a number, or both, on a shape, drawn in capitals as one closed line that never crosses itself. The app fits it
+to the needle and draws it again when the needle or the size changes, so the line stays the right width.
+
+- **Shape**: **Box**, the words inside; **Oval**, the words round the outside with the name on top.
+- **Joins**, how the letters hold on: **Hidden**, one short join a letter; **Touching**, the letters sit against the
+  edge; **Strong**, a thick border all the way round, with more chocolate.
+- **Font**: Sans, or Rounded, which also has accents, Greek and Cyrillic.
+- **Letter height**: the size. The width on the Size tool works too, and the letters follow.
+- **Smallest that fits**: the smallest letters that read well with this needle. Under that, the card and the ready list
+  say what goes wrong (letters run together, an inside closes up). The number comes from the screen: print one first.
+
+For a pen plotter it can go to the page as drawn, its letters as single strokes.
+
 ## Examples
 
 **Examples** on the rail: Leaf, Still life, Face, Shapes & text, Smiley, Labyrinth, Spirograph, Wave portrait,
-Lettering and Theobromine (2D · 2.5D); Skull cup, Wavy vase and A into B (3D). Under **Yours**: **Open…** (a
+Lettering, Theobromine and Badge (2D · 2.5D); Skull cup, Wavy vase and A into B (3D). Under **Yours**: **Open…** (a
 picture, an STL or a saved design) and **Start over**. An example can also be opened from the address:
 `index.html?example=leaf` (the full list is in the [Reference](reference.md)).

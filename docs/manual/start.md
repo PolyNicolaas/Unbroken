@@ -8,7 +8,7 @@ is what the app is for.
 ## The first five minutes
 
 1. **Pick something to start from.** Tap **Examples** at the top of the tool rail (left) and pick the Leaf, or
-   **Input** and choose Picture, Text, Pattern or Molecule. You can also drop a picture anywhere on the page, paste
+   **Input** and choose Picture, Text, Pattern, Molecule or Badge. You can also drop a picture anywhere on the page, paste
    one, or paste a link to one.
 2. **Say what it's for**, at the top of the rail: **2D** (a pen plotter), **2.5D** (a line built up in layers on a
    printer: most chocolate prints) or **3D** (a full shape: a vase, a morph, a relief or an STL file).
@@ -25,7 +25,7 @@ Nothing is sent to the printer from the app: you export the file, check it, and 
 | Page | For |
 |---|---|
 | [The screen](screen.md) | The rail, panels, the big view, the bottom bar and its menus |
-| [Inputs](inputs.md) | Picture, Text, Pattern, Molecule, the camera and the examples |
+| [Inputs](inputs.md) | Picture, Text, Pattern, Molecule, Badge, the camera and the examples |
 | [Tracing a picture](tracing.md) | Tracing, Grey levels, Image prep and the hand tools |
 | [The line and its size](line-and-size.md) | Line, Size, Drawing and Math |
 | [Material and machine](material.md) | Chocolate, needle, flow and the printer |

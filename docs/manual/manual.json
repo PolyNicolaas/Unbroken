@@ -3,7 +3,7 @@
   "pages": [
     { "id": "start", "file": "docs/manual/start.md", "tools": ["examples", "input"], "features": ["help", "dims"] },
     { "id": "screen", "file": "docs/manual/screen.md", "features": ["live"] },
-    { "id": "inputs", "file": "docs/manual/inputs.md", "tools": ["art"], "features": ["camera", "patterns", "molecule", "textline"] },
+    { "id": "inputs", "file": "docs/manual/inputs.md", "tools": ["art"], "features": ["camera", "patterns", "molecule", "badge", "textline"] },
     { "id": "tracing", "file": "docs/manual/tracing.md", "tools": ["tracing", "levels"], "features": ["levels", "cutout", "optimize"] },
     { "id": "line-and-size", "file": "docs/manual/line-and-size.md", "tools": ["line", "size", "watch", "math"] },
     { "id": "material", "file": "docs/manual/material.md", "tools": ["material", "machine"] },

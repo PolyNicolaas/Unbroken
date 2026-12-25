@@ -3,6 +3,25 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v224 · 2026-12-24
+
+The first module that only makes a drawing, and a faster app (Nicolaas: "build it, leave it on, and then let's see how
+we can optimize and cleanup the other modules"):
+- **Badge**, a new input: a name, a number or both on a box (words inside) or an oval (words outside), as one closed
+  line that never crosses itself. Joins **Hidden**, **Touching** or **Strong**; Sans or Rounded; **Smallest that fits**.
+  It's drawn again for every needle and size, not stretched. Nothing of it has been printed yet.
+- **One step fits any plain design to the needle** (`UNB.fitDesign`, `21-fit.js`), so the next module only has to draw.
+  How to add one: `docs/MODULE-GUIDE.md`.
+- For an agent: `set({ badge: { … } })`, `status().badge`, `start("badge")`; ready codes `badge-small`, `badge-apart`.
+- **Smallest, medium and high detail are found about three times faster**, the longest wait after opening something:
+  ready in 7.6 s instead of 17.5 (Spirograph), 4.2 instead of 8.6 (Labyrinth), 3.4 instead of 5.6 (Theobromine). Same
+  answers.
+- **Lettering and morph letters are drawn about three times faster**, with the same outlines.
+- Cleaner modules: the map and the dimensions no longer list the inputs by name; Molecule, Pattern, Badge and 3D model
+  each bring their own card, icon and words.
+- `source/bench/fit/` draws sheets of badges with the app's own engine; it replaces `source/bench/badge/`.
+- New tests E74 (the fitting: every letter and digit, both shapes, three levels) and A101 (the Badge input).
+
 ## v223 · 2026-12-24
 
 Getting ready for modules that make drawings (badges first; plan agreed with Nicolaas, 24 December):

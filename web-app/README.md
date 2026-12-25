@@ -27,6 +27,7 @@ It loads the engine parts from `../source/engine/` (listed in `index.html`) and 
 | `features/cutout/cutout.js` | Cut out the object (Image prep): the Select the object tool on the preview (a box, Keep and Remove strokes), the mask from `UNB.cutout` in its own worker (`CUT`), applied to the picture before tracing. |
 | `features/molecule/molecule.js` | The Molecule input: a SMILES or a name (PubChem) laid out by RDKit (loaded from a CDN when first needed), the laid-out examples, and the drawing (`UNB.molecule`) handed to art.js like a pattern's. |
 | `features/molecule/moleditor.js` | The structure editor (Draw or edit…): tap, drag and ring tools on the preview, elements and charges, Erase, Undo, Clean up with RDKit; the edits are the engine's (`UNB.molGrow`, `UNB.molRing` …). |
+| `features/badge/badge.js` | The Badge input: a name and a number on a shape. The plain design is the engine's (`UNB.badge`), fitted to the needle by `UNB.fitDesign`; drawn again for another needle, gap or size. The module to copy: `docs/MODULE-GUIDE.md`. |
 | `js/steppers.js` | − and + beside every number box (touch-friendly; holding repeats), boxes made later included. |
 | `js/scroll.js` | The phone's pinned preview: Bigger / Smaller. |
 | `js/workflow.js` | The workflow: made for a printer or a pen plotter, the steps Art → Line → Print or Plot, the Line step's switch (one continuous line, separate strokes, as drawn), and tracing separate strokes. |
@@ -89,7 +90,7 @@ function like `setModelHeight`) to do it.
 **The tool palette** (since v148; `js/map.js`). The picture fills the window under a slim top bar (the name, and
 what it's made for: A printer or A pen plotter). A **rail of tools** at the left holds the design: **Start from**
 (the examples, Open a file…, Start over), the art's own tools (Picture, Grey levels and Tracing for a picture; Text;
-Pattern; Molecule; for a vase its Profile, Shape, Texture, Movement and Rim), **Line** and **Size**, **Drawing** (Play
+Pattern; Molecule; Badge; for a vase its Profile, Shape, Texture, Movement and Rim), **Line** and **Size**, **Drawing** (Play
 and its speed: the circles drawing the line) and **Math** (the series, the terms, the error score), and **Material**.
 A tool opens its settings as a **panel** beside the rail; tapping it again, ×, or Esc closes the panel, and the
 picture takes the room back. **Print…** (or **Plot…**) at the rail's foot opens the output's own **screen**: its

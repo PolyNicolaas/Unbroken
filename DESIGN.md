@@ -102,7 +102,7 @@ files, its parts of the page, what it joins and its tests; `node source/tools/fe
 | an example | `addExample(order, key, name, what, use)` | the Examples tray (map.js) |
 | a step or chip of the map | `addMapNode(id, node)`; `MAP_SHAPERS.push(fn)` for chips that depend on the design | the map (map.js) |
 | something to make the line for | `addOutput(key, { name, radio, before, step, up, down })` | the map's line and the For chips |
-| a kind of art, with its name and the standard tracing settings it pushes | `addArtKind(key, { radio, label, name, note, trace, apply, drawnOK, vectors, sized, original, … })` | the Art step (art.js) |
+| a kind of art, with its name and the standard tracing settings it pushes | `addArtKind(key, { radio, label, name, note, trace, apply, drawnOK, vectors, sized, smallest, original, icon, … })` | the Art step (art.js) |
 | controls saved with a design | `addSaved(...ids)` | history.js |
 | an answer to a moment | `on(moment, fn)` | whoever announces it: `ask(moment, …)` for every answer, `answer(moment, …)` for the first |
 
@@ -115,6 +115,11 @@ standards that differ from the app's (`{ style: "outline", path: "closed" }`). T
 into use, nothing is locked, and they stay with it: the picture's settings are as they were when it's back. **Back to
 standard** (Line and Tracing panels) puts back the tracing settings only. Test A100 runs through every input that has
 a `trace()`, so a new one is covered as it's added.
+
+**A module's drawing knows nothing of the needle** (Nicolaas, 24 December 2026). A module such as Badge makes a plain
+design (thin lines and closed shapes, mm); `UNB.fitDesign` (engine, `21-fit.js`) fits any such design to the line width
+and joins it into one closed line. An input that works this way is drawn again at every size (`sized`) and says its own
+smallest size (`smallest`), instead of being stretched. How to add one: [`docs/MODULE-GUIDE.md`](docs/MODULE-GUIDE.md).
 
 **The rules, and the tests that hold them:**
 

@@ -17,9 +17,9 @@ that choice and the kind of art.
 | Tool | What it opens |
 |---|---|
 | **Examples** | A small menu of examples (2D · 2.5D, 3D), and Open… and Start over |
-| **Input** | Picture, Text, Pattern or Molecule: where the line comes from |
-| **Picture / Text / Pattern / Molecule** | The settings of the input in use (the tool's name and icon follow it) |
-| **Grey levels**, **Tracing** | For a picture (Tracing also for a molecule or a pattern): how it's read and traced ([Tracing a picture](tracing.md)) |
+| **Input** | Picture, Text, Pattern, Molecule or Badge: where the line comes from |
+| **Picture / Text / Pattern / Molecule / Badge** | The settings of the input in use (the tool's name and icon follow it) |
+| **Grey levels**, **Tracing** | For a picture (Tracing also for a molecule, a pattern or a badge): how it's read and traced ([Tracing a picture](tracing.md)) |
 | **Line**, **Size** | The line and how big it is ([The line and its size](line-and-size.md)) |
 | **Drawing**, **Math** | Play the circles drawing the line; the series behind it |
 | **Layers** | How tall, a base, infill ([Printing](printing.md)) |

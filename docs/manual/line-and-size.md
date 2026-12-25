@@ -22,7 +22,7 @@ gap in the line now.
 
 **Back to standard** (at the top of the Line and Tracing panels): puts the tracing settings back and says how many
 are changed; a ↺ beside a setting puts back that one. The needle, size, copies and material stay as they are. A
-molecule or a pattern starts with standard settings of its own, and keeps its changes to itself: the picture's
+molecule, a pattern or a badge starts with standard settings of its own, and keeps its changes to itself: the picture's
 settings are as you left them when you go back to it.
 
 **Fit** (the same panel):

@@ -54,7 +54,7 @@ one needs no code: copy the `my-printer` example there. See [`ROADMAP.md`](ROADM
 ```
 Unbroken/
 ├── source/                 Shared source code
-│   ├── engine/            The tracing engine (no DOM), one file per stage (00-util.js … 14-photo.js);
+│   ├── engine/            The tracing engine (no DOM), one file per stage (00-util.js … 22-badge.js);
 │   │                       core.js lists them and loads them. Also runs in Node.
 │   ├── engine/worker.js    Runs the engine in the background so the app stays responsive
 │   ├── engine/fonts.js     Single-stroke fonts for the Text source
@@ -150,6 +150,9 @@ Everything comes in through the **Art** tab, the first of four (Art, Trace, 2D, 
   (`web-app/features/molecule/moleditor.js`): tap for atoms, drag for bonds, tap a bond for double or triple, rings, elements and
   charges, Erase, Undo, Clean up (RDKit). Exact lines, like a pattern: plotted as drawn or traced. Tests E39, E40, A40,
   A41.
+- **Badge** (`web-app/features/badge/badge.js`, engine `22-badge.js` and `21-fit.js`): a name and a number on a box or an
+  oval, as one closed line fitted to the needle; Hidden, Touching or Strong joins. The module to copy for a new one:
+  [`docs/MODULE-GUIDE.md`](docs/MODULE-GUIDE.md). Tests E74, A101.
 - **3D model**: an STL (or the sample skull cup), turned to the side it prints on, sliced on the 3D tab; **Draw this view**
   makes its line drawing the picture to trace. Or **Make a vase** (`web-app/features/vase/vase.js`, engine `17-vase.js`): a
   profile curve you edit (the radius at each height, turned round the middle), a surface texture (ribs, twisting if

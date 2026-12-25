@@ -11,7 +11,7 @@ const html = read("web-app/index.html"), settings = read("web-app/settings.js"),
 // what a test's file name says it's about, per feature
 const TEST_WORDS = {
   plotter: ["plot", "pen-"], model: ["model", "support", "slope"], vase: ["vase"], patterns: ["pattern", "geometric", "art-tab"],
-  molecule: ["molecule"], pieces: ["pieces"], camera: ["camera", "photo"], cutout: ["cutout", "cut-out"],
+  molecule: ["molecule"], badge: ["badge"], pieces: ["pieces"], camera: ["camera", "photo"], cutout: ["cutout", "cut-out"],
   levels: ["level"], optimize: ["optimi", "preset"], testprint: ["print-checks", "first-z"], matrix: ["matrix"],
   ties: ["ties"], relief: ["relief"], help: ["manual"],
 };
