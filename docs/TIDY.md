@@ -4,7 +4,7 @@ A recurring clean-up, so the code and the docs don't go stale or bloated between
 It runs every Monday morning as a scheduled task, and can be run by hand any time ("tidy up Unbroken"). It follows
 DESIGN.md's principles: build for the uses we have, one copy of each idea, delete rather than hide.
 
-Last tidied: 21 December 2026 (v222): every file formatted, comments split mid-sentence joined up, the roadmap sorted, DESIGN.md's counts and engine range, the web-app README's file table, FEATURES.md, the test catalogue.
+Last tidied: 28 December 2026 (v225): DESIGN.md's test counts and engine range (now to 22-badge.js), the test catalogue. Nothing to format, no repeated helpers, no unused functions.
 
 ## 1 · Look
 
