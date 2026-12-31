@@ -315,7 +315,7 @@ async function agentSnapshot3D(o = {}) {
     // (the copy shown keeps the turn the plate packs it at, lay.angle: 180° when the copies fit best upside down;
     // turning the view by it faces the print's front, the way it reads from above. turn is from there.)
     const lay = flat ? plateNow() : null,
-      packed = lay && lay.angle ? lay.angle * deg : 0;
+      packed = lay && lay.angle ? -lay.angle * deg : 0;
     stackTurn.az = flat
       ? (o.turn != null ? +o.turn * deg : 0) + packed
       : o.turn != null
@@ -418,7 +418,7 @@ async function agentExport(kind = "gcode", o = {}) {
     }
     // the zip a person would get (export.js exportBundle): the file(s), the design, the original, the steps; the
     // original picture as a data URL
-    const B = exportBundle(f, readyItems()),
+    const B = exportBundle(f, readyItems(), fmtName),
       bundle = {
         name: B.name,
         files: B.files.map((x) => (x.data ? { name: x.name, dataURL: x.dataURL } : x)),

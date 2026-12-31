@@ -1,4 +1,4 @@
-# The Unbroken manual · v225
+# The Unbroken manual · v226
 
 Built by `source/tools/manual.js` from `docs/manual/` (don't edit this file). The same manual is in the app (the **?** button).
 
@@ -385,7 +385,8 @@ the size (and whether the app picked it); lines kept apart for the needle; copie
 long enough to set; how much of a cartridge it uses; far-away parts left out; how much of the picture the line
 misses; the line pushed off the drawing. A line names the tool that fixes it, and that tool carries a dot.
 
-- **Export G-code**: one file for every copy on the plate, in a zip with the design, the original and the steps
+- **Export G-code**: one file for every copy on the plate, in a zip with pictures of the print, the design,
+  the original and the steps
   ([Files and settings](#files)), named after the print (the name, the needle and the
   copies: `leaf_084_1x`), zipped. A red line in the ready list asks before exporting.
 - **Boxes**: the ready list notes a print that fits none of the boxes in `settings.js` (Melt and Molds' 5 × 5 in box
@@ -539,10 +540,14 @@ Play drawing on the page shows the pen drawing it, then its fills.
 Every export (G-code, DXF for choc OS, the plotter's SVG, a model's view) is **one zip** with:
 
 1. **the file** to print or plot;
-2. **the design** (`.unbroken.json`): every setting, the original and the steps. Open it (File ▾ → Open design…) to
+2. **a picture of the print** (G-code only): `…-preview.png`, one sheet with the print from above, at an angle and from
+   the front, the plate with its copies, and its size; and `…-photo.jpg`, the print rendered like a photo. The photo
+   needs a graphics card; without one the sheet is drawn more simply. Both are drawn from the G-code's own path, so they
+   show the line as planned, not how the chocolate settles;
+3. **the design** (`.unbroken.json`): every setting, the original and the steps. Open it (File ▾ → Open design…) to
    change something and export again, instead of starting over;
-3. **the original**: the picture file as it came in (`original-…`), or the text or molecule (`original.txt`);
-4. **the steps** (`…-steps.md`): what was done, in plain words, an agent's calls as code, and the ready list at export.
+4. **the original**: the picture file as it came in (`original-…`), or the text or molecule (`original.txt`);
+5. **the steps** (`…-steps.md`): what was done, in plain words, an agent's calls as code, and the ready list at export.
 
 Steps older than the undo history (100) aren't kept; the design still holds every setting.
 
@@ -738,7 +743,7 @@ How every call answers (since v210):
 | `await set({ … })` | Settings by name, applied in this order, each settled before the next: `madeFor` ("printer" / "plotter"), `input`, `text`, `font`, `textLines` (a text of several lines: `"in-place"`, a piece for each line as typed, the start and RULES.md rule 4; `"each"`, packed; `"one"`, joined), `needle`, `chocolate` (by value or part of the name: "0.84", "Dark"), `tracing` ("standard": every tracing setting back to the input's own standard, before any set with it), `style` ("centerline" / "outline"), `threshold` (−60 … 60), `smoothing` (the slider, 0 … 30), `ignoreSpecks` (0 … 200), `fillNarrowGaps` (an outline for a printer: gaps narrower than the needle can draw filled before tracing; on), `dropFarAway` (0 … 40), `looseEnds`, `cornersMM`, `crossings`, `allowOverlaps`, `lineGapMM`, `widthMM`, `pieces` (a picture: true for a G-code file a part), `splitMM`, `heightMM`, `letterHeightMM`, `fitInside` ([w, h]), `terms` (a number or "auto"), `copies` (more than a plate takes are shared evenly over the plates: the note `copies-dont-fit` says how many plates and how many on each), `fillPlate` (true: as many copies as fit the plate), `printHeightMM`, a base (`baseLayers`, `baseDensity` %, `basePattern` "lines" / "rings", `baseCover` "outline" / "inside", `baseTurn`), ties (`ties` true / false, `tieMaxMM` 2 … 20, `tieEveryMM` 4 … 40, `tiesInsideLetters` true / false, `tiesStandUp` true / false: a cake topper, ties row to row first), `name`. A feature's settings follow (3D shapes, below); `molecule` (a name, one of the examples, or a SMILES, looked up as typed into the Molecule card) comes with what the design is, before the needle; `badge` (a name, or any of `{ name, number, shape: "box" / "oval", font: "sans" / "pebble", joins: "hidden" / "touching" / "strong", letterHeightMM }`: the Badge input, fitted to the needle) comes right after the needle. Every name and value is checked first, so a mistake changes nothing: an unknown name (`unknown-setting`), a value out of its control's range or not one of its options (`bad-value`), or more than one of `widthMM`, `heightMM`, `fitInside` and `letterHeightMM` (`conflict`: give one, the other follows). Answers `status()` with `adjusted`: each number the app changed from what was asked, `{ name, asked, got }` (a letter height raised to the smallest readable, a size grown to keep the lines apart). |
 | `await optimize({ keep = true })` | Optimize tracing at the size now. Answers `{ ok, kept, changed: { sens: { from, to }, … }, message, status }`; `keep: false` shows what it would change and puts the settings back. Run it after the last size change. |
 | `await snapshot({ pxPerMM = 8 })` | The printed line from above at a fixed scale, as `{ png (data URL), widthMM, heightMM }`. Snapshots at the same `pxPerMM` compare truly: use them for option sheets. `await snapshot({ view: "3d", turn, tilt })`: the print at a slight angle, solid, so its depth shows (a flat print: show it from above and like this; `turn` and `tilt` in degrees, tilt 0 side on, 90 straight down; a flat print starts at 0 and 65). A 3D shape: `await snapshot()` answers the 3D layers view as printed (solid: each line a lit bead of chocolate, once the layers are built; show people this, not the line work), `{ png, view: "3d", sizeMM: [width, depth, height] }`, fitted to the view (not to a fixed scale: compare by `sizeMM`). |
-| `await export(kind, { download = true, anyway })` | `"gcode"`, `"dxf"` (for choc OS) or `"svg"` (the plotter's page). `download: false` answers the file's text instead (a picture in pieces: `files`, a `{ name, text }` each), and `bundle`: the zip a person gets, `{ name, files }`: the file(s), the design (`.unbroken.json`), the original (a picture as `dataURL`, or `original.txt`) and the steps (`…-steps.md`, with this session's calls as code). A red line in the ready list stops a G-code export: answers `{ ok: false, error, notReady: [{ code, text, data }] }`. An agent never exports past one (`anyway` is refused, `not-allowed`): fix it, or tell the person why it can't be. |
+| `await export(kind, { download = true, anyway })` | `"gcode"`, `"dxf"` (for choc OS) or `"svg"` (the plotter's page). `download: false` answers the file's text instead (a picture in pieces: `files`, a `{ name, text }` each), and `bundle`: the zip a person gets, `{ name, files }`: the file(s), for G-code a picture of the print from a few angles (`…-preview.png`, and `…-photo.jpg` in a browser with a graphics card; each with a `dataURL`), the design (`.unbroken.json`), the original (a picture as `dataURL`, or `original.txt`) and the steps (`…-steps.md`, with this session's calls as code). A red line in the ready list stops a G-code export: answers `{ ok: false, error, notReady: [{ code, text, data }] }`. An agent never exports past one (`anyway` is refused, `not-allowed`): fix it, or tell the person why it can't be. |
 | `await make(what)` | A 3D shape, from the 3D menu as a person taps it: `"vase"` or `"morph"` (new), `"vase from line"` or `"morph from line"` (the traced line becomes the shape from above, or a morph's bottom), `"relief"` (the picture, text or pattern in use stands out from an upright wall). `"2d"` or `"2.5d"`: back from 3D (to the line you had, or a drawing of the view). Answers `status()`, or `{ ok: false, message }` when it isn't offered now. Then set the shape by name (3D shapes, below). |
 | `await save()` | The design as data: the same as File → Save design's file. Keep one per option to come back to it. |
 | `await load(design)` | A design from `save()` (or a `.unbroken.json` file's contents) back on screen, as Open design (one undoable step). Answers `status()`. |
@@ -1060,7 +1065,8 @@ An all-green ready list isn't enough. Look at the pictures and read every letter
 
 - Export with `export("gcode", { download: false })` and hand over its `bundle`: the zip a person gets, with the
   G-code (named after the design, the needle and the copies: `gateway-topper-110mm_084_1x.gcode`), the design, the
-  original picture or text, and the steps that made it, so it can be gone back to and changed instead of started
+  original picture or text, a picture of the print from a few angles (`…-preview.png`, as a `dataURL`: show it to the
+  person), and the steps that made it, so it can be gone back to and changed instead of started
   over (`replay(design, { needle: "1.19" })`). DXF for choc OS or the plotter's SVG if asked. An answer with
   `ok: false` says why in `error`; with red lines in the ready list (`notReady`) fix them or say why they can't be:
   never export past them (Rules).
@@ -1471,6 +1477,7 @@ Each can be switched off in `settings.js` (`features`) or tried off with `?off=`
 | `ties` | yes | ties: more connectors across the gaps between parts, for a large print |
 | `live` | yes | the Live switch: off, changes wait for ▶ Update |
 | `boxes` | yes | which box (settings.js boxes) a print fits; a note when it fits none |
+| `printpicture` | yes | pictures of the print, from a few angles and like a photo, in every G-code export's zip |
 | `help` | yes | the manual in the app: the ? button (docs/manual/, built by source/tools/manual.js) |
 | `textline` | yes | (not in settings.js: on) |
 
@@ -1556,6 +1563,21 @@ Each line of the ready list has a code; `status().ready` gives it with the line'
 ## What's new
 
 The newest versions, from CHANGELOG.md (written by `source/tools/manual.js`).
+
+### v226 · 2026-12-30
+
+- **Every G-code export has a picture of what it should print** (Nicolaas: "also include an image file of what it should
+  print, maybe from a few angles"): `…-preview.png` in the zip, one sheet with the print from above, at an angle and
+  from the front at one scale, the plate with its copies (or the side, for one copy), and its size, layers, needle,
+  chocolate and a scale bar. Drawn from the same layers as the G-code, in the chocolate's own colour.
+- **And one like a photo** (Nicolaas: "is there a way to allow them to be rendered to a photo image?"): `…-photo.jpg`,
+  the print on a table with soft shadows and a slight sheen; the sheet is lit the same way. It needs a graphics card:
+  a browser without one (an agent's or a test's, on a server) draws the sheet in the Solid view's look, and no photo.
+- A module of its own, `features/printpicture` (`?off=printpicture` leaves it out), through a new moment, `exportFiles`:
+  a feature can add files to an export's zip. An agent's `export()` has them in its `bundle`.
+- Fixed: `snapshot({ view: "3d" })` of a print the plate packs turned (a wide text, a tall narrow piece) turned it
+  further instead of back to the front.
+- New test A102. Test prints and the test matrix export as before, without a picture.
 
 ### v225 · 2026-12-24
 
@@ -1648,14 +1670,6 @@ our code clean, keep the modules well organized and make sure we not accidentall
   for the owners to choose from: a row each with its name, size and the box it fits, time and chocolate a copy, the
   ready list's notes, the print from above (every option at one scale) and at an angle. The design on screen is put
   back after, its steps as they were (`openDesignData(…, { asIs })`). Agents only, as decided. A69 compares two.
-
-### v218 · 2026-12-20
-
-- **The 3D snapshot shows one copy, facing front** (item 5): `snapshot({ view: "3d" })` takes One copy whatever the
-  Whole plate switch says (and puts it back), so options packed differently on the plate no longer come out turned on
-  a sheet. A flat print faces front at 65°, turned back by the angle the plate packs it at (copies that fit best
-  upside down came out upside down before; checked by eye). A print 15 mm or taller, a cake topper, is shown from the side and a little above (25°), as
-  it will stand on the cake. `turn` and `tilt` still set the angle.
 
 <a id="about"></a>
 

@@ -1,6 +1,6 @@
-Unbroken · web app build v225
-Built:  2026-12-25T05:03:27.663Z
-Tests:  untested (--no-tests)
+Unbroken · web app build v226
+Built:  2026-12-31T05:59:25.139Z
+Tests:  169 of 169 tests passed
 Check:  opened and traced the sample: 332 terms · error 0.02 mm
 
 Files (sha1, first 12):
@@ -27,7 +27,7 @@ Files (sha1, first 12):
   38e2dcc92add  20-morph.js
   2372f1805179  21-fit.js
   1e158e6e4bc5  22-badge.js
-  e1ba16b3a6d7  core.js
+  6e22f6210844  core.js
   7278f44bf23c  css/app.css
   67d8e8c2f3e7  css/theme.css
   191b38f1053b  features/badge/badge.js
@@ -49,21 +49,23 @@ Files (sha1, first 12):
   0b60333bc14d  features/patterns/patterns.js
   a63c2ecf58e1  features/pieces/pieces.js
   6ef438ca0911  features/plotter/plot.js
+  6a92f7c82f14  features/printpicture/photo.js
+  0edf3f16472b  features/printpicture/printpicture.js
   5c90403ae9d5  features/relief/relief.js
   6a34b64f924e  features/testprint/testprint.js
   6894e724bc8f  features/textline/textline.js
   6729a041881d  features/ties/ties.js
   3e48085b9224  features/vase/vase.js
   a928a1520059  fonts.js
-  b24128421dbe  index.html
-  7d71afba47ec  js/agent.js
+  3fe27b77086f  index.html
+  9327b77f4d5f  js/agent.js
   27c696223600  js/art.js
   a4af778c50c0  js/config.js
   6ba83562e57a  js/controls.js
-  5b908c3acd46  js/engine-bridge.js
-  bb5b73f81c2b  js/export.js
+  7dc6359af463  js/engine-bridge.js
+  94a35d29207e  js/export.js
   f60de18bd475  js/history.js
-  4830e20e0275  js/layers.js
+  32212c634906  js/layers.js
   587f32f42d5c  js/main.js
   a6eeeef8eb50  js/map.js
   50aa95211e54  js/parts.js
@@ -81,12 +83,12 @@ Files (sha1, first 12):
   f34d11a76e83  js/views.js
   665a91e84629  js/workflow.js
   90ca237c0301  js/zoom.js
-  37cc498e9b41  llms.txt
-  482699de6afb  manual/AGENT-PLAYBOOK.md
-  7efee4330c0b  manual/AGENT.md
-  54939a4bd769  manual/MANUAL.md
+  b5247bff6d3f  llms.txt
+  080f37ccd0c3  manual/AGENT-PLAYBOOK.md
+  a13c03760bdb  manual/AGENT.md
+  f7370c62cebf  manual/MANUAL.md
   f981f2fa1555  manual/RULES.md
-  473850728608  manual/manual.js
+  3ecbf44906da  manual/manual.js
   47c5167ec9c2  morph-fonts.js
-  dbdfb59de991  settings.js
-  d24c61cdf805  worker.js
+  f3a4d2564f5e  settings.js
+  4213e7085930  worker.js
