@@ -40,6 +40,8 @@ It loads the engine parts from `../source/engine/` (listed in `index.html`) and 
 | `js/zoom.js` | Zoom and pan in each view of the big view, and the One copy / Whole plate switch. |
 | `js/layers.js` | Layers on the 3D tab: Filled base and walls stacked into one 3D path (`UNB.layerStack`), the base / wall line variants (own background engine), readout, preview and the per-copy paths for G-code. The Solid view's light (`litBeads`: shaded by the slope up the wall too, `beadOffsets`; the View menu's Light and Light from). |
 | `features/boxes/boxes.js` | Which of the boxes in `settings.js` a print fits (`status().box`), and the ready list's note when it fits none. |
+| `features/printpicture/printpicture.js` | The pictures in a G-code export's zip: the sheet from a few angles (`printPicture`), drawn with `photo.js` or, without a graphics card, `litBeads`. |
+| `features/printpicture/photo.js` | The photo look (`photoRender`, WebGL2: the beads as 3D shapes under many small lights, `photoPicture` through a lens). |
 | `features/dims/dims.js` | 2D · 2.5D · 3D: the three buttons at the top, the tools each shows, and an agent's `make()`. |
 | `features/live/live.js` | Live or on a press: the Live switch beside Trace; off, a change waits for ▶ Update. |
 | `features/morph/morph.js` | Morphs: a letter or shape changing into another up the print, and its check in the ready list. |

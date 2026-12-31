@@ -3,6 +3,21 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v226 · 2026-12-30
+
+- **Every G-code export has a picture of what it should print** (Nicolaas: "also include an image file of what it should
+  print, maybe from a few angles"): `…-preview.png` in the zip, one sheet with the print from above, at an angle and
+  from the front at one scale, the plate with its copies (or the side, for one copy), and its size, layers, needle,
+  chocolate and a scale bar. Drawn from the same layers as the G-code, in the chocolate's own colour.
+- **And one like a photo** (Nicolaas: "is there a way to allow them to be rendered to a photo image?"): `…-photo.jpg`,
+  the print on a table with soft shadows and a slight sheen; the sheet is lit the same way. It needs a graphics card:
+  a browser without one (an agent's or a test's, on a server) draws the sheet in the Solid view's look, and no photo.
+- A module of its own, `features/printpicture` (`?off=printpicture` leaves it out), through a new moment, `exportFiles`:
+  a feature can add files to an export's zip. An agent's `export()` has them in its `bundle`.
+- Fixed: `snapshot({ view: "3d" })` of a print the plate packs turned (a wide text, a tall narrow piece) turned it
+  further instead of back to the front.
+- New test A102. Test prints and the test matrix export as before, without a picture.
+
 ## v225 · 2026-12-24
 
 - **Only the smallest size is looked for** (Nicolaas: "it is really only important to find the smallest size"): the

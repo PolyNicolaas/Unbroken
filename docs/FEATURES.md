@@ -28,6 +28,7 @@ work on one, its folder, its marked parts of the page and its tests are everythi
 | **ties** | ties: more connectors across the gaps between parts, for a large print | `ties.js` | 274 | 1 | E63, A71 |
 | **live** | the Live switch: off, changes wait for ▶ Update | `live.js` | 53 | 2 | A91 |
 | **boxes** | which box (settings.js boxes) a print fits; a note when it fits none | `boxes.js` | 76 | 0 | A61 |
+| **printpicture** | pictures of the print, from a few angles and like a photo, in every G-code export's zip | `photo.js`, `printpicture.js` | 750 | 0 | A10 |
 | **help** | the manual in the app: the ? button (docs/manual/, built by source/tools/manual.js) | `help.js` | 286 | 1 | E73 |
 
 ## How each one joins the app
@@ -178,6 +179,13 @@ the Live switch: off, changes wait for ▶ Update
 which box (settings.js boxes) a print fits; a note when it fits none
 
 - moments it answers: boxFit, readyDesign
+
+### printpicture
+
+pictures of the print, from a few angles and like a photo, in every G-code export's zip
+
+- moments it answers: exportFiles
+- moments it announces: lightDefault
 
 ### help
 

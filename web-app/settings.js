@@ -212,6 +212,7 @@ window.UNB_SETTINGS = {
     ties: true,                       // ties: more connectors across the gaps between parts, for a large print
     live: true,                       // the Live switch: off, changes wait for ▶ Update
     boxes: true,                      // which box (settings.js boxes) a print fits; a note when it fits none
+    printpicture: true,               // pictures of the print, from a few angles and like a photo, in every G-code export's zip
     help: true,                       // the manual in the app: the ? button (docs/manual/, built by source/tools/manual.js)
   },
 

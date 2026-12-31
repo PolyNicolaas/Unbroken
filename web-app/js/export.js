@@ -766,11 +766,13 @@ function readyUI() {
 // design (.unbroken.json: every setting, the original and the steps, so it opens in the app as it was), the original
 // as it came in (the picture file, or the text or molecule), and the steps as a readable file.
 const dataURLBytes = (u) => Uint8Array.from(atob(String(u).split(",")[1] || ""), (c) => c.charCodeAt(0));
-function exportBundle(f, items) {
+// (fmtName: the kind of file; a feature adds its own with on("exportFiles"): { name, text or data + dataURL, what })
+function exportBundle(f, items, fmtName) {
   const main = f.files ? f.files : [{ name: f.text ? f.inner : f.name, text: f.text != null ? f.text : f.data }],
     design = designFile(),
     slug = designSlug(),
-    files = [...main];
+    extra = ask("exportFiles", fmtName).flat().filter(Boolean),
+    files = [...main, ...extra];
   if (design) files.push({ name: `${slug}.unbroken.json`, text: JSON.stringify(design) });
   const o = design && design.original,
     K = artKind(),
@@ -782,13 +784,13 @@ function exportBundle(f, items) {
       dataURL: o.dataURL,
     });
   else if (origText != null) files.push({ name: "original.txt", text: origText });
-  files.push({ name: `${slug}-steps.md`, text: stepsMarkdown(design, f, main, files, items || []) });
+  files.push({ name: `${slug}-steps.md`, text: stepsMarkdown(design, f, main, files, items || [], extra) });
   const name = /\.zip$/i.test(f.name) ? f.name : f.name.replace(/\.[a-z0-9]+$/i, "") + ".zip";
   return { name, files };
 }
 // the steps as a person (or an agent) reads them: what's in the zip, the original, each step, an agent's calls as
 // code, the ready list at export, and how to change something
-function stepsMarkdown(design, f, main, files, items) {
+function stepsMarkdown(design, f, main, files, items, extra) {
   const name = $("designName").value.trim() || designSlug(),
     steps = design ? design.steps.list : designSteps(),
     calls = design ? design.steps.calls : typeof agentCallsNow === "function" ? agentCallsNow() : [],
@@ -796,6 +798,7 @@ function stepsMarkdown(design, f, main, files, items) {
     orig = files.find((x) => /^original/.test(x.name));
   let md = `# How ${name} was made\n\nExported ${new Date().toISOString().slice(0, 16).replace("T", " ")} from Unbroken ${$("appVersion").textContent}: ${f.info || ""}.\n\n## In this zip\n\n`;
   md += main.map((m) => `- \`${m.name}\`: the file to ${/\.svg$/.test(m.name) ? "plot" : "print"}`).join("\n") + "\n";
+  md += extra.map((x) => `- \`${x.name}\`: ${x.what}\n`).join("");
   if (json)
     md += `- \`${json.name}\`: the design, every setting: open it in Unbroken (File → Open design…) to change it and export again\n`;
   if (orig)
@@ -856,7 +859,7 @@ async function exportAs(fmtName, msg) {
     setStatus(msg, "bad", `Export failed: ${(e && e.message) || "unknown error"}`);
     return;
   }
-  const B = exportBundle(f, readyItems()),
+  const B = exportBundle(f, readyItems(), fmtName),
     data = UNB.zip(B.files);
   f = { ...f, name: B.name };
   try {

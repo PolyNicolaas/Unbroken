@@ -955,12 +955,14 @@ function beadOffsets(seg, keyOf) {
 // with offs (beadOffsets: how far it sits out from the layer below), tips down where the wall steps out as it rises
 // and up where it steps back, so a relief's raised parts show their top and bottom edges. Segments are drawn layer by
 // layer from the bottom and, within a layer, from the back, so nearer beads cover farther ones. seg: [x0, y0, z0, x1,
-// y1, z1] in mm.
+// y1, z1] in mm. c.rgb, c.light, c.turn: another colour, light and angle than the view's own; c.lit(j, light): a bead's light
+// worked out another way; c.shine false: no streaks (features/printpicture).
 function litBeads(c, segs, layerOf, offs) {
   const { g, TP, B, sa, ca, cx, cy } = c;
-  const rgb = cssRGBA("--choc"),
+  const rgb = c.rgb || cssRGBA("--choc"),
     LEVELS = 16,
-    light = lightNow(),
+    light = c.light || lightNow(),
+    turn = c.turn || stackTurn,
     raking = light.mode === "raking";
   const tone = (f) =>
     `rgb(${Math.min(255, Math.round(rgb[0] * f))}, ${Math.min(255, Math.round(rgb[1] * f))}, ${Math.min(255, Math.round(rgb[2] * f))})`;
@@ -972,7 +974,7 @@ function litBeads(c, segs, layerOf, offs) {
   const groove = tone(raking ? 0.5 : 0.3),
     shine = "rgba(255, 255, 255, 0.16)";
   const toward = [-sa, -ca],
-    Lv = lightVector(light, stackTurn.az, stackTurn.el),
+    Lv = lightVector(light, turn.az, turn.el),
     h = layerHmm();
   const m = segs.length / 6,
     order = new Uint32Array(m),
@@ -991,7 +993,8 @@ function litBeads(c, segs, layerOf, offs) {
       ny = -ny;
     } // the side facing us
     // stepping out (towards us) from the layer below as it rises: the bead's side faces down that much
-    const diff = beadShade(nx, ny, offs ? offs[2 * j] * nx + offs[2 * j + 1] * ny : 0, h, Lv);
+    const side = beadShade(nx, ny, offs ? offs[2 * j] * nx + offs[2 * j + 1] * ny : 0, h, Lv),
+      diff = c.lit ? c.lit(j, side) : side;
     lev[j] = Math.min(LEVELS - 1, Math.round(Math.pow(diff, 0.8) * (LEVELS - 1)));
     const u = (segs[q] + segs[q + 3]) / 2 - cx,
       v = (segs[q + 1] + segs[q + 4]) / 2 - cy;
@@ -1037,13 +1040,14 @@ function litBeads(c, segs, layerOf, offs) {
       seg(path, j);
     }
     flush();
+    a = b;
+    if (c.shine === false) continue;
     g.save();
     g.translate(0, -0.2 * B);
     g.strokeStyle = shine;
     g.lineWidth = 0.26 * B;
     g.stroke(gp);
     g.restore(); // one unbroken streak per layer
-    a = b;
   }
 }
 // Whole plate with many copies (Nicolaas: the whole-plate view "is still slow and heavy"; 60 copies of the face, 30

@@ -16,10 +16,14 @@
 Every export (G-code, DXF for choc OS, the plotter's SVG, a model's view) is **one zip** with:
 
 1. **the file** to print or plot;
-2. **the design** (`.unbroken.json`): every setting, the original and the steps. Open it (File ▾ → Open design…) to
+2. **a picture of the print** (G-code only): `…-preview.png`, one sheet with the print from above, at an angle and from
+   the front, the plate with its copies, and its size; and `…-photo.jpg`, the print rendered like a photo. The photo
+   needs a graphics card; without one the sheet is drawn more simply. Both are drawn from the G-code's own path, so they
+   show the line as planned, not how the chocolate settles;
+3. **the design** (`.unbroken.json`): every setting, the original and the steps. Open it (File ▾ → Open design…) to
    change something and export again, instead of starting over;
-3. **the original**: the picture file as it came in (`original-…`), or the text or molecule (`original.txt`);
-4. **the steps** (`…-steps.md`): what was done, in plain words, an agent's calls as code, and the ready list at export.
+4. **the original**: the picture file as it came in (`original-…`), or the text or molecule (`original.txt`);
+5. **the steps** (`…-steps.md`): what was done, in plain words, an agent's calls as code, and the ready list at export.
 
 Steps older than the undo history (100) aren't kept; the design still holds every setting.
 

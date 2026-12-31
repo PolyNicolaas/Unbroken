@@ -189,7 +189,8 @@ An all-green ready list isn't enough. Look at the pictures and read every letter
 
 - Export with `export("gcode", { download: false })` and hand over its `bundle`: the zip a person gets, with the
   G-code (named after the design, the needle and the copies: `gateway-topper-110mm_084_1x.gcode`), the design, the
-  original picture or text, and the steps that made it, so it can be gone back to and changed instead of started
+  original picture or text, a picture of the print from a few angles (`…-preview.png`, as a `dataURL`: show it to the
+  person), and the steps that made it, so it can be gone back to and changed instead of started
   over (`replay(design, { needle: "1.19" })`). DXF for choc OS or the plotter's SVG if asked. An answer with
   `ok: false` says why in `error`; with red lines in the ready list (`notReady`) fix them or say why they can't be:
   never export past them (Rules).
