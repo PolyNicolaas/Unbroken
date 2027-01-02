@@ -12,15 +12,15 @@
      printer. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,750&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/theme.css?v=v227">
-<link rel="stylesheet" href="css/app.css?v=v227">
+<link rel="stylesheet" href="css/theme.css?v=v228">
+<link rel="stylesheet" href="css/app.css?v=v228">
 <style>[hidden]{display:none!important} body{margin:0}</style>
 </head>
 <body data-state="loading" data-view="art" data-stage="line" data-art="picture" data-copies="one">
 
 <header class="top">
   <h1>Unbroken</h1>
-  <p>One continuous line. <span class="version" id="appVersion" title="Version (CHANGELOG.md)">v227</span></p>
+  <p>One continuous line. <span class="version" id="appVersion" title="Version (CHANGELOG.md)">v228</span></p>
   <label class="design-name" title="The print's name: every file you save or export is named after it (G-code, the saved design, SVG, DXF). Empty: named after the text, pattern or picture, shown here in grey."><span>Name</span><input type="text" id="designName" maxlength="60" spellcheck="false" autocomplete="off" placeholder="Name this print"></label>
   <button data-feature="help" type="button" class="help-btn" id="helpBtn" aria-expanded="false" aria-controls="helpBox" title="The manual (?): opens at the page for the tool you have open">?</button>
 </header>
@@ -439,6 +439,11 @@
         <input type="range" id="spikeShift" min="-40" max="40" step="0.5" value="0">
       </div>
       <label data-spike hidden class="check" title="Filled with rings a line width apart, touching: the strongest. Off, only the outline prints"><input type="checkbox" id="spikeSolid" checked> Filled solid</label>
+      <label data-spike hidden class="check" title="The top widens and reaches up between the letters, to hold on to more of the piece. Off, the spike is one width all the way and comes straight off the nearest flat underneath: cleaner, with less to hold on by"><input type="checkbox" id="spikeFlare" checked> Wider at the top</label>
+      <div class="row" id="spikeRootRow" hidden title="How far the spike's fill reaches up inside the piece: a stronger joint, but it shows inside an open letter. At none, the fill stops at the flat">
+        <div class="lab"><label for="spikeRoot">Rooted inside the piece</label><span class="val" id="spikeRootVal">none</span></div>
+        <input type="range" id="spikeRoot" min="0" max="12" step="0.5" value="0">
+      </div>
       <p class="hint" data-spike hidden id="spikeInfo"></p>
       <p class="hint help">Prints lying flat with the piece, then the piece stands up with the spike in the cake. Length is from the lowest point of the piece to the tip. Straight keeps its pointed shape on every layer; Sharpened starts each layer's point a little further back, so the walls slope to a point. The width goes up in pairs of lines, from two lines side by side, so the fill leaves no gap down the middle. Height up the wall is how much of the print's height the spike takes, from the plate up: 100% is as thick as the print, and the strongest; less uses less chocolate and leaves the piece standing out in front of it. A text of several lines gets a spike on each line, packed; choose One piece, lines joined (Plate) for one spike under them all.</p>
     </section>
@@ -1159,86 +1164,86 @@
 </div>
 
 <!-- the engine, part by part (source/engine/core.js lists them and what each holds; test E25 checks this list) -->
-<script src="00-util.js?v=v227"></script>
-<script src="01-image.js?v=v227"></script>
-<script src="02-lines.js?v=v227"></script>
-<script src="03-text.js?v=v227"></script>
-<script src="04-walk.js?v=v227"></script>
-<script src="05-fill.js?v=v227"></script>
-<script src="06-fourier.js?v=v227"></script>
-<script src="07-measure.js?v=v227"></script>
-<script src="08-shape.js?v=v227"></script>
-<script src="09-plate.js?v=v227"></script>
-<script src="10-export.js?v=v227"></script>
-<script src="11-stages.js?v=v227"></script>
-<script src="12-models.js?v=v227"></script>
-<script src="13-patterns.js?v=v227"></script>
-<script src="14-photo.js?v=v227"></script>
-<script src="15-cutout.js?v=v227"></script>
-<script src="16-molecule.js?v=v227"></script>
-<script src="17-vase.js?v=v227"></script>
-<script src="18-ties.js?v=v227"></script>
-<script src="19-relief.js?v=v227"></script>
-<script src="20-morph.js?v=v227"></script>
-<script src="21-fit.js?v=v227"></script>
-<script src="22-badge.js?v=v227"></script>
-<script src="23-spike.js?v=v227"></script>
-<script src="core.js?v=v227"></script>
-<script src="fonts.js?v=v227"></script>
-<script src="morph-fonts.js?v=v227"></script>
-<script src="settings.js?v=v227"></script>
-<script src="js/state.js?v=v227"></script>
-<script src="js/ui.js?v=v227"></script>
-<script src="js/config.js?v=v227"></script>
-<script src="js/engine-bridge.js?v=v227"></script>
-<script src="js/source.js?v=v227"></script>
-<script src="js/pipeline.js?v=v227"></script>
-<script src="js/preview.js?v=v227"></script>
-<script src="js/tools.js?v=v227"></script>
-<script src="js/art.js?v=v227"></script>
-<script>feature("patterns", "features/patterns/patterns.js?v=v227");</script>
-<script src="js/readouts.js?v=v227"></script>
-<script src="js/controls.js?v=v227"></script>
-<script src="js/trace.js?v=v227"></script>
-<script>feature("levels", "features/levels/levels.js?v=v227");</script>
-<script>feature("cutout", "features/cutout/cutout.js?v=v227");</script>
-<script src="js/export.js?v=v227"></script>
-<script>feature("boxes", "features/boxes/boxes.js?v=v227");</script>
-<script>feature("optimize", "features/optimize/optimize.js?v=v227");</script>
-<script>feature("pieces", "features/pieces/pieces.js?v=v227");</script>
-<script>feature("textline", "features/textline/textline.js?v=v227");</script>
-<script>feature("live", "features/live/live.js?v=v227");</script>
-<script>feature("ties", "features/ties/ties.js?v=v227");</script>
-<script>feature("spike", "features/spike/spike.js?v=v227");</script>
-<script src="js/views.js?v=v227"></script>
-<script src="js/zoom.js?v=v227"></script>
-<script src="js/layers.js?v=v227"></script>
-<script>feature("testprint", "features/testprint/testprint.js?v=v227");</script>
-<script>feature("matrix", "features/matrix/matrix.js?v=v227");</script>
-<script>feature("printpicture", "features/printpicture/photo.js?v=v227");</script>
-<script>feature("printpicture", "features/printpicture/printpicture.js?v=v227");</script>
-<script>feature("plotter", "features/plotter/plot.js?v=v227");</script>
-<script src="js/workflow.js?v=v227"></script>
-<script>feature("molecule", "features/molecule/molecule.js?v=v227");</script>
-<script>feature("molecule", "features/molecule/moleditor.js?v=v227");</script>
-<script>feature("badge", "features/badge/badge.js?v=v227");</script>
-<script>feature("patterns", "features/patterns/pathpad.js?v=v227");</script>
-<script>feature("camera", "features/camera/camera.js?v=v227");</script>
-<script src="js/steppers.js?v=v227"></script>
-<script src="js/scroll.js?v=v227"></script>
-<script>feature("model", "features/model/sample-skull.js?v=v227");</script>
-<script>feature("model", "features/model/model.js?v=v227");</script>
-<script>feature("vase", "features/vase/vase.js?v=v227");</script>
-<script>feature("relief", "features/relief/relief.js?v=v227");</script>
-<script>feature("morph", "features/morph/morph.js?v=v227");</script>
-<script src="js/history.js?v=v227"></script>
-<script src="js/map.js?v=v227"></script>
-<script>feature("dims", "features/dims/dims.js?v=v227");</script>
-<script>feature("help", "features/help/help.js?v=v227");</script>
-<script src="js/showall.js?v=v227"></script>
-<script src="js/main.js?v=v227"></script>
-<script src="js/parts.js?v=v227"></script>
-<script src="js/agent.js?v=v227"></script>
+<script src="00-util.js?v=v228"></script>
+<script src="01-image.js?v=v228"></script>
+<script src="02-lines.js?v=v228"></script>
+<script src="03-text.js?v=v228"></script>
+<script src="04-walk.js?v=v228"></script>
+<script src="05-fill.js?v=v228"></script>
+<script src="06-fourier.js?v=v228"></script>
+<script src="07-measure.js?v=v228"></script>
+<script src="08-shape.js?v=v228"></script>
+<script src="09-plate.js?v=v228"></script>
+<script src="10-export.js?v=v228"></script>
+<script src="11-stages.js?v=v228"></script>
+<script src="12-models.js?v=v228"></script>
+<script src="13-patterns.js?v=v228"></script>
+<script src="14-photo.js?v=v228"></script>
+<script src="15-cutout.js?v=v228"></script>
+<script src="16-molecule.js?v=v228"></script>
+<script src="17-vase.js?v=v228"></script>
+<script src="18-ties.js?v=v228"></script>
+<script src="19-relief.js?v=v228"></script>
+<script src="20-morph.js?v=v228"></script>
+<script src="21-fit.js?v=v228"></script>
+<script src="22-badge.js?v=v228"></script>
+<script src="23-spike.js?v=v228"></script>
+<script src="core.js?v=v228"></script>
+<script src="fonts.js?v=v228"></script>
+<script src="morph-fonts.js?v=v228"></script>
+<script src="settings.js?v=v228"></script>
+<script src="js/state.js?v=v228"></script>
+<script src="js/ui.js?v=v228"></script>
+<script src="js/config.js?v=v228"></script>
+<script src="js/engine-bridge.js?v=v228"></script>
+<script src="js/source.js?v=v228"></script>
+<script src="js/pipeline.js?v=v228"></script>
+<script src="js/preview.js?v=v228"></script>
+<script src="js/tools.js?v=v228"></script>
+<script src="js/art.js?v=v228"></script>
+<script>feature("patterns", "features/patterns/patterns.js?v=v228");</script>
+<script src="js/readouts.js?v=v228"></script>
+<script src="js/controls.js?v=v228"></script>
+<script src="js/trace.js?v=v228"></script>
+<script>feature("levels", "features/levels/levels.js?v=v228");</script>
+<script>feature("cutout", "features/cutout/cutout.js?v=v228");</script>
+<script src="js/export.js?v=v228"></script>
+<script>feature("boxes", "features/boxes/boxes.js?v=v228");</script>
+<script>feature("optimize", "features/optimize/optimize.js?v=v228");</script>
+<script>feature("pieces", "features/pieces/pieces.js?v=v228");</script>
+<script>feature("textline", "features/textline/textline.js?v=v228");</script>
+<script>feature("live", "features/live/live.js?v=v228");</script>
+<script>feature("ties", "features/ties/ties.js?v=v228");</script>
+<script>feature("spike", "features/spike/spike.js?v=v228");</script>
+<script src="js/views.js?v=v228"></script>
+<script src="js/zoom.js?v=v228"></script>
+<script src="js/layers.js?v=v228"></script>
+<script>feature("testprint", "features/testprint/testprint.js?v=v228");</script>
+<script>feature("matrix", "features/matrix/matrix.js?v=v228");</script>
+<script>feature("printpicture", "features/printpicture/photo.js?v=v228");</script>
+<script>feature("printpicture", "features/printpicture/printpicture.js?v=v228");</script>
+<script>feature("plotter", "features/plotter/plot.js?v=v228");</script>
+<script src="js/workflow.js?v=v228"></script>
+<script>feature("molecule", "features/molecule/molecule.js?v=v228");</script>
+<script>feature("molecule", "features/molecule/moleditor.js?v=v228");</script>
+<script>feature("badge", "features/badge/badge.js?v=v228");</script>
+<script>feature("patterns", "features/patterns/pathpad.js?v=v228");</script>
+<script>feature("camera", "features/camera/camera.js?v=v228");</script>
+<script src="js/steppers.js?v=v228"></script>
+<script src="js/scroll.js?v=v228"></script>
+<script>feature("model", "features/model/sample-skull.js?v=v228");</script>
+<script>feature("model", "features/model/model.js?v=v228");</script>
+<script>feature("vase", "features/vase/vase.js?v=v228");</script>
+<script>feature("relief", "features/relief/relief.js?v=v228");</script>
+<script>feature("morph", "features/morph/morph.js?v=v228");</script>
+<script src="js/history.js?v=v228"></script>
+<script src="js/map.js?v=v228"></script>
+<script>feature("dims", "features/dims/dims.js?v=v228");</script>
+<script>feature("help", "features/help/help.js?v=v228");</script>
+<script src="js/showall.js?v=v228"></script>
+<script src="js/main.js?v=v228"></script>
+<script src="js/parts.js?v=v228"></script>
+<script src="js/agent.js?v=v228"></script>
 
 </body>
 </html>

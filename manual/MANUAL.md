@@ -1,4 +1,4 @@
-# The Unbroken manual · v227
+# The Unbroken manual · v228
 
 Built by `source/tools/manual.js` from `docs/manual/` (don't edit this file). The same manual is in the app (the **?** button).
 
@@ -448,6 +448,12 @@ check count it.
   and leaves the piece standing out in front of the spike. Under 3 mm thick or wide
   the ready list says it may snap. **Left or right** moves it.
 - **Filled solid** (on): rings a line width apart, touching, all the way in. Off, only the outline prints.
+- **Wider at the top**: on, the top widens and reaches up between the letters, to hold on to more of the piece. Off, the
+  spike is one width all the way and comes straight off the nearest flat underneath (the foot of an N): cleaner. Make it
+  about as wide as the flat.
+  The piece's own walls run on down into the spike, and its fill stops at the flat, so nothing shows inside the piece.
+- **Rooted inside the piece** (with Wider at the top off; none to start): the fill reaches this far up inside the piece,
+  for a stronger joint. It shows inside an open letter. It needs an outline with room inside; a single stroke gets none.
 - A text of several lines gets a spike on each line, and the lines are packed on the plate. For one spike under them
   all, pick **One piece, lines joined** in the Plate panel.
 - **When to use it**: a name, a number, a badge or a small picture that stands in a cupcake or another soft cake. Not
@@ -696,6 +702,10 @@ Which spike:
 - **Height up the wall 100%** for pieces 6–8 mm tall. Less when the print is taller than about 10 mm (30% of a 25 mm
   print is already 7.5 mm thick), or when the piece should stand out in front of its spike.
 - **Filled** always, unless someone asks for hollow.
+- **Wider at the top** on, for the strongest hold. Off (`flare: false`) when someone wants it cleaner or narrower: one
+  width straight off the nearest flat of the piece. Set the width to about the flat's own (4 lines under the foot of an
+  N). Leave `rootMM` at 0: fill inside an open letter shows, and Nicolaas didn't like it. Raise it only when
+  someone asks for a stronger joint, and say it shows.
 - **Length 30 mm** for a standard cupcake. Shorter for a mini one: no longer than the cake is deep.
 
 ### Recommendations
@@ -906,7 +916,7 @@ For an agent that clicks instead (or to find a setting on screen):
 | Needle, chocolate | `#needle`, `#chocolate` (Material); the line is `#lineW` + `#lineGapMM` |
 | Copies | `#copies` |
 | Taller | `#printHeightMM` |
-| Stand a piece in a cupcake | `#spike` (Print: Spike), `#spikeStraight` / `#spikeSharp`, `#spikeLong`, `#spikeWide`, `#spikeUp`, `#spikeShift`, `#spikeSolid`; or `set({ spike })`. When to: RULES.md, When to use a spike |
+| Stand a piece in a cupcake | `#spike` (Print: Spike), `#spikeStraight` / `#spikeSharp`, `#spikeLong`, `#spikeWide`, `#spikeUp`, `#spikeShift`, `#spikeSolid`, `#spikeFlare` (off: one width to the top, off the nearest flat), `#spikeRoot` (then: mm up inside the piece); or `set({ spike })`. When to: RULES.md, When to use a spike |
 | Hold a large print's parts together | `#ties` (Print: Ties), `#tieStand`, `#tieInside`, `#tieMax`, `#tieEvery`; tap ties on `#tieEdit` (the person's taps, kept in `#tieEdits`), `#tieReset`; or a base: `#baseLayers` |
 | Name the files | `#designName` |
 | Files | `#gcodeBtn` (G-code, zipped), `#dxfBtn` (DXF for choc OS), `#exportBtn` (plotter SVG) |
@@ -1492,7 +1502,7 @@ Applied in this order, each settled before the next. How each is used: [Driving 
 | `morphAutoTurn` | `#moAuto` | find the smallest turn of the top that prints (morph) |
 | `morphTurn` | `#moTurn` | the top's turn, degrees −180 … 180 (with morphAutoTurn off) (morph) |
 | `textLines` | – | a text's lines: "in-place", "each" or "one" (pieces) |
-| `spike` | – | a spike to stand the piece in a cupcake: true, false or { kind, longMM, wideMM, heightPercent, solid, shiftMM } (spike) |
+| `spike` | – | a spike to stand the piece in a cupcake: true, false or { kind, longMM, wideMM, heightPercent, solid, shiftMM, flare, rootMM } (spike) |
 | `vaseShape` | – | the profile to start from: cylinder, bulb, tulip, footed, bowl (vase) |
 | `vaseProfile` | – | [[t, radius mm], …]: t 0 (the plate) … 1 (the rim) (vase) |
 | `vaseHeightMM` | `#vaseH` | 2 … 500 (vase) |
@@ -1669,6 +1679,19 @@ Each line of the ready list has a code; `status().ready` gives it with the line'
 
 The newest versions, from CHANGELOG.md (written by `source/tools/manual.js`).
 
+### v228 · 2027-01-02
+
+- **Spike: Wider at the top**, a switch (on, as before). Off, the spike is simple: one width all the way, straight off
+  the nearest flat of the piece and centred on it. The piece's own walls run on down into it and its fill stops at the
+  flat, so nothing shows inside an open letter (Nicolaas: "i want the spike to be simple and extend from the flat space
+  of the N"). With **Filled solid** off too it's the one line, down round the spike and back up. None of it has been
+  printed yet.
+- **Rooted inside the piece** (0 to 12 mm, none to start, with Wider at the top off): the fill reaches up inside the
+  piece, for a stronger joint. It shows in an open letter.
+- For an agent: `set({ spike: { flare: false, rootMM: 0 } })`, and the same in `status().spike`. Engine: `flare` and
+  `root` in `UNB.spike`, `flat` in `UNB.spikePlace`; the two ways of making a spike share their rings and joins. Tests
+  E75, A103.
+
 ### v227 · 2027-01-01
 
 - **Spike**, a new module (Print: Spike): a filled chocolate spike under the middle of a piece, to stand it in a cupcake
@@ -1777,15 +1800,6 @@ our code clean, keep the modules well organized and make sure we not accidentall
   with `agent/baseline.json`, flagging only a real difference (size or chocolate off by more than 5%, a note added or
   gone, a red line, a failed export). Run on request; `--save` keeps a new baseline. The bakery logo is in
   `agent/sweet-haven-logo.svg` (made up for the trials).
-
-### v220 · 2026-12-20
-
-- **Copies over more than one plate** (item 6): more copies than a plate takes are shared evenly over the plates they
-  need (12 copies, 10 a plate: two plates of 6, one file printed twice). The plate holds one plate's share; the Plate
-  card and the ready list's `copies-dont-fit` note say how many plates and how many on each (`{ asked, plates,
-  perPlate }`). For a picture or text printed as pieces, and a 3D shape, it's as before (a plate's worth).
-- **Fill the plate** (the Plate card; `set({ fillPlate: true })`): as many copies as fit at the spacing; Copies waits
-  while it's on. Saved with the design.
 
 <a id="about"></a>
 

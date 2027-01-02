@@ -1,5 +1,5 @@
-Unbroken · web app build v227
-Built:  2027-01-02T03:17:59.992Z
+Unbroken · web app build v228
+Built:  2027-01-02T18:34:49.938Z
 Tests:  171 of 171 tests passed
 Check:  opened and traced the sample: 332 terms · error 0.02 mm
 
@@ -27,8 +27,8 @@ Files (sha1, first 12):
   38e2dcc92add  20-morph.js
   2372f1805179  21-fit.js
   1e158e6e4bc5  22-badge.js
-  424293b59551  23-spike.js
-  238c2a5e1f5d  core.js
+  6dd5902dccee  23-spike.js
+  d7a5537572f8  core.js
   7278f44bf23c  css/app.css
   67d8e8c2f3e7  css/theme.css
   191b38f1053b  features/badge/badge.js
@@ -53,18 +53,18 @@ Files (sha1, first 12):
   6a92f7c82f14  features/printpicture/photo.js
   0edf3f16472b  features/printpicture/printpicture.js
   5c90403ae9d5  features/relief/relief.js
-  abc7fa5ebe2b  features/spike/spike.js
+  99e77d0f7352  features/spike/spike.js
   6a34b64f924e  features/testprint/testprint.js
   6894e724bc8f  features/textline/textline.js
   6729a041881d  features/ties/ties.js
   3e48085b9224  features/vase/vase.js
   a928a1520059  fonts.js
-  ca8a2faae995  index.html
+  8db914c57d01  index.html
   44016a8fd24a  js/agent.js
   27c696223600  js/art.js
   a4af778c50c0  js/config.js
   6ba83562e57a  js/controls.js
-  a4432ccc9a8f  js/engine-bridge.js
+  068d2536c0d6  js/engine-bridge.js
   94a35d29207e  js/export.js
   f60de18bd475  js/history.js
   7a2a02ebde34  js/layers.js
@@ -85,12 +85,12 @@ Files (sha1, first 12):
   c77c73013dc9  js/views.js
   665a91e84629  js/workflow.js
   90ca237c0301  js/zoom.js
-  45dfa91db0a6  llms.txt
+  37c81733ac14  llms.txt
   5261d35d5429  manual/AGENT-PLAYBOOK.md
-  d9bf8be6a079  manual/AGENT.md
-  1cee9746412b  manual/MANUAL.md
-  8eda180e9027  manual/RULES.md
-  b58b7bdc0dc6  manual/manual.js
+  9900f0c422a0  manual/AGENT.md
+  ea9cf580477e  manual/MANUAL.md
+  cf40383c920b  manual/RULES.md
+  4dcaf827a8eb  manual/manual.js
   47c5167ec9c2  morph-fonts.js
   89f5dcba7a66  settings.js
-  897ff068f85b  worker.js
+  868a4a0e6289  worker.js
