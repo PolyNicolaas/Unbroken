@@ -23,6 +23,7 @@ function spikeSettings(S) {
     solid: $("spikeSolid").checked,
     shift: +$("spikeShift").value,
     flare: $("spikeFlare").checked,
+    root: $("spikeFlare").checked ? 0 : +$("spikeRoot").value,
     bead: lineWidthMM(),
   };
 }
@@ -121,6 +122,8 @@ function spikeUI() {
   $("spikeLongVal").textContent = mm(o.long);
   $("spikeWideVal").textContent = `${Math.round(W / o.bead)} lines · ${fmt(W, 1)} mm`; // (as it prints: whole line pairs)
   $("spikeUpVal").textContent = `${$("spikeUp").value}% · ${fmt(o.thick, 1)} mm`;
+  $("spikeRootRow").hidden = !on_ || $("spikeFlare").checked;
+  $("spikeRootVal").textContent = +$("spikeRoot").value ? mm(+$("spikeRoot").value) : "none";
   $("spikeShiftVal").textContent = x ? `${fmt(Math.abs(x), 1)} mm ${x < 0 ? "left" : "right"}` : "middle";
   $("spikeVal").textContent = !on_
     ? "off"
@@ -149,6 +152,7 @@ const spikeIds = [
   "spikeShift",
   "spikeSolid",
   "spikeFlare",
+  "spikeRoot",
 ];
 for (const id of spikeIds) {
   const pick = $(id).type !== "range";
@@ -202,12 +206,13 @@ on("readyDesign", (add) => {
 
 // ---------- for an agent (window.unbroken, AGENT.md) ----------
 // set({ spike }): false, true, or what to change: { kind ("sharpened" or "straight"), longMM, wideMM, heightPercent, solid,
-// shiftMM (left is less than 0), flare (false: no wider at the top, straight off the nearest flat) }
-const SPIKE_KEYS = { longMM: "spikeLong", wideMM: "spikeWide", heightPercent: "spikeUp", shiftMM: "spikeShift" };
+// shiftMM (left is less than 0), flare (false: no wider at the top, straight off the nearest flat), rootMM (flare off:
+// how far up inside the piece it's rooted, 0 for none) }
+const SPIKE_KEYS = { longMM: "spikeLong", wideMM: "spikeWide", heightPercent: "spikeUp", shiftMM: "spikeShift", rootMM: "spikeRoot" };
 function spikeCheck(v) {
   if (typeof v === "boolean") return null;
   if (!v || typeof v !== "object" || Array.isArray(v))
-    return "true, false or { kind, longMM, wideMM, heightPercent, solid, shiftMM, flare }";
+    return "true, false or { kind, longMM, wideMM, heightPercent, solid, shiftMM, flare, rootMM }";
   for (const [k, x] of Object.entries(v)) {
     if (k === "kind") {
       if (!["straight", "sharpened"].includes(x)) return 'kind: "sharpened" or "straight"';
@@ -216,7 +221,7 @@ function spikeCheck(v) {
     } else if (SPIKE_KEYS[k]) {
       const el = $(SPIKE_KEYS[k]);
       if (typeof x !== "number" || !(x >= +el.min && x <= +el.max)) return `${k}: a number from ${el.min} to ${el.max}`;
-    } else return `no spike setting "${k}": kind, longMM, wideMM, heightPercent, solid, shiftMM, flare`;
+    } else return `no spike setting "${k}": kind, longMM, wideMM, heightPercent, solid, shiftMM, flare, rootMM`;
   }
   return null;
 }
@@ -229,7 +234,7 @@ function spikeSet(v) {
   }
   agentSet("spike", v !== false);
 }
-// a spike to stand the piece in a cupcake: true, false or { kind, longMM, wideMM, heightPercent, solid, shiftMM, flare }
+// a spike to stand the piece in a cupcake: true, false or { kind, longMM, wideMM, heightPercent, solid, shiftMM, flare, rootMM }
 addAgentSetting("spike", spikeSet, { check: spikeCheck });
 on("agentStatusMore", () => {
   if (!spikeOn() || !st.final) return { spike: null };
@@ -246,6 +251,7 @@ on("agentStatusMore", () => {
       solid: o.solid,
       shiftMM: o.shift,
       flare: o.flare,
+      rootMM: o.root, // (0 with the flare on)
       withSpikeMM: s && s.map((v) => +v.toFixed(1)), // the print's outside, spike included (null: a spike a piece)
     },
   };

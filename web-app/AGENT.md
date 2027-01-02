@@ -156,7 +156,7 @@ For an agent that clicks instead (or to find a setting on screen):
 | Needle, chocolate | `#needle`, `#chocolate` (Material); the line is `#lineW` + `#lineGapMM` |
 | Copies | `#copies` |
 | Taller | `#printHeightMM` |
-| Stand a piece in a cupcake | `#spike` (Print: Spike), `#spikeStraight` / `#spikeSharp`, `#spikeLong`, `#spikeWide`, `#spikeUp`, `#spikeShift`, `#spikeSolid`, `#spikeFlare` (off: one width to the top, off the nearest flat); or `set({ spike })`. When to: RULES.md, When to use a spike |
+| Stand a piece in a cupcake | `#spike` (Print: Spike), `#spikeStraight` / `#spikeSharp`, `#spikeLong`, `#spikeWide`, `#spikeUp`, `#spikeShift`, `#spikeSolid`, `#spikeFlare` (off: one width to the top, off the nearest flat), `#spikeRoot` (then: mm up inside the piece); or `set({ spike })`. When to: RULES.md, When to use a spike |
 | Hold a large print's parts together | `#ties` (Print: Ties), `#tieStand`, `#tieInside`, `#tieMax`, `#tieEvery`; tap ties on `#tieEdit` (the person's taps, kept in `#tieEdits`), `#tieReset`; or a base: `#baseLayers` |
 | Name the files | `#designName` |
 | Files | `#gcodeBtn` (G-code, zipped), `#dxfBtn` (DXF for choc OS), `#exportBtn` (plotter SVG) |

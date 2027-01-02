@@ -21,7 +21,7 @@ module.exports = {
       let q = reach(); o.first = q[0] - o.reach0; o.sharpBack = q[0] - q[1];
       const g1 = await file(); o.longer = g1.length - g0.length;
       s = await U.set({ spike: { kind: "straight" } }); q = reach(); o.straightBack = Math.abs(q[0] - q[1]);
-      s = await U.set({ spike: { flare: false } }); o.plain = [s.spike.flare, $("spikeFlare").checked, code(s, "spike")].join(); await U.set({ spike: { flare: true } });
+      s = await U.set({ spike: { flare: false } }); o.plain = [s.spike.flare, $("spikeFlare").checked, code(s, "spike"), s.spike.rootMM, $("spikeRootRow").hidden].join(); await U.set({ spike: { flare: true } }); o.plain += "," + [U.status().spike.rootMM, $("spikeRootRow").hidden];
       // half way up the wall: layers over it are the piece alone
       s = await U.set({ spike: { heightPercent: 50 } }); { const S = st.layers.stack, L = S.laps.filter((l) => l.kind !== "wall-finish"); o.half = L.filter((l) => { let a = 1e9, b = -1e9; for (let i = l.from; i <= l.to; i++) ((a = Math.min(a, S.y[i])), (b = Math.max(b, S.y[i]))); return b - a > o.reach0 + 5; }).length / L.length; o.halfMM = s.spike.thickMM; }
       await U.set({ spike: { heightPercent: 100 } });
@@ -44,7 +44,7 @@ module.exports = {
       check("longer on the plate (mm)", Math.abs(r.taller - 30), "<=", 0.3), check("longer in the first layer (mm)", Math.abs(r.first - 30), "<=", 0.3), check("longer in the box check (mm)", Math.abs(r.box - 30), "<=", 0.3),
       check("sharpened: the top layer stops short of the first (mm)", r.sharpBack, ">=", 15), check("straight: the same all the way up (mm)", r.straightBack, "<=", 0.05),
       check("50% up the wall: layers with a spike (share)", r.half, "==", 0.5), check("50% up the wall: thick (mm)", r.halfMM, "==", 3),
-      check("not wider at the top: set, and still joined", r.plain, "==", "false,false,ok"),
+      check("not wider at the top: set, still joined, rooted 6 mm; not with it on", r.plain, "==", "false,false,ok,6,false,0,true"),
       check("the G-code is longer", r.longer, ">", 1000),
       check("copies placed", r.copies, "==", 6), check("copies overlapping", +r.overlap, "==", 0),
       check("off: no spike", r.off, "==", null), check("a loaded design has its spike", +r.loaded, "==", 1), check("length changed, then undone", `${r.forty},${r.undone}`, "==", "40,25"),

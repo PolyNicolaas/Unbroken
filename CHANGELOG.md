@@ -7,8 +7,10 @@ the page's title (it shows "dev" when the page runs from the source folder). Add
 
 - **Spike: Wider at the top**, a switch (on, as before). Off, the spike is one width all the way and comes straight off
   the nearest flat of the piece, centred on it (Nicolaas: "come from just the flat part of the N so it is a little
-  cleaner and narrower"). It holds on by its own width only; nothing of it has been printed yet.
-- For an agent: `set({ spike: { flare: false } })`, `status().spike.flare`. Engine: `flare` in `UNB.spike`, `flat` in
+  cleaner and narrower"). Nothing of it has been printed yet.
+- **Rooted inside the piece** (0–12 mm, 6 to start, with Wider at the top off): the piece's walls run on down into the
+  spike and the fill reaches up inside the piece (Nicolaas: "reinforce the attachment while keeping it narrow").
+- For an agent: `set({ spike: { flare: false, rootMM: 6 } })`, and the same in `status().spike`. Engine: `flare`, `root` in `UNB.spike`, `flat` in
   `UNB.spikePlace`. Tests E75, A103.
 
 ## v227 · 2027-01-01

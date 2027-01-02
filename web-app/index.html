@@ -440,6 +440,10 @@
       </div>
       <label data-spike hidden class="check" title="Filled with rings a line width apart, touching: the strongest. Off, only the outline prints"><input type="checkbox" id="spikeSolid" checked> Filled solid</label>
       <label data-spike hidden class="check" title="The top widens and reaches up between the letters, to hold on to more of the piece. Off, the spike is one width all the way and comes straight off the nearest flat underneath: cleaner, with less to hold on by"><input type="checkbox" id="spikeFlare" checked> Wider at the top</label>
+      <div id="spikeRootRow" hidden title="The piece's own walls run on down into the spike, and its fill reaches this far up inside the piece: a stronger joint that doesn't show from outside">
+        <div class="lab"><label for="spikeRoot">Rooted inside the piece</label><span class="val" id="spikeRootVal">6 mm</span></div>
+        <input type="range" id="spikeRoot" min="0" max="12" step="0.5" value="6">
+      </div>
       <p class="hint" data-spike hidden id="spikeInfo"></p>
       <p class="hint help">Prints lying flat with the piece, then the piece stands up with the spike in the cake. Length is from the lowest point of the piece to the tip. Straight keeps its pointed shape on every layer; Sharpened starts each layer's point a little further back, so the walls slope to a point. The width goes up in pairs of lines, from two lines side by side, so the fill leaves no gap down the middle. Height up the wall is how much of the print's height the spike takes, from the plate up: 100% is as thick as the print, and the strongest; less uses less chocolate and leaves the piece standing out in front of it. A text of several lines gets a spike on each line, packed; choose One piece, lines joined (Plate) for one spike under them all.</p>
     </section>

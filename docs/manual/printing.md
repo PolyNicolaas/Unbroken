@@ -73,8 +73,11 @@ check count it.
   the ready list says it may snap. **Left or right** moves it.
 - **Filled solid** (on): rings a line width apart, touching, all the way in. Off, only the outline prints.
 - **Wider at the top**: on, the top widens and reaches up between the letters, to hold on to more of the piece. Off, the
-  spike is one width all the way and comes straight off the nearest flat underneath (the foot of an N): cleaner, but it
-  holds on by its own width only. Make it about as wide as the flat.
+  spike is one width all the way and comes straight off the nearest flat underneath (the foot of an N): cleaner. Make it
+  about as wide as the flat.
+- **Rooted inside the piece** (with Wider at the top off; 6 mm to start): the piece's own walls run on down into the
+  spike and its fill reaches up inside the piece, so the joint is stronger and nothing of it shows outside the outline.
+  At none, the spike only hangs under the flat. It needs an outline with room inside; a single stroke gets none.
 - A text of several lines gets a spike on each line, and the lines are packed on the plate. For one spike under them
   all, pick **One piece, lines joined** in the Plate panel.
 - **When to use it**: a name, a number, a badge or a small picture that stands in a cupcake or another soft cake. Not
