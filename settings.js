@@ -210,6 +210,7 @@ window.UNB_SETTINGS = {
     testprint: true,                  // the test print
     matrix: true,                     // the test matrix
     ties: true,                       // ties: more connectors across the gaps between parts, for a large print
+    spike: true,                      // a filled spike under a piece, to stand it up in a cupcake
     live: true,                       // the Live switch: off, changes wait for ▶ Update
     boxes: true,                      // which box (settings.js boxes) a print fits; a note when it fits none
     printpicture: true,               // pictures of the print, from a few angles and like a photo, in every G-code export's zip
@@ -389,6 +390,14 @@ window.UNB_SETTINGS = {
       settings: { madeFor: "printer", needle: "1.54", style: "outline", printHeightMM: 25, baseLayers: 0, ties: false },
       start: "Outline, **about 120 mm** on its longest side (`fitInside: [120, 120]`), **25 mm** tall, no base, no ties, on the **14G or 16G**",
       why: "Fits the box; a single bead looks thin at that height on the 0.84 mm needle",
+    },
+    {
+      id: "cupcake-topper",
+      name: "A cupcake topper: a small piece on a spike",
+      make: null,
+      settings: { madeFor: "printer", printHeightMM: 6, spike: true },
+      start: "The piece about 40–60 mm wide, **6 mm** tall, with the **Spike**: 30 mm long, sharpened, filled solid",
+      why: "The spike starts as thick as the print is tall, and thicker is stronger; no spike has been printed yet, so try one before making a set",
     },
     {
       id: "molecule-topper",

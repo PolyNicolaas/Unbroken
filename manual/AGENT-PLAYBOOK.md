@@ -1,4 +1,4 @@
-# Agent playbook · 24 December 2026 (v225)
+# Agent playbook · 1 January 2027 (v227)
 
 How an agent takes someone's request ("a cake topper of this logo", "a small cup that holds 25 mL") to a file that
 prints, using Unbroken through `window.unbroken` without the screen. The calls are in `web-app/AGENT.md`; this page
@@ -22,7 +22,7 @@ RULES.md wins.
   chocolate.
 - **A rough size**, if they have one, and **how many**.
 - **What it's for**, when that changes how it's made: a cake topper is a centerpiece that sits upright on the cake
-  as printed (below); a set goes in a box; a cup holds something.
+  as printed (below); a cupcake topper is a small piece on a spike; a set goes in a box; a cup holds something.
 
 Don't ask about style, thickness, ties, texture or tracing settings: show them as options.
 
@@ -41,6 +41,7 @@ says the same in full.
 | A set of small pieces (a logo's mark and word, names for a box) | Picture pieces: split at the gaps, every piece at the picture's own scale, a G-code file each | `set({ pieces: true, splitMM })` |
 | A **badge**: a name, a number or both on a shape, as one piece (Rules: words) | The Badge input: a **box** with the words inside, or an **oval** with them round the outside | `start("badge")`, then `set({ badge: { name: "Fred", number: "80", shape: "oval", joins: "touching", letterHeightMM: 11 } })` |
 | Something simple nobody has a picture of (a cup, a cat, a sign) | A picture you draw yourself, solid black on white, traced in Outline | "Making your own picture" below; `start("drawing")`, `open("data:image/svg+xml;base64,…")` |
+| A **cupcake topper**: a name or a small picture on a spike (Rules: words) | The piece, 6 mm tall, with the Spike: sharpened, 30 mm, filled | `start("cupcake-topper")`, then the text or picture; `set({ spike: { kind: "straight" } })` as the other option |
 | A **cake topper** (Rules: words) | A centerpiece: the outline built up tall in layers, printed upright and set on the cake as it comes off the plate. Not solid, no ties. About **120 mm** across its longest side, so it fits the box, and **25 mm** tall, on a **larger needle** (14G, 1.54 mm, or 16G, 1.19 mm) | `set({ needle: "1.54" })`, then `set({ style: "outline", fitInside: [120, 120], printHeightMM: 25, baseLayers: 0, ties: false })` |
 | A flat piece stood on edge (only when asked for one) | One line, printed flat, stood on edge; **ties** hold the rows together | `set({ ties: true, tiesStandUp: true, printHeightMM: 8 })` |
 | A cup, a vase, a bowl | A vase: a profile turned round, one spiralling line | `make("vase")`, then the vase's settings |
@@ -119,6 +120,11 @@ pieces, plain and textured. Keep at least one inside the box (`status().box.fits
   `fitInside: [120, 120]` sizes the print's outside (a size typed as `heightMM` or `widthMM` is the line's centre:
   take off one needle width). A bigger topper (140 mm read a little smoother on the N) is the option over the box.
   A solid face (a filled base) or a flat piece stood on edge is not what a topper means.
+- **Cupcake topper**: the piece on a spike, **sharpened** and **straight**, and the same piece a size or a font apart.
+  Whether a spike is right at all, and which settings, is in Rules (When to use a spike). `start("cupcake-topper")`
+  doesn't set a size: short names stay near their smallest (Maria 45–61 mm wide, Elizabeth 77 mm); a picture about
+  40–60 mm. Two lines get a spike each (Rules 4); `textLines: "one"` joins them over one spike: an option, not the
+  start.
 - **A flat piece stood on edge** (only when asked): Outline, 8 mm thick (`printHeightMM`; 6–10 mm is plenty),
   `ties: true, tiesStandUp: true`, at two sizes. The legs go into the cake: on the Gateway logo the arch's two legs,
   about 35 mm long at 110 mm wide.
@@ -182,6 +188,11 @@ An all-green ready list isn't enough. Look at the pictures and read every letter
 - **Tight turns**: "turns as tight as …" means the chocolate rounds them off: the wall will look softer than drawn.
 - **Coverage**: the share of the picture the line misses (in the ready list from 8%).
 - **The box**: "bigger than the 125 × 125 mm box" is a note, not a fault: say it (Rules: the box).
+- **A spike** (`status().spike`): `spike-no-join` is a red line (move it with `shiftMM`, or change `wideMM`); `spike-thin`
+  means under 3 mm wide or thick (`lines`, `thickMM`): wider, or a taller print. All green doesn't say the piece is
+  strong: look at what the spike holds on to. A single-bead outline (a heart, a ring) on a spike is weak right above
+  it; give it a base (`baseLayers: 3, baseDensity: 100`) or a thicker needle. And read `withSpikeMM`, not
+  `asPrintedMM`, for the size it takes in the box: `asPrintedMM` is the piece alone.
 - **What made it worse in the trials**: Round corners at 1.8 mm (letters melted into a scribble); Optimize's
   smoothing carried to a bigger size; Centerline on bold, tightly set letters.
 
@@ -196,9 +207,11 @@ An all-green ready list isn't enough. Look at the pictures and read every letter
   never export past them (Rules).
 - Say what hasn't been checked, what to look at in the 3D layers view before printing, and the weak spots (on a
   centerpiece: a single-bead wall 25 mm high, so long diagonals and thin hooks may sag or lean; on a piece stood on
-  edge: parts held only by ties).
+  edge: parts held only by ties; on a spike: where the spike meets the piece).
+- A piece on a spike: say that no spike has been printed yet, offer one as a test before a set, and say how to use it
+  (let it set fully, hold it by the spike's top, push straight down).
 
-## Three worked requests
+## Four worked requests
 
 **"A cake topper" of a block-letter N** (3 December 2026): a centerpiece, the way Nicolaas means a topper.
 
@@ -242,6 +255,31 @@ const pic = await unbroken.snapshot();          // solid, as printed
 
 Result: four cups about 38–40 mm wide hold 25 mL; all trip the layer-time check at the foot (step 7), which the
 person has to know before printing.
+
+**"Cupcake toppers with the kids' names"** (measured 1 January 2027 on the 0.84 mm needle; not printed):
+
+```js
+await unbroken.start("cupcake-topper");                                   // 6 mm tall, the spike on
+await unbroken.set({ input: "text", text: "Maria", font: "script", name: "maria-cupcake" });
+const sharp = await unbroken.save();
+await unbroken.set({ spike: { kind: "straight" } });                      // the other option
+const straight = await unbroken.save();
+await unbroken.compare([{ design: sharp, label: "Sharpened" }, { design: straight, label: "Straight" }]);
+// … they pick; then the same settings for each name, a file each
+```
+
+| One copy | With the spike | Time | Chocolate |
+|---|---|---|---|
+| Maria, Script, no spike | 61 × 17 mm | 7 min | 1.6 ml |
+| Maria, Script, sharpened | 61 × 47 mm | 8 min | 2.3 ml |
+| Maria, Script, straight | 61 × 47 mm | 9 min | 2.7 ml |
+| Maria, Sans, sharpened | 45 × 47 mm | 8 min | 2.3 ml |
+| Happy / Birthday, lines joined, one spike | 73 × 77 mm | 19 min | 5.7 ml |
+| FRED / 80 badge, oval | 43 × 70 mm | 10 min | 3.1 ml |
+| A 45 mm heart outline | 46 × 72 mm | 7 min | 1.5 ml |
+
+Recommend Maria in Sans or Script, sharpened. Say: it's a first, so print one and push it into a cupcake before
+making the set.
 
 ## Fixes to the app
 

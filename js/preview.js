@@ -119,6 +119,8 @@ function view() {
     x1 = Math.max(x1, f.x1 + p);
     y1 = Math.max(y1, f.y1 + p);
   }
+  for (const b of st.final ? ask("lineRoom") : [])
+    if (b) ((x0 = Math.min(x0, b.x0)), (y0 = Math.min(y0, b.y0)), (x1 = Math.max(x1, b.x1)), (y1 = Math.max(y1, b.y1))); // (and for what a feature draws outside it)
   const pad = 26 * dpr,
     k = Math.min((cv.width - 2 * pad) / (x1 - x0), (cv.height - 2 * pad) / (y1 - y0));
   const t = zoomT("line", cv); // zoom.js: the line view's zoom and pan, folded in so the tools follow it
@@ -184,6 +186,7 @@ function render() {
   renderUnder(v);
   if (lineModeNow() === "strokes") return renderStrokes(v); // workflow.js: separate strokes
   if (!st.final) return;
+  ask("lineUnder", v); // (a feature's own part of the print, drawn under the line: a spike)
   const r = renderLine(v);
   renderMarks(v, r);
   if (r.animating && $("circles").checked && st.epi) renderCircles(v, r);

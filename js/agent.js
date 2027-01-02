@@ -237,7 +237,7 @@ function agentSnapshot(o = {}) {
   } else {
     const d = designMM();
     if (!d) return agentFail("nothing-traced", "nothing traced yet");
-    const f = st.final,
+    const f = printLine(),
       x = [],
       y = [];
     for (let i = 0; i < f.re.length; i++) {
@@ -331,7 +331,7 @@ async function agentSnapshot3D(o = {}) {
         st.model && st.model.om
           ? st.model.om.size
           : st.final
-            ? [printedW(st.outW), printedH(st.outW), +$("printHeightMM").value || 0]
+            ? [...printedSize(), +$("printHeightMM").value || 0]
             : null;
     // (on a plain ground: the view's own is see-through)
     const g = document.createElement("canvas");

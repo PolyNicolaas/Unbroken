@@ -101,6 +101,10 @@
                       outlines, pts, UNB.fitDesign, UNB.scaleDesign, UNB.fitSmallest
     22-badge.js   21. Badges — a name and a number on a shape, as a plain design for 21-fit.js.
                       UNB.BADGE_SHAPES, UNB.badgeMissing, badgeGlyph, badgeRow, boxShape, ovalShape, UNB.badge
+    23-spike.js   22. Spikes — a filled, pointed spike under a piece, to stand it in a cupcake: a layer's shape filled with
+                      rings, joined into the piece's one line; upright walls, or sloped to a sharp point.
+                      UNB.SPIKE_KINDS, UNB.spikeDefaults, UNB.spikeWidth, underside, UNB.spikePlace, UNB.spikeAt,
+                      UNB.spikeBack, spikeLoop, fillTip, smoothRing, heading, joinLoops, UNB.spike
 
    Typical run (11-stages.js): stageLines → stageWalk → stageSignal → sweepSteps + pickTerms
    → synth → stageFinal.
@@ -134,6 +138,7 @@
     "20-morph.js",
     "21-fit.js",
     "22-badge.js",
+    "23-spike.js",
   ];
   if (typeof module !== "undefined" && module.exports) {
     // Node
@@ -142,7 +147,7 @@
     module.exports = root.UNB;
   } else if (typeof importScripts === "function") {
     // a Web Worker (worker.js): the parts sit next to this file
-    importScripts(...PARTS.map((p) => p + "?v=v226"));
+    importScripts(...PARTS.map((p) => p + "?v=v227"));
     root.UNB.PARTS = PARTS;
   } else if (root.UNB) root.UNB.PARTS = PARTS; // the page: index.html loads the parts itself, before this file
 })(typeof window !== "undefined" ? window : globalThis);

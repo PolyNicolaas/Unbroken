@@ -1,6 +1,6 @@
-Unbroken · web app build v226
-Built:  2026-12-31T05:59:25.139Z
-Tests:  169 of 169 tests passed
+Unbroken · web app build v227
+Built:  2027-01-02T03:17:59.992Z
+Tests:  171 of 171 tests passed
 Check:  opened and traced the sample: 332 terms · error 0.02 mm
 
 Files (sha1, first 12):
@@ -27,11 +27,12 @@ Files (sha1, first 12):
   38e2dcc92add  20-morph.js
   2372f1805179  21-fit.js
   1e158e6e4bc5  22-badge.js
-  6e22f6210844  core.js
+  424293b59551  23-spike.js
+  238c2a5e1f5d  core.js
   7278f44bf23c  css/app.css
   67d8e8c2f3e7  css/theme.css
   191b38f1053b  features/badge/badge.js
-  fac3ce501950  features/boxes/boxes.js
+  abc92daca1e6  features/boxes/boxes.js
   80df8576ca83  features/camera/camera.js
   91b174b409e5  features/cutout/cutout.js
   128e7082ec24  features/dims/dims.js
@@ -47,30 +48,31 @@ Files (sha1, first 12):
   993de1d0b4b7  features/optimize/optimize.js
   035f0cc17156  features/patterns/pathpad.js
   0b60333bc14d  features/patterns/patterns.js
-  a63c2ecf58e1  features/pieces/pieces.js
+  34468b3d612a  features/pieces/pieces.js
   6ef438ca0911  features/plotter/plot.js
   6a92f7c82f14  features/printpicture/photo.js
   0edf3f16472b  features/printpicture/printpicture.js
   5c90403ae9d5  features/relief/relief.js
+  abc7fa5ebe2b  features/spike/spike.js
   6a34b64f924e  features/testprint/testprint.js
   6894e724bc8f  features/textline/textline.js
   6729a041881d  features/ties/ties.js
   3e48085b9224  features/vase/vase.js
   a928a1520059  fonts.js
-  3fe27b77086f  index.html
-  9327b77f4d5f  js/agent.js
+  ca8a2faae995  index.html
+  44016a8fd24a  js/agent.js
   27c696223600  js/art.js
   a4af778c50c0  js/config.js
   6ba83562e57a  js/controls.js
-  7dc6359af463  js/engine-bridge.js
+  a4432ccc9a8f  js/engine-bridge.js
   94a35d29207e  js/export.js
   f60de18bd475  js/history.js
-  32212c634906  js/layers.js
+  7a2a02ebde34  js/layers.js
   587f32f42d5c  js/main.js
   a6eeeef8eb50  js/map.js
   50aa95211e54  js/parts.js
   77678a9e61a4  js/pipeline.js
-  2e48d2a66bf6  js/preview.js
+  5943d7d4d34b  js/preview.js
   413f57829ce7  js/readouts.js
   01f3cf4a980c  js/scroll.js
   13d8564d2ce8  js/showall.js
@@ -80,15 +82,15 @@ Files (sha1, first 12):
   2c47e49c7548  js/tools.js
   ee3acc880fd0  js/trace.js
   fb743dd7fdc2  js/ui.js
-  f34d11a76e83  js/views.js
+  c77c73013dc9  js/views.js
   665a91e84629  js/workflow.js
   90ca237c0301  js/zoom.js
-  b5247bff6d3f  llms.txt
-  080f37ccd0c3  manual/AGENT-PLAYBOOK.md
-  a13c03760bdb  manual/AGENT.md
-  f7370c62cebf  manual/MANUAL.md
-  f981f2fa1555  manual/RULES.md
-  3ecbf44906da  manual/manual.js
+  45dfa91db0a6  llms.txt
+  5261d35d5429  manual/AGENT-PLAYBOOK.md
+  d9bf8be6a079  manual/AGENT.md
+  1cee9746412b  manual/MANUAL.md
+  8eda180e9027  manual/RULES.md
+  b58b7bdc0dc6  manual/manual.js
   47c5167ec9c2  morph-fonts.js
-  f3a4d2564f5e  settings.js
-  4213e7085930  worker.js
+  89f5dcba7a66  settings.js
+  897ff068f85b  worker.js

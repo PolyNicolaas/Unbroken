@@ -98,6 +98,18 @@ function designMM() {
     b = st.fb;
   return { k, b, W: (b.x1 - b.x0) * k, H: (b.y1 - b.y0) * k };
 }
+// The line as its first layer prints: the traced line, with anything a feature adds to the print outside the drawing (a
+// spike, features/spike). Same frame as D.final, so what's laid out from it (the plate, the box) has room for all of it.
+// D: st, or a piece (pieces.js).
+const printLine = (D = st) => answer("printLine", D) || D.final;
+// the print's outside on the plate, [width, height] mm: the size as printed, with what a feature adds
+function printedSize() {
+  const L = printLine();
+  if (!L || L === st.final) return [printedW(st.outW), printedH(st.outW)];
+  const b = UNB._u.bbox(L.re, L.im),
+    k = scale();
+  return [(b.x1 - b.x0) * k + lineWidthMM(), (b.y1 - b.y0) * k + lineWidthMM()];
+}
 // Plate layout: the design (mm, y up) rotated to fit and copied, from UNB.plateLayout. One copy can be moved with
 // Position X/Y (its footprint's front-left corner); several copies are packed in rows and centred.
 let plateCache = null;
@@ -111,14 +123,15 @@ function plateNow() {
   const d = designMM();
   if (!d) return null;
   const fill = $("fillPlate") && $("fillPlate").checked,
-    key = [st.finalVer, d.k, n, gap, straight, lineWidthMM(), BED.w, BED.h, fill].join("|");
+    key = [st.finalVer, d.k, n, gap, straight, lineWidthMM(), BED.w, BED.h, fill, ...ask("printLineKey")].join("|");
   if (plateCache && plateCache.key === key) return plateCache.lay;
-  const m = st.final.re.length,
+  const F = printLine(),
+    m = F.re.length,
     x = new Float64Array(m),
     y = new Float64Array(m);
   for (let i = 0; i < m; i++) {
-    x[i] = (st.final.re[i] - d.b.x0) * d.k;
-    y[i] = (d.b.y1 - st.final.im[i]) * d.k;
+    x[i] = (F.re[i] - d.b.x0) * d.k;
+    y[i] = (d.b.y1 - F.im[i]) * d.k;
   }
   const ang = st.mbox ? st.mbox.angle : 0;
   const layout = (copies) =>

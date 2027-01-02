@@ -46,6 +46,36 @@ changes, change it here, with the date and who decided it, and nowhere else.
    playbook, "Making your own picture". (Nicolaas, 24 December 2026)
 7. **A person's logo is theirs to give.** Ask for the file rather than drawing it from memory, and don't draw someone
    else's logo or character.
+8. **Suggest a spike when a piece has to stand in something soft**, and only then. The table under When to use a spike
+   says when, and which settings. (Suggested 1 January 2027, from screen previews; change it once some are printed)
+
+## When to use a spike
+
+The Spike (from v227) is a filled chocolate point under a piece, printed flat with it, to stand it up in a cupcake.
+These are suggestions from screen previews: no spike has been printed yet.
+
+| Someone wants | Spike? | Do this |
+|---|---|---|
+| A name, a number or a small picture standing in a cupcake | **Yes** | `start("cupcake-topper")`: sharpened, 30 mm, 6 mm tall |
+| A set of cupcake toppers, one name each | **Yes** | One name first as a test print, then the set: a spike takes plate room (16 of a 61 mm name fit, 28 without) |
+| A two-line message on one cupcake | **Yes** | By rule 4 each line is its own piece with its own spike. To stand as one, the lines have to be joined (`textLines: "one"`): show that as an option and say it's the exception |
+| A badge (a name and a number) on a cupcake | **Yes** | The Badge input, 6–8 mm tall, with the spike |
+| A piece standing in a slice of cake, a brownie or another soft dessert | **Maybe** | Same as a cupcake; ask how deep it is, and keep the spike shorter than that |
+| A big cake topper (about 120 mm, 25 mm tall) | **No** | It stands on the cake by itself (Words) |
+| A piece that lies flat: in a box, on a bar, on a plate | **No** | The spike only adds something to break |
+| Something hard, frozen or crusted (a chocolate bar, a cookie, ice cream from the freezer) | **No** | It would snap; lay the piece on top |
+| A cup, a vase, a relief or an STL | **No** | The Spike isn't there for 3D shapes |
+
+Which spike:
+
+- **Sharpened** to start; show **Straight** beside it when strength matters more than an easy way in (it keeps its full
+  thickness to the tip, for about 0.4 ml more).
+- **Leave the width at 6 mm.** 4 lines (3.4 mm) for a small, light piece. Two lines is the thinnest it goes, and the
+  one most likely to snap: only when someone asks for it.
+- **Height up the wall 100%** for pieces 6–8 mm tall. Less when the print is taller than about 10 mm (30% of a 25 mm
+  print is already 7.5 mm thick), or when the piece should stand out in front of its spike.
+- **Filled** always, unless someone asks for hollow.
+- **Length 30 mm** for a standard cupcake. Shorter for a mini one: no longer than the cake is deep.
 
 ## Recommendations
 
@@ -63,6 +93,7 @@ its own call (the boxes). The table is kept in `web-app/settings.js` (`starts`):
 | **A badge: a name and a number on a shape** | The Badge input, letters **11 mm** tall on the 0.84 mm needle, 8 mm tall, **Touching**; show the box and the oval, and **Strong** beside it · `start("badge")` | It joins every letter by itself and says when they're too small; Strong adds about 4 mm each way and half as much chocolate again (no print has compared the three yet) |
 | **A picture you draw yourself** | Solid black on white, one connected shape, thin strokes **one needle wide** (0.88 mm on the 0.84 mm needle), drawn in mm at the size it prints; Outline, about 44–60 mm wide, 8 mm tall (the playbook, Making your own picture) · `start("drawing")` | The line follows the edge of the black: 0.5 mm strokes pinched, 1.3 mm and wider came out hollow, and floating parts and holes are joined wherever is shortest |
 | **A cake topper** | Outline, **about 120 mm** on its longest side (`fitInside: [120, 120]`), **25 mm** tall, no base, no ties, on the **14G or 16G** · `start("cake-topper")` | Fits the box; a single bead looks thin at that height on the 0.84 mm needle |
+| **A cupcake topper: a small piece on a spike** | The piece about 40–60 mm wide, **6 mm** tall, with the **Spike**: 30 mm long, sharpened, filled solid · `start("cupcake-topper")` | The spike starts as thick as the print is tall, and thicker is stronger; no spike has been printed yet, so try one before making a set |
 | **A molecule cake topper** | The topper in **centerline** on the **16G**, about 120 mm; 15 mm tall when one copy needs more than a cartridge · `start("molecule-topper")` | About 37 ml and 87 min for caffeine at 25 mm; outline needed 72 ml, more than a cartridge |
 | **A cup** | At least about **32 mm** across at its narrowest; a solid base (4 layers) for a cup that holds something · `start("cup")` | Narrower laps can't take their 20 s to set, even at the slowest speed |
 <!-- /starts -->
@@ -80,6 +111,8 @@ For every piece:
   comes off the plate. Not solid, no ties. About 25 mm tall, on a larger needle (14G or 16G), and sized to fit the
   box: about 120 mm on its longest side (a soft size: a bigger one is a conversation with the owners, rule 2).
   (Nicolaas, 3 December 2026; the box, 20 December 2026)
+- **Cupcake topper**: a small piece on a chocolate spike (Spike), printed flat and stood up in a cupcake. Not the cake
+  topper above. (Nicolaas, 1 January 2027)
 - **Badge**: words and numbers held together by a shape and printed as one line, such as a name standing on a box with
   a number inside. The Badge input makes them. (Nicolaas, 24 December 2026)
 - **A box**: one of Melt and Molds' boxes, listed in `settings.js` (`boxes`). Today one: 5 × 5 in and 2 in deep; a
