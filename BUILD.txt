@@ -87,10 +87,10 @@ Files (sha1, first 12):
   90ca237c0301  js/zoom.js
   37c81733ac14  llms.txt
   5261d35d5429  manual/AGENT-PLAYBOOK.md
-  9900f0c422a0  manual/AGENT.md
-  ea9cf580477e  manual/MANUAL.md
+  17e52e2b8980  manual/AGENT.md
+  d0b09a6f3ba1  manual/MANUAL.md
   cf40383c920b  manual/RULES.md
-  4dcaf827a8eb  manual/manual.js
+  06947fde10bf  manual/manual.js
   47c5167ec9c2  morph-fonts.js
   89f5dcba7a66  settings.js
   868a4a0e6289  worker.js
