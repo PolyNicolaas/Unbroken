@@ -54,7 +54,7 @@ one needs no code: copy the `my-printer` example there. See [`ROADMAP.md`](ROADM
 ```
 Unbroken/
 ├── source/                 Shared source code
-│   ├── engine/            The tracing engine (no DOM), one file per stage (00-util.js … 22-badge.js);
+│   ├── engine/            The tracing engine (no DOM), one file per stage (00-util.js … 23-spike.js);
 │   │                       core.js lists them and loads them. Also runs in Node.
 │   ├── engine/worker.js    Runs the engine in the background so the app stays responsive
 │   ├── engine/fonts.js     Single-stroke fonts for the Text source
@@ -423,6 +423,12 @@ The 3D tab builds the object up from the drawing (`UNB.layerStack`, `web-app/js/
 - **Readout and preview.** Layers, height, metres of line and print time at the feed; a warning when a layer takes less than the printer's minimum layer time (20 s), since each layer must set before the next lands on it. The preview shows the stack from the front, tilted back, with the height exaggerated (blue: filled base, brown: walls).
 - **G-code.** Each copy prints all its layers, then the needle lifts to the lift height above everything printed so far before travelling to the next copy. E is the flow per mm times the per-point flow multiplier.
 - **A piece for each line of text.** A text of several lines prints each line as a piece of its own by default (Plate card, **Lines of text**: A piece for each line, in place / A piece for each line, packed / One piece, lines joined; `settings.js` defaults.textLines). **In place** (the default) keeps the layout as typed, one line under the other, so a card or message reads top to bottom, and copies are whole messages (test A54); **packed** puts each line wherever it fits to save room, for a list of names. The Trace and 2D tabs keep the text as one drawing; for the printer every line is traced again from its own letters (`UNB.rasterText`'s `lines`), with the automatic term count, so each piece is one continuous line with no strand to the next line. The pieces are laid out together (`UNB.plateLayoutPieces`: all turned the same way, straight or a quarter turn when that fits more; in place as one block keeping their places, packed in reading order in rows from the back; Copies = sets of every line), each gets its own layers, and the G-code prints them one after another like copies. **One copy shows** picks the piece the One copy views show; the layers readout counts metres and minutes for all of them. Tests E31, A29, A54.
+- **Spike** (`web-app/features/spike/spike.js`, engine `23-spike.js`): a pointed spike under the piece to stand it in a
+  cupcake, joined into each layer's line. A layer's spike is its shape less a bead round the piece's line, filled with
+  rings a bead apart; where the point is too narrow for the next ring, the ring's side steps across it. Straight keeps
+  one shape; Sharpened starts each layer's point further back (18 mm over its thickness, at most 0.6 of its length), so
+  each layer lies inside the one below. Its place is the middle, or up to 5 mm off where more of the piece meets it.
+  Tests E75, A103.
 - **Copies one at a time.** Each copy is finished before the next starts (a rule, see PLAN.md). The G-code follows choc OS's recipe: the printer's start and end lines, the purge line, a retract before travelling, and an unretract and a wipe for each copy (test E28).
 
 Test E21 (the stack and the G-code) and A14 (the controls).

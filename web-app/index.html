@@ -415,6 +415,33 @@
       </div>
       <p class="hint help" id="tiesHint">For a large print with no base. The trace holds the separate parts of a drawing together with as few connectors as it can, a single strand here and there, and a tall wall held on by one strand flexes and snaps. Ties add more: each is two strands side by side, from one part across an open gap to the next, the full height of the walls, still part of the one line. They only cross gaps that open to the outside (not the inside of a letter's bowl), never cross the line, and leave the trace's own connectors be. Longer ties reach across wider gaps; closer together, more of them. A base (above) is the other way to tie a print together, from underneath. The drawing shows every tie (blue), the ones left out inside a letter (grey) and the ones you took away (red): tap to change them; your changes are kept with the design until the line itself changes.</p>
     </section>
+    <section class="card choc-only" data-feature="spike" aria-labelledby="h-spike">
+      <h2 id="h-spike">Spike <span id="spikeVal">off</span></h2>
+      <label class="check" title="A filled chocolate spike under the middle of the piece, printed flat with it as part of the one line, to stand it up in a cupcake"><input type="checkbox" id="spike"> Add a spike (cupcake topper)</label>
+      <div data-spike hidden class="seg small" role="radiogroup" aria-label="Kind of spike" style="margin:0 12px 6px">
+        <input type="radio" name="spikeKind" id="spikeStraight" value="straight"><label for="spikeStraight" title="Every layer the same pointed shape, the walls straight up">Straight</label>
+        <input type="radio" name="spikeKind" id="spikeSharp" value="sharp" checked><label for="spikeSharp" title="The walls slope in to the point, from above and from both sides, so it goes in easily">Sharpened</label>
+      </div>
+      <div data-spike hidden class="row">
+        <div class="lab"><label for="spikeLong">Length</label><span class="val" id="spikeLongVal">30 mm</span></div>
+        <input type="range" id="spikeLong" min="15" max="60" step="1" value="30">
+      </div>
+      <div data-spike hidden class="row">
+        <div class="lab"><label for="spikeWide">Width</label><span class="val" id="spikeWideVal">6 mm</span></div>
+        <input type="range" id="spikeWide" min="1.5" max="12" step="0.5" value="6">
+      </div>
+      <div data-spike hidden class="row">
+        <div class="lab"><label for="spikeUp" title="How far up the print's wall the spike goes: 100% is the full height of the print, less leaves the piece standing out in front of it">Height up the wall</label><span class="val" id="spikeUpVal">100%</span></div>
+        <input type="range" id="spikeUp" min="10" max="100" step="5" value="100">
+      </div>
+      <div data-spike hidden class="row">
+        <div class="lab"><label for="spikeShift">Left or right</label><span class="val" id="spikeShiftVal">middle</span></div>
+        <input type="range" id="spikeShift" min="-40" max="40" step="0.5" value="0">
+      </div>
+      <label data-spike hidden class="check" title="Filled with rings a line width apart, touching: the strongest. Off, only the outline prints"><input type="checkbox" id="spikeSolid" checked> Filled solid</label>
+      <p class="hint" data-spike hidden id="spikeInfo"></p>
+      <p class="hint help">Prints lying flat with the piece, then the piece stands up with the spike in the cake. Length is from the lowest point of the piece to the tip. Straight keeps its pointed shape on every layer; Sharpened starts each layer's point a little further back, so the walls slope to a point. The width goes up in pairs of lines, from two lines side by side, so the fill leaves no gap down the middle. Height up the wall is how much of the print's height the spike takes, from the plate up: 100% is as thick as the print, and the strongest; less uses less chocolate and leaves the piece standing out in front of it. A text of several lines gets a spike on each line, packed; choose One piece, lines joined (Plate) for one spike under them all.</p>
+    </section>
     <section class="stl-only card choc-only" aria-labelledby="h-infill">
       <h2 id="h-infill">Infill <span id="fillVal">none</span></h2>
       <div class="row stl-only">
@@ -1155,6 +1182,7 @@
 <script src="../source/engine/20-morph.js"></script>
 <script src="../source/engine/21-fit.js"></script>
 <script src="../source/engine/22-badge.js"></script>
+<script src="../source/engine/23-spike.js"></script>
 <script src="../source/engine/core.js"></script>
 <script src="../source/engine/fonts.js"></script>
 <script src="../source/engine/morph-fonts.js"></script>
@@ -1181,6 +1209,7 @@
 <script>feature("textline", "features/textline/textline.js");</script>
 <script>feature("live", "features/live/live.js");</script>
 <script>feature("ties", "features/ties/ties.js");</script>
+<script>feature("spike", "features/spike/spike.js");</script>
 <script src="js/views.js"></script>
 <script src="js/zoom.js"></script>
 <script src="js/layers.js"></script>

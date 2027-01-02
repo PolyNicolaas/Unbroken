@@ -37,7 +37,7 @@ morph's Bottom, Top, Size and Change ([3D shapes](shapes-3d.md)).
 ## The output's screen
 
 **Print…** (or **Plot…**) opens the output's own screen. Its rail holds **Design** (back to the design, to the
-tool you had open), **Print** (the checks and Export), **Plate**, **Machine**, **Layers**, **Tests**, **Ties** and
+tool you had open), **Print** (the checks and Export), **Plate**, **Machine**, **Layers**, **Tests**, **Ties**, **Spike** and
 **Material**; for a pen plotter **Plot** and **Export** (and **Fills**). The big view shows **Top view** and **3D
 layers**.
 

@@ -63,6 +63,7 @@ its own call (the boxes). The table is kept in `web-app/settings.js` (`starts`):
 | **A badge: a name and a number on a shape** | The Badge input, letters **11 mm** tall on the 0.84 mm needle, 8 mm tall, **Touching**; show the box and the oval, and **Strong** beside it · `start("badge")` | It joins every letter by itself and says when they're too small; Strong adds about 4 mm each way and half as much chocolate again (no print has compared the three yet) |
 | **A picture you draw yourself** | Solid black on white, one connected shape, thin strokes **one needle wide** (0.88 mm on the 0.84 mm needle), drawn in mm at the size it prints; Outline, about 44–60 mm wide, 8 mm tall (the playbook, Making your own picture) · `start("drawing")` | The line follows the edge of the black: 0.5 mm strokes pinched, 1.3 mm and wider came out hollow, and floating parts and holes are joined wherever is shortest |
 | **A cake topper** | Outline, **about 120 mm** on its longest side (`fitInside: [120, 120]`), **25 mm** tall, no base, no ties, on the **14G or 16G** · `start("cake-topper")` | Fits the box; a single bead looks thin at that height on the 0.84 mm needle |
+| **A cupcake topper: a small piece on a spike** | The piece about 40–60 mm wide, **6 mm** tall, with the **Spike**: 30 mm long, sharpened, filled solid · `start("cupcake-topper")` | The spike starts as thick as the print is tall, and thicker is stronger; no spike has been printed yet, so try one before making a set |
 | **A molecule cake topper** | The topper in **centerline** on the **16G**, about 120 mm; 15 mm tall when one copy needs more than a cartridge · `start("molecule-topper")` | About 37 ml and 87 min for caffeine at 25 mm; outline needed 72 ml, more than a cartridge |
 | **A cup** | At least about **32 mm** across at its narrowest; a solid base (4 layers) for a cup that holds something · `start("cup")` | Narrower laps can't take their 20 s to set, even at the slowest speed |
 <!-- /starts -->
@@ -80,6 +81,8 @@ For every piece:
   comes off the plate. Not solid, no ties. About 25 mm tall, on a larger needle (14G or 16G), and sized to fit the
   box: about 120 mm on its longest side (a soft size: a bigger one is a conversation with the owners, rule 2).
   (Nicolaas, 3 December 2026; the box, 20 December 2026)
+- **Cupcake topper**: a small piece on a chocolate spike (Spike), printed flat and stood up in a cupcake. Not the cake
+  topper above. (Nicolaas, 1 January 2027)
 - **Badge**: words and numbers held together by a shape and printed as one line, such as a name standing on a box with
   a number inside. The Badge input makes them. (Nicolaas, 24 December 2026)
 - **A box**: one of Melt and Molds' boxes, listed in `settings.js` (`boxes`). Today one: 5 × 5 in and 2 in deep; a

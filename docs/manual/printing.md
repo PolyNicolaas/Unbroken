@@ -57,6 +57,25 @@ across the open gaps, the full height of the walls, still part of the one line.
 - The card draws every tie: tap one to take it away, a faded one to bring it back, or a gap to add one. **Reset
   ties**.
 
+## Spike
+
+Stands a piece up in a cupcake: a chocolate spike under the middle of it, printed flat with the piece as part of the
+one line. Turn on **Add a spike (cupcake topper)**; the picture shows it under the drawing, and the plate and the box
+check count it.
+
+- **Straight**: the same pointed shape on every layer, its walls straight up, like most prints. **Sharpened** (how it
+  starts): each layer's point begins a little further back, so the walls slope to a point from above and from both
+  sides. Nothing overhangs either way.
+- **Length** (30 mm to start): from the lowest point of the piece to the tip. **Width** goes up in
+  pairs of lines, from two lines side by side (1.7 mm with the 0.84 mm needle), so the fill leaves no gap. **Height up the wall** (10–100%, 100% to start): how
+  much of the print's height the spike takes, from the plate up. All of it is the strongest; less uses less chocolate
+  and leaves the piece standing out in front of the spike. Under 3 mm thick or wide
+  the ready list says it may snap. **Left or right** moves it.
+- **Filled solid** (on): rings a line width apart, touching, all the way in. Off, only the outline prints.
+- A text of several lines gets a spike on each line, and the lines are packed on the plate. For one spike under them
+  all, pick **One piece, lines joined** in the Plate panel.
+- Not for 3D shapes, a pen plotter, or a molecule printed in pieces. No spike has been printed yet: try one first.
+
 ## Tests
 
 - **Test print**: one G-code of numbered strips, one setting stepped from strip to strip: layer thickness, speed,

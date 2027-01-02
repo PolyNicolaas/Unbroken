@@ -87,8 +87,10 @@ function piecesOn() {
 }
 const moleculePieces = () => !st.text && typeof moleculePiecesOn === "function" && moleculePiecesOn();
 // the pieces keep their places, laid on the plate as one block: a molecule's bonds and labels, or a text's lines "in
-// place" (the layout as typed, one line under the other); packed, each line goes wherever it fits
-const piecesTogether = () => moleculePieces() || (!!st.text && $("textPieces").value === "place");
+// place" (the layout as typed, one line under the other; not when a feature needs room under each line,
+// "piecesPacked": a spike); packed, each line goes wherever it fits
+const piecesTogether = () =>
+  moleculePieces() || (!!st.text && $("textPieces").value === "place" && !answer("piecesPacked"));
 // The Line step draws a text as one joined line, but printed as a piece per line the connectors from one line to the
 // next are never printed: the needle lifts between pieces. Which samples of the line are such a connector (lift),
 // and how many runs (n); null when the text isn't printed in pieces. Each sample's line of text is the one whose
@@ -287,7 +289,9 @@ function piecePlate(n, gap, straight) {
     piecesSoon();
     return null;
   }
-  const key = [P.key, n, gap, straight, lineWidthMM(), BED.w, BED.h, piecesTogether()].join("|");
+  const key = [P.key, n, gap, straight, lineWidthMM(), BED.w, BED.h, piecesTogether(), ...ask("printLineKey")].join(
+    "|"
+  );
   if (piecePlateCache && piecePlateCache.key === key && piecePlateCache.P === P) return piecePlateCache.lay;
   // (a molecule's pieces, or a text's lines in place, keep their places: one frame for all of them)
   const together = piecesTogether(),
@@ -300,12 +304,13 @@ function piecePlate(n, gap, straight) {
   const lines = P.list.map((D) => {
     const k = D.outW / D.bw,
       fb = U || D.fb,
-      m = D.final.re.length,
+      F = printLine(D), // (views.js)
+      m = F.re.length,
       x = new Float64Array(m),
       y = new Float64Array(m);
     for (let i = 0; i < m; i++) {
-      x[i] = (D.final.re[i] - fb.x0) * k;
-      y[i] = (fb.y1 - D.final.im[i]) * k;
+      x[i] = (F.re[i] - fb.x0) * k;
+      y[i] = (fb.y1 - F.im[i]) * k;
     }
     return { x, y };
   });

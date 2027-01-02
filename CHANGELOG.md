@@ -3,6 +3,22 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v227 · 2027-01-01
+
+- **Spike**, a new module (Print: Spike): a filled chocolate spike under the middle of a piece, to stand it in a cupcake
+  (Nicolaas: "a long 30 mm chocolate spike … but ours will be chocolate and edible"). Printed flat with the piece, part
+  of the one line. **Straight** (walls straight up) or **Sharpened** (every layer's point starts further back, so the
+  walls slope to a point), 30 mm long and about 6 mm wide to
+  start (from two lines wide), **Filled solid** with touching rings, and
+  10–100% up the print's wall (Nicolaas: "it can end 10 to 100% up the wall of the normal print").
+  Nothing of it has been printed yet.
+- The plate, copies, box check, pictures and G-code have room for it; the design's own size stays the drawing's. A text
+  of several lines gets one on each line, packed.
+- The ready list stops a spike that can't be joined and notes one under 3 mm thick or wide.
+- For an agent: `set({ spike })`, `status().spike`, `start("cupcake-topper")`.
+- For features: `printLine` and `layerLine` (a line with something added outside the drawing, flat and by layer).
+- Engine: `UNB.spike`, `UNB.spikePlace` (`23-spike.js`). New tests E75, A103.
+
 ## v226 · 2026-12-30
 
 - **Every G-code export has a picture of what it should print** (Nicolaas: "also include an image file of what it should

@@ -29,7 +29,7 @@ Nothing is sent to the printer from the app: you export the file, check it, and 
 | [Tracing a picture](tracing.md) | Tracing, Grey levels, Image prep and the hand tools |
 | [The line and its size](line-and-size.md) | Line, Size, Drawing and Math |
 | [Material and machine](material.md) | Chocolate, needle, flow and the printer |
-| [Printing](printing.md) | The print screen: checks, plate, layers, ties, tests, export |
+| [Printing](printing.md) | The print screen: checks, plate, layers, ties, spike, tests, export |
 | [3D shapes](shapes-3d.md) | Vase, morph, relief and STL files |
 | [Pen plotting](plotting.md) | 2D: the page, pens, fills and the SVG |
 | [Files and settings](files.md) | Saving designs, names, Live, settings.js and theme.css |

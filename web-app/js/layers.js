@@ -331,10 +331,18 @@ async function designLayers(D, xf, h) {
     }
     return plans.get(k);
   };
+  // a layer's line with what a feature adds to it at that height (features/spike), i layers up from the plate
+  const atLayer = (q, i) => {
+    const f = answer("layerLine", q.t ? q.t.final : q.r.final, D, i, S);
+    if (!f) return q;
+    if (!q.at) q.at = new Map(); // (the same line from one layer to the next: turned to mm once)
+    if (!q.at.has(f)) q.at.set(f, { ...q, line: lineToPlate(f, xf, D) });
+    return q.at.get(f);
+  };
   const baseL = [],
     wallL = [];
-  for (let i = 0; i < S.N; i++) baseL.push(await lineFor(true, i));
-  for (let j = 0; j < S.M; j++) wallL.push(await lineFor(false, j));
+  for (let i = 0; i < S.N; i++) baseL.push(atLayer(await lineFor(true, i), i));
+  for (let j = 0; j < S.M; j++) wallL.push(atLayer(await lineFor(false, j), S.N + j));
   const base = baseL.map((q) => q.line),
     walls = wallL.map((q) => q.line),
     wall = walls[0] || null;

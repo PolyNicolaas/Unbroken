@@ -14,7 +14,7 @@ function boxPieceSize() {
   }
   if (!st.final) return null;
   const h = layersWanted() && st.layers && typeof layerFacts !== "undefined" && layerFacts ? layerFacts.heightMM : null;
-  return [printedW(st.outW), printedH(st.outW), h];
+  return [...printedSize(), h];
 }
 // does a piece of size s fit box b (footprint either way round; the height only when both have one)
 function boxFits(b, s) {

@@ -18,7 +18,7 @@ work on one, its folder, its marked parts of the page and its tests are everythi
 | **patterns** | the pattern styles (labyrinth, spirograph, wave portrait …) | `pathpad.js`, `patterns.js` | 620 | 4 | E33, A31 |
 | **molecule** | a molecule drawn from its name | `molecule.js`, `moleditor.js` | 981 | 5 | E39, E40, E44, A40, A45, A50 |
 | **badge** | a name and a number on a shape, fitted to the needle | `badge.js` | 349 | 3 | A10 |
-| **pieces** | a text printed as a piece per line | `pieces.js` | 459 | 1 | E31, A29, A70 |
+| **pieces** | a text printed as a piece per line | `pieces.js` | 464 | 1 | E31, A29, A70 |
 | **camera** | a photo of a drawing, straightened | `camera.js` | 513 | 5 | E37, E43, A36, A44 |
 | **cutout** | cut the subject out of a picture | `cutout.js` | 312 | 2 | E38, E43, A39 |
 | **levels** | Grey levels | `levels.js` | 279 | 2 | E34, E36, E41, E45, A32, A42, A43, A46 |
@@ -26,6 +26,7 @@ work on one, its folder, its marked parts of the page and its tests are everythi
 | **testprint** | the test print | `testprint.js` | 168 | 1 | A25, A48 |
 | **matrix** | the test matrix | `matrix.js` | 277 | 1 | E46, A49 |
 | **ties** | ties: more connectors across the gaps between parts, for a large print | `ties.js` | 274 | 1 | E63, A71 |
+| **spike** | a filled spike under a piece, to stand it up in a cupcake | `spike.js` | 253 | 1 | E75, A10 |
 | **live** | the Live switch: off, changes wait for ▶ Update | `live.js` | 53 | 2 | A91 |
 | **boxes** | which box (settings.js boxes) a print fits; a note when it fits none | `boxes.js` | 76 | 0 | A61 |
 | **printpicture** | pictures of the print, from a few angles and like a photo, in every G-code export's zip | `photo.js`, `printpicture.js` | 750 | 0 | A10 |
@@ -118,7 +119,7 @@ a name and a number on a shape, fitted to the needle
 a text printed as a piece per line
 
 - moments it answers: piecesOn, piecesApart, piecePlate, pieceLayers, lineLifts, plateUI, piecePlateText, pieceShown, agentStatusMore
-- moments it announces: textWalk
+- moments it announces: piecesPacked, textWalk, printLineKey
 
 ### camera
 
@@ -167,6 +168,14 @@ ties: more connectors across the gaps between parts, for a large print
 - steps and chips of the map: ties
 - controls saved with a design: 6
 - moments it answers: wallLine, layersKey, layersReady, designUI
+
+### spike
+
+a filled spike under a piece, to stand it up in a cupcake
+
+- steps and chips of the map: spike
+- moments it answers: printLine, printLineKey, layersKey, piecesPacked, layerLine, lineRoom, lineUnder, designUI, layersReady, readyDesign, agentStatusMore
+- moments it announces: piecesOn, plateUI
 
 ### live
 
