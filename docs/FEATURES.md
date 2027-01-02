@@ -26,7 +26,7 @@ work on one, its folder, its marked parts of the page and its tests are everythi
 | **testprint** | the test print | `testprint.js` | 168 | 1 | A25, A48 |
 | **matrix** | the test matrix | `matrix.js` | 277 | 1 | E46, A49 |
 | **ties** | ties: more connectors across the gaps between parts, for a large print | `ties.js` | 274 | 1 | E63, A71 |
-| **spike** | a filled spike under a piece, to stand it up in a cupcake | `spike.js` | 253 | 1 | E75, A10 |
+| **spike** | a filled spike under a piece, to stand it up in a cupcake | `spike.js` | 275 | 1 | E75, A10 |
 | **live** | the Live switch: off, changes wait for ▶ Update | `live.js` | 53 | 2 | A91 |
 | **boxes** | which box (settings.js boxes) a print fits; a note when it fits none | `boxes.js` | 76 | 0 | A61 |
 | **printpicture** | pictures of the print, from a few angles and like a photo, in every G-code export's zip | `photo.js`, `printpicture.js` | 750 | 0 | A10 |

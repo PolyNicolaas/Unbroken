@@ -31,7 +31,7 @@ function spikeSettings(S) {
 // a line (px, the trace's frame) with its spike, up mm above the plate. The last few are kept: layers that share a
 // shape (every layer of a straight spike) get the same object back, so the layers turn it to mm once.
 const spikeMade = new WeakMap(), // line → Map(settings → { final, spike })
-  spikePlaces = new WeakMap(); // a design's own line → Map(width, shift → its place): one for every layer
+  spikePlaces = new WeakMap(); // a design's own line → Map(width, shift, flare → its place): one for every layer
 function spikeLine(f, D, up, o) {
   const k = D.outW / D.bw;
   if (!(k > 0)) return null;
@@ -120,7 +120,8 @@ function spikeUI() {
     x = +$("spikeShift").value;
   for (const el of document.querySelectorAll("[data-spike]")) el.hidden = !on_;
   $("spikeLongVal").textContent = mm(o.long);
-  $("spikeWideVal").textContent = `${Math.round(W / o.bead)} lines · ${fmt(W, 1)} mm`; // (as it prints: whole line pairs)
+  // (as it prints: whole line pairs)
+  $("spikeWideVal").textContent = `${Math.round(W / o.bead)} lines · ${fmt(W, 1)} mm`;
   $("spikeUpVal").textContent = `${$("spikeUp").value}% · ${fmt(o.thick, 1)} mm`;
   $("spikeRootRow").hidden = !on_ || $("spikeFlare").checked;
   $("spikeRootVal").textContent = +$("spikeRoot").value ? mm(+$("spikeRoot").value) : "none";
@@ -205,10 +206,17 @@ on("readyDesign", (add) => {
 });
 
 // ---------- for an agent (window.unbroken, AGENT.md) ----------
-// set({ spike }): false, true, or what to change: { kind ("sharpened" or "straight"), longMM, wideMM, heightPercent, solid,
-// shiftMM (left is less than 0), flare (false: no wider at the top, straight off the nearest flat), rootMM (flare off:
+// set({ spike }): false, true, or what to change: { kind ("sharpened" or "straight"), longMM, wideMM, heightPercent,
+// solid, shiftMM (left is less than 0), flare (false: no wider at the top, straight off the nearest flat), rootMM
+// (flare off:
 // how far up inside the piece it's rooted, 0 for none) }
-const SPIKE_KEYS = { longMM: "spikeLong", wideMM: "spikeWide", heightPercent: "spikeUp", shiftMM: "spikeShift", rootMM: "spikeRoot" };
+const SPIKE_KEYS = {
+  longMM: "spikeLong",
+  wideMM: "spikeWide",
+  heightPercent: "spikeUp",
+  shiftMM: "spikeShift",
+  rootMM: "spikeRoot",
+};
 function spikeCheck(v) {
   if (typeof v === "boolean") return null;
   if (!v || typeof v !== "object" || Array.isArray(v))
@@ -234,7 +242,8 @@ function spikeSet(v) {
   }
   agentSet("spike", v !== false);
 }
-// a spike to stand the piece in a cupcake: true, false or { kind, longMM, wideMM, heightPercent, solid, shiftMM, flare, rootMM }
+// a spike to stand the piece in a cupcake: true, false or { kind, longMM, wideMM, heightPercent, solid, shiftMM, flare,
+// rootMM }
 addAgentSetting("spike", spikeSet, { check: spikeCheck });
 on("agentStatusMore", () => {
   if (!spikeOn() || !st.final) return { spike: null };

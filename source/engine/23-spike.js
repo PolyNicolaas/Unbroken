@@ -16,13 +16,26 @@
   // print's own height), solid (rings all the way in; else its outline only), shift (mm sideways from where it goes
   // by itself), flare (its top widens and reaches up between the letters, to hold on to more of the piece; else it's as
   // wide as its shaft all the way, and comes straight off the nearest flat underneath), root (mm, flare off: how far
-  // up inside the piece its fill reaches, the piece's walls running on down into the spike; 0: the fill stops at the flat)
-  UNB.spikeDefaults = () => ({ kind: "sharp", long: 30, wide: 6, thick: 6, solid: true, shift: 0, flare: true, root: 0 });
+  // up inside the piece its fill reaches, the piece's walls running on down into the spike; 0: the fill stops at the
+  // flat)
+  UNB.spikeDefaults = () => ({
+    kind: "sharp",
+    long: 30,
+    wide: 6,
+    thick: 6,
+    solid: true,
+    shift: 0,
+    flare: true,
+    root: 0,
+  });
 
   const POINT = 10, // mm: how long the point is, seen from above
     BACK = 18, // mm: sharp, how much further back the top layer's point starts than the bottom's (at most 0.6 × long)
-    FLARE = 4, // mm: the top of the spike widens over this, by half its width (two lines wide: by 4.6 beads), to hold on to more of the piece
-    CELL = 1, // grid cells: what stepping a ring in gains at the region's edge (the edge runs between cells), taken back
+    // mm: the top of the spike widens over this, by half its width (two lines wide: by 4.6 beads), to hold on to more
+    // of the piece
+    FLARE = 4,
+    // grid cells: what stepping a ring in gains at the region's edge (the edge runs between cells), taken back
+    CELL = 1,
     FLAT = 0.3, // mm: how level a flat is (the trace rounds and waves a little)
     CLIMB = 4; // mm: how far up into a nook of the piece (between two letters) the top reaches past the first touch
 
@@ -58,7 +71,8 @@
       const a = i;
       while (i + 1 < low.length && low[i + 1] >= b.y1 - FLAT) i++;
       if ((i - a) * step < 1) continue;
-      const spare = Math.max(0, (i - a - wide / step) / 2), // (how far off its middle the spike still has flat all across)
+      // (how far off its middle the spike still has flat all across)
+      const spare = Math.max(0, (i - a - wide / step) / 2),
         mid = (a + i) / 2,
         at = Math.max(mid - spare, Math.min(mid + spare, c));
       if (!best || Math.abs(at - c) < Math.abs(best - c)) best = at;
@@ -66,11 +80,11 @@
     return best == null ? c : best;
   }
 
-  // UNB.spikePlace(x, y, closed, wide, shift, flat): where the spike goes under a line (mm, y down): { x (its middle), bottom
-  // (the piece's lowest point), touch (the lowest point of the piece over the spike) }. The middle of the piece, or
-  // near it where more of the piece comes down to meet the spike, at most an eighth of the width or 5 mm away (further
-  // off and the piece would lean); shift moves it from there, kept under the piece. flat: then onto the nearest flat of
-  // the piece's bottom (the foot of an N), its middle, or as near it as a longer flat allows.
+  // UNB.spikePlace(x, y, closed, wide, shift, flat): where the spike goes under a line (mm, y down): { x (its middle),
+  // bottom (the piece's lowest point), touch (the lowest point of the piece over the spike) }. The middle of the piece,
+  // or near it where more of the piece comes down to meet the spike, at most an eighth of the width or 5 mm away
+  // (further off and the piece would lean); shift moves it from there, kept under the piece. flat: then onto the
+  // nearest flat of the piece's bottom (the foot of an N), its middle, or as near it as a longer flat allows.
   UNB.spikePlace = function (x, y, closed, wide, shift, flat) {
     const U = underside(x, y, closed),
       { b, low, step } = U,
@@ -112,8 +126,74 @@
     return (Math.min(BACK, 0.6 * o.long) * up) / o.thick;
   };
 
-  // One layer's spike as a closed loop of [x, y] (mm), not yet joined to the line. place: UNB.spikePlace's (the same for
-  // every layer, so they stack). o: the spike, bead (line width, mm), spacing (the line's own, mm), up (mm).
+  // ---------- regions on a grid, { w, h, ox, oy, g } (cells, the first one's place and a cell's size, mm) ----------
+  // a region (1 a cell) with what's too narrow for two strands taken off (an opening by half a bead), as a field whose
+  // level 10 is its edge; null when nothing's left
+  function openRegion(R, { w, h, g }, bead) {
+    const d = UNB.edt(
+        R.map((v) => (v ? 0 : 1)),
+        w,
+        h
+      ).dist,
+      core = new Uint8Array(w * h),
+      r = (0.47 * bead) / g;
+    let any = false;
+    for (let i = 0; i < core.length; i++) if (d[i] >= r) any = core[i] = 1;
+    if (!any) return null;
+    return Float32Array.from(UNB.edt(core, w, h).dist, (e) => 10 + r - e);
+  }
+  // only the part of it that holds cell seed; false, and nothing changed, when the cell isn't in it
+  function keepPart(F, { w, h }, seed) {
+    const { lab } = label4(w, h, (q) => F[q] >= 10),
+      id = lab[seed];
+    if (id < 0) return false;
+    for (let i = 0; i < F.length; i++) if (lab[i] !== id) F[i] = Math.min(F[i], 9);
+    return true;
+  }
+  // it filled with rings a bead apart, its edge first (only that, unless solid): [{ p: [[x, y], …], ring }], ring
+  // counted from first
+  function ringsIn(F, G, bead, first, solid) {
+    const { w, h, ox, oy, g } = G,
+      loops = [];
+    for (let ring = first; F && ring < 40; ring++) {
+      const L = label4(w, h, (q) => F[q] >= 10),
+        box = labelBoxes(L.lab, L.count, w, h);
+      for (let id = 0; id < L.count; id++)
+        for (const c of isoContours(F, L.lab, id, 10, w, h, box, ox, oy, g)) {
+          const p = smoothRing(resampleLoop(c, bead / 8), 2);
+          if ((p.length * bead) / 8 > 3 * bead) loops.push({ p, ring });
+        }
+      if (!solid || !loops.length) break;
+      const d = UNB.edt(
+        Uint8Array.from(F, (v) => (v >= 10 ? 0 : 1)),
+        w,
+        h
+      ).dist;
+      F = openRegion(
+        Uint8Array.from(d, (v) => (v >= bead / g + CELL ? 1 : 0)),
+        G,
+        bead
+      );
+    }
+    return loops;
+  }
+  // loops joined into a line one by one, each join three beads from every other, from the filled tips of rings and from
+  // the points in avoid (closer where a short layer has no such place). Returns { loop, joins, dropped }.
+  function joinRings(loop, loops, rings, bead, avoid, near) {
+    const joins = [],
+      tips = rings.map((q) => q.tip).filter(Boolean);
+    let dropped = 0;
+    for (const L of loops) {
+      const not = [...avoid, ...joins, ...tips],
+        j = [3, 2, 1.3].reduce((got, apart) => got || joinLoops(loop, L.p, bead, not, { apart, near }), null);
+      if (j) ((loop = j.loop), joins.push(j.at));
+      else dropped++;
+    }
+    return { loop, joins, dropped };
+  }
+
+  // One layer's spike as a closed loop of [x, y] (mm), not yet joined to the line. place: UNB.spikePlace's (the same
+  // for every layer, so they stack). o: the spike, bead (line width, mm), spacing (the line's own, mm), up (mm).
   function spikeLoop(x, y, closed, place, o) {
     const bead = o.bead,
       W = UNB.spikeWidth(o.wide, bead),
@@ -123,7 +203,8 @@
       topY = place.bottom,
       roof = place.touch - (o.flare === false ? 0 : CLIMB), // (up into a nook at most this far)
       g = bead / 10,
-      foot = o.flare === false ? 0 : W < 3 * bead ? 2.3 * bead : 0.25 * W, // (two lines wide, it has little to hold on by)
+      // (two lines wide, it has little to hold on by)
+      foot = o.flare === false ? 0 : W < 3 * bead ? 2.3 * bead : 0.25 * W,
       wTop = half + foot,
       ox = place.x - wTop - 6 * g - bead,
       oy = roof - 6 * g - bead,
@@ -174,49 +255,13 @@
       for (let c = 0; c < w; c++)
         if (Math.abs(ox + c * g - place.x) <= H && far[r * w + c] >= clear) region[r * w + c] = 1;
     }
-    // the part that holds the tip, with what's too narrow for two strands taken off (an opening by half a bead)
-    const open = (R) => {
-      const not = new Uint8Array(N);
-      for (let i = 0; i < N; i++) not[i] = R[i] ? 0 : 1;
-      const d = UNB.edt(not, w, h).dist,
-        core = new Uint8Array(N),
-        r = (0.47 * bead) / g;
-      let any = false;
-      for (let i = 0; i < N; i++) if (d[i] >= r) any = core[i] = 1;
-      if (!any) return null;
-      const e = UNB.edt(core, w, h).dist,
-        f = new Float32Array(N); // (the opened region's edge at level 10)
-      for (let i = 0; i < N; i++) f[i] = 10 + r - e[i];
-      return f;
-    };
+    // the part that holds the tip, with what's too narrow for two strands taken off
     const midC = Math.round((place.x - ox) / g),
-      seedR = Math.round((tipY - Math.min(POINT, 0.5 * o.long) - oy) / g);
-    let F = open(region);
-    if (!F) return { why: "too narrow" };
-    {
-      const L = label4(w, h, (q) => F[q] >= 10),
-        id = L.lab[seedR * w + midC];
-      if (id < 0) return { why: "too narrow" };
-      for (let i = 0; i < N; i++) if (L.lab[i] !== id) F[i] = Math.min(F[i], 9);
-    }
-    const loops = []; // { p: [[x, y], …], ring }
-    const step = bead / 8;
-    for (let ring = 0; F && ring < 40; ring++) {
-      const L = label4(w, h, (q) => F[q] >= 10),
-        box = labelBoxes(L.lab, L.count, w, h);
-      for (let id = 0; id < L.count; id++)
-        for (const p of isoContours(F, L.lab, id, 10, w, h, box, ox, oy, g)) {
-          const q = smoothRing(resampleLoop(p, step), 2);
-          if (q.length * step > 3 * bead) loops.push({ p: q, ring });
-        }
-      if (!o.solid || !loops.length) break;
-      const not = new Uint8Array(N);
-      for (let i = 0; i < N; i++) not[i] = F[i] >= 10 ? 0 : 1;
-      const d = UNB.edt(not, w, h).dist,
-        inner = new Uint8Array(N);
-      for (let i = 0; i < N; i++) inner[i] = d[i] >= bead / g + CELL ? 1 : 0;
-      F = open(inner);
-    }
+      seedR = Math.round((tipY - Math.min(POINT, 0.5 * o.long) - oy) / g),
+      G = { w, h, ox, oy, g },
+      F = openRegion(region, G, bead);
+    if (!F || !keepPart(F, G, seedR * w + midC)) return { why: "too narrow" };
+    const loops = ringsIn(F, G, bead, 0, o.solid);
     if (!loops.length) return { why: "too narrow" };
     if (o.solid)
       for (const L of loops) {
@@ -224,26 +269,15 @@
         if (z) ((L.p = z.p), (L.tip = z.at));
       }
     // the rings joined into one loop, outer to inner, each join away from the others
-    let all = loops[0].p;
     // (and away from the middle of the top, where the whole joins the piece)
-    const joins = [],
-      door = [place.x, place.touch + clear * g],
-      left = loops.slice(1);
-    let dropped = 0;
-    for (const L of left) {
-      const not = [door, ...joins, ...loops.map((q) => q.tip).filter(Boolean)];
-      // (three beads from every other join; closer where a short layer has no such place)
-      const j = [3, 2, 1.3].reduce((got, apart) => got || joinLoops(all, L.p, bead, not, { apart }), null);
-      if (j) {
-        all = j.loop;
-        joins.push(j.at);
-      } else dropped++;
-    }
-    return { loop: all, outline: loops[0].p, joins, rings: loops.length - dropped, dropped };
+    const door = [place.x, place.touch + clear * g],
+      J = joinRings(loops[0].p, loops.slice(1), loops, bead, [door]);
+    return { ...J, outline: loops[0].p, rings: loops.length - J.dropped };
   }
 
-  // A ring's lower tip filled: where the point narrows, a ring's two sides stand more than a bead apart but too close for
-  // the next ring, a hole up the middle of the point. The right side steps across it and back, in rows a bead apart.
+  // A ring's lower tip filled: where the point narrows, a ring's two sides stand more than a bead apart but too close
+  // for the next ring, a hole up the middle of the point. The right side steps across it and back, in rows a bead
+  // apart.
   // L: { p (the loop), ring }; all: every ring's. Returns { p, at (the rows' middle: no join there) }, or null.
   function fillTip(L, all, bead, cx) {
     let P = L.p,
@@ -310,7 +344,8 @@
 
   // A rooted spike (o.root mm, flare off): not hung under the piece but grown out of it. The piece's line is opened at
   // the flat, its two ends run down the spike's sides to the tip, and the rings that fill the spike carry on up inside
-  // the piece, root mm past the flat (0: it stops at the flat). So the walls at the joint are unbroken, and nothing of it shows outside the piece.
+  // the piece, root mm past the flat (0: it stops at the flat). So the walls at the joint are unbroken, and nothing of
+  // it shows outside the piece.
   // Returns { loop (the piece's line with all of it), outline, rings, dropped }, or { why } where the piece has no
   // inside over the spike (a centreline, a filled layer): the caller hangs the spike under it then.
   function spikeRoot(x, y, place, o) {
@@ -333,27 +368,22 @@
     while (a < n && P[a][0] < cx + half && P[a][0] > cx - half) a++;
     while (b > a && P[b % n][0] > cx - half && P[b % n][0] < cx + half) b--;
     if (a >= b || P[a][0] < cx || P[b][0] > cx) return { why: "no flat" };
-    for (const q of [...P.slice(0, a), ...P.slice(b)])
-      if (place.bottom - q[1] > 3 * bead) return { why: "no flat" };
+    for (const q of [...P.slice(0, a), ...P.slice(b)]) if (place.bottom - q[1] > 3 * bead) return { why: "no flat" };
     const body = P.slice(a, b + 1), // the piece: from the spike's right side round to its left
-      yr = body[0][1],
-      yl = body[body.length - 1][1];
-    // down the left side to the tip and up the right, as a loop closed across the top
-    const at = (Y) => Math.min(half, bead / 2 + ((half - bead / 2) * Math.max(0, tipY - Y)) / POINT),
+      // down the left side to the tip and up the right, as a loop closed across the top: half its width at a height
+      at = (Y) => Math.min(half, bead / 2 + ((half - bead / 2) * Math.max(0, tipY - Y)) / POINT),
+      // (one side, from where it leaves the piece to where the tip's round end starts)
       side = (Y0, dir) => {
         const q = [];
-        for (let Y = Y0; Y < tipY; Y += step) q.push([cx + dir * at(Y), Y]);
+        for (let Y = Y0; Y < tipY - bead / 2; Y += step) q.push([cx + dir * at(Y), Y]);
         return q;
       },
-      L0 = side(yl, -1),
-      R0 = side(yr, 1).reverse(),
       tip = [];
     for (let i = 1; i < 8; i++) {
       const t = Math.PI - (i * Math.PI) / 8;
       tip.push([cx + (bead / 2) * Math.cos(t), tipY - bead / 2 + (bead / 2) * Math.sin(t)]);
     }
-    const trim = (q) => q.filter((p) => p[1] < tipY - bead / 2),
-      skin = [...trim(L0), ...tip, ...trim(R0)],
+    const skin = [...side(body[body.length - 1][1], -1), ...tip, ...side(body[0][1], 1).reverse()],
       first = skin[0],
       last = skin[skin.length - 1];
     // what's inside: clear of the line by a bead, and no higher than the root
@@ -386,7 +416,7 @@
       }
     }
     const far = UNB.edt(line, w, h).dist;
-    let R = new Uint8Array(N);
+    const R = new Uint8Array(N);
     for (let r = 0; r < h; r++) {
       const Y = oy + r * g,
         X = xs[r].sort((u, v) => u - v),
@@ -397,7 +427,8 @@
           if (Math.abs(ox + c * g - cx) <= lim && far[r * w + c] >= (bead + 0.02) / g) R[r * w + c] = 1;
     }
     const seed = Math.round((place.bottom + bead - oy) / g) * w + Math.round((cx - ox) / g),
-      loops = [];
+      G = { w, h, ox, oy, g };
+    let loops = [];
     if (half > bead * 1.4) {
       if (!R[seed]) return { why: "no inside" };
       const up = Math.round((place.bottom - Math.min(2 * bead, o.root / 2) - oy) / g);
@@ -405,37 +436,13 @@
       for (let c = 0; c < w; c++) if (R[up * w + c]) inside = true;
       if (!inside) return { why: "no inside" };
     }
-    for (let ring = 1; o.solid && ring < 40; ring++) {
-      // (what's too narrow for two strands taken off: an opening by half a bead)
-      const not = R.map((v) => (v ? 0 : 1)),
-        d = UNB.edt(not, w, h).dist,
-        core = new Uint8Array(N),
-        rad = (0.47 * bead) / g;
-      let any = false;
-      for (let i = 0; i < N; i++) if (d[i] >= rad) any = core[i] = 1;
-      if (!any) break;
-      const e = UNB.edt(core, w, h).dist,
-        F = new Float32Array(N);
-      for (let i = 0; i < N; i++) F[i] = 10 + rad - e[i];
-      if (ring === 1) {
-        // (only what the spike's own fill runs on into, not the inside of the next letter)
-        const K = label4(w, h, (q) => F[q] >= 10),
-          id = K.lab[seed];
-        if (id >= 0) for (let i = 0; i < N; i++) if (K.lab[i] !== id) F[i] = Math.min(F[i], 9);
+    if (o.solid) {
+      const F = openRegion(R, G, bead);
+      // (only what the spike's own fill runs on into, not the inside of the next letter)
+      if (F) {
+        keepPart(F, G, seed);
+        loops = ringsIn(F, G, bead, 1, true);
       }
-      const L = label4(w, h, (q) => F[q] >= 10),
-        box = labelBoxes(L.lab, L.count, w, h);
-      for (let id = 0; id < L.count; id++)
-        for (const p of isoContours(F, L.lab, id, 10, w, h, box, ox, oy, g)) {
-          const q = smoothRing(resampleLoop(p, step), 2);
-          if (q.length * step > 3 * bead) loops.push({ p: q, ring });
-        }
-      const in1 = new Uint8Array(N),
-        out = new Uint8Array(N);
-      for (let i = 0; i < N; i++) out[i] = F[i] >= 10 ? 0 : 1;
-      const d2 = UNB.edt(out, w, h).dist;
-      for (let i = 0; i < N; i++) in1[i] = d2[i] >= bead / g + CELL ? 1 : 0;
-      R = in1;
     }
     // the points filled, the skin's own too (put back between the same two ends)
     const own = { p: skin, ring: 0 },
@@ -457,18 +464,10 @@
         if (t) ((L.p = t.p), (L.tip = t.at));
       }
     }
-    let loop = [...body, ...sides],
-      dropped = 0;
-    const joins = [];
     // (joined well below the flat, where the spike is stiff and the joint keeps its unbroken walls)
-    const near = [cx, place.bottom + 2.5 * bead + 0.25 * (tipY - place.bottom)];
-    for (const L of loops) {
-      const not = [...joins, ...rings.map((q) => q.tip).filter(Boolean)],
-        j = [3, 2, 1.3].reduce((got, apart) => got || joinLoops(loop, L.p, bead, not, { apart, near }), null);
-      if (j) ((loop = j.loop), joins.push(j.at));
-      else dropped++;
-    }
-    return { loop, outline: skin, rings: 1 + loops.length - dropped, dropped };
+    const near = [cx, place.bottom + 2.5 * bead + 0.25 * (tipY - place.bottom)],
+      J = joinRings([...body, ...sides], loops, rings, bead, [], near);
+    return { loop: J.loop, outline: skin, rings: rings.length - J.dropped, dropped: J.dropped };
   }
 
   // a loop of evenly spaced points, each moved to the middle of its neighbours' (the grid's small steps taken out)
@@ -567,28 +566,28 @@
   // UNB.spike(x, y, closed, o): a layer's line with its spike in it. x, y: the line, mm, y down (towards the spike's
   // tip). o: the spike (UNB.spikeDefaults) and bead (line width, mm), spacing (the line's own, mm), up (how far this
   // layer's bottom is above the plate, mm), place (UNB.spikePlace, found once on one layer's line and used for all).
-  // Returns { x, y, place, width (as printed), rings, ok, why, dropped, outline }: the line as it was when the layer is above
-  // the spike, or when there's no way to join it (ok: false, and why).
+  // Returns { x, y, place, width (as printed), rings, ok, why, dropped, outline, rooted }: the line as it was when the
+  // layer is above the spike, or when there's no way to join it (ok: false, and why).
   UNB.spike = function (x, y, closed, o) {
     const W = UNB.spikeWidth(o.wide, o.bead),
       place = o.place || UNB.spikePlace(x, y, closed, W, o.shift, o.flare === false),
-      same = (why) => ({ x, y, place, width: W, rings: 0, ok: !why, why: why || null, dropped: 0 });
+      same = (why) => ({ x, y, place, width: W, rings: 0, ok: !why, why: why || null, dropped: 0 }),
+      done = (loop, { rings, dropped, outline }, rooted) => ({
+        x: Float64Array.from(loop, (p) => p[0]),
+        y: Float64Array.from(loop, (p) => p[1]),
+        place,
+        width: W,
+        rings,
+        ok: true,
+        why: null,
+        dropped,
+        outline, // (its outer ring, before it's joined: for a drawing of it)
+        rooted,
+      });
     if (!UNB.spikeAt(o, o.up || 0)) return same();
     if (o.flare === false && closed) {
       const R = spikeRoot(x, y, place, { ...o, up: o.up || 0 });
-      if (R.loop)
-        return {
-          x: Float64Array.from(R.loop, (p) => p[0]),
-          y: Float64Array.from(R.loop, (p) => p[1]),
-          place,
-          width: W,
-          rings: R.rings,
-          ok: true,
-          why: null,
-          dropped: R.dropped,
-          outline: R.outline,
-          rooted: true,
-        };
+      if (R.loop) return done(R.loop, R, true);
     }
     const S = spikeLoop(x, y, closed, place, { ...o, up: o.up || 0 });
     if (!S.loop) return same(S.why);
@@ -617,16 +616,6 @@
         null
       );
     if (!J) return same("nowhere to join");
-    return {
-      x: Float64Array.from(J.loop, (p) => p[0]),
-      y: Float64Array.from(J.loop, (p) => p[1]),
-      place,
-      width: W,
-      rings: S.rings,
-      ok: true,
-      why: null,
-      dropped: S.dropped,
-      outline: S.outline, // (its outer ring, before it's joined: for a drawing of it)
-    };
+    return done(J.loop, S, false);
   };
 })(typeof window !== "undefined" ? window : globalThis);

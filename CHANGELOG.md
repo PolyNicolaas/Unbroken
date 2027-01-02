@@ -5,15 +5,16 @@ the page's title (it shows "dev" when the page runs from the source folder). Add
 
 ## v228 · 2027-01-02
 
-- **Spike: Wider at the top**, a switch (on, as before). Off, the spike is one width all the way and comes straight off
-  the nearest flat of the piece, centred on it (Nicolaas: "come from just the flat part of the N so it is a little
-  cleaner and narrower"). Nothing of it has been printed yet.
-  The piece's walls run on down into the spike and the fill stops at the flat.
-- **Rooted inside the piece** (0–12 mm, none to start, with Wider at the top off): the fill reaches up inside the piece
-  for a stronger joint. Off to start because it shows in an open letter (Nicolaas: "i want the spike to be simple and
-  extend from the flat space of the N").
-- For an agent: `set({ spike: { flare: false, rootMM: 0 } })`, and the same in `status().spike`. Engine: `flare`, `root` in `UNB.spike`, `flat` in
-  `UNB.spikePlace`. Tests E75, A103.
+- **Spike: Wider at the top**, a switch (on, as before). Off, the spike is simple: one width all the way, straight off
+  the nearest flat of the piece and centred on it. The piece's own walls run on down into it and its fill stops at the
+  flat, so nothing shows inside an open letter (Nicolaas: "i want the spike to be simple and extend from the flat space
+  of the N"). With **Filled solid** off too it's the one line, down round the spike and back up. None of it has been
+  printed yet.
+- **Rooted inside the piece** (0 to 12 mm, none to start, with Wider at the top off): the fill reaches up inside the
+  piece, for a stronger joint. It shows in an open letter.
+- For an agent: `set({ spike: { flare: false, rootMM: 0 } })`, and the same in `status().spike`. Engine: `flare` and
+  `root` in `UNB.spike`, `flat` in `UNB.spikePlace`; the two ways of making a spike share their rings and joins. Tests
+  E75, A103.
 
 ## v227 · 2027-01-01
 
