@@ -52,12 +52,18 @@ module.exports = {
         for (const p of r.outline) ((plain.wide = Math.max(plain.wide, 2 * Math.abs(p[0] - place.x) + bead - r.width)), (plain.high = Math.max(plain.high, place.bottom - p[1]))); } }
     // rooted (2 January 2027: "reinforce the attachment while keeping it narrow"): the piece's walls run on into the spike
     const root = { not: 0, cross: 0, few: 99, out: 0, over: 0, lost: 0 };
-    for (const bead of [0.84, 1.19]) for (const kind of UNB.SPIKE_KINDS) for (const wide of [2, 4, 6]) for (const [name, [x, y]] of Object.entries({ box: SHAPES.box, "two legs": SHAPES["two legs"], A: SHAPES["letter A"], N: V })) {
-      const o = { ...UNB.spikeDefaults(), kind, bead, spacing: bead, wide: wide * bead, flare: false, root: 6 }, place = UNB.spikePlace(x, y, true, wide * bead, 0, true); let below = null;
+    for (const bead of [0.84, 1.19]) for (const kind of UNB.SPIKE_KINDS) for (const wide of [2, 4, 6]) for (const deep of [0, 6]) for (const [name, [x, y]] of Object.entries({ box: SHAPES.box, "two legs": SHAPES["two legs"], A: SHAPES["letter A"], N: V })) {
+      const o = { ...UNB.spikeDefaults(), kind, bead, spacing: bead, wide: wide * bead, flare: false, root: deep }, place = UNB.spikePlace(x, y, true, wide * bead, 0, true); let below = null;
       const x0 = place.x - 12, y0 = place.bottom - 9, w = Math.ceil(24 / G), h = Math.ceil(42 / G);
       for (let up = 0; up < 5.99; up += 0.6) { const r = UNB.spike(x, y, true, { ...o, up, place }); if (!r.ok || !r.rooted) { root.not++; bad.push(`rooted ${name} ${wide} ${bead} ${kind} ${up.toFixed(1)}`); continue; } root.lost = Math.max(root.lost, r.dropped); root.cross += UNB.findCrossings(r.x, r.y, true).length;
-        let c = 0; const J = place.bottom + bead / 2; for (let i = 0; i < r.y.length; i++) { const j = (i + 1) % r.y.length; if (r.y[i] < J !== r.y[j] < J) c++; if (r.y[i] > place.bottom + bead) root.out = Math.max(root.out, 2 * Math.abs(r.x[i] - place.x) + bead - r.width); } root.few = Math.min(root.few, c - (wide > 2 ? 2 : 0));
+        let c = 0; const J = place.bottom + bead / 2; for (let i = 0; i < r.y.length; i++) { const j = (i + 1) % r.y.length; if (r.y[i] < J !== r.y[j] < J) c++; if (r.y[i] > place.bottom + bead) root.out = Math.max(root.out, 2 * Math.abs(r.x[i] - place.x) + bead - r.width); } root.few = Math.min(root.few, c - (wide > 2 && deep ? 2 : 0));
+        if (!deep) for (let i = 0; i < r.x.length; i++) if (Math.abs(r.x[i] - place.x) < r.width / 2 - 1.5 * bead && r.y[i] < place.bottom - 0.1 && r.y[i] > place.bottom - 2 * bead) root.up = (root.up || 0) + 1;
         const m = covered(r, bead, x0, y0, w, h); if (below) { const e = UNB.edt(below, w, h).dist; for (let i = 0; i < m.length; i++) if (m[i]) root.over = Math.max(root.over, (e[i] * G) / bead); } below = m; } }
+    // and with no fill at all: the piece's line, down round the spike and back up
+    const plainLine = { bad: 0, cross: 0, rings: 0 };
+    for (const bead of [0.84, 1.19]) for (const kind of UNB.SPIKE_KINDS) for (const wide of [2, 4, 6]) for (let up = 0; up < 5.99; up += 0.6) {
+      const r = UNB.spike(...V, true, { ...UNB.spikeDefaults(), kind, bead, spacing: bead, wide: wide * bead, flare: false, solid: false, up });
+      if (!r.ok || !r.rooted) { plainLine.bad++; continue; } plainLine.cross += UNB.findCrossings(r.x, r.y, true).length; plainLine.rings = Math.max(plainLine.rings, r.rings); }
     const noInside = UNB.spike(bx, by, false, { ...d, flare: false, root: 6 });
     return { checks: [
       check("layers looked at", n.layers, ">=", 300),
@@ -77,8 +83,10 @@ module.exports = {
       check("no flare: what's over its middle, above the lowest point (mm)", plain.flat, "<=", 0.3),
       check("rooted: layers not rooted, crossings, rings lost", [root.not, root.cross, root.lost].join(), "==", "0,0,0"),
       check("rooted: strands through the joint (two walls; four with a fill, less two)", root.few, ">=", 2),
+      check("fill stopping at the flat: points of it above the flat", root.up || 0, "==", 0),
       check("rooted: wider than asked below the piece (mm)", root.out, "<=", 0.1),
       check("rooted: over a gap in the layer below, at the farthest (beads)", root.over, "<=", 0.8),
+      check("no flare, no fill: layers not joined, crossings, rings", [plainLine.bad, plainLine.cross, plainLine.rings].join(), "==", "0,0,1"),
       check("rooted, an open line: hung under it instead", +(noInside.ok && !noInside.rooted), "==", 1),
       check("hollow: rings", hollow.rings, "==", 1),
       check("above the spike: the line untouched", +(above.ok && above.x === bx), "==", 1),

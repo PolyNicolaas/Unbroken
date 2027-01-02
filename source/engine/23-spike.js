@@ -16,7 +16,7 @@
   // print's own height), solid (rings all the way in; else its outline only), shift (mm sideways from where it goes
   // by itself), flare (its top widens and reaches up between the letters, to hold on to more of the piece; else it's as
   // wide as its shaft all the way, and comes straight off the nearest flat underneath), root (mm, flare off: how far
-  // up inside the piece its fill reaches, the piece's walls running on down into the spike; 0: hung under the flat)
+  // up inside the piece its fill reaches, the piece's walls running on down into the spike; 0: the fill stops at the flat)
   UNB.spikeDefaults = () => ({ kind: "sharp", long: 30, wide: 6, thick: 6, solid: true, shift: 0, flare: true, root: 0 });
 
   const POINT = 10, // mm: how long the point is, seen from above
@@ -310,7 +310,7 @@
 
   // A rooted spike (o.root mm, flare off): not hung under the piece but grown out of it. The piece's line is opened at
   // the flat, its two ends run down the spike's sides to the tip, and the rings that fill the spike carry on up inside
-  // the piece, root mm past the flat. So the walls at the joint are unbroken, and nothing of it shows outside the piece.
+  // the piece, root mm past the flat (0: it stops at the flat). So the walls at the joint are unbroken, and nothing of it shows outside the piece.
   // Returns { loop (the piece's line with all of it), outline, rings, dropped }, or { why } where the piece has no
   // inside over the spike (a centreline, a filled layer): the caller hangs the spike under it then.
   function spikeRoot(x, y, place, o) {
@@ -574,7 +574,7 @@
       place = o.place || UNB.spikePlace(x, y, closed, W, o.shift, o.flare === false),
       same = (why) => ({ x, y, place, width: W, rings: 0, ok: !why, why: why || null, dropped: 0 });
     if (!UNB.spikeAt(o, o.up || 0)) return same();
-    if (o.flare === false && o.root > 0 && closed) {
+    if (o.flare === false && closed) {
       const R = spikeRoot(x, y, place, { ...o, up: o.up || 0 });
       if (R.loop)
         return {

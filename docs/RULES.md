@@ -77,7 +77,8 @@ Which spike:
 - **Filled** always, unless someone asks for hollow.
 - **Wider at the top** on, for the strongest hold. Off (`flare: false`) when someone wants it cleaner or narrower: one
   width straight off the nearest flat of the piece. Set the width to about the flat's own (4 lines under the foot of an
-  N) and keep it rooted inside the piece (`rootMM`, 6 to start), or it holds on by one small join.
+  N). Leave `rootMM` at 0: fill inside an open letter shows, and Nicolaas didn't like it. Raise it only when
+  someone asks for a stronger joint, and say it shows.
 - **Length 30 mm** for a standard cupcake. Shorter for a mini one: no longer than the cake is deep.
 
 ## Recommendations

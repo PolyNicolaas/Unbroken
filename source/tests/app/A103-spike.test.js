@@ -44,7 +44,7 @@ module.exports = {
       check("longer on the plate (mm)", Math.abs(r.taller - 30), "<=", 0.3), check("longer in the first layer (mm)", Math.abs(r.first - 30), "<=", 0.3), check("longer in the box check (mm)", Math.abs(r.box - 30), "<=", 0.3),
       check("sharpened: the top layer stops short of the first (mm)", r.sharpBack, ">=", 15), check("straight: the same all the way up (mm)", r.straightBack, "<=", 0.05),
       check("50% up the wall: layers with a spike (share)", r.half, "==", 0.5), check("50% up the wall: thick (mm)", r.halfMM, "==", 3),
-      check("not wider at the top: set, still joined, rooted 6 mm; not with it on", r.plain, "==", "false,false,ok,6,false,0,true"),
+      check("not wider at the top: set, still joined, not rooted to start; nor with it on", r.plain, "==", "false,false,ok,0,false,0,true"),
       check("the G-code is longer", r.longer, ">", 1000),
       check("copies placed", r.copies, "==", 6), check("copies overlapping", +r.overlap, "==", 0),
       check("off: no spike", r.off, "==", null), check("a loaded design has its spike", +r.loaded, "==", 1), check("length changed, then undone", `${r.forty},${r.undone}`, "==", "40,25"),
