@@ -3,6 +3,14 @@
 One entry per published version, newest first. The build reads the version from the top heading and shows it next to
 the page's title (it shows "dev" when the page runs from the source folder). Add the next heading before building.
 
+## v228 · 2027-01-02
+
+- **Spike: Wider at the top**, a switch (on, as before). Off, the spike is one width all the way and comes straight off
+  the nearest flat of the piece, centred on it (Nicolaas: "come from just the flat part of the N so it is a little
+  cleaner and narrower"). It holds on by its own width only; nothing of it has been printed yet.
+- For an agent: `set({ spike: { flare: false } })`, `status().spike.flare`. Engine: `flare` in `UNB.spike`, `flat` in
+  `UNB.spikePlace`. Tests E75, A103.
+
 ## v227 · 2027-01-01
 
 - **Spike**, a new module (Print: Spike): a filled chocolate spike under the middle of a piece, to stand it in a cupcake

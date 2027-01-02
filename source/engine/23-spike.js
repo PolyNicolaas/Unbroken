@@ -14,13 +14,15 @@
   UNB.SPIKE_KINDS = ["straight", "sharp"];
   // what a spike starts with: kind, long (mm, below the lowest point of the piece), wide (mm), thick (mm, at most the
   // print's own height), solid (rings all the way in; else its outline only), shift (mm sideways from where it goes
-  // by itself)
-  UNB.spikeDefaults = () => ({ kind: "sharp", long: 30, wide: 6, thick: 6, solid: true, shift: 0 });
+  // by itself), flare (its top widens and reaches up between the letters, to hold on to more of the piece; else it's as
+  // wide as its shaft all the way, and comes straight off the nearest flat underneath)
+  UNB.spikeDefaults = () => ({ kind: "sharp", long: 30, wide: 6, thick: 6, solid: true, shift: 0, flare: true });
 
   const POINT = 10, // mm: how long the point is, seen from above
     BACK = 18, // mm: sharp, how much further back the top layer's point starts than the bottom's (at most 0.6 × long)
     FLARE = 4, // mm: the top of the spike widens over this, by half its width (two lines wide: by 4.6 beads), to hold on to more of the piece
     CELL = 1, // grid cells: what stepping a ring in gains at the region's edge (the edge runs between cells), taken back
+    FLAT = 0.3, // mm: how level a flat is (the trace rounds and waves a little)
     CLIMB = 4; // mm: how far up into a nook of the piece (between two letters) the top reaches past the first touch
 
   // The width a spike prints at: a whole number of pairs of beads, so its rings leave no gap down the middle. At
@@ -46,11 +48,29 @@
     return { x0: b.x0, step, low, b };
   }
 
-  // UNB.spikePlace(x, y, closed, wide, shift): where the spike goes under a line (mm, y down): { x (its middle), bottom
+  // the column for a spike on the flat of the piece's bottom nearest column c: a run of columns within FLAT of the
+  // lowest point, 1 mm long or more; c itself where there's none
+  function onFlat({ low, step, b }, c, wide) {
+    let best = null;
+    for (let i = 0; i < low.length; i++) {
+      if (low[i] < b.y1 - FLAT) continue;
+      const a = i;
+      while (i + 1 < low.length && low[i + 1] >= b.y1 - FLAT) i++;
+      if ((i - a) * step < 1) continue;
+      const spare = Math.max(0, (i - a - wide / step) / 2), // (how far off its middle the spike still has flat all across)
+        mid = (a + i) / 2,
+        at = Math.max(mid - spare, Math.min(mid + spare, c));
+      if (!best || Math.abs(at - c) < Math.abs(best - c)) best = at;
+    }
+    return best == null ? c : best;
+  }
+
+  // UNB.spikePlace(x, y, closed, wide, shift, flat): where the spike goes under a line (mm, y down): { x (its middle), bottom
   // (the piece's lowest point), touch (the lowest point of the piece over the spike) }. The middle of the piece, or
   // near it where more of the piece comes down to meet the spike, at most an eighth of the width or 5 mm away (further
-  // off and the piece would lean); shift moves it from there, kept under the piece.
-  UNB.spikePlace = function (x, y, closed, wide, shift) {
+  // off and the piece would lean); shift moves it from there, kept under the piece. flat: then onto the nearest flat of
+  // the piece's bottom (the foot of an N), its middle, or as near it as a longer flat allows.
+  UNB.spikePlace = function (x, y, closed, wide, shift, flat) {
     const U = underside(x, y, closed),
       { b, low, step } = U,
       half = Math.max(1, Math.round((0.75 * wide) / step)),
@@ -78,8 +98,9 @@
     const c0 = best ? best.c : Math.round(mid),
       lim = Math.max(0, mid - half * 0.6),
       c = Math.max(mid - lim, Math.min(mid + lim, c0 + (shift || 0) / step)),
-      o = over(Math.round(c));
-    return { x: b.x0 + c * step, bottom: b.y1, touch: o.touch === -Infinity ? b.y1 : o.touch };
+      on = flat ? onFlat(U, c, wide) : c,
+      o = over(Math.round(on));
+    return { x: b.x0 + on * step, bottom: b.y1, touch: o.touch === -Infinity ? b.y1 : o.touch };
   };
 
   // does this layer have spike? (up: how far this layer's bottom is above the plate, mm)
@@ -99,9 +120,9 @@
       tipHalf = bead / 2, // the narrowest two strands can run side by side
       tipY = place.bottom + bead / 2 + o.long - bead / 2 - UNB.spikeBack(o, o.up), // the outer ring's lowest point
       topY = place.bottom,
-      roof = place.touch - CLIMB, // (up into a nook at most this far)
+      roof = place.touch - (o.flare === false ? 0 : CLIMB), // (up into a nook at most this far)
       g = bead / 10,
-      foot = W < 3 * bead ? 2.3 * bead : 0.25 * W, // (two lines wide, it has little to hold on by)
+      foot = o.flare === false ? 0 : W < 3 * bead ? 2.3 * bead : 0.25 * W, // (two lines wide, it has little to hold on by)
       wTop = half + foot,
       ox = place.x - wTop - 6 * g - bead,
       oy = roof - 6 * g - bead,
@@ -386,7 +407,7 @@
   // the spike, or when there's no way to join it (ok: false, and why).
   UNB.spike = function (x, y, closed, o) {
     const W = UNB.spikeWidth(o.wide, o.bead),
-      place = o.place || UNB.spikePlace(x, y, closed, W, o.shift),
+      place = o.place || UNB.spikePlace(x, y, closed, W, o.shift, o.flare === false),
       same = (why) => ({ x, y, place, width: W, rings: 0, ok: !why, why: why || null, dropped: 0 });
     if (!UNB.spikeAt(o, o.up || 0)) return same();
     const S = spikeLoop(x, y, closed, place, { ...o, up: o.up || 0 });

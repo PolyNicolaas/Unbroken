@@ -17,8 +17,8 @@ module.exports = {
   id: "E75", title: "A spike under a piece: one line, the length asked, filled, and nothing overhanging",
   guards: "source/engine/23-spike.js",
   why: "Nicolaas, 1 January 2027: a 30 mm chocolate spike to stand a piece in a cupcake, in two kinds (walls straight up; walls sloped to a sharp point), \"mostly solid - filled - to try and make it as strong as possible\". The printer can't stop or cross its line, and chocolate can't bridge, so the spike has to be part of the one line and every layer has to sit on the one below.",
-  how: "Puts both kinds of spike under five shapes (round, flat, a letter A, two legs with a gap in the middle, a heart's point) with the 18G, 16G and 14G needles, and looks at every 0.3 mm layer: crossings, how far the tip is below the piece, how much of the spike's inside the beads cover, and whether any of a layer's spike lies outside the layer below's. Then spikes two lines wide, a hollow spike, an open line, a layer above the spike, and one too far off to be joined.",
-  pass: "Every layer is joined, with no crossings; the first layer's tip is the length asked within 0.1 mm, and a sharpened one's moves back layer by layer while a straight one's stays; the beads cover at least 92% of the first layer's spike and 82% of every layer's (the short last ones have the most joins); no layer reaches more than 0.45 mm past the outline of the one below (the round ends of the rows that fill the point leave notches that deep in its edge; the bead above rests on both sides of one), and over a gap inside it no more than 0.8 of a bead from its edge; two lines wide joins on every layer too (but for the heart with the 14G: its point is too narrow to hold 1.54 mm lines, and the app says so); hollow has one ring; an open line stays open with its ends where they were; a layer above the spike is the line untouched.",
+  how: "Puts both kinds of spike under five shapes (round, flat, a letter A, two legs with a gap in the middle, a heart's point) with the 18G, 16G and 14G needles, and looks at every 0.3 mm layer: crossings, how far the tip is below the piece, how much of the spike's inside the beads cover, and whether any of a layer's spike lies outside the layer below's. Then spikes two lines wide, a hollow spike, an open line, a layer above the spike, and one too far off to be joined. And with the flare off, under the shapes with a flat and a letter N.",
+  pass: "Every layer is joined, with no crossings; the first layer's tip is the length asked within 0.1 mm, and a sharpened one's moves back layer by layer while a straight one's stays; the beads cover at least 92% of the first layer's spike and 82% of every layer's (the short last ones have the most joins); no layer reaches more than 0.45 mm past the outline of the one below (the round ends of the rows that fill the point leave notches that deep in its edge; the bead above rests on both sides of one), and over a gap inside it no more than 0.8 of a bead from its edge; two lines wide joins on every layer too (but for the heart with the 14G: its point is too narrow to hold 1.54 mm lines, and the app says so); with the flare off it is never wider than asked, stays under the piece and stands on a flat; hollow has one ring; an open line stays open with its ends where they were; a layer above the spike is the line untouched.",
   async run() {
     const bad = [], n = { layers: 0, cross: 0 }; let first = 1, least = 1, over = 0, off = 0, moved = 0, span = 0, still = 0, ms = 0;
     for (const bead of [0.84, 1.19, 1.54]) for (const [name, [x, y]] of Object.entries(SHAPES)) for (const kind of UNB.SPIKE_KINDS) {
@@ -41,6 +41,15 @@ module.exports = {
     const [bx, by] = SHAPES.box, d = { ...UNB.spikeDefaults(), bead: 0.84, spacing: 0.84, up: 0 };
     const hollow = UNB.spike(bx, by, true, { ...d, solid: false }), above = UNB.spike(bx, by, true, { ...d, up: 6 }), ends = UNB.spike(bx, by, false, d);
     const left = UNB.spike(bx, by, true, { ...d, shift: -10 }), pl = UNB.spikePlace(bx, by, true, 6, 0);
+    // flare off: one width to the top, off the flat (Nicolaas, 2 January 2027: "come from just the flat part of the N", cleaner and narrower)
+    const V = poly([[0, 0], [6, 0], [20, 22], [20, 0], [26, 0], [26, 30], [22.6, 30], [6, 6], [6, 30], [0, 30]]), plain = { bad: 0, cross: 0, wide: 0, high: 0, flat: 0 };
+    for (const bead of [0.84, 1.19]) for (const kind of UNB.SPIKE_KINDS) for (const [name, [x, y]] of Object.entries({ ...SHAPES, N: V })) {
+      if (name === "circle" || name === "heart") continue; // (no flat underneath)
+      const o = { ...UNB.spikeDefaults(), kind, bead, spacing: bead, wide: 4 * bead, flare: false }, place = UNB.spikePlace(x, y, true, 4 * bead, 0, true); let low = Infinity;
+      for (let i = 0; i < x.length; i++) if (Math.abs(x[i] - place.x) < 0.2) low = Math.min(low, place.bottom - y[i]);
+      plain.flat = Math.max(plain.flat, low);
+      for (let up = 0; up < 5.99; up += 0.6) { const r = UNB.spike(x, y, true, { ...o, up, place }); if (!r.ok) { plain.bad++; continue; } plain.cross += UNB.findCrossings(r.x, r.y, true).length;
+        for (const p of r.outline) ((plain.wide = Math.max(plain.wide, 2 * Math.abs(p[0] - place.x) + bead - r.width)), (plain.high = Math.max(plain.high, place.bottom - p[1]))); } }
     return { checks: [
       check("layers looked at", n.layers, ">=", 300),
       check("layers that couldn't be joined, or lost more than one ring", bad.length, "==", 0),
@@ -53,6 +62,10 @@ module.exports = {
       check("a layer past the one below's outline (mm)", over, "<=", 0.45),
       check("over a gap inside the layer below, at the farthest (beads from it)", span, "<=", 0.8),
       ...[0.84, 1.19, 1.54].flatMap((bead) => UNB.SPIKE_KINDS.map((kind) => { let ok = 0, all = 0, x2 = 0, w2 = 0; for (const [x, y] of Object.entries(SHAPES).filter(([k]) => k !== "heart" || bead < 1.5).map((e) => e[1])) { const o = { ...UNB.spikeDefaults(), kind, bead, spacing: bead, wide: 1.5 }, place = UNB.spikePlace(x, y, true, 2 * bead, 0); for (let up = 0; up < 5.99; up += 0.6) { const r = UNB.spike(x, y, true, { ...o, up, place }); all++; ok += r.ok; if (r.ok) { x2 += UNB.findCrossings(r.x, r.y, true).length; w2 = Math.max(w2, r.width / bead); } } } return check(`two lines wide, ${kind}, ${bead} mm: layers not joined, crossings, lines`, [all - ok, x2, Math.round(w2)].join(), "==", "0,0,2"); })),
+      check("no flare: layers not joined, crossings", [plain.bad, plain.cross].join(), "==", "0,0"),
+      check("no flare: wider than asked anywhere (mm)", plain.wide, "<=", 0.15),
+      check("no flare: reaches above the piece's lowest point (mm)", plain.high, "<=", 0),
+      check("no flare: what's over its middle, above the lowest point (mm)", plain.flat, "<=", 0.3),
       check("hollow: rings", hollow.rings, "==", 1),
       check("above the spike: the line untouched", +(above.ok && above.x === bx), "==", 1),
       check("an open line: its ends stay", Math.hypot(ends.x[0] - bx[0], ends.y[0] - by[0]) + Math.hypot(ends.x.at(-1) - bx.at(-1), ends.y.at(-1) - by.at(-1)), "<=", 1e-9),
