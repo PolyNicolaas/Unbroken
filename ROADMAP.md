@@ -57,6 +57,9 @@ Tests:
 
 ## 2 · Printing
 
+- **Print the first spikes** (v227): sharpened and straight on the same name, then one at 4 lines and one at 50% up the
+  wall, each pushed into a cupcake. It settles what the docs only suggest: how thin is too thin (the 3 mm note), whether
+  the join to the piece holds, and how long it should be (docs/RULES.md, When to use a spike).
 - Time per layer for small models: every slice is its own lap, so small layers can't take 20 s even at the slowest
   speed (the ready list warns). Decide between a cooling pause off to the side and a bigger design (copies stay one
   at a time). The same for a vase's narrow neck, whose laps are short; *height-dependent settings* below would help.

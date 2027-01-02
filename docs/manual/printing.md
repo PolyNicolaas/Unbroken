@@ -74,6 +74,13 @@ check count it.
 - **Filled solid** (on): rings a line width apart, touching, all the way in. Off, only the outline prints.
 - A text of several lines gets a spike on each line, and the lines are packed on the plate. For one spike under them
   all, pick **One piece, lines joined** in the Plate panel.
+- **When to use it**: a name, a number, a badge or a small picture that stands in a cupcake or another soft cake. Not
+  for a big cake topper (it stands on the cake by itself), a piece that lies flat in a box or on a bar, or anything
+  hard or frozen, where it would snap.
+- **Which one**: Sharpened at 6 mm wide and 100% up the wall to start. Straight when strength matters more than going
+  in easily. Less height for a print over about 10 mm tall. Shorter than 30 mm for a mini cupcake.
+- It takes plate room: 16 names 61 mm wide fit a plate with spikes, 28 without. It adds about 1–2 minutes and 1 ml each.
+- A thin outline (a heart, a ring) is weak just above its spike: add a base of a few solid layers, or a thicker needle.
 - Not for 3D shapes, a pen plotter, or a molecule printed in pieces. No spike has been printed yet: try one first.
 
 ## Tests

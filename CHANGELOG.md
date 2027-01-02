@@ -16,6 +16,8 @@ the page's title (it shows "dev" when the page runs from the source folder). Add
   of several lines gets one on each line, packed.
 - The ready list stops a spike that can't be joined and notes one under 3 mm thick or wide.
 - For an agent: `set({ spike })`, `status().spike`, `start("cupcake-topper")`.
+- Docs for people and agents: when to use a spike and which settings (docs/RULES.md), a worked request with measured
+  sizes, times and chocolate (the playbook), and the manual.
 - For features: `printLine` and `layerLine` (a line with something added outside the drawing, flat and by layer).
 - Engine: `UNB.spike`, `UNB.spikePlace` (`23-spike.js`). New tests E75, A103.
 

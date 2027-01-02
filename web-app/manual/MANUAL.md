@@ -450,6 +450,13 @@ check count it.
 - **Filled solid** (on): rings a line width apart, touching, all the way in. Off, only the outline prints.
 - A text of several lines gets a spike on each line, and the lines are packed on the plate. For one spike under them
   all, pick **One piece, lines joined** in the Plate panel.
+- **When to use it**: a name, a number, a badge or a small picture that stands in a cupcake or another soft cake. Not
+  for a big cake topper (it stands on the cake by itself), a piece that lies flat in a box or on a bar, or anything
+  hard or frozen, where it would snap.
+- **Which one**: Sharpened at 6 mm wide and 100% up the wall to start. Straight when strength matters more than going
+  in easily. Less height for a print over about 10 mm tall. Shorter than 30 mm for a mini cupcake.
+- It takes plate room: 16 names 61 mm wide fit a plate with spikes, 28 without. It adds about 1–2 minutes and 1 ml each.
+- A thin outline (a heart, a ring) is weak just above its spike: add a base of a few solid layers, or a thicker needle.
 - Not for 3D shapes, a pen plotter, or a molecule printed in pieces. No spike has been printed yet: try one first.
 
 ### Tests
@@ -660,6 +667,36 @@ changes, change it here, with the date and who decided it, and nowhere else.
    playbook, "Making your own picture". (Nicolaas, 24 December 2026)
 7. **A person's logo is theirs to give.** Ask for the file rather than drawing it from memory, and don't draw someone
    else's logo or character.
+8. **Suggest a spike when a piece has to stand in something soft**, and only then. The table under When to use a spike
+   says when, and which settings. (Suggested 1 January 2027, from screen previews; change it once some are printed)
+
+### When to use a spike
+
+The Spike (from v227) is a filled chocolate point under a piece, printed flat with it, to stand it up in a cupcake.
+These are suggestions from screen previews: no spike has been printed yet.
+
+| Someone wants | Spike? | Do this |
+|---|---|---|
+| A name, a number or a small picture standing in a cupcake | **Yes** | `start("cupcake-topper")`: sharpened, 30 mm, 6 mm tall |
+| A set of cupcake toppers, one name each | **Yes** | One name first as a test print, then the set: a spike takes plate room (16 of a 61 mm name fit, 28 without) |
+| A two-line message on one cupcake | **Yes** | By rule 4 each line is its own piece with its own spike. To stand as one, the lines have to be joined (`textLines: "one"`): show that as an option and say it's the exception |
+| A badge (a name and a number) on a cupcake | **Yes** | The Badge input, 6–8 mm tall, with the spike |
+| A piece standing in a slice of cake, a brownie or another soft dessert | **Maybe** | Same as a cupcake; ask how deep it is, and keep the spike shorter than that |
+| A big cake topper (about 120 mm, 25 mm tall) | **No** | It stands on the cake by itself (Words) |
+| A piece that lies flat: in a box, on a bar, on a plate | **No** | The spike only adds something to break |
+| Something hard, frozen or crusted (a chocolate bar, a cookie, ice cream from the freezer) | **No** | It would snap; lay the piece on top |
+| A cup, a vase, a relief or an STL | **No** | The Spike isn't there for 3D shapes |
+
+Which spike:
+
+- **Sharpened** to start; show **Straight** beside it when strength matters more than an easy way in (it keeps its full
+  thickness to the tip, for about 0.4 ml more).
+- **Leave the width at 6 mm.** 4 lines (3.4 mm) for a small, light piece. Two lines is the thinnest it goes, and the
+  one most likely to snap: only when someone asks for it.
+- **Height up the wall 100%** for pieces 6–8 mm tall. Less when the print is taller than about 10 mm (30% of a 25 mm
+  print is already 7.5 mm thick), or when the piece should stand out in front of its spike.
+- **Filled** always, unless someone asks for hollow.
+- **Length 30 mm** for a standard cupcake. Shorter for a mini one: no longer than the cake is deep.
 
 ### Recommendations
 
@@ -762,7 +799,7 @@ How every call answers (since v210):
 | `await open(url)` | Opens a picture from a link, or one you made yourself, as a `data:` picture (an SVG or PNG). Answers `status()`, or `ok: false` (`open-failed`) when it didn't load. Something that isn't a link is refused (`bad-value`). |
 | `await parts({ widthMM, bandGapMM = 1, sideGapMM })` | The picture's parts, the way a logo is laid out: bands one above the other, then groups side by side within a band, split where the gap is wider than `sideGapMM` (default: a fifth of the band's height, at least 4 mm, so letters stay together and a mark beside a word doesn't); a dot over an i joins its line. Each: `box` (fractions of the picture, for `select`), `widthMM`, `heightMM`, `strokeMM` (typical stroke width), `shapes`, `share` of the ink. Sizes are for the whole picture's ink at `widthMM` (default: the width now, with no selection). The ink is read with the trace's own threshold (the picture's split between ink and paper, moved by `threshold`). |
 | `await select(box \| null)` | Traces only that part (`[x0, y0, x1, y1]`, fractions), or the whole picture again. A new selection starts at the app's size: set the width after. |
-| `await set({ … })` | Settings by name, applied in this order, each settled before the next: `madeFor` ("printer" / "plotter"), `input`, `text`, `font`, `textLines` (a text of several lines: `"in-place"`, a piece for each line as typed, the start and RULES.md rule 4; `"each"`, packed; `"one"`, joined), `needle`, `chocolate` (by value or part of the name: "0.84", "Dark"), `tracing` ("standard": every tracing setting back to the input's own standard, before any set with it), `style` ("centerline" / "outline"), `threshold` (−60 … 60), `smoothing` (the slider, 0 … 30), `ignoreSpecks` (0 … 200), `fillNarrowGaps` (an outline for a printer: gaps narrower than the needle can draw filled before tracing; on), `dropFarAway` (0 … 40), `looseEnds`, `cornersMM`, `crossings`, `allowOverlaps`, `lineGapMM`, `widthMM`, `pieces` (a picture: true for a G-code file a part), `splitMM`, `heightMM`, `letterHeightMM`, `fitInside` ([w, h]), `terms` (a number or "auto"), `copies` (more than a plate takes are shared evenly over the plates: the note `copies-dont-fit` says how many plates and how many on each), `fillPlate` (true: as many copies as fit the plate), `printHeightMM`, a base (`baseLayers`, `baseDensity` %, `basePattern` "lines" / "rings", `baseCover` "outline" / "inside", `baseTurn`), ties (`ties` true / false, `tieMaxMM` 2 … 20, `tieEveryMM` 4 … 40, `tiesInsideLetters` true / false, `tiesStandUp` true / false: a cake topper, ties row to row first), `name`. `spike`: true, false or `{ kind: "sharpened" / "straight", longMM 15 … 60, wideMM 1.5 … 12 (in pairs of lines, two at least), heightPercent 10 … 100 (how far up the print's wall it goes), solid, shiftMM }` (a spike to stand the piece in a cupcake; only what you give changes). A feature's settings follow (3D shapes, below); `molecule` (a name, one of the examples, or a SMILES, looked up as typed into the Molecule card) comes with what the design is, before the needle; `badge` (a name, or any of `{ name, number, shape: "box" / "oval", font: "sans" / "pebble", joins: "hidden" / "touching" / "strong", letterHeightMM }`: the Badge input, fitted to the needle) comes right after the needle. Every name and value is checked first, so a mistake changes nothing: an unknown name (`unknown-setting`), a value out of its control's range or not one of its options (`bad-value`), or more than one of `widthMM`, `heightMM`, `fitInside` and `letterHeightMM` (`conflict`: give one, the other follows). Answers `status()` with `adjusted`: each number the app changed from what was asked, `{ name, asked, got }` (a letter height raised to the smallest readable, a size grown to keep the lines apart). |
+| `await set({ … })` | Settings by name, applied in this order, each settled before the next: `madeFor` ("printer" / "plotter"), `input`, `text`, `font`, `textLines` (a text of several lines: `"in-place"`, a piece for each line as typed, the start and RULES.md rule 4; `"each"`, packed; `"one"`, joined), `needle`, `chocolate` (by value or part of the name: "0.84", "Dark"), `tracing` ("standard": every tracing setting back to the input's own standard, before any set with it), `style` ("centerline" / "outline"), `threshold` (−60 … 60), `smoothing` (the slider, 0 … 30), `ignoreSpecks` (0 … 200), `fillNarrowGaps` (an outline for a printer: gaps narrower than the needle can draw filled before tracing; on), `dropFarAway` (0 … 40), `looseEnds`, `cornersMM`, `crossings`, `allowOverlaps`, `lineGapMM`, `widthMM`, `pieces` (a picture: true for a G-code file a part), `splitMM`, `heightMM`, `letterHeightMM`, `fitInside` ([w, h]), `terms` (a number or "auto"), `copies` (more than a plate takes are shared evenly over the plates: the note `copies-dont-fit` says how many plates and how many on each), `fillPlate` (true: as many copies as fit the plate), `printHeightMM`, a base (`baseLayers`, `baseDensity` %, `basePattern` "lines" / "rings", `baseCover` "outline" / "inside", `baseTurn`), ties (`ties` true / false, `tieMaxMM` 2 … 20, `tieEveryMM` 4 … 40, `tiesInsideLetters` true / false, `tiesStandUp` true / false: a cake topper, ties row to row first), `name`. `spike` (since v227): true, false or `{ kind: "sharpened" / "straight", longMM 15 … 60, wideMM 1.5 … 12 (in pairs of lines, two at least), heightPercent 10 … 100 (how far up the print's wall it goes), solid, shiftMM }` (a spike to stand the piece in a cupcake; only what you give changes). A feature's settings follow (3D shapes, below); `molecule` (a name, one of the examples, or a SMILES, looked up as typed into the Molecule card) comes with what the design is, before the needle; `badge` (a name, or any of `{ name, number, shape: "box" / "oval", font: "sans" / "pebble", joins: "hidden" / "touching" / "strong", letterHeightMM }`: the Badge input, fitted to the needle) comes right after the needle. Every name and value is checked first, so a mistake changes nothing: an unknown name (`unknown-setting`), a value out of its control's range or not one of its options (`bad-value`), or more than one of `widthMM`, `heightMM`, `fitInside` and `letterHeightMM` (`conflict`: give one, the other follows). Answers `status()` with `adjusted`: each number the app changed from what was asked, `{ name, asked, got }` (a letter height raised to the smallest readable, a size grown to keep the lines apart). |
 | `await optimize({ keep = true })` | Optimize tracing at the size now. Answers `{ ok, kept, changed: { sens: { from, to }, … }, message, status }`; `keep: false` shows what it would change and puts the settings back. Run it after the last size change. |
 | `await snapshot({ pxPerMM = 8 })` | The printed line from above at a fixed scale, as `{ png (data URL), widthMM, heightMM }`. Snapshots at the same `pxPerMM` compare truly: use them for option sheets. `await snapshot({ view: "3d", turn, tilt })`: the print at a slight angle, solid, so its depth shows (a flat print: show it from above and like this; `turn` and `tilt` in degrees, tilt 0 side on, 90 straight down; a flat print starts at 0 and 65). A 3D shape: `await snapshot()` answers the 3D layers view as printed (solid: each line a lit bead of chocolate, once the layers are built; show people this, not the line work), `{ png, view: "3d", sizeMM: [width, depth, height] }`, fitted to the view (not to a fixed scale: compare by `sizeMM`). |
 | `await export(kind, { download = true, anyway })` | `"gcode"`, `"dxf"` (for choc OS) or `"svg"` (the plotter's page). `download: false` answers the file's text instead (a picture in pieces: `files`, a `{ name, text }` each), and `bundle`: the zip a person gets, `{ name, files }`: the file(s), for G-code a picture of the print from a few angles (`…-preview.png`, and `…-photo.jpg` in a browser with a graphics card; each with a `dataURL`), the design (`.unbroken.json`), the original (a picture as `dataURL`, or `original.txt`) and the steps (`…-steps.md`, with this session's calls as code). A red line in the ready list stops a G-code export: answers `{ ok: false, error, notReady: [{ code, text, data }] }`. An agent never exports past one (`anyway` is refused, `not-allowed`): fix it, or tell the person why it can't be. |
@@ -770,7 +807,7 @@ How every call answers (since v210):
 | `await save()` | The design as data: the same as File → Save design's file. Keep one per option to come back to it. |
 | `await load(design)` | A design from `save()` (or a `.unbroken.json` file's contents) back on screen, as Open design (one undoable step). Answers `status()`. |
 | `await compare(options)` | An option sheet for the owners to choose from: `options` is `[{ design, label }]` (designs from `save()`). One picture: a row each, with its name, size and the box it fits, time and chocolate a copy, the ready list's notes, the print from above (every option at one scale) and at an angle (as `snapshot({ view: "3d" })`). The design on screen is put back after. Answers `{ ok, png, options: [{ label, sizeMM, box, minutes, chocolateML, notes }] }`. |
-| `await start(kind, more)` | A kind of piece's starting point (`settings.js` `starts`, the Recommendations in [RULES.md](#rules)): `"logo"`, `"words"`, `"molecule"`, `"badge"`, `"cake-topper"`, `"molecule-topper"`, `"cup"` …, its settings applied (a cup's vase made first), then `more` as `set()` takes it. Not the size: aim for what `start.start` says. Answers `status()` with `adjusted` and `start: { id, name, start, why }`; an unknown kind is refused, naming the ones there are. |
+| `await start(kind, more)` | A kind of piece's starting point (`settings.js` `starts`, the Recommendations in [RULES.md](#rules)): `"logo"`, `"words"`, `"molecule"`, `"badge"`, `"cake-topper"`, `"cupcake-topper"` (a piece on a spike), `"molecule-topper"`, `"cup"` …, its settings applied (a cup's vase made first), then `more` as `set()` takes it. Not the size: aim for what `start.start` says. Answers `status()` with `adjusted` and `start: { id, name, start, why }`; an unknown kind is refused, naming the ones there are. |
 | `await replay(design, changes)` | The design made again with a change: the design (from `save()`, or the `.unbroken.json` in an export's zip) back on screen, then the change set as `set()` takes it: `replay(design, { needle: "1.19" })`. Starts from the design's own settings, so only the change differs. Answers `status()` with `adjusted`. |
 | `await view(v)` | What the big view shows: `"line"`, `"plate"`, `"layers"`, `"page"`. |
 | `status()` | What's on screen (below). |
@@ -869,7 +906,7 @@ For an agent that clicks instead (or to find a setting on screen):
 | Needle, chocolate | `#needle`, `#chocolate` (Material); the line is `#lineW` + `#lineGapMM` |
 | Copies | `#copies` |
 | Taller | `#printHeightMM` |
-| Stand a piece in a cupcake | `#spike` (Print: Spike), `#spikeStraight` / `#spikeSharp`, `#spikeLong`, `#spikeWide`, `#spikeUp`, `#spikeShift`, `#spikeSolid`; or `set({ spike })` |
+| Stand a piece in a cupcake | `#spike` (Print: Spike), `#spikeStraight` / `#spikeSharp`, `#spikeLong`, `#spikeWide`, `#spikeUp`, `#spikeShift`, `#spikeSolid`; or `set({ spike })`. When to: RULES.md, When to use a spike |
 | Hold a large print's parts together | `#ties` (Print: Ties), `#tieStand`, `#tieInside`, `#tieMax`, `#tieEvery`; tap ties on `#tieEdit` (the person's taps, kept in `#tieEdits`), `#tieReset`; or a base: `#baseLayers` |
 | Name the files | `#designName` |
 | Files | `#gcodeBtn` (G-code, zipped), `#dxfBtn` (DXF for choc OS), `#exportBtn` (plotter SVG) |
@@ -922,7 +959,7 @@ RULES.md wins.
   chocolate.
 - **A rough size**, if they have one, and **how many**.
 - **What it's for**, when that changes how it's made: a cake topper is a centerpiece that sits upright on the cake
-  as printed (below); a set goes in a box; a cup holds something.
+  as printed (below); a cupcake topper is a small piece on a spike; a set goes in a box; a cup holds something.
 
 Don't ask about style, thickness, ties, texture or tracing settings: show them as options.
 
@@ -1020,6 +1057,11 @@ pieces, plain and textured. Keep at least one inside the box (`status().box.fits
   `fitInside: [120, 120]` sizes the print's outside (a size typed as `heightMM` or `widthMM` is the line's centre:
   take off one needle width). A bigger topper (140 mm read a little smoother on the N) is the option over the box.
   A solid face (a filled base) or a flat piece stood on edge is not what a topper means.
+- **Cupcake topper**: the piece on a spike, **sharpened** and **straight**, and the same piece a size or a font apart.
+  Whether a spike is right at all, and which settings, is in Rules (When to use a spike). `start("cupcake-topper")`
+  doesn't set a size: short names stay near their smallest (Maria 45–61 mm wide, Elizabeth 77 mm); a picture about
+  40–60 mm. Two lines get a spike each (Rules 4); `textLines: "one"` joins them over one spike: an option, not the
+  start.
 - **A flat piece stood on edge** (only when asked): Outline, 8 mm thick (`printHeightMM`; 6–10 mm is plenty),
   `ties: true, tiesStandUp: true`, at two sizes. The legs go into the cake: on the Gateway logo the arch's two legs,
   about 35 mm long at 110 mm wide.
@@ -1083,6 +1125,11 @@ An all-green ready list isn't enough. Look at the pictures and read every letter
 - **Tight turns**: "turns as tight as …" means the chocolate rounds them off: the wall will look softer than drawn.
 - **Coverage**: the share of the picture the line misses (in the ready list from 8%).
 - **The box**: "bigger than the 125 × 125 mm box" is a note, not a fault: say it (Rules: the box).
+- **A spike** (`status().spike`): `spike-no-join` is a red line (move it with `shiftMM`, or change `wideMM`); `spike-thin`
+  means under 3 mm wide or thick (`lines`, `thickMM`): wider, or a taller print. All green doesn't say the piece is
+  strong: look at what the spike holds on to. A single-bead outline (a heart, a ring) on a spike is weak right above
+  it; give it a base (`baseLayers: 3, baseDensity: 100`) or a thicker needle. And read `withSpikeMM`, not
+  `asPrintedMM`, for the size it takes in the box: `asPrintedMM` is the piece alone.
 - **What made it worse in the trials**: Round corners at 1.8 mm (letters melted into a scribble); Optimize's
   smoothing carried to a bigger size; Centerline on bold, tightly set letters.
 
@@ -1097,9 +1144,11 @@ An all-green ready list isn't enough. Look at the pictures and read every letter
   never export past them (Rules).
 - Say what hasn't been checked, what to look at in the 3D layers view before printing, and the weak spots (on a
   centerpiece: a single-bead wall 25 mm high, so long diagonals and thin hooks may sag or lean; on a piece stood on
-  edge: parts held only by ties).
+  edge: parts held only by ties; on a spike: where the spike meets the piece).
+- A piece on a spike: say that no spike has been printed yet, offer one as a test before a set, and say how to use it
+  (let it set fully, hold it by the spike's top, push straight down).
 
-### Three worked requests
+### Four worked requests
 
 **"A cake topper" of a block-letter N** (3 December 2026): a centerpiece, the way Nicolaas means a topper.
 
@@ -1143,6 +1192,31 @@ const pic = await unbroken.snapshot();          // solid, as printed
 
 Result: four cups about 38–40 mm wide hold 25 mL; all trip the layer-time check at the foot (step 7), which the
 person has to know before printing.
+
+**"Cupcake toppers with the kids' names"** (measured 1 January 2027 on the 0.84 mm needle; not printed):
+
+```js
+await unbroken.start("cupcake-topper");                                   // 6 mm tall, the spike on
+await unbroken.set({ input: "text", text: "Maria", font: "script", name: "maria-cupcake" });
+const sharp = await unbroken.save();
+await unbroken.set({ spike: { kind: "straight" } });                      // the other option
+const straight = await unbroken.save();
+await unbroken.compare([{ design: sharp, label: "Sharpened" }, { design: straight, label: "Straight" }]);
+// … they pick; then the same settings for each name, a file each
+```
+
+| One copy | With the spike | Time | Chocolate |
+|---|---|---|---|
+| Maria, Script, no spike | 61 × 17 mm | 7 min | 1.6 ml |
+| Maria, Script, sharpened | 61 × 47 mm | 8 min | 2.3 ml |
+| Maria, Script, straight | 61 × 47 mm | 9 min | 2.7 ml |
+| Maria, Sans, sharpened | 45 × 47 mm | 8 min | 2.3 ml |
+| Happy / Birthday, lines joined, one spike | 73 × 77 mm | 19 min | 5.7 ml |
+| FRED / 80 badge, oval | 43 × 70 mm | 10 min | 3.1 ml |
+| A 45 mm heart outline | 46 × 72 mm | 7 min | 1.5 ml |
+
+Recommend Maria in Sans or Script, sharpened. Say: it's a first, so print one and push it into a cupcake before
+making the set.
 
 ### Fixes to the app
 
@@ -1608,6 +1682,8 @@ The newest versions, from CHANGELOG.md (written by `source/tools/manual.js`).
   of several lines gets one on each line, packed.
 - The ready list stops a spike that can't be joined and notes one under 3 mm thick or wide.
 - For an agent: `set({ spike })`, `status().spike`, `start("cupcake-topper")`.
+- Docs for people and agents: when to use a spike and which settings (docs/RULES.md), a worked request with measured
+  sizes, times and chocolate (the playbook), and the manual.
 - For features: `printLine` and `layerLine` (a line with something added outside the drawing, flat and by layer).
 - Engine: `UNB.spike`, `UNB.spikePlace` (`23-spike.js`). New tests E75, A103.
 
